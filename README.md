@@ -31,6 +31,9 @@ directives.
   be inspected or transformed instead of rendered.
 - **Correct escaping** of text, attribute values, and URL destinations, matching
   the spec's reference output byte for byte.
+- **Link sanitizing by default**: `javascript:`, `vbscript:`, `file:` and
+  `data:` destinations are rejected (see **Security** below), with the policy
+  overridable via `Options.ValidateLink`.
 - Wrapped sentinel errors for use with `errors.Is`.
 - Verified against the upstream CommonMark conformance suite — all 652 spec
   examples are vendored and executed on every run (see **Parity** below).
@@ -116,6 +119,97 @@ walk(doc)
 `Item`, `CodeBlock`, `HTMLBlock`, `ThematicBreak`, `Text`, `Emph`, `Strong`,
 `Link`, `Image`, `Code`, `HTMLInline`, `SoftBreak`, or `HardBreak`.
 
+## Security
+
+Rendering untrusted Markdown produces untrusted HTML. What this library does and
+does not defend against:
+
+### Link and image destinations are sanitized
+
+`ValidateLink` is the Go form of markdown-it's `md.validateLink`. It rejects the
+`javascript:`, `vbscript:`, `file:` and `data:` schemes — `data:` is allowed back
+only for the four inert image payloads (`data:image/gif;`, `png;`, `jpeg;`,
+`webp;`) that cannot carry script. A rejected destination is replaced with the
+empty string, so the link or image still renders, with `href=""` / `src=""`,
+exactly as markdown-it does.
+
+```go
+markdown.Render("[click](javascript:alert(1))")
+// <p><a href="">click</a></p>
+```
+
+Matching is case-insensitive and ignores ASCII control characters and spaces
+anywhere in the scheme, and character references in a destination are decoded
+before validation, so all of these are caught:
+
+| Input | Result |
+| --- | --- |
+| `[x](JaVaScRiPt:alert(1))` | `href=""` |
+| `[x](  javascript:alert(1))` | `href=""` |
+| `[x](<javascript:alert(1)>)` | `href=""` |
+| `[x](&#x6a;avascript:alert&lpar;1&rpar;)` | `href=""` |
+| `[x](java&#x09;script:alert(1))` | `href=""` |
+| `[x]: vbscript:x` + `[x]` | `href=""` |
+| `<javascript:alert(1)>` (autolink) | `href=""` |
+| `![x](data:text/html,<script>…)` | `src=""` |
+| `![x](data:image/png;base64,…)` | allowed |
+
+(The control-character stripping is *stricter* than markdown-it, which only
+trims the ends of the string. Browsers strip tabs and newlines from a URL before
+resolving its scheme, so a renderer must too.)
+
+Sanitizing happens at parse time, so `Parse` returns an AST whose `Destination`
+fields are already safe — a caller that renders the tree itself cannot
+reintroduce the payload. Override the policy per renderer:
+
+```go
+md := markdown.New(markdown.Options{
+    HTML: false,
+    ValidateLink: func(u string) bool { return strings.HasPrefix(u, "https://") },
+})
+```
+
+Passing `func(string) bool { return true }` disables sanitizing entirely, for
+input that is already trusted.
+
+### Attribute values are escaped
+
+Titles, image `alt` text, the fenced-code info string's `language-` class, and
+`LinkTarget` are all HTML-escaped, and destinations are percent-encoded, so no
+part of a document can break out of the attribute it is rendered into.
+
+### Raw HTML is off by default
+
+`Render`, `RenderTo` and `Parse` use `DefaultOptions()`, which sets
+`HTML: false`: raw HTML in the source is **escaped**, so `<script>alert(1)</script>`
+renders as text. This mirrors markdown-it, whose `default` preset also sets
+`html: false`. These entry points are safe to hand untrusted input.
+
+CommonMark *requires* raw HTML to pass through, so full spec conformance needs
+`New(CommonMarkOptions())` — markdown-it's `commonmark` preset. That
+configuration emits `<script>` and any other markup verbatim, so use it only for
+source you trust, or sanitize its output downstream.
+
+```go
+markdown.Render(userInput)                    // safe: raw HTML escaped
+markdown.New(markdown.CommonMarkOptions()).   // spec-conformant: raw HTML passes
+    Render(trustedInput)
+```
+
+The conformance suite is measured against `CommonMarkOptions()` and still scores
+652/652 (100%); the safe default costs nothing there because the two presets are
+tested separately.
+
+### Resource limits
+
+Parentheses in a bare link destination may nest 32 deep (the same limit `cmark`
+applies); beyond that the destination is not a link. Without this an input of
+`strings.Repeat("[a](", n)` cost O(n²) — 800 KB took over two minutes. There is
+no other depth limit: deeply nested block quotes, lists, brackets and emphasis
+are handled recursively and rely on Go's growable goroutine stacks;
+`fuzz_test.go` renders 50,000-deep versions of each on every run, plus a
+`FuzzRender` target.
+
 ## Parity
 
 The official CommonMark 0.31.2 conformance corpus — all 652 examples from
@@ -154,9 +248,15 @@ following are genuine, deliberate gaps:
 - **No GFM or markdown-it extensions.** Tables, strikethrough, task lists,
   footnotes, definition lists, and `~~`/`==` inline syntax are outside
   CommonMark and are not implemented. The spec suite does not test them.
-- **No plugin architecture.** `markdown-it`'s rule chain, `md.use(...)`, and
-  custom renderer-rule overrides have no equivalent; the AST from `Parse` is the
-  extension point instead.
+- **No plugin or rule architecture.** `markdown-it`'s rule chain,
+  `md.use(plugin)`, `md.enable(...)` / `md.disable(...)`, the `commonmark` /
+  `default` / `zero` presets, and `md.renderer.rules.<token> = fn` overrides all
+  have no equivalent. `Options.ValidateLink` is the one markdown-it hook that is
+  implemented; the AST from `Parse` is the extension point for everything else.
+  Note also that `DefaultOptions()` corresponds to markdown-it's **`commonmark`**
+  preset (`html: true`), not its `default` preset (`html: false`).
+- **No `linkify`.** Bare URLs in text are not auto-linked; only CommonMark
+  `<...>` autolinks are.
 - **`Typographer` is an approximation.** Smart quotes and dashes are outside the
   spec, so there are no upstream vectors for them; the implementation follows
   markdown-it's documented behaviour but is not vector-verified.
