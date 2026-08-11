@@ -165,6 +165,56 @@ rule as most 1.2 implementations resolve it). Timestamps are not core-schema
 types either, though this package will decode an RFC 3339 scalar into a
 `time.Time` when the destination field has that type.
 
+## Hostile input
+
+YAML is very often parsed from something a user or a CI job supplied, so the
+classic attacks on YAML implementations are bounded here and tested under a
+wall-clock deadline in `security_test.go`.
+
+- **Alias-expansion bombs ("billion laughs").** `Decode` counts the nodes it
+  visits and stops at `1 << 21` with an error wrapping `ErrAliasBomb`. The
+  canonical 9×9 bomb — about 400 bytes that expand to 3.5 billion scalars — is
+  rejected in milliseconds. The budget is a package constant, not an option,
+  so it cannot be turned off by a caller.
+- **Unbounded nesting.** Every recursive construct (block sequences, block
+  mappings, explicit keys, flow collections, node properties) shares one depth
+  counter capped at 1000 levels; past that the parser returns a `SyntaxError`.
+  This matters more than a normal limit check: a Go stack overflow is a *fatal*
+  runtime error that `recover` cannot catch, so an unbounded parser recursion
+  on attacker input takes the whole process down rather than returning an
+  error. The decoder and the emitter carry their own, higher (10 000) bounds,
+  because `Node.Content` and `Node.Alias` are exported and a tree handed to
+  them need not have come from the parser.
+- **Cyclic references.** The parser registers an anchor only once its node is
+  complete, so `&a [*a]` is an unknown-anchor error and no tree returned by
+  `Parse` can contain a cycle. A cycle built by hand is still handled: decoding
+  reports `ErrAliasBomb`, emitting reports `ErrUnsupportedType`, and
+  `Node.ShortTag` follows a bounded chain.
+- **Ill-formed encodings.** A stream that is not well-formed UTF-8 is rejected
+  outright rather than being silently rewritten with replacement characters.
+- **There is no unsafe load.** Unlike PyYAML's `yaml.load`, no tag in this
+  package selects a Go type to instantiate or code to run.
+  `!!python/object/apply:os.system [...]` is data here, and there is no
+  "unsafe" mode to accidentally default to. The tags that resolve to a Go type
+  beyond the core schema are the fixed set `!!binary` and `!!timestamp`.
+
+None of this makes a parser safe against unbounded *input* — read your input
+with an `io.LimitReader` if it comes off a network.
+
+## Testing
+
+```sh
+go test ./...                                            # unit, example and parity tests
+go test -run FuzzUnmarshal -fuzz FuzzUnmarshal           # also FuzzMarshalRoundTrip, FuzzParseNodeTree
+```
+
+The three fuzz targets in `fuzz_test.go` assert, respectively, that `Parse`,
+`Unmarshal` and `Decoder` agree on whether an input is valid; that anything the
+package can read it can write and read back as the same value with the same
+scalar *types*; and that every tree `Parse` produces re-parses after being
+emitted. Inputs found by a fuzzing run are checked into `testdata/fuzz` and
+replayed by a plain `go test`.
+
 ## Parity
 
 Parity is measured against the
@@ -173,7 +223,13 @@ language-agnostic YAML conformance corpus used to score PyYAML, libyaml,
 js-yaml, SnakeYAML, and go-yaml at <https://matrix.yaml.info/>.
 
 **Measured: 372 of 373 vendored upstream cases pass (99.7%)** — 278/279 value
-cases and 94/94 error cases, as of 2026-07-24.
+cases and 94/94 error cases. Re-measured 2026-08-05; unchanged from the
+2026-07-24 measurement.
+
+Against the *whole* upstream corpus of 402 cases the figure is **372/402
+(92.5%)**. The two numbers differ only because 29 upstream cases are not
+assertable through this package's public API (see below); none of the 29 is a
+known failure. Both numbers are recorded in `parity.json`.
 
 The corpus is vendored under `testdata/yaml-test-suite/` and executed by
 `upstream_parity_test.go`; `testdata/UPSTREAM.md` records the exact commit,
