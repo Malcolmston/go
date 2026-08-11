@@ -1,7 +1,7 @@
 # jq
 
-A jq implementation for Go: the jq 1.7 query language — parser, evaluator, path
-expressions, and the common builtin library — as an embeddable package. It is
+A jq implementation for Go: the jq 1.8 query language — parser, evaluator, path
+expressions, and the full builtin library — as an embeddable package. It is
 built entirely on the Go standard library: no third-party modules, no cgo, no
 `require` directives.
 
@@ -15,8 +15,9 @@ built entirely on the Go standard library: no third-party modules, no cgo, no
   `as $x` value bindings, and user-defined functions (`def f(a; b): ...;`) with
   arguments and recursion.
 - **Construction**: object and array construction, string interpolation
-  `"\(...)"`, and the `@base64 @base64d @csv @tsv @html @uri @json @text @sh`
-  format strings (usable both as `@csv` and as `@base64 "..."`).
+  `"\(...)"`, and the `@text @json @csv @tsv @html @uri @urid @sh @base32
+  @base32d @base64 @base64d` format strings (usable both as `@csv` and as
+  `@base64 "..."`).
 - **Paths and updates**: path expressions, `getpath` / `setpath` / `delpaths` /
   `del`, and the assignment operators `=`, `|=`, `+=`, `-=`, `*=`, `/=`, `%=`,
   `//=`.
@@ -27,9 +28,19 @@ built entirely on the Go standard library: no third-party modules, no cgo, no
   startswith endswith test match capture sub gsub contains inside index rindex
   indices flatten to_entries from_entries with_entries paths leaf_paths getpath
   setpath delpaths env recurse first last nth limit until while repeat isnan
-  isinfinite infinite nan todate fromdate now ascii splits`.
+  isinfinite infinite nan todate fromdate now ascii splits tostream fromstream
+  truncate_stream walk pick abs toarray trim ltrim rtrim IN INDEX JOIN ANY ALL
+  builtins`, plus every function in C's `<math.h>` that jq exposes (`sqrt pow
+  exp log lgamma tgamma erf frexp modf fma copysign nextafter jn yn` …).
 - **Values** are plain Go values — `nil`, `bool`, `float64`, `string`, `[]any`,
   `map[string]any` — so results drop straight into `encoding/json` code.
+- **Hardened against hostile input**: jq 1.8's value-depth limits are
+  reproduced with upstream's bounds and wording (`Path too deep`,
+  `Containment check too deep`, `Object merge too deep`, `Equality check too
+  deep`, `Comparison too deep`, `Exceeds depth limit for parsing`), a
+  pathologically nested *program* is a compile error rather than a stack
+  overflow, and `FuzzCompile` / `FuzzUnmarshalMarshal` / `FuzzShFormat` assert
+  that no input makes the package panic.
 - **Errors** are wrapped sentinels usable with `errors.Is`: `CompileError`
   carries the program and the byte offset of the problem; `RuntimeError`
   carries the message a jq `error(...)` would print.
@@ -109,12 +120,12 @@ never masquerade as conformance.
 
 | Corpus | Records | Passing |
 | --- | --- | --- |
-| `tests/jq.test` | 550 | **498 (90.5%)** |
-| `tests/man.test` (jq manual examples) | 232 | 225 (97.0%) |
-| **Total (scored)** | **782** | **723 (92.5%)** |
+| `tests/jq.test` | 550 | **527 (95.8%)** |
+| `tests/man.test` (jq manual examples) | 232 | 230 (99.1%) |
+| **Total (scored)** | **782** | **757 (96.8%)** |
 | `tests/onig.test` | 50 | not run — see below |
 
-Measured on 2026-07-24 against jq at the commit above; 59 records fail, every
+Measured on 2026-08-05 against jq at the commit above; 25 records fail, every
 one of them listed with a reason in `knownGaps`.
 
 Run it yourself with `go test -run TestUpstreamParity -v ./...`; the test logs
@@ -138,20 +149,17 @@ the measured score for each corpus.
   Oniguruma-specific cases all live in `onig.test` — but the limitation is real
   for any program you write that needs those constructs.
 
-The 59 remaining failures break down as follows.
+The 25 remaining failures break down as follows.
 
 | Failures | Category |
 | --- | --- |
-| 14 | **Size / recursion limits.** jq's behaviour on pathological values (`reduce range(10001) as $_ ([];[.])`, 10 001-element paths, `repeat(.*2, error)`) — jq truncates or errors in specific ways this port does not reproduce; it hits its own step limit instead. |
-| 12 | **Module system.** `import` / `include` / `modulemeta` are outside the v0 scope. |
-| 5 | **Error detection.** Five `%%FAIL` programs (`{(0):1}`, `break $foo` with a non-label binding, an unbound `$bar`, …) compile here although upstream rejects them at compile time. |
-| 5 | **Non-JSON number literals.** `nan` / `Infinity` in test inputs, and `9E999999999`-style literals: this port follows the contract that every number is IEEE-754 `float64`, while jq 1.7 preserves literal decimal text (`have_decnum`). |
-| 4 | **`?//`**, the destructuring-alternative operator, is not implemented. |
-| 3 | **Error message text.** jq's error strings are C-implementation wording; `try ... catch .` records that assert the exact message differ. `%%FAIL` records are asserted as "does not compile", not as an exact diagnostic. |
-| 3 | **Streaming builtins** — `input`, `fromstream`, `truncate_stream`. |
-| 2 | `@urid` (the not-a-format negative test) is not rejected the way jq rejects it. |
+| 12 | **Module system.** `import` / `include` / `modulemeta` / `get_search_list` are outside the v0 scope. |
+| 6 | **Non-JSON number literals.** `nan` / `Infinity` in test inputs, and `9E999999999`-style literals: this port follows the contract that every number is IEEE-754 `float64`, while jq preserves literal decimal text (`have_decnum`). |
+| 2 | **Error message text.** jq's error strings are C-implementation wording; `try ... catch .` records that assert the exact message differ. `%%FAIL` records are asserted as "does not compile", not as an exact diagnostic. |
 | 2 | **Environment**: `$ENV.PAGER` / `env.PAGER` depend on the upstream runner's environment. |
-| 9 | Assorted one-offs: `foreach`/`reduce` source-expression precedence, `join` on an object, `implode` codepoint validation, `del` with overlapping negative index ranges, `trim`'s whitespace set, and a `try`/`catch` re-raise. |
+| 1 | **Error detection.** One `%%FAIL` program (an unbound `$bar`) compiles here; the reference is rejected when the query runs, because `WithVariables` may still supply it. |
+| 1 | **Nested-`def` scoping.** A later `def f:` whose body names an earlier `g` resolves to itself here, so the program diverges. |
+| 1 | **`inputs`**, which needs an input stream this package does not have. |
 
 The remaining failures are tracked as an explicit `knownGaps` allowlist in
 `upstream_parity_test.go`, each with a reason. Allowlisted records are still
