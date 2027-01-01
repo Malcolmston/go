@@ -94,6 +94,8 @@ git clone https://github.com/malcolmston/go
 cd go
 # Top-level libraries only; their nested web/vendor/go points back here.
 git submodule update --init
+# React CLI is a nested submodule; initialize it explicitly, not recursively.
+git -C react submodule update --init -- reactcli
 ```
 
 > **Naming.** Standalone libraries generally use `github.com/malcolmston/<name>`.
@@ -189,7 +191,7 @@ status and its license.
 | [`gltf`](gltf) | **donmccurdy/glTF-Transform** — glTF read, write and transform | [![release](https://img.shields.io/github/v/tag/malcolmston/gltf?sort=semver&label=)](https://github.com/malcolmston/gltf/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/gltf.svg)](https://pkg.go.dev/github.com/malcolmston/gltf) [![ci](https://github.com/malcolmston/gltf/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/gltf/actions/workflows/parity.yml) |
 | [`react`](react) | **facebook/react** — React 19, plus an RSC Flight encoder | [![release](https://img.shields.io/github/v/tag/malcolmston/react?sort=semver&label=)](https://github.com/malcolmston/react/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/react.svg)](https://pkg.go.dev/github.com/malcolmston/react) [![ci](https://github.com/malcolmston/react/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/react/actions/workflows/go-test.yml) |
 | [`d3`](d3) | **d3/d3** — the computational modules only | [![release](https://img.shields.io/github/v/tag/malcolmston/d3?sort=semver&label=)](https://github.com/malcolmston/d3/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/d3.svg)](https://pkg.go.dev/github.com/malcolmston/d3) [![ci](https://github.com/malcolmston/d3/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/d3/actions/workflows/go-test.yml) |
-| [`reactcli`](reactcli) | *(first-party tool)* — the `react` toolchain: scaffold, dev server, doctor | [![release](https://img.shields.io/github/v/tag/malcolmston/reactcli?sort=semver&label=)](https://github.com/malcolmston/reactcli/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/reactcli.svg)](https://pkg.go.dev/github.com/malcolmston/reactcli) [![ci](https://github.com/malcolmston/reactcli/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/reactcli/actions/workflows/go-test.yml) |
+| [`reactcli`](https://github.com/Malcolmston/react/tree/main/reactcli) | *(first-party tool)* — the `react` toolchain: scaffold, dev server, doctor | [![release](https://img.shields.io/github/v/tag/malcolmston/reactcli?sort=semver&label=)](https://github.com/malcolmston/reactcli/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/reactcli.svg)](https://pkg.go.dev/github.com/malcolmston/reactcli) [![ci](https://github.com/malcolmston/reactcli/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/reactcli/actions/workflows/go-test.yml) |
 | [`zod`](zod) | **colinhacks/zod** — Runtime validation for JSON-compatible Go values. | [![release](https://img.shields.io/github/v/tag/malcolmston/zod?sort=semver&label=)](https://github.com/malcolmston/zod/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/zod.svg)](https://pkg.go.dev/github.com/malcolmston/zod) |
 | [`jsonpatch`](jsonpatch) | **Starcounter-Jack/JSON-Patch** — Apply, compare and validate JSON document updates. | [![release](https://img.shields.io/github/v/tag/malcolmston/jsonpatch?sort=semver&label=)](https://github.com/malcolmston/jsonpatch/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/jsonpatch.svg)](https://pkg.go.dev/github.com/malcolmston/jsonpatch) |
 | [`commander`](commander) | **tj/commander.js** — Build command-line interfaces with fluent Go commands. | [![release](https://img.shields.io/github/v/tag/malcolmston/commander?sort=semver&label=)](https://github.com/malcolmston/commander/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/commander.svg)](https://pkg.go.dev/github.com/malcolmston/commander) |
@@ -280,7 +282,7 @@ Go tree into React's Flight wire format so a real React 19 client can render it
 — Go server components travel as data, JS client components stay interactive.
 The encoder is verified against React's own decoder, not only against itself.
 
-**reactcli** is the `react` command: project scaffolding, a rebuild-on-save dev
+**reactcli** (nested at `react/reactcli`, preserving its standalone Go module) is the `react` command: project scaffolding, a rebuild-on-save dev
 server, component generation, ecosystem integrations wired in as pinned
 standalone binaries, and `react doctor`, which finds the mistakes this port
 makes easy to write and the compiler cannot catch. It is a separate module so
@@ -608,8 +610,9 @@ at once.
 
 > A `use` directive pointing at a directory with no `go.mod` makes *every* `go`
 > command in the repo fail, so an un-fetched submodule breaks the workspace
-> rather than being skipped. Run `git submodule update --init` before using
-> the workspace. **Do not use recursive checkout**: some library web folders
+> rather than being skipped. Run `git submodule update --init` followed by
+> `git -C react submodule update --init -- reactcli` before using the
+> workspace. **Do not use recursive checkout**: some library web folders
 > vendor this collection, creating a cycle.
 
 The repo root is intentionally **not** itself a Go module, so build with explicit

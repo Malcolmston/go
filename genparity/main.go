@@ -81,11 +81,21 @@ func main() {
 		p  parityFile
 	}
 	var recs []rec
+	var dirs []string
 	for _, e := range entries {
-		if !e.IsDir() {
-			continue
+		if e.IsDir() && e.Name() != "reactcli" {
+			dirs = append(dirs, e.Name())
 		}
-		b, err := os.ReadFile(filepath.Join(root, e.Name(), "parity.json"))
+	}
+	// React CLI has its own report, nested under React; preserve the old
+	// location as a fallback when generating from a historical checkout.
+	cli := filepath.Join("react", "reactcli")
+	if _, err := os.Stat(filepath.Join(root, cli, "parity.json")); err != nil {
+		cli = "reactcli"
+	}
+	dirs = append(dirs, cli)
+	for _, dir := range dirs {
+		b, err := os.ReadFile(filepath.Join(root, dir, "parity.json"))
 		if err != nil {
 			continue
 		}
@@ -95,7 +105,7 @@ func main() {
 		}
 		id := p.Repo
 		if id == "" {
-			id = e.Name()
+			id = filepath.Base(dir)
 		}
 		recs = append(recs, rec{id, p})
 	}

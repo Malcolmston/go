@@ -1475,7 +1475,7 @@ function main(): void {
       module,
       pkgs: [],
       rootId,
-      sourceDir: path.join(REPO_ROOT, library), // best-effort Go source location
+      sourceDir: path.join(REPO_ROOT, library === 'reactcli' ? 'react/reactcli' : library), // best-effort Go source location
     };
 
     let librarySymbolCount = 0;

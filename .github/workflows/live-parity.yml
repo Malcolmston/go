@@ -51,6 +51,8 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
+      - name: Initialize nested React CLI
+        run: git -C react submodule update --init -- reactcli
       - uses: actions/setup-go@v7
         with:
           go-version: stable

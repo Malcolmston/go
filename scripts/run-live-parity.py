@@ -49,7 +49,7 @@ def discover(root):
 
 def sources(root):
     result = {}
-    for mod in root.glob("*/go.mod"):
+    for mod in [*root.glob("*/go.mod"), *root.glob("react/reactcli/go.mod")]:
         match = re.search(r"^module\s+(\S+)", mod.read_text(), re.M)
         if match and mod.parent.name not in ("parity", "gendocs", "genparity"):
             result[match.group(1)] = mod.parent.resolve()

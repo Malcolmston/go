@@ -130,9 +130,11 @@ go get github.com/malcolmston/morgan
 submodules so the workspace has real checkouts to build against:
 
 ```sh
-git clone --recurse-submodules https://github.com/malcolmston/go
-# already cloned?
-git submodule update --init --recursive
+git clone https://github.com/malcolmston/go
+cd go
+# Avoid recursive checkout: nested web/vendor/go links are cyclic.
+git submodule update --init
+git -C react submodule update --init -- reactcli
 ```
 
 Then use the committed workspace — nothing needs to be published first:
