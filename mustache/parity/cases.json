@@ -1,0 +1,486 @@
+[
+  {
+    "id": "render-001",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "hello {{name}}",
+      "data": {
+        "name": "World"
+      }
+    }
+  },
+  {
+    "id": "render-002",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{name}}|{{missing}}",
+      "data": {
+        "name": "<a> & \"' /="
+      }
+    }
+  },
+  {
+    "id": "render-003",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{{name}}}|{{&name}}",
+      "data": {
+        "name": "<a>&"
+      }
+    }
+  },
+  {
+    "id": "render-004",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "x {{! ignored }}y",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-005",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{person.name}}",
+      "data": {
+        "person": {
+          "name": "A"
+        }
+      }
+    }
+  },
+  {
+    "id": "render-006",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{list.length}}",
+      "data": {
+        "list": [
+          1,
+          2
+        ]
+      }
+    }
+  },
+  {
+    "id": "render-007",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{n}} {{b}}",
+      "data": {
+        "n": 0,
+        "b": false
+      }
+    }
+  },
+  {
+    "id": "render-008",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{a}}",
+      "data": {
+        "a": [
+          1,
+          "x",
+          null
+        ]
+      }
+    }
+  },
+  {
+    "id": "render-009",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{#show}}yes{{/show}}{{^show}}no{{/show}}",
+      "data": {
+        "show": true
+      }
+    }
+  },
+  {
+    "id": "render-010",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{#show}}yes{{/show}}{{^show}}no{{/show}}",
+      "data": {
+        "show": false
+      }
+    }
+  },
+  {
+    "id": "render-011",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{#items}}[{{.}}]{{/items}}",
+      "data": {
+        "items": [
+          "a",
+          "b",
+          0
+        ]
+      }
+    }
+  },
+  {
+    "id": "render-012",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{#items}}{{name}}:{{root}};{{/items}}",
+      "data": {
+        "root": "R",
+        "items": [
+          {
+            "name": "A"
+          },
+          {
+            "name": "B"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "render-013",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{^items}}empty{{/items}}",
+      "data": {
+        "items": []
+      }
+    }
+  },
+  {
+    "id": "render-014",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{#user}}{{name}}{{/user}}",
+      "data": {
+        "user": {
+          "name": "A"
+        }
+      }
+    }
+  },
+  {
+    "id": "render-015",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{#word}}{{.}}{{/word}}",
+      "data": {
+        "word": "hello"
+      }
+    }
+  },
+  {
+    "id": "render-016",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{#count}}{{.}}{{/count}}",
+      "data": {
+        "count": 7
+      }
+    }
+  },
+  {
+    "id": "render-017",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{^x}}none{{/x}}",
+      "data": {
+        "x": 0
+      }
+    }
+  },
+  {
+    "id": "render-018",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "A\n{{! a comment}}\nB\n",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-019",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "A\n{{#on}}\nB\n{{/on}}\nC",
+      "data": {
+        "on": true
+      }
+    }
+  },
+  {
+    "id": "render-020",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{#a}}{{#b}}{{.}}{{/b}}{{/a}}",
+      "data": {
+        "a": {
+          "b": [
+            "X",
+            "Y"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "render-021",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{#a}}{{b.c}}{{/a}}",
+      "data": {
+        "a": true,
+        "b": {
+          "c": "V"
+        }
+      }
+    }
+  },
+  {
+    "id": "render-022",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "no tags",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-023",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-024",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{ a }} {{ a }}",
+      "data": {
+        "a": "重复"
+      }
+    }
+  },
+  {
+    "id": "render-025",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{#x}}bad{{/x}}",
+      "data": {
+        "x": null
+      }
+    }
+  },
+  {
+    "id": "render-026",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{^missing}}yes{{/missing}}",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-027",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{#a}}",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-028",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{/a}}",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-029",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{#a}}{{/b}}",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-030",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "{{a",
+      "data": {}
+    }
+  },
+  {
+    "id": "escape-031",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "Escape",
+    "upstreamFn": "escape",
+    "input": {
+      "text": "&"
+    }
+  },
+  {
+    "id": "escape-032",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "Escape",
+    "upstreamFn": "escape",
+    "input": {
+      "text": "<>"
+    }
+  },
+  {
+    "id": "escape-033",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "Escape",
+    "upstreamFn": "escape",
+    "input": {
+      "text": "\"'"
+    }
+  },
+  {
+    "id": "escape-034",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "Escape",
+    "upstreamFn": "escape",
+    "input": {
+      "text": "/=`"
+    }
+  },
+  {
+    "id": "escape-035",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "Escape",
+    "upstreamFn": "escape",
+    "input": {
+      "text": "plain"
+    }
+  },
+  {
+    "id": "escape-036",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "Escape",
+    "upstreamFn": "escape",
+    "input": {
+      "text": "雪"
+    }
+  },
+  {
+    "id": "escape-037",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "Escape",
+    "upstreamFn": "escape",
+    "input": {
+      "text": "&amp;"
+    }
+  },
+  {
+    "id": "escape-038",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "Escape",
+    "upstreamFn": "escape",
+    "input": {
+      "text": ""
+    }
+  }
+]
