@@ -7,6 +7,7 @@ import { normalizeParityData, pct } from './ParityData';
 import type { ParityNestedSummary } from './ParityNested';
 import { nestedSummaries } from './ParityNested';
 import { ParityHarnessView } from './ParityHarnessView';
+import { LiveParityPanel } from './LiveParityPanel';
 import { ScorePill } from './ParityTables';
 import { SecH } from './SecH';
 import './Parity.css';
@@ -120,6 +121,8 @@ export function ParityLibrary({
         {libRoute && <> See <Link href={libRoute}>{name}</Link> for the port's own documentation.</>}
         {repo && <> Source: <a href={repo} target="_blank" rel="noopener">{repo.replace('https://', '')}</a>.</>}
       </p>
+
+      <LiveParityPanel library={slug} />
 
       <nav className="parity-onthis" aria-label={`Sections of the ${name} parity record`}>
         <a href={`#${slug}-pipeline`}>Stages of the run</a>

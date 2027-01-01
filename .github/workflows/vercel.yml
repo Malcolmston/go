@@ -56,6 +56,56 @@ on:
       - "parity/**"
       # Module pointer and canonical oracle updates also trigger a deployment.
       - ".gitmodules"
+      - "uuid"
+      - "nanoid"
+      - "lrucache"
+      - "eventemitter3"
+      - "mitt"
+      - "prettybytes"
+      - "humanize-duration"
+      - "filesize"
+      - "dotenv"
+      - "ini"
+      - "papaparse"
+      - "bigjs"
+      - "fractionjs"
+      - "bignumber"
+      - "json5"
+      - "jsonc"
+      - "querystring"
+      - "he"
+      - "camelcase"
+      - "decamelize"
+      - "diff"
+      - "simple-statistics"
+      - "mathjs"
+      - "chroma"
+      - "color"
+      - "validator"
+      - "ajv"
+      - "joi"
+      - "yup"
+      - "superstruct"
+      - "quicklru"
+      - "minimatch"
+      - "plimit"
+      - "micromatch"
+      - "glob"
+      - "luxon"
+      - "datefns"
+      - "dayjs"
+      - "cronparser"
+      - "icaljs"
+      - "mustache"
+      - "ejs"
+      - "fflate"
+      - "pako"
+      - "nunjucks"
+      - "liquidjs"
+      - "turndown"
+      - "csstree"
+      - "jszip"
+      - "tar"
       - "d3"
       - "react"
       - "zod"
@@ -143,6 +193,24 @@ jobs:
         run: |
           node scripts/sync-phase-two-parity.mjs --canonical-only --check
           node scripts/sync-inrepo-parity.mjs --projection-only --check
+
+      - name: Set up Go for live runner binaries
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Prepare pinned live runners (no comparisons run in CI)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t ids < <(python3 -c 'import json; print("\n".join(x["id"] for x in json.load(open("data/port-expansion.json"))["integrated"]))')
+          git submodule update --init --depth 1 --jobs 8 -- "${ids[@]}" decimal docx exceljs graphql jsonata turf zod commander jsonpatch xmlparser d3
+          python3 scripts/live-parity/prepare.py --jobs 6
+          python3 scripts/live-parity/prepare-extra.py
+          python3 scripts/live-parity/prepare-d3.py
+          python3 scripts/live-parity/sandbox-manifest.py
+          node --experimental-strip-types scripts/live-parity/test-live-parity.mjs
 
       - name: Install Vercel CLI
         run: npm install -g vercel@latest

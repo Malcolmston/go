@@ -63,6 +63,14 @@ const nextConfig = {
   },
   outputFileTracingIncludes: {
     '/api/**': ['api/_data/**', 'api/_lib/**'],
+    '/api/parity/live/catalog': ['live-parity-artifacts/manifest.json','live-parity-artifacts/sandbox-manifest.json'],
+    '/api/parity/live/sandbox': ['live-parity-artifacts/sandbox-manifest.json'],
+    '/api/parity/live/node0': ['live-parity-artifacts/manifest.json', 'live-parity-artifacts/node0/**'],
+    '/api/parity/live/node1': ['live-parity-artifacts/manifest.json', 'live-parity-artifacts/node1/**'],
+    '/api/parity/live/node2': ['live-parity-artifacts/manifest.json', 'live-parity-artifacts/node2/**'],
+    '/api/parity/live/node3': ['live-parity-artifacts/manifest.json', 'live-parity-artifacts/node3/**'],
+    '/api/parity/live/node4': ['live-parity-artifacts/manifest.json', 'live-parity-artifacts/node4/**'],
+    '/api/parity/live/node5': ['live-parity-artifacts/manifest.json', 'live-parity-artifacts/node5/**'],
   },
   // Vercel serves the full Next app, API routes included, at the domain root.
   // There is no second, static target any more: the GitHub Pages export (which
