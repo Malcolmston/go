@@ -14,7 +14,7 @@ Reproduced with `GOWORK=off go test -count=1 .` and original npm packages instal
 
 ### Additional live feature coverage
 
-The React repository contains independent live tests against exact React 19.2.7 or 19.2.8 upstream packages. These are separate from the 483-case corpus and are not added to its score.
+The React repository contains independent live tests against exact React 19.2.7 or 19.2.9 upstream packages (19.2.8 was the original modernization verification baseline; the Flight package set was upgraded to the patched 19.2.9 release). These are separate from the 483-case corpus and are not added to its score. The React repository's live parity CI requires all eight named original-runtime comparisons to pass rather than silently skipping them.
 
 | Area | Verified behavior | Pull request |
 | --- | --- | --- |
