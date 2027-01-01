@@ -389,6 +389,7 @@ test('every library has a real example project with pinned dependencies', async 
     await expect(project.getByRole('button', { name: 'main.go', exact: true })).toBeVisible();
     await project.getByRole('button', { name: 'go.mod', exact: true }).click();
     await expect(project.locator('.portal-example-code pre').first()).toContainText('module ');
+    await expect(project.getByRole('link', { name: 'Download project' })).toHaveAttribute('href', /example-projects\/[\w.-]+\.zip$/);
     await expect(project.getByRole('link', { name: 'View source' })).toHaveAttribute('href', /github.com\/Malcolmston\/go\/tree\/main\/examples\//);
   }
 });
