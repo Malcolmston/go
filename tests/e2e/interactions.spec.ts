@@ -380,10 +380,9 @@ test('every library has a real example project with pinned dependencies', async 
   await gotoHome(page);
   const hrefs = (await tabHrefs(page)).filter(href => href.startsWith('/lib/'));
   for (const href of hrefs) {
-    await gotoTab(page, tabIdForHref(href));
-    // The example files are streamed as part of the route payload. Let the full
-    // document finish loading before exercising the tabs on each direct visit.
-    await page.waitForLoadState('load');
+    // Follow the real library navigation, preserving the application shell.
+    // Direct page loads and hydration are covered independently in site.spec.
+    await switchTab(page, tabIdForHref(href));
     await page.getByRole('tab', { name: 'Examples' }).click();
     const project = page.getByRole('region', { name: 'Runnable example project' });
     await expect(project).toBeVisible();
