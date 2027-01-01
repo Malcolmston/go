@@ -334,3 +334,15 @@ additive — nothing in React's surface changes shape because of it.
 - **Props must not be mutated.** The runtime reuses props across bailouts, so a
   mutation is visible to the previous render and breaks memoization. Use
   `Props.Clone` to forward props with one key changed.
+
+## Children traversal (React 19)
+
+`ChildrenCount`, `ChildrenForEach`, `ChildrenMap`, `ChildrenToSlice` and
+`ChildrenToArray` use React's opaque-input slot and key behavior rather than
+the renderer's filtered list. `ChildrenOnly` rejects even a singleton array.
+`CreateElement` and `CloneElement` store a single variadic child directly.
+This intentionally changes the former flattened/filter-first helpers' behavior;
+use `Props.Children()` or `NormalizeChildren` when you need renderable leaves.
+The Go API still returns nonnil empty slices for nil mapped inputs, uses a
+recoverable error for `ChildrenOnly`, and represents a nil/empty element key
+as unkeyed rather than retaining JS's distinct explicit-null/empty key shapes.

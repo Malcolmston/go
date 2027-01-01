@@ -58,14 +58,14 @@ func TestChildrenCount(t *testing.T) {
 		want     int
 	}{
 		{"nil children", nil, 0},
-		{"a bare false", false, 0},
+		{"a bare false", false, 1},
 		{"a single element", H("div", nil), 1},
 		{"a single string", "hi", 1},
 		{"a number", 0, 1},
 		{"empty slice", []Node{}, 0},
-		{"slice of only nils and bools", []Node{nil, false, true, nil}, 0},
+		{"slice of only nils and bools", []Node{nil, false, true, nil}, 4},
 		{"nested slices are flattened, not counted as one", []Node{[]Node{"a", "b"}, "c"}, 3},
-		{"the mixed fixture", chFixture(), 5},
+		{"the mixed fixture", chFixture(), 8},
 	}
 	for _, c := range cases {
 		if got := ChildrenCount(c.children); got != c.want {
@@ -83,12 +83,12 @@ func TestChildrenToSliceAssignsGeneratedKeys(t *testing.T) {
 		{"nil yields an empty slice", nil, ""},
 		{"keyless elements get positional dot keys",
 			[]Node{H("a", nil), H("b", nil)}, "a#.0 b#.1"},
-		{"author keys are preserved verbatim",
-			[]Node{H("a", Props{KeyProp: "x"}), H("b", Props{KeyProp: 2})}, "a#x b#2"},
+		{"author keys are scoped",
+			[]Node{H("a", Props{KeyProp: "x"}), H("b", Props{KeyProp: 2})}, "a#.$x b#.$2"},
 		{"text leaves pass through unkeyed",
 			[]Node{"hi", 7}, `"hi" 7`},
-		{"indexes count the flattened, filtered list",
-			chFixture(), `a#first b#.1 "text" c#.3 d#last`},
+		{"indexes preserve holes and nesting",
+			chFixture(), `a#.$first b#.2 "text" c#.5:0 d#.5:$last`},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -138,7 +138,7 @@ func TestChildrenForEach(t *testing.T) {
 		idx = append(idx, i)
 	})
 
-	if got, want := strings.Join(seen, " "), `a#first b "text" c d#last`; got != want {
+	if got, want := strings.Join(seen, " "), `a#first <nil> b "text" <nil> c <nil> d#last`; got != want {
 		t.Errorf("visited = %q, want %q", got, want)
 	}
 	for i, n := range idx {
@@ -172,7 +172,7 @@ func TestChildrenMapKeyPropagation(t *testing.T) {
 			name:     "wrapping inherits author keys",
 			children: []Node{H("a", Props{KeyProp: "x"}), H("b", Props{KeyProp: "y"})},
 			fn:       wrap,
-			want:     "li#x li#y",
+			want:     "li#.$x li#.$y",
 		},
 		{
 			name:     "wrapping keyless children inherits positional keys",
@@ -184,7 +184,7 @@ func TestChildrenMapKeyPropagation(t *testing.T) {
 			name:     "a mapper's own key is prefixed with the source key",
 			children: []Node{H("a", Props{KeyProp: "x"}), H("b", nil)},
 			fn:       wrapKeyed,
-			want:     "li#x/w li#.1/w",
+			want:     "li#w/.$x li#w/.1",
 		},
 		{
 			name:     "text children give positional keys to their wrappers",
@@ -196,7 +196,7 @@ func TestChildrenMapKeyPropagation(t *testing.T) {
 			name:     "identity mapping keys the keyless the same way toSlice does",
 			children: []Node{H("a", Props{KeyProp: "x"}), H("b", nil)},
 			fn:       passthrough,
-			want:     "a#x b#.1",
+			want:     "a#.$x b#.1",
 		},
 		{
 			name:     "non-element results pass through untouched",
@@ -205,16 +205,16 @@ func TestChildrenMapKeyPropagation(t *testing.T) {
 			want:     "0 1",
 		},
 		{
-			name:     "nil results are kept in place, not dropped",
+			name:     "nil results are dropped",
 			children: []Node{H("a", nil), H("b", nil)},
 			fn:       drop,
-			want:     "<nil> <nil>",
+			want:     "",
 		},
 		{
-			name:     "nils, bools and nested slices are resolved before mapping",
+			name:     "nils and bools are visited; nested slices are traversed",
 			children: chFixture(),
 			fn:       wrap,
-			want:     "li#first li#.1 li#.2 li#.3 li#last",
+			want:     "li#.$first li#.1 li#.2 li#.3 li#.4 li#.5:0 li#.5:1 li#.5:$last",
 		},
 	}
 
@@ -243,11 +243,13 @@ func TestChildrenMapNeverMutatesInput(t *testing.T) {
 // key scheme works: a keyed list is wrapped by a parent using ChildrenMap, then
 // reordered. Each item's hook state must travel with its key.
 func TestChildrenMapPreservesStateAcrossReorder(t *testing.T) {
+	mounts := 0
 	var item Component = func(p Props) Node {
 		h, first := nextHook("state")
 		if first {
 			// Seeded once, at mount: if the fiber is remounted the seed changes
 			// with it, which is exactly what a broken key scheme would show.
+			mounts++
 			h.value = p.String("id")
 		}
 		return H("i", nil, h.value.(string))
@@ -268,7 +270,7 @@ func TestChildrenMapPreservesStateAcrossReorder(t *testing.T) {
 	}
 
 	root := NewRoot(mk("a", "b", "c"))
-	want := `(ul (li#a (i "a")) (li#b (i "b")) (li#c (i "c")))`
+	want := `(ul (li#.$a (i "a")) (li#.$b (i "b")) (li#.$c (i "c")))`
 	if got := elDump(root.tree()); got != want {
 		t.Fatalf("initial = %s, want %s", got, want)
 	}
@@ -276,7 +278,10 @@ func TestChildrenMapPreservesStateAcrossReorder(t *testing.T) {
 	// After the reorder the rendered text still matches the key, which can only
 	// happen if each item kept its own fiber.
 	root.Render(mk("c", "a", "b"))
-	want = `(ul (li#c (i "c")) (li#a (i "a")) (li#b (i "b")))`
+	if mounts != 3 {
+		t.Fatalf("keyed reorder remounted children: %d mounts", mounts)
+	}
+	want = `(ul (li#.$c (i "c")) (li#.$a (i "a")) (li#.$b (i "b")))`
 	if got := elDump(root.tree()); got != want {
 		t.Errorf("after reorder = %s, want %s", got, want)
 	}
@@ -292,14 +297,14 @@ func TestChildrenOnly(t *testing.T) {
 		wantErr  string
 	}{
 		{"a single element", el, el, ""},
-		{"a single element in a slice", []Node{el}, el, ""},
-		{"a single element behind nils and bools", []Node{nil, el, false}, el, ""},
-		{"a nested single element", []Node{[]Node{el}}, el, ""},
-		{"no children", nil, nil, "exactly one child, got 0"},
-		{"only dropped values", []Node{nil, false, true}, nil, "exactly one child, got 0"},
-		{"two children", []Node{el, el}, nil, "exactly one child, got 2"},
-		{"a lone string", "hi", nil, "to be an element, got string"},
-		{"a lone number", 3, nil, "to be an element, got int"},
+		{"a single element in a slice", []Node{el}, nil, "expected exactly one element"},
+		{"a single element behind nils and bools", []Node{nil, el, false}, nil, "expected exactly one element"},
+		{"a nested single element", []Node{[]Node{el}}, nil, "expected exactly one element"},
+		{"no children", nil, nil, "expected exactly one element"},
+		{"only dropped values", []Node{nil, false, true}, nil, "expected exactly one element"},
+		{"two children", []Node{el, el}, nil, "expected exactly one element"},
+		{"a lone string", "hi", nil, "expected exactly one element, got string"},
+		{"a lone number", 3, nil, "expected exactly one element, got int"},
 	}
 
 	for _, c := range cases {
@@ -336,7 +341,7 @@ func TestChildrenSourceKeyScheme(t *testing.T) {
 		i     int
 		want  string
 	}{
-		{"keyed element keeps its key", H("a", Props{KeyProp: "x"}), 3, "x"},
+		{"keyed element scopes its key", H("a", Props{KeyProp: "x"}), 3, ".$x"},
 		{"keyless element is positional", H("a", nil), 3, ".3"},
 		{"text leaf is positional", "hi", 0, ".0"},
 		{"nil is positional", nil, 1, ".1"},

@@ -108,8 +108,11 @@ Read props through the nil-safe accessors — `Get`, `Has`, `String`, `Bool`,
 `Children`, `Clone`. Never mutate the map a component was handed: the runtime
 reuses props across bailouts, so a mutation is visible to the previous render.
 
-The `Children` helpers mirror `React.Children`: `ChildrenToSlice`,
-`ChildrenCount`, `ChildrenForEach`, `ChildrenMap`, `ChildrenOnly`.
+The `Children` helpers mirror `React.Children`: `ChildrenToSlice` (also
+`ChildrenToArray`), `ChildrenCount`, `ChildrenForEach`, `ChildrenMap`,
+and `ChildrenOnly`. Count/map/forEach include empty input slots, nested
+arrays preserve their structural key paths, and only requires a bare element.
+Use `Props.Children()` or `NormalizeChildren` for the filtered rendering list.
 
 ## The hooks tour
 

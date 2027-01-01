@@ -1,0 +1,33 @@
+name: React Children live parity
+on:
+  pull_request:
+    paths:
+      - 'children*.go'
+      - 'element*.go'
+      - '.github/workflows/children-parity.yml'
+      - 'go.mod'
+  push:
+    branches: [main]
+    paths:
+      - 'children*.go'
+      - 'element*.go'
+      - '.github/workflows/children-parity.yml'
+      - 'go.mod'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix "$RUNNER_TEMP/react-children" --save-exact --ignore-scripts --no-audit --no-fund react@19.2.8
+      - run: REACT_CHILDREN_ORACLE_DIR="$RUNNER_TEMP/react-children" GOWORK=off go test -race -count=1 -run 'TestChildren' -v .
