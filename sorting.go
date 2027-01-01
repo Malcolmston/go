@@ -1,26 +1,35 @@
 package numpy
 
-import "sort"
+import (
+	"math"
+	"sort"
+)
+
+// ascendingLess places NaN values after numbers, matching the ordering used
+// by Sort, Argsort, Unique, and SearchSorted.
+func ascendingLess(a, b float64) bool {
+	return a < b || (!math.IsNaN(a) && math.IsNaN(b))
+}
 
 // Sort returns a new 1-D array containing all elements of a in ascending order.
 // The array is flattened in logical row-major order before sorting, mirroring
 // NumPy's sort of a flattened array. NaN values sort to the end.
 func (a *NDArray) Sort() *NDArray {
 	d := a.Data()
-	sort.Float64s(d)
+	sort.Slice(d, func(i, j int) bool { return ascendingLess(d[i], d[j]) })
 	return newArray(d, []int{len(d)})
 }
 
 // Argsort returns the indices that would sort a flattened copy of the array in
 // ascending order, as a 1-D float64 array. The sort is stable, so equal
-// elements keep their original relative order.
+// elements keep their original relative order. NaN values sort to the end.
 func (a *NDArray) Argsort() *NDArray {
 	d := a.Data()
 	idx := make([]int, len(d))
 	for i := range idx {
 		idx[i] = i
 	}
-	sort.SliceStable(idx, func(i, j int) bool { return d[idx[i]] < d[idx[j]] })
+	sort.SliceStable(idx, func(i, j int) bool { return ascendingLess(d[idx[i]], d[idx[j]]) })
 	out := make([]float64, len(idx))
 	for i, v := range idx {
 		out[i] = float64(v)
@@ -61,13 +70,13 @@ func (a *NDArray) Argmin() int {
 }
 
 // Unique returns a new 1-D array of the distinct element values of a, sorted in
-// ascending order.
+// ascending order, with any NaN values represented once at the end.
 func (a *NDArray) Unique() *NDArray {
 	d := a.Data()
-	sort.Float64s(d)
+	sort.Slice(d, func(i, j int) bool { return ascendingLess(d[i], d[j]) })
 	out := make([]float64, 0, len(d))
 	for i, v := range d {
-		if i == 0 || v != d[i-1] {
+		if i == 0 || ascendingLess(d[i-1], v) {
 			out = append(out, v)
 		}
 	}
@@ -82,5 +91,6 @@ func (a *NDArray) SearchSorted(v float64) int {
 	if a.ndim != 1 {
 		panic("numpy: SearchSorted requires a 1-D array")
 	}
-	return sort.SearchFloat64s(a.Data(), v)
+	d := a.Data()
+	return sort.Search(len(d), func(i int) bool { return !ascendingLess(d[i], v) })
 }

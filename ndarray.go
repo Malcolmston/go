@@ -2,6 +2,7 @@ package numpy
 
 import (
 	"fmt"
+	"math"
 	"strings"
 )
 
@@ -199,9 +200,10 @@ func (a *NDArray) Equal(b *NDArray) bool {
 }
 
 // AllClose reports whether two arrays have the same shape and all elements
-// differ by no more than tol in absolute value.
+// differ by no more than tol in absolute value. NaNs are never close, and
+// infinities are close only when equal.
 func (a *NDArray) AllClose(b *NDArray, tol float64) bool {
-	if a.ndim != b.ndim {
+	if a.ndim != b.ndim || math.IsNaN(tol) || tol < 0 {
 		return false
 	}
 	for i := range a.shape {
@@ -211,11 +213,10 @@ func (a *NDArray) AllClose(b *NDArray, tol float64) bool {
 	}
 	ad, bd := a.Data(), b.Data()
 	for i := range ad {
-		d := ad[i] - bd[i]
-		if d < 0 {
-			d = -d
+		if ad[i] == bd[i] {
+			continue
 		}
-		if d > tol {
+		if math.IsInf(ad[i], 0) || math.IsInf(bd[i], 0) || !(math.Abs(ad[i]-bd[i]) <= tol) {
 			return false
 		}
 	}
