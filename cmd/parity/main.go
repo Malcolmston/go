@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/xmlparser"
+	"goported.com/xmlparser"
 )
 
 type request struct {

@@ -9,7 +9,7 @@ A standalone Go port inspired by [fast-xml-parser](https://github.com/NaturalInt
 Install the initial standalone release:
 
 ```sh
-go get github.com/malcolmston/xmlparser@v0.1.0
+go get goported.com/xmlparser@v0.2.0
 ```
 
 Requires Go 1.24.7 or later. Build and test locally from the module root.
@@ -24,7 +24,7 @@ import (
     "fmt"
     "log"
 
-    "github.com/malcolmston/xmlparser"
+    "goported.com/xmlparser"
 )
 
 func main() {

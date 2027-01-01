@@ -121,7 +121,7 @@ try {
   if (processResult.error || processResult.status !== 0) throw new Error(processResult.stderr || String(processResult.error));
   const outputs=processResult.stdout.trim().split('\n').map(line=>JSON.parse(line));
   assert.equal(outputs.length,cases.length);
-  const summary={library:'xmlparser',upstream:'fast-xml-parser@5.12.2',goModule:'github.com/malcolmston/xmlparser',cases:cases.length,match:0,mismatch:0,deviations:0,parityPercent:0,groups:{}};
+  const summary={library:'xmlparser',upstream:'fast-xml-parser@5.12.2',goModule:'goported.com/xmlparser',cases:cases.length,match:0,mismatch:0,deviations:0,parityPercent:0,groups:{}};
   const report=[];
   cases.forEach((c,i)=>{
     const original=upstream(c), port=outputs[i];
