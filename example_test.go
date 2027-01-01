@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/nodemailer"
+	"goported.com/nodemailer"
 )
 
 // Example builds a deterministic message and prints its structural headers.

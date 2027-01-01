@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/nodemailer',
+  module: 'goported.com/nodemailer',
   packages: [
     {
-      importPath: 'github.com/malcolmston/nodemailer',
+      importPath: 'goported.com/nodemailer',
       name: 'nodemailer',
       synopsis: 'Package nodemailer is a standard-library-only Nodemailer-style email library.',
       doc: 'Package nodemailer is a standard-library-only Nodemailer-style email library.',

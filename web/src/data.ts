@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const NODEMAILER: Lib = {
   id:"nodemailer", name:"Nodemailer", icon:'<i class="fa-solid fa-envelope"></i>', accent:"#34b3a0",
-  pkg:"github.com/malcolmston/nodemailer", node:"nodemailer/nodemailer",
+  pkg:"goported.com/nodemailer", node:"nodemailer/nodemailer",
   repo:"https://github.com/malcolmston/nodemailer", docs:"https://malcolmston.github.io/nodemailer/",
   tagline:"Nodemailer-style email composition and SMTP sending for Go.",
   blurb:"A from-scratch, standard-library-only Go take on Node.js's Nodemailer: compose rich MIME email with a "+
@@ -55,7 +55,7 @@ const info = await transporter.sendMail({
 });
 console.log(info.messageId);`,
   go_code:
-`import "github.com/malcolmston/nodemailer"
+`import "goported.com/nodemailer"
 
 msg := nodemailer.New().
 	SetFrom("Ada Lovelace <ada@example.com>").

@@ -26,7 +26,7 @@ A Nodemailer-style email composition and SMTP sending library for Go, built
 ## Install
 
 ```sh
-go get github.com/malcolmston/nodemailer
+go get goported.com/nodemailer
 ```
 
 Requires Go 1.24+.
@@ -39,7 +39,7 @@ package main
 import (
 	"log"
 
-	"github.com/malcolmston/nodemailer"
+	"goported.com/nodemailer"
 )
 
 func main() {
