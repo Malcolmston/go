@@ -1,0 +1,141 @@
+/* Explore's map and package directory share controls and a single selection. */
+#view-explore .network-wrap {
+  container: network / inline-size; scroll-margin-top: 78px;
+  --network-height: clamp(510px, 69svh, 820px);
+  --network-bg: color-mix(in srgb, var(--glass) 55%, var(--bg));
+  border: 1px solid var(--edge-2); border-radius: 12px;
+  background: var(--glass); overflow: hidden; min-width: 0;
+}
+#view-explore .network-dialog {
+  margin: 0; width: 100vw; height: 100dvh; max-height: none; max-width: none; padding: 0;
+  background: var(--bg); color: var(--fg); border: none; overscroll-behavior: contain;
+}
+#view-explore .network-dialog .network-wrap {
+  --network-height: max(360px, calc(100dvh - 172px)); min-height: 100%; border: 0; border-radius: 0;
+}
+#view-explore .network-top, #view-explore .network-actions, #view-explore .network-mode,
+#view-explore .network-heading, #view-explore .network-origins, #view-explore .network-key {
+  display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; min-width: 0;
+}
+#view-explore .network-top {
+  padding: .65rem .85rem; border-bottom: 1px solid var(--edge);
+  font-size: .84rem; color: var(--fg-muted); gap: 1rem;
+}
+#view-explore .network-mode { gap: 2px; border-radius: 8px; border: 1px solid var(--edge); padding: 2px; flex-wrap: nowrap; }
+#view-explore .network-actions { margin-left: auto; flex-wrap: nowrap; }
+#view-explore .network-top button, #view-explore .network-origins button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  font-size: .8rem; color: var(--fg-muted); font-weight: 550; min-height: 34px; min-width: 34px;
+  padding: 0 .6rem; border-radius: 6px;
+}
+#view-explore .network-top button:is(:hover,[aria-pressed=true]),
+#view-explore .network-origins button:is(:hover,[aria-pressed=true]) {
+  background: var(--portal-selected); color: var(--link);
+}
+#view-explore .network-heading span { font-size: .77rem; }
+#view-explore .network-heading strong { color: var(--fg); overflow-wrap: anywhere; }
+#view-explore .network-expand { border: 1px solid var(--edge); height: 40px; min-width: 40px; }
+#view-explore .network-origins { padding: .4rem .7rem; gap: .15rem; border-bottom: 1px solid var(--edge); }
+#view-explore .network-origins button { min-width: 0; padding-inline: .4rem; font-size: .76rem; }
+#view-explore .network-origins small { font-size: .7rem; font-variant-numeric: tabular-nums; }
+#view-explore .network-wrap .xpl-stage { border-radius: 0; border: none; width: 100%; }
+#view-explore .network-canvas { position: relative; min-width: 0; }
+#view-explore .network-wrap .xpl-pane {
+  height: var(--network-height); background: var(--network-bg); border-radius: 0; isolation: isolate;
+}
+#view-explore .network-wrap .xpl-pane:focus-visible { outline-offset: -3px; }
+#view-explore .network-wrap .xpl-bg { opacity: .5; }
+#view-explore .network-wrap .xpl-world { width: 100%; height: 100%; }
+#view-explore .network-wrap .xpl-node {
+  --dot: color-mix(in srgb, var(--origin) 80%, var(--fg));
+  padding: 0; border-radius: 50%; width: 5px; height: 5px; min-height: 0;
+  display: flex; align-items: center; justify-content: center; gap: 5px; border: 0;
+  color: var(--fg); background: var(--dot); transform: translate(-50%,-50%);
+}
+#view-explore .network-wrap .xpl-node.is-root {
+  width: 12px; height: 12px; border: 1px solid var(--glass);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--origin) 28%, transparent);
+}
+#view-explore .network-wrap .xpl-node.has-label {
+  width: max-content; height: auto; padding: 4px 7px; border-radius: 7px;
+  font-size: 12px; font-weight: 600; line-height: 1.5;
+  border: 1px solid color-mix(in srgb, var(--origin) 58%, var(--edge));
+  background: color-mix(in srgb, var(--origin) 10%, var(--glass)); box-shadow: var(--shadow-sm);
+}
+#view-explore .xpl-stage:not(.has-panel) .xpl-node.has-label {
+  transform: translate(-50%,-50%) scale(var(--counter-scale)); max-height: 32px;
+}
+#view-explore .network-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#view-explore .network-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--dot); flex: none;
+}
+#view-explore .network-wrap .xpl-node i { color: var(--dot); flex: none; }
+#view-explore .network-wrap .xpl-node small { font-weight: 500; font-size: .7rem; color: var(--fg-muted); }
+#view-explore .network-wrap .xpl-node:is(:hover,.is-active,.is-hit) {
+  z-index: 8; box-shadow: 0 0 0 3px color-mix(in srgb,var(--origin) 32%,transparent);
+  opacity: 1; border-color: var(--dot);
+}
+#view-explore .xpl-stage.has-panel .xpl-node { font-size: .82rem; padding: .6rem .65rem; min-height: 42px; }
+#view-explore .xpl-stage.has-panel .xpl-node.is-active {
+  font-weight: 700; font-size: .9rem; background: color-mix(in srgb, var(--origin) 21%, var(--glass));
+}
+#view-explore .network-neighbors {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; position: absolute;
+  bottom: 9px; left: 0; right: 0; font-size: .79rem; color: var(--fg-muted); pointer-events: none;
+}
+#view-explore .network-neighbors button {
+  pointer-events: auto; border: 1px solid var(--edge-2); border-radius: 8px;
+  background: var(--glass); box-shadow: var(--shadow-sm); padding: .5rem .65rem;
+}
+#view-explore .network-wrap .xpl-panel { max-height: var(--network-height); padding: 1rem; }
+#view-explore .xpl-panel .network-more { padding: .6rem 0; }
+#view-explore .network-key {
+  justify-content: space-between; font-size: .75rem; color: var(--fg-muted);
+  padding: .65rem .9rem; border-top: 1px solid var(--edge);
+}
+#view-explore .network-key .xpl-leg > span { width: 1.05rem; }
+#view-explore .network-directory { height: var(--network-height); overflow-y: auto; padding: 0 .9rem .9rem; }
+#view-explore .network-directory .discovery-search { position: sticky; top: 0; z-index: 2; margin-top: .8rem; }
+#view-explore .network-directory h3 {
+  display: flex; align-items: center; gap: .45rem; font-size: .95rem; margin: 1rem 0 .6rem;
+}
+#view-explore .network-directory h3 small { color: var(--fg-muted); font-weight: 500; }
+#view-explore .network-list-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%,220px),1fr));
+  gap: 0 1.1rem; border-top: 1px solid var(--edge);
+}
+#view-explore .network-index-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+#view-explore .network-index-row button {
+  color: var(--fg); text-align: left; font-size: .83rem; padding-block: .6rem; overflow-wrap: anywhere;
+}
+#view-explore .network-index-row button:first-child { display: flex; align-items: center; gap: .6rem; }
+#view-explore .network-index-row button:first-child i {
+  color: color-mix(in srgb, var(--origin) 80%, var(--fg)); width: 1rem; text-align: center;
+}
+#view-explore .network-index-row button[aria-expanded] { flex: none; color: var(--fg-muted); min-width: 44px; text-align: right; }
+#view-explore .network-index-row button:hover, #view-explore .network-subpath:hover { color: var(--link); }
+#view-explore .network-subpath {
+  display: block; font: .75rem/1.5 ui-monospace, monospace; overflow-wrap: anywhere; text-align: left;
+  padding: .45rem .3rem; color: var(--fg-muted);
+}
+@container network (max-width: 820px) {
+  #view-explore .network-neighbors:not(:empty) {
+    position: static; padding: .45rem .25rem; background: var(--network-bg);
+  }
+  #view-explore .network-wrap .xpl-stage.has-panel { grid-template-columns: minmax(0,1fr); }
+  #view-explore .network-wrap .xpl-panel { max-height: none; border-left: 0; border-top: 1px solid var(--edge); }
+  #view-explore .network-wrap .xpl-pane { height: clamp(440px, 62svh, 650px); }
+  #view-explore .network-heading { order: 3; width: 100%; }
+  #view-explore .network-dialog .network-wrap .xpl-pane { height: max(435px, calc(100svh - 240px)); }
+  #view-explore .network-top { gap: .45rem; padding: .5rem; }
+}
+@container network (max-width: 470px) {
+  #view-explore .network-top button { font-size: .76rem; padding: .35rem; min-width: 31px; }
+  #view-explore .network-top .network-mode button i:not(.fa-plus,.fa-minus) { display: none; }
+  #view-explore .network-top .network-actions { gap: .3rem; }
+  #view-explore .network-origins { padding: .35rem; }
+  #view-explore .network-origins button { padding: 0 .33rem; min-height: 36px; }
+  #view-explore .network-heading { font-size: .75rem; }
+  #view-explore .network-heading span { margin-left: auto; }
+  #view-explore .network-wrap .xpl-node.has-label { font-size: .73rem; }
+}

@@ -1,9 +1,11 @@
 'use client';
 
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { StatusMarkdown } from './StatusMarkdown';
 import { ReleaseMenu } from './ReleaseMenu';
+import { LibraryMark } from './LibraryMark';
+import { ecosystemOf, groupByOrigin } from '../libraryOrigins';
 import { LIBS } from '../data';
 import { repoKey } from '../parityLookup';
 // Security — the disclosure record for the ports themselves.
@@ -115,6 +117,17 @@ export function resolveManifestHref(href: string, manifestPath: string): string 
 
 export function Security({ data, myCve }: { data: SecurityData; myCve?: ReactNode }) {
   const findings = data.findings;
+  const [feed, setFeed] = useState(false);
+  useEffect(() => {
+    const sync = () => setFeed(window.location.hash === '#mycve');
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+  function chooseFeed(publicFeed: boolean) {
+    setFeed(publicFeed);
+    window.history.replaceState(window.history.state, '', publicFeed ? '#mycve' : window.location.pathname + window.location.search);
+  }
 
   const [severity, setSeverity] = useState<'all' | SecuritySeverity>('all');
   const [library, setLibrary] = useState<'all' | string>('all');
@@ -138,7 +151,12 @@ export function Security({ data, myCve }: { data: SecurityData; myCve?: ReactNod
   const libraryOptions = useMemo(() => {
     const seen = new Map<string, number>();
     for (const f of findings) seen.set(f.library, (seen.get(f.library) ?? 0) + 1);
-    return Array.from(seen.entries()).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const options = Array.from(seen, ([value, count]) => {
+      const lib = libForDir(value);
+      return { value, count, label: lib?.name ?? value, origin: lib && ecosystemOf(lib) };
+    });
+    return groupByOrigin(options, item => item.origin ?? '').flatMap(([, group]) =>
+      group.sort((a, b) => a.label.localeCompare(b.label, 'en')));
   }, [findings]);
 
   const [query, setQuery] = useState('');
@@ -148,7 +166,7 @@ export function Security({ data, myCve }: { data: SecurityData; myCve?: ReactNod
     (severity === 'all' || f.severity === severity) &&
     (library === 'all' || f.library === library) &&
     (status === 'all' || f.status === status) &&
-    (!term || [f.port, f.id, f.summary, f.module, f.upstream, ...f.cases].join(' ').toLowerCase().includes(term))
+    (!term || [f.port, f.library, f.id, f.summary, f.module, f.upstream, ...f.cases].join(' ').toLowerCase().includes(term))
   ).sort((a, b) => {
     const rank = SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity];
     const name = a.port.localeCompare(b.port, 'en');
@@ -159,32 +177,56 @@ export function Security({ data, myCve }: { data: SecurityData; myCve?: ReactNod
   return (
     <section className="view active status-page" id="view-security">
       <header className="portal-page-head">
-        <h1>Security findings</h1>
-        <p className="lead">Review security differences found while testing Go ports against their original packages. Check the affected versions against the version you use.</p>
-        <div className="status-links">
-          <a href="#disclosure">How to read a finding</a>
-          <a href="https://github.com/malcolmston/go/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Report a concern privately ↗</a>
+        <div className="security-heading">
+          <h1>Security findings</h1>
+          <a href="https://github.com/malcolmston/go/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">
+            <i className="fa-solid fa-lock" aria-hidden="true" /> Report privately ↗
+          </a>
         </div>
+        <p className="lead">Check your Go module’s version against the affected ranges in the published test reports.</p>
       </header>
-      {myCve}
-
-      {counts.total > 0 && <>
-        <div className="status-metrics">
-          <div className="sec-tile"><strong>{counts.total}</strong><span>parity test findings</span></div>
-          <div className="sec-tile"><strong>{counts.ports}</strong><span>ports affected</span></div>
-          <div className="sec-tile"><strong>{counts.fixed}</strong><span>fixed in the latest release</span></div>
-          <div className="sec-tile"><strong>{counts.unfixed}</strong><span>unfixed in the latest release</span></div>
-          {counts.unknown > 0 && <div className="sec-tile"><strong>{counts.unknown}</strong><span>status unknown</span></div>}
+      {myCve && (
+        <div className="sec-sources" role="group" aria-label="Security source">
+          <button type="button" aria-pressed={!feed} aria-controls="port-findings" onClick={() => chooseFeed(false)}>
+            <i className="fa-solid fa-code-branch" aria-hidden="true" /> Go ports <span>{counts.total}</span>
+          </button>
+          <button type="button" aria-pressed={feed} aria-controls="public-catalog" onClick={() => chooseFeed(true)}>
+            <i className="fa-solid fa-globe" aria-hidden="true" /> MyCVE <span className="sec-source-label">catalog</span>
+          </button>
         </div>
-        <p className="status-caption">
-          {data.generatedAt && <>Parity snapshot from <time dateTime={data.generatedAt}>{data.generatedAt.slice(0, 10)}</time> · </>}
-          {counts.unknown ? 'Unknown means the release version or affected range could not be verified.' : 'Status compares each affected range with the recorded release.'}
-        </p>
-      </>}
+      )}
+      {myCve && <div id="public-catalog" hidden={!feed}>{myCve}</div>}
+      <div id="port-findings" hidden={!!myCve && feed}>
+      {counts.total > 0 && (
+        <div className="sec-overview">
+          <div className="sec-balance">
+            <h2>{counts.total} findings <span>across {counts.ports} {counts.ports === 1 ? 'port' : 'ports'}</span></h2>
+            {data.generatedAt && <time dateTime={data.generatedAt}>Snapshot · {data.generatedAt.slice(0, 10)}</time>}
+          </div>
+          <div className="sec-meter" aria-hidden="true">
+            {SEVERITY_ORDER.filter(s => counts.bySeverity[s]).map(s =>
+              <span key={s} data-severity={s} style={{ flex: counts.bySeverity[s] }} />)}
+          </div>
+          <div className="sec-levels" role="group" aria-label="Filter by severity">
+            {SEVERITY_ORDER.map(s => (
+              <button type="button" key={s} data-severity={s} disabled={!counts.bySeverity[s]}
+                aria-pressed={severity === s} onClick={() => setSeverity(severity === s ? 'all' : s)}>
+                <span>{s}</span><strong>{counts.bySeverity[s]}</strong>
+              </button>
+            ))}
+          </div>
+          <div className="sec-record">
+            {!!counts.fixed && <span className="sec-tile"><strong>{counts.fixed}</strong><span>fixed in the latest release</span></span>}
+            {!!counts.unfixed && <span className="sec-tile"><strong>{counts.unfixed}</strong><span>unfixed in the latest release</span></span>}
+            {!!counts.unknown && <span><i aria-hidden="true" className="fa-solid fa-circle-info" /> Release status is unverified for {counts.unknown === counts.total ? 'all ' : ''}{counts.unknown} {counts.unknown === 1 ? 'finding' : 'findings'}.</span>}
+            <a href="#disclosure">How to read a finding</a>
+          </div>
+        </div>
+      )}
 
       <div className="status-filters sec-filters">
         <label>Search findings
-          <input type="search" placeholder="Summary, package or case ID" value={query} onChange={e => setQuery(e.target.value)} />
+          <input type="search" placeholder="Library, module or case ID" value={query} onChange={e => setQuery(e.target.value)} />
         </label>
         <ReleaseMenu label="Severity" value={severity} onChange={value => setSeverity(value as typeof severity)}
           options={[
@@ -194,7 +236,7 @@ export function Security({ data, myCve }: { data: SecurityData; myCve?: ReactNod
         <ReleaseMenu label="Library" value={library} onChange={setLibrary}
           options={[
             { value: 'all', label: 'All libraries' },
-            ...libraryOptions.map(([value, count]) => ({ value, label: value, count })),
+            ...libraryOptions,
           ]} />
         <ReleaseMenu label="Status" value={status} onChange={value => setStatus(value as typeof status)}
           options={[
@@ -218,6 +260,7 @@ export function Security({ data, myCve }: { data: SecurityData; myCve?: ReactNod
       </p>}
       {shown.map(f => <Finding key={f.manifestPath + '#' + f.id} f={f} />)}
 
+      </div>
       <section id="disclosure" className="status-method">
         <h2>How to read a finding</h2>
         <p>{data.statusDerivation}</p>
@@ -236,7 +279,7 @@ function Finding({ f }: { f: SecurityFinding }) {
   return (
     <article className="sec-card">
       <div className="sec-line">
-        {lib ? <Link href={'/lib/' + lib.id}>{f.port}</Link> : <strong>{f.port}</strong>}
+        {lib ? <Link href={'/lib/' + lib.id}><LibraryMark id={lib.id} origin={ecosystemOf(lib)} />{f.port}</Link> : <strong>{f.port}</strong>}
         <span className="sec-severity" data-severity={f.severity}>{f.severity}</span>
         <span className="sec-pill" data-status={f.status} title={f.statusReason}>
           {f.status === 'fixed' && f.fixedIn ? 'fixed in ' + f.fixedIn : STATUS_LABEL[f.status]}
@@ -245,7 +288,7 @@ function Finding({ f }: { f: SecurityFinding }) {
       <h2>{f.summary}</h2>
       <div className="sec-versions">
         <span>Affected <code>{f.affectedVersions}</code></span>
-        <span>Released <code>{f.releasedVersion ?? 'unknown'}</code></span>
+        {f.releasedVersion && <span>Released <code>{f.releasedVersion}</code></span>}
       </div>
       <details className="sec-details" onToggle={e => setReadNote(e.currentTarget.open)}>
         <summary>Evidence and release status{f.scopeNote && ' · includes scope note'}</summary>

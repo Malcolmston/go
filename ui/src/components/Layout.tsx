@@ -8,6 +8,7 @@ export interface Tab {
   id: string;
   label: string;
   dot?: string;
+  origin?: string;
   href?: string;
   section?: string; // Optional navigation grouping
   icon?: string; // Font Awesome classes, e.g. 'fa-solid fa-house'
@@ -26,6 +27,7 @@ export interface LayoutProps {
   active: string;
   onNav: (id: string) => void;
   github?: string;
+  renderOriginIcon?: (origin: string) => ReactNode;
   footer?: ReactNode;
   children?: ReactNode;
 }
@@ -33,12 +35,23 @@ export interface LayoutProps {
 // Layout renders the sticky glass nav (brand, tab bar, theme + GitHub buttons,
 // mobile menu) and a footer. `tabs` is [{ id, label, dot? }]. `brand` is
 // { title, sub, initials, href }. `github` is the primary repo URL.
-export function Layout({ brand, tabs, active, onNav, github, footer, children }: LayoutProps) {
+export function Layout({ brand, tabs, active, onNav, github, renderOriginIcon, footer, children }: LayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const sections = tabs.filter(t => !t.dot);
   const libraries = tabs.filter(t => t.dot);
-  const matching = libraries.filter(t => t.label.toLowerCase().includes(query.trim().toLowerCase()));
+  const [collapsed, setCollapsed] = useState<string[]>([]);
+  const term = query.trim().toLowerCase();
+  const groups = new Map<string, Tab[]>();
+  for (const item of libraries) {
+    const key = item.origin ?? '';
+    if (term && !(item.label + ' ' + key).toLowerCase().includes(term)) continue;
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  const origins = Array.from(groups.keys()).filter(Boolean);
+  const allClosed = origins.every(name => collapsed.includes(name));
   // Navigation is immediate; avoid a canvas animation on every link click.
   const nav = useCallback((id: string) => {
     setMenuOpen(false);
@@ -75,6 +88,8 @@ export function Layout({ brand, tabs, active, onNav, github, footer, children }:
 
   const renderTab = (t: Tab) => (
     <a key={t.id} className={`tab${active === t.id ? ' active' : ''}`} href={t.href ?? `#${t.id}`}
+      data-origin={t.origin}
+      style={t.origin ? { '--origin': t.dot } as React.CSSProperties : undefined}
       aria-current={active === t.id ? 'page' : undefined}
       onClick={(e) => {
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -110,12 +125,34 @@ export function Layout({ brand, tabs, active, onNav, github, footer, children }:
             ))}
             {libraries.length > 0 && (
               <>
-                <div className="nav-section-heading">Libraries <span>{libraries.length}</span></div>
+                <div className="nav-section-heading nav-lib-count">Libraries <span>{libraries.length}</span>
+                  {!term && origins.length > 1 && (
+                    <button type="button" className="nav-fold-all" aria-label={allClosed ? 'Expand all ecosystems' : 'Collapse all ecosystems'}
+                      title={allClosed ? 'Expand all ecosystems' : 'Collapse all ecosystems'}
+                      onClick={() => setCollapsed(allClosed ? [] : origins)}>
+                      <i aria-hidden="true" className={'fa-solid fa-angles-' + (allClosed ? 'down' : 'up')} />
+                    </button>
+                  )}
+                </div>
                 <label className="sr-only" htmlFor="sidebar-library-search">Filter navigation libraries</label>
                 <input id="sidebar-library-search" className="nav-filter" type="search"
-                  placeholder="Filter libraries…" value={query} onChange={e => setQuery(e.target.value)} />
-                {matching.map((t) => renderTab(t))}
-                {!matching.length && <p className="nav-empty">No matching libraries.</p>}
+                  placeholder="Library or ecosystem…" value={query} onChange={e => setQuery(e.target.value)} />
+                {Array.from(groups, ([name, entries]) => {
+                  if (!name) return <Fragment key="other">{entries.map(renderTab)}</Fragment>;
+                  const expanded = !!term || !collapsed.includes(name);
+                  const label = <>{renderOriginIcon?.(name)}{name}<span>{entries.length}</span></>;
+                  return (
+                    <div className="nav-origin" role="group" aria-label={name} key={name}>
+                      {term ? <div className="nav-origin-row">{label}</div> :
+                        <button type="button" className="nav-origin-row" aria-expanded={expanded}
+                          onClick={() => setCollapsed(previous => expanded ? [...previous, name] : previous.filter(n => n !== name))}>
+                          {label}<i className="fa-solid fa-chevron-down" aria-hidden="true" />
+                        </button>}
+                      {expanded && entries.map(renderTab)}
+                    </div>
+                  );
+                })}
+                {!groups.size && <p className="nav-empty">No matching libraries.</p>}
               </>
             )}
           </nav>

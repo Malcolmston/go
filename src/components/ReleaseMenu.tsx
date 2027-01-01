@@ -3,10 +3,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { LibraryMark } from './LibraryMark';
 import { EcosystemIcon } from './EcosystemIcon';
 import './ReleaseMenu.css';
 
-export type ReleaseOption = { value: string; label: string; count?: number };
+export type ReleaseOption = { value: string; label: string; count?: number; origin?: string };
 
 interface Props {
   label: string;
@@ -65,6 +66,7 @@ export function ReleaseMenu({
   const inactive = disabled || !options.length;
   const active = cursor === null || inactive ? null : Math.min(cursor, options.length - 1);
   const open = active !== null;
+  const currentOrigin = options[selected]?.origin;
   const current = options[selected]?.label ?? placeholder ?? label;
 
   function choose(index: number) {
@@ -151,6 +153,7 @@ export function ReleaseMenu({
           setCursor(open ? null : Math.max(selected, 0));
         }} onBlur={() => setCursor(null)} onKeyDown={keyDown}>
         {ecosystem && <EcosystemIcon name={current} />}
+        {currentOrigin && <LibraryMark id={value} origin={currentOrigin} />}
         <span className="release-choice">{current}</span>
         <Chevron />
       </button>
@@ -159,9 +162,12 @@ export function ReleaseMenu({
           onMouseDown={event => event.preventDefault()}>
           {options.map((item, index) => (
             <li key={item.value} id={id + '-' + index} role="option" aria-selected={index === selected}
-              data-active={index === active} onClick={() => choose(index)}>
+              data-active={index === active} data-origin={item.origin}
+              data-first-origin={item.origin && options[index - 1]?.origin !== item.origin ? true : undefined} onClick={() => choose(index)}>
               {ecosystem && <EcosystemIcon name={item.label} />}
+              {item.origin && <LibraryMark id={item.value} origin={item.origin} />}
               <span className="release-choice">{item.label}</span>
+              {item.origin && <small aria-hidden="true" className="release-option-origin"><EcosystemIcon name={item.origin} />{item.origin}</small>}
               {item.count !== undefined && <small aria-hidden="true">{item.count}</small>}
               <i aria-hidden="true" className="fa-solid fa-check" />
             </li>

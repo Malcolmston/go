@@ -37,7 +37,7 @@ describe('ParityLibrary', () => {
   it('shows the case score rather than the symbol coverage and filters groups with a custom menu', async () => {
     const { container } = renderRecord();
     expect(container.querySelector('select')).toBeNull();
-    expect(screen.getByText('Original vs Go · 66.7%')).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Original vs Go' })).toHaveTextContent('66.7%');
     expect(screen.getByText('2 / 3')).toBeVisible();
     const button = screen.getByRole('combobox', { name: 'Group' });
     await userEvent.click(button);

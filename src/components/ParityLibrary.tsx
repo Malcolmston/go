@@ -3,12 +3,13 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { withBase } from '../basePath';
 import type { ParityHarness } from './ParityData';
-import { caseScore, normalizeParityData, pct } from './ParityData';
+import { normalizeParityData, pct } from './ParityData';
 import type { ParityNestedSummary } from './ParityNested';
 import { nestedSummaries } from './ParityNested';
 import { ParityHarnessView } from './ParityHarnessView';
 import { LiveParityPanel } from './LiveParityPanel';
 import { ScorePill } from './ParityTables';
+import { ParityScore } from './ParityScore';
 import { SecH } from './SecH';
 import './Parity.css';
 
@@ -101,7 +102,6 @@ export function ParityLibrary({
     if (!open[key] && !bodies[key]) loadBodies();
   };
 
-  const score = caseScore(harness);
   const nestedCases = nested.reduce((s, n) => s + n.total, 0);
   const nestedSymbols = nested.reduce((s, n) => s + n.symbols, 0);
 
@@ -113,15 +113,12 @@ export function ParityLibrary({
       <SecH h="h2">
         {name} measured against {harness.upstream.raw || 'its upstream'}
       </SecH>
+      <ParityScore report={harness} />
       <p className="muted parity-lede">
-        <strong>Original vs Go · {score.label}</strong>{' '}
-        {score.compared ? <>{harness.match.toLocaleString('en-US')} of {score.compared.toLocaleString('en-US')} comparable
-          cases matched in the saved report.</> : 'No comparable cases were recorded.'}
-        {score.unscored > 0 && <> {score.unscored.toLocaleString('en-US')} unscored.</>}
-        {' '}This score covers the tested behavior of {harness.upstream.name || 'the original package'}
-        {harness.upstream.version && <> at version <code>{harness.upstream.version}</code></>}.
-        {libRoute && <> See <Link href={libRoute}>{name}</Link> for the port's own documentation.</>}
-        {repo && <> Source: <a href={repo} target="_blank" rel="noopener">{repo.replace('https://', '')}</a>.</>}
+        Saved comparison of <code>{harness.upstream.raw || 'the original package'}</code> and{' '}
+        <code>{harness.goModule.split(/[ @]/)[0] || name}</code>.
+        {libRoute && <> <Link href={libRoute}>{name} documentation →</Link></>}
+        {repo && <> · <a href={repo} target="_blank" rel="noopener">Source on GitHub ↗</a></>}
       </p>
 
       <LiveParityPanel library={slug} />

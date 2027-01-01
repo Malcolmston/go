@@ -35,12 +35,58 @@ describe('Ask', () => {
     render(<Ask />);
     await user.type(screen.getByRole('textbox'), 'Keep this draft');
     await user.click(screen.getByRole('button', { name: 'Search docs' }));
+    expect(screen.getByRole('searchbox')).toHaveFocus();
     await user.type(screen.getByRole('searchbox'), 'Listen');
     await user.click(screen.getByRole('button', { name: 'Ask AI' }));
     expect(screen.getByRole('textbox')).toHaveValue('Keep this draft');
     await user.click(screen.getByRole('button', { name: 'Search docs' }));
     expect(screen.getByRole('searchbox')).toHaveValue('Listen');
     expect(chat.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('passes the selected library as visible context and resets it with a new chat', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Ask />);
+    const picker = screen.getByRole('combobox', { name: 'Library focus' });
+    await user.click(picker);
+    await user.click(screen.getByRole('option', { name: 'Express' }));
+    expect(screen.getByRole('link', { name: 'Express docs' })).toHaveAttribute(
+      'href', '/lib/express#doc/goported.com%2Fexpress',
+    );
+    const example = 'Show me a complete example I can run.';
+    await user.click(screen.getByRole('button', { name: example }));
+    const text = "I'm using Express (goported.com/express).\n\n" + example;
+    expect(chat.sendMessage).toHaveBeenCalledWith({ text });
+    chat.messages = [{ id: 'q', role: 'user', parts: [{ type: 'text', text }] }];
+    rerender(<Ask />);
+    expect(screen.getByRole('log')).toHaveTextContent('goported.com/express');
+    await user.click(screen.getByRole('button', { name: 'New chat' }));
+    expect(picker).toHaveTextContent('All libraries');
+  });
+
+  it('can browse and add a suggested question without sending or replacing a draft', async () => {
+    const user = userEvent.setup();
+    render(<Ask />);
+    const field = screen.getByRole('textbox');
+    await user.type(field, 'My project uses Go.');
+    await user.click(screen.getByRole('button', { name: 'More ideas' }));
+    await user.click(screen.getByRole('button', { name: /Edit question: .*cheerio/ }));
+    expect(field).toHaveValue('My project uses Go.\nHow do I extract links from HTML with cheerio?');
+    expect(field).toHaveFocus();
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('copies a completed answer as Markdown without including tool output', async () => {
+    const user = userEvent.setup();
+    const text = 'Start with `express.New()`.';
+    chat.messages = [{ id: 'a', role: 'assistant', parts: [
+      { type: 'tool-searchSymbols', state: 'output-available', output: [] },
+      { type: 'text', text },
+    ] }];
+    render(<Ask />);
+    await user.click(screen.getByRole('button', { name: 'Copy answer' }));
+    expect(await navigator.clipboard.readText()).toBe(text);
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
 
   it('starts over without sending a second request', async () => {

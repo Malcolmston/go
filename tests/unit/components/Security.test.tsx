@@ -59,6 +59,19 @@ const DATA: SecurityData = {
 };
 
 describe('Security', () => {
+  it('keeps the public catalog separate and restores the selected severity', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Security data={DATA} myCve={<div>Public feed</div>} />);
+    expect(screen.getByText('Public feed')).not.toBeVisible();
+    await user.click(screen.getByRole('button', { name: /medium/i }));
+    expect(container.querySelectorAll('.sec-card')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: /MyCVE/ }));
+    expect(screen.getByText('Public feed')).toBeVisible();
+    expect(screen.getByText('unfixed-one')).not.toBeVisible();
+    await user.click(screen.getByRole('button', { name: /Go ports/ }));
+    expect(container.querySelectorAll('.sec-card')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /medium/i })).toHaveAttribute('aria-pressed', 'true');
+  });
   it('renders one card per finding with its id, range and cases', () => {
     const { container } = render(<Security data={DATA} />);
     expect(container.querySelector('#view-security')).not.toBeNull();

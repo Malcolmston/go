@@ -4,7 +4,8 @@ import { DocsApp } from 'go-ui';
 import type { Lib } from '../data';
 import { repoKey } from '../parityLookup';
 import { withBase } from '../basePath';
-import { Html } from './Html';
+import { LibraryMark } from './LibraryMark';
+import { ecosystemOf } from '../libraryOrigins';
 import { AceCode } from './AceCode';
 import { SecH } from './SecH';
 import type { ExampleDoc } from '../../api/_lib/data';
@@ -108,7 +109,7 @@ export function LibView({ lib, example, exampleId, parityReport, guide }: LibVie
     <section className="view active library-view" id={'view-' + lib.id}
       style={{ '--lib-accent': lib.accent } as CSSProperties}>
       <header className="lib-heading">
-        <Html html={lib.icon} className="lib-logo" aria-hidden="true" />
+        <LibraryMark id={lib.id} origin={ecosystemOf(lib)} className="lib-logo" />
         <div className="lib-title">
           <h2>{lib.name} {!lib.tool && <span>for Go</span>}</h2>
           <div className="lib-path">{lib.pkg}</div>

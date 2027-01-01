@@ -6,6 +6,8 @@ import { Layout } from 'go-ui';
 import type { Tab } from 'go-ui';
 import { pathForTab, tabForPath } from './nav';
 import SiteTopbar from './SiteTopbar';
+import { EcosystemIcon } from '../src/components/EcosystemIcon';
+import './origins.css';
 import Telemetry from './Telemetry';
 
 const BRAND = { title: 'malcolmston', sub: '/go', initials: 'go', href: '/' };
@@ -47,6 +49,7 @@ export default function ClientRoot({ children, tabs }: { children: ReactNode; ta
       <Layout
         brand={BRAND}
         tabs={tabs}
+        renderOriginIcon={name => <EcosystemIcon name={name} />}
         active={active}
         onNav={(id) => router.push(pathForTab(id))}
         github="https://github.com/malcolmston/go"

@@ -1,7 +1,8 @@
 import type { CSSProperties, MouseEvent } from 'react';
 import type { Lib } from '../data';
 import { parityFor, measuredParityFor } from '../parityLookup';
-import { Html } from './Html';
+import { LibraryMark } from './LibraryMark';
+import { ecosystemOf, originColors } from '../libraryOrigins';
 
 export interface LibCardProps {
   lib: Lib;
@@ -10,6 +11,7 @@ export interface LibCardProps {
 
 // A real link supports normal navigation, keyboard activation and opening in a new tab.
 export function LibCard({ lib, onOpen }: LibCardProps) {
+  const origin = ecosystemOf(lib);
   const parity = parityFor(lib);
   const measured = measuredParityFor(lib);
   const open = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -21,13 +23,14 @@ export function LibCard({ lib, onOpen }: LibCardProps) {
     <a
       className="card lib portal-library-card"
       href={`/lib/${encodeURIComponent(lib.id)}`}
-      style={{ '--glow': lib.accent } as CSSProperties}
+      data-origin={origin}
+      style={{ '--glow': originColors[origin] ?? lib.accent } as CSSProperties}
       aria-label={`${lib.name} — ${lib.tagline}`}
       onClick={open}
     >
       <div className="lib-card-top">
-        <Html html={lib.icon} className="ico" />
-        <div className="lib-card-meta"><span className="portal-source-label">{lib.source ?? "Node.js"}</span><span className="arrow" aria-hidden="true">↗</span></div>
+        <LibraryMark id={lib.id} origin={origin} />
+        <div className="lib-card-meta"><span className="portal-source-label">{origin}</span><span className="arrow" aria-hidden="true">↗</span></div>
       </div>
       <h3>{lib.name}</h3>
       <div className="mono pkg">{lib.pkg}</div>

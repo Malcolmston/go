@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { CodeBlock, hi } from 'go-ui';
 import { LIBS } from '../data';
 import { EcosystemIcon, ecosystemOf } from './EcosystemIcon';
+import { groupByOrigin } from '../libraryOrigins';
 import { LibCard } from './LibCard';
 
 export interface HomeStats {
@@ -17,7 +18,7 @@ export interface HomeProps {
   stats?: HomeStats;
 }
 
-const ecosystems = ['Node.js', ...Array.from(new Set(LIBS.map(ecosystemOf).filter(source => source !== 'Node.js'))).sort()];
+const ecosystems = groupByOrigin(LIBS, ecosystemOf).map(([name]) => name);
 const format = (n?: number) => n?.toLocaleString('en-US') ?? '—';
 
 export function Home({ go, stats }: HomeProps) {
@@ -85,7 +86,14 @@ export function Home({ go, stats }: HomeProps) {
             ))}
           </div>
         </div>
-        {libraries.length ? <div className="grid g3 portal-library-grid">{libraries.map(lib => <LibCard key={lib.id} lib={lib} onOpen={go}/>)}</div> :
+        {libraries.length ? groupByOrigin(libraries, ecosystemOf).map(([name, group]) => (
+          <section key={name} className="origin-catalog" aria-label={name + ' libraries'}>
+            <h2 className="origin-title"><EcosystemIcon name={name} />{name}<span>{group.length}</span></h2>
+            <div className="grid g3 portal-library-grid">
+              {group.map(lib => <LibCard key={lib.id} lib={lib} onOpen={go} />)}
+            </div>
+          </section>
+        )) :
           <div className="card catalog-empty"><h3>No libraries match your search</h3><p>Try a different name or ecosystem.</p><button className="btn" type="button" onClick={()=>{setQuery('');setEcosystem('All');}}>Reset filters</button></div>}
       </section>
       <div className="portal-contribute">

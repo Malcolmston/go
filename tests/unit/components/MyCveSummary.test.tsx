@@ -25,7 +25,7 @@ describe('MyCVE on the Security page', () => {
     render(<MyCveSummary />);
     expect(await screen.findByText(/CVE catalog synced/)).toBeVisible();
     expect(screen.getByRole('status').querySelector('time')).toHaveAttribute('datetime', catalog.syncedAt);
-    expect(screen.getByText(/parity test findings appear below/)).toBeVisible();
+    expect(screen.getByText(/no confirmed link to GoPorted/)).toBeVisible();
     expect(screen.getByText('Sample advisory 1')).toBeVisible();
     expect(screen.getByText('CVE-TEST-1')).toBeVisible();
     expect(screen.getByText('Dec 28, 2026')).toBeVisible();
@@ -34,6 +34,21 @@ describe('MyCVE on the Security page', () => {
     expect(screen.queryByText('Open project findings')).toBeNull();
     expect(screen.queryByRole('link')).toBeNull();
     expect(request).toHaveBeenCalledWith('/api/security/mycve', expect.anything());
+  });
+
+  it('searches beyond the preview without re-fetching or including extra records', async () => {
+    const request = vi.fn().mockResolvedValue(Response.json({ catalog, project, feed }));
+    vi.stubGlobal('fetch', request);
+    render(<MyCveSummary />);
+    const search = await screen.findByRole('searchbox');
+    fireEvent.change(search, { target: { value: 'test-12' } });
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByText('CVE-TEST-12')).toBeVisible();
+    fireEvent.change(search, { target: { value: 'test-13' } });
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
   it('expands to at most twelve advisories and collapses without another request', async () => {
