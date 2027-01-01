@@ -1,3 +1,3 @@
-module github.com/malcolmston/moment
+module goported.com/moment
 
 go 1.24

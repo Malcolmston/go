@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/malcolmston/moment"
+	"goported.com/moment"
 )
 
 // Example demonstrates formatting, manipulation and deterministic relative time

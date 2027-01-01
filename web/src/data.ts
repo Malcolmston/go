@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const MOMENT: Lib = {
   id:"moment", name:"Moment", icon:'<i class="fa-solid fa-clock"></i>', accent:"#f59e0b",
-  pkg:"github.com/malcolmston/moment", node:"moment/moment",
+  pkg:"goported.com/moment", node:"moment/moment",
   repo:"https://github.com/malcolmston/moment", docs:"https://malcolmston.github.io/moment/",
   tagline:"moment.js-style dates and times in Go.",
   blurb:"A from-scratch, standard-library-only Go take on moment.js, layered directly on the time package with "+
@@ -43,7 +43,7 @@ const later = m.clone().add(2, 'hours');
 console.log(m.isBefore(later), later.diff(m, 'minutes'));
 // true 120`,
   go_code:
-`import "github.com/malcolmston/moment"
+`import "goported.com/moment"
 
 // The import path and the package name are both moment.
 m, _ := moment.ParseFormat("14/07/2017 02:40", "DD/MM/YYYY HH:mm")

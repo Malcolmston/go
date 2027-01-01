@@ -12,7 +12,7 @@ in tests.
 ## Install
 
 ```sh
-go get github.com/malcolmston/moment
+go get goported.com/moment
 ```
 
 Requires Go 1.24 or newer.
@@ -26,7 +26,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/malcolmston/moment"
+	"goported.com/moment"
 )
 
 func main() {

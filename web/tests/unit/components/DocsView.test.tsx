@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/moment',
+  module: 'goported.com/moment',
   packages: [
     {
-      importPath: 'github.com/malcolmston/moment',
+      importPath: 'goported.com/moment',
       name: 'moment',
       synopsis: 'Package moment is a standard-library-only moment.js-style date/time API over time.',
       doc: 'Package moment is a standard-library-only moment.js-style date/time API over time.',
