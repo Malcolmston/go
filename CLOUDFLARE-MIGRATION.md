@@ -33,6 +33,11 @@ pnpm cf:verify https://goported.com
 
 The production manual workflow is prepared, not yet run or merged. Repository secrets for Cloudflare account ID and Sentry DSN are set. Cloudflare rejected the creation of a per-Worker scoped deployment token through CLI OAuth; configure an account-owned token with Editor scoped to this Worker through Cloudflare, then set it as the GitHub encrypted secret. Do not grant account-wide Workers write access merely to work around the rejection. The workflow requires explicit production confirmation on main. The current deployment uses the production telemetry label.
 
+## Cloudflare native compute preparation
+
+- The Linux amd64 Go 1.25.2 playground image includes only the dependency cache for the committed 106 examples. All 106 builds succeeded during image preparation and again in a network-disabled local container. The registry image is pinned by digest in `cloudflare-runner/wrangler.jsonc`. The private `goported-runner-staging` Worker and verification Durable Object were deployed (version 5dd67bb7-3387-4d4e-b64d-855cb76768d4). This is a fixed React example verification service, not a public editable runner; its Cloudflare execution test remains pending.
+- Seven language-specific build contexts prepare the 43 existing pinned oracle harnesses. They validate parent and submodule commits, compare fresh evidence against the expected identity, and repeat verification without network access in the image build. A build-only GitHub Actions matrix runs at most two jobs at a time, with bounded job duration, no deployment credentials or registry publishing. No language runtime is marked live until the image and the real Cloudflare runtime are independently verified.
+
 ## Remaining gates before Vercel removal
 
 - Replace Vercel snapshot-based playground and live parity services with isolated, short-lived Cloudflare compute. Preserve no-secret/no-network isolation where required, file/output/time bounds, rate limits, cleanup and cost controls. Native Go binaries and other languages cannot execute directly inside Workers.
