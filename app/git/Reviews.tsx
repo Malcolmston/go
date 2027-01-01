@@ -44,14 +44,29 @@ export function Reviews({ id, view, number, refName, navigate, refresh }: {
   const [height, setHeight] = useState(540);
   const [ready, setReady] = useState(false);
   const [late, setLate] = useState(false);
-  // Child navigation updates our shareable hash without resetting its session or drafts.
-  // Explicit repository tab changes mount a fresh frame.
-  const [src] = useState(() => {
-    const url = reviewUrl(id, view, number, refName);
-    url.searchParams.set('embed', '1');
-    return url.href;
-  });
-  const href = reviewUrl(id, view, number, refName).href;
+  const url = reviewUrl(id, view, number, refName);
+  const href = url.href;
+  url.searchParams.set('embed', '1');
+  const embed = url.href;
+  const [src, setSrc] = useState(embed);
+  const reported = useRef('');
+  const requested = useRef('');
+
+  // Keep the account in the Git frame while changing tabs or navigating history.
+  // Before its first location message, a slow or unavailable frame can still be replaced.
+  useEffect(() => {
+    const target = frame.current?.contentWindow;
+    if (!target || !reported.current) {
+      setSrc(embed);
+      return;
+    }
+    const route = view + '/' + (number || '');
+    if ((requested.current || reported.current) === route) return;
+    requested.current = route;
+    target.postMessage({
+      type: 'goported-review-open', section: view, ...(number && { number: Number(number) }),
+    }, GO_GIT);
+  }, [embed, view, number]);
 
   useEffect(() => {
     if (ready) return;
@@ -70,9 +85,13 @@ export function Reviews({ id, view, number, refName, navigate, refresh }: {
       } else if (data?.type === 'goported-review-updated') {
         refresh();
       } else if (data?.type === 'goported-review-location' && isReview(data.section)) {
-        if (data.number != null && (!Number.isSafeInteger(data.number) || data.number < 1 || data.section === 'stacks')) return;
-        setReady(true);
+        if (data.number != null && (!Number.isSafeInteger(data.number) || data.number < 1 || data.number > 999999999 || data.section === 'stacks')) return;
         const item = data.number == null ? undefined : String(data.number);
+        const route = data.section + '/' + (item || '');
+        if (requested.current && requested.current !== route) return;
+        requested.current = '';
+        reported.current = route;
+        setReady(true);
         if (data.section !== view || item !== number) navigate(data.section, item);
       }
     };
@@ -86,7 +105,6 @@ export function Reviews({ id, view, number, refName, navigate, refresh }: {
         {late && <a href={href} target="_blank" rel="noopener noreferrer">Open directly ↗</a>}</p>}
       <iframe ref={frame} title={labels[view] + ' for ' + id} src={src} height={height}
         referrerPolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox" />
-      <a className="git-review-direct" href={href} target="_blank" rel="noopener noreferrer">Open on Git server ↗</a>
     </section>
   );
 }

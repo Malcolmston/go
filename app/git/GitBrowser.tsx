@@ -61,8 +61,7 @@ function readPage(hash: string) {
   const view = params.get('view');
   const number = params.get('number');
   const page: Page = {
-    number: (view === 'issues' || view === 'pulls') && number && /^[1-9]\d*$/.test(number) &&
-      Number.isSafeInteger(Number(number)) ? number : undefined,
+    number: (view === 'issues' || view === 'pulls') && number && /^[1-9]\d{0,8}$/.test(number) ? number : undefined,
     fork: !isReview(view) && params.get('fork') === '1' ? '1' : '',
     view: isReview(view) || view === 'contributors' || view === 'contribute' || view === 'changes' ||
       view === 'file' || view === 'commits' || view === 'refs' ? view : 'tree',
@@ -100,9 +99,9 @@ function useActivity(id: string, ref: string) {
 type Workspace = ReturnType<typeof useLocalFork>;
 type Href = (next: Page, original?: boolean) => string;
 
-function Project({ id, page, back, starred, toggle, heading, navigation, replaceHash }: {
+function Project({ id, page, back, starred, toggle, heading, replaceHash }: {
   id: string; page: Page; back: () => void; starred: boolean; toggle: () => void;
-  navigation: number; replaceHash: (hash: string) => void;
+  replaceHash: (hash: string) => void;
   heading: React.RefObject<HTMLHeadingElement | null>;
 }) {
   const lib = libraries.get(id)!;
@@ -190,7 +189,7 @@ function Project({ id, page, back, starred, toggle, heading, navigation, replace
         })}
       </nav>
       {workspace.error && !panel && <p role="alert">{workspace.error}</p>}
-      {isReview(view) ? <Reviews key={navigation} id={id} view={view} number={page.number}
+      {isReview(view) ? <Reviews id={id} view={view} number={page.number}
         refName={ref} refresh={refresh} navigate={(next, number) => {
           const url = href({ view: next, number });
           window.history.replaceState(window.history.state, '', url);
@@ -353,7 +352,6 @@ function Source({ id, page, href, activity, local, openBranch }: {
 
 export default function GitBrowser() {
   const [hash, setHash] = useState('');
-  const [navigation, setNavigation] = useState(0);
   const { stars, toggle, warning } = useStars();
   const [savedOnly, setSavedOnly] = useState(false);
   const [query, setQuery] = useState('');
@@ -369,10 +367,7 @@ export default function GitBrowser() {
   const first = groups[0]?.[1][0];
 
   useEffect(() => {
-    const sync = () => {
-      setHash(window.location.hash);
-      setNavigation(current => current + 1);
-    };
+    const sync = () => setHash(window.location.hash);
     sync();
     window.addEventListener('hashchange', sync);
     window.addEventListener('popstate', sync);
@@ -391,7 +386,7 @@ export default function GitBrowser() {
   return (
     <section className="view active status-page repo-browser git-browser" id="view-git">
       {warning && <p role="status">{warning}</p>}
-      {lib ? <Project key={id + ':' + page.ref} id={id} page={page} heading={heading} navigation={navigation} replaceHash={setHash}
+      {lib ? <Project key={id + ':' + page.ref} id={id} page={page} heading={heading} replaceHash={setHash}
         starred={stars.includes(id)} toggle={() => toggle(id)} back={() => {
           window.history.pushState(null, '', withBase('/git'));
           setHash('');

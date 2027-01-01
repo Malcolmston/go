@@ -263,10 +263,38 @@ describe('Git browser', () => {
     expect(window.location.hash).toContain('view=pulls');
     expect(window.location.hash).toContain('number=12');
     expect(screen.getByTitle('Pull requests for express')).toBe(frame);
-    expect(screen.getByText('Open on Git server ↗')).toHaveAttribute('href', 'https://git.goported.com/review/express/pulls/12');
+    expect(frame).toHaveAttribute('src', 'https://git.goported.com/review/express/issues/27?embed=1');
     const before = fetcher.mock.calls.length;
     send({ type: 'goported-review-updated' });
     await waitFor(() => expect(fetcher.mock.calls.length).toBe(before + 1));
+  });
+
+  it('changes review tabs and returns to an item through history without reloading the account frame', async () => {
+    const user = userEvent.setup();
+    start('#repo-express?view=issues&number=27');
+    const frame = await screen.findByTitle('Issues for express') as HTMLIFrameElement;
+    const target = frame.contentWindow!;
+    const outgoing = vi.spyOn(target, 'postMessage').mockImplementation(() => {});
+    const report = (section: string, number?: number) => fireEvent(window, new MessageEvent('message', {
+      origin: 'https://git.goported.com', source: target, data: { type: 'goported-review-location', section, number },
+    }));
+    report('issues', 27);
+    await user.click(await screen.findByRole('link', { name: 'Stacked merges, 0 open' }));
+    await waitFor(() => expect(outgoing).toHaveBeenCalledWith({
+      type: 'goported-review-open', section: 'stacks',
+    }, 'https://git.goported.com'));
+    report('pulls', 44);
+    expect(window.location.hash).toContain('view=stacks');
+    report('stacks');
+    window.history.replaceState(null, '', '/git#repo-express?view=issues&number=27');
+    fireEvent(window, new PopStateEvent('popstate'));
+    await waitFor(() => expect(outgoing).toHaveBeenLastCalledWith({
+      type: 'goported-review-open', section: 'issues', number: 27,
+    }, 'https://git.goported.com'));
+    report('issues', 27);
+    expect(screen.getByTitle('Issues for express')).toBe(frame);
+    expect(frame.contentWindow).toBe(target);
+    expect(outgoing).toHaveBeenCalledTimes(2);
   });
 
   it('keeps the review tabs available without counts and ignores untrusted item paths and local fork state', async () => {
