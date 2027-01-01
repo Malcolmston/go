@@ -1,0 +1,1 @@
+import {filesize} from 'filesize';export const upstream=c=>{const {n,base2,iec,...opts}=c.input;return filesize(n,{base:base2?2:10,standard:iec?'iec':'si',...opts})};
