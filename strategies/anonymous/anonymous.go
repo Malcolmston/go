@@ -29,7 +29,7 @@ package anonymous
 import (
 	"net/http"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Strategy always passes, leaving the request unauthenticated.

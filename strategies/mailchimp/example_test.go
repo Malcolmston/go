@@ -4,9 +4,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/mailchimp"
-	"github.com/malcolmston/passport/strategies/oauth2"
+	"goported.com/passport"
+	"goported.com/passport/strategies/mailchimp"
+	"goported.com/passport/strategies/oauth2"
 )
 
 // ExampleNew shows the full server-side wiring for the Mailchimp OAuth2 strategy.

@@ -68,7 +68,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // CookieName is the name of the remember-me cookie.

@@ -6,8 +6,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/clientcert"
+	"goported.com/passport"
+	"goported.com/passport/strategies/clientcert"
 )
 
 // ExampleNew shows the full backend wiring for the mutual-TLS (mTLS)

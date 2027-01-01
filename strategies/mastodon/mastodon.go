@@ -33,7 +33,7 @@
 // leaves profile normalization to your verify function.
 package mastodon
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // defaultInstance is a placeholder Mastodon instance host.
 const defaultInstance = "mastodon.social"

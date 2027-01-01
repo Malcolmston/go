@@ -38,7 +38,7 @@
 // discovery endpoints.
 package salesforce
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // defaultDomain is the production Salesforce login host.
 const defaultDomain = "login.salesforce.com"

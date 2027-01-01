@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // makeRSAJWKS returns an RSA key and an httptest server publishing its public

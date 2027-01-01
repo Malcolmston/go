@@ -41,7 +41,7 @@
 // it has no built-in state store, no PKCE, and no automatic token refresh.
 package hubspot
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for HubSpot. verify maps the fetched
 // profile to an application user.

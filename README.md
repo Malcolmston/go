@@ -5,8 +5,8 @@
 [![Go Vuln](https://github.com/Malcolmston/passport/actions/workflows/go-vuln.yml/badge.svg)](https://github.com/Malcolmston/passport/actions/workflows/go-vuln.yml)
 [![Web Unit](https://github.com/Malcolmston/passport/actions/workflows/web-unit.yml/badge.svg)](https://github.com/Malcolmston/passport/actions/workflows/web-unit.yml)
 [![Web E2E](https://github.com/Malcolmston/passport/actions/workflows/web-e2e.yml/badge.svg)](https://github.com/Malcolmston/passport/actions/workflows/web-e2e.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport.svg)](https://pkg.go.dev/github.com/malcolmston/passport)
-[![Go Report Card](https://goreportcard.com/badge/github.com/malcolmston/passport)](https://goreportcard.com/report/github.com/malcolmston/passport)
+[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport.svg)](https://pkg.go.dev/goported.com/passport)
+[![Go Report Card](https://goreportcard.com/badge/goported.com/passport)](https://goreportcard.com/report/goported.com/passport)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/Malcolmston/passport)](go.mod)
 [![Release](https://img.shields.io/github/v/release/Malcolmston/passport?sort=semver)](https://github.com/Malcolmston/passport/releases)
 [![Last Commit](https://img.shields.io/github/last-commit/Malcolmston/passport)](https://github.com/Malcolmston/passport/commits)
@@ -33,7 +33,7 @@ including its companion [`express`](https://github.com/malcolmston/express).
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport
+go get goported.com/passport
 ```
 
 ## Quick start
@@ -145,10 +145,10 @@ function). Each such package documents its limitations in its doc comment — se
 
 ```go
 import (
-	"github.com/malcolmston/passport/strategies/bearer"
-	"github.com/malcolmston/passport/strategies/basic"
-	"github.com/malcolmston/passport/strategies/jwt"
-	"github.com/malcolmston/passport/strategies/anonymous"
+	"goported.com/passport/strategies/bearer"
+	"goported.com/passport/strategies/basic"
+	"goported.com/passport/strategies/jwt"
+	"goported.com/passport/strategies/anonymous"
 )
 
 // Opaque API tokens.
@@ -183,7 +183,7 @@ presence, the assertion signature (ES256 / RS256), and the signature counter —
 using a built-in CBOR/COSE parser (no third-party dependencies).
 
 ```go
-import "github.com/malcolmston/passport/strategies/webauthn"
+import "goported.com/passport/strategies/webauthn"
 
 cfg := webauthn.Config{RPID: "example.com", RPOrigin: "https://example.com", RPName: "Example"}
 

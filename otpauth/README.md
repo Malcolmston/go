@@ -1,6 +1,6 @@
 # otpauth — builds and parses "otpauth://" key URIs for the passport port
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/otpauth.svg)](https://pkg.go.dev/github.com/malcolmston/passport/otpauth)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/otpauth.svg)](https://pkg.go.dev/goported.com/passport/otpauth)
 [![Parity](https://img.shields.io/badge/parity-100%25-brightgreen)](https://github.com/malcolmston/go/tree/main/parity/passport/nested/otpauth)
 
 Package otpauth builds and parses "otpauth://" key URIs for the passport port.
@@ -21,11 +21,11 @@ GenerateSecret which draws from crypto/rand.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/otpauth"
+import "goported.com/passport/otpauth"
 ```
 
 ## Usage
@@ -95,7 +95,7 @@ accepted: true
 `ErrUnknownAlgorithm`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/otpauth).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/otpauth).
 
 ## Measured parity
 
@@ -121,6 +121,6 @@ module-wide [`API-DEVIATIONS.md`](../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](..).
+MIT, as part of [`goported.com/passport`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

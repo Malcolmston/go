@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/passport/strategies/jwt"
+	"goported.com/passport/strategies/jwt"
 )
 
 // secret is the shared HMAC key both halves of the interop check use. It is a

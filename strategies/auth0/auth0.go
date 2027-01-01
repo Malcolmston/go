@@ -38,7 +38,7 @@
 // and Auth0 logout are out of scope for this preset.
 package auth0
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // defaultDomain is a placeholder tenant host. Real deployments must supply
 // their own domain via NewWithDomain.

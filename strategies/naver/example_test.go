@@ -4,9 +4,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/naver"
-	"github.com/malcolmston/passport/strategies/oauth2"
+	"goported.com/passport"
+	"goported.com/passport/strategies/naver"
+	"goported.com/passport/strategies/oauth2"
 )
 
 // ExampleNew shows the full server-side wiring for the Naver OAuth2 strategy. It

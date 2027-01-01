@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/clientcredentials"
+	"goported.com/passport"
+	"goported.com/passport/strategies/clientcredentials"
 )
 
 // ExampleNew shows the full wiring for the OAuth2 client-credentials strategy,

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 func postForm(vals url.Values) *http.Request {

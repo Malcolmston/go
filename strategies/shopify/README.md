@@ -1,6 +1,6 @@
 # shopify — provides a passport OAuth2 strategy preset for Shopify
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/shopify.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/shopify)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/shopify.svg)](https://pkg.go.dev/goported.com/passport/strategies/shopify)
 
 Package shopify provides a passport OAuth2 strategy preset for Shopify,
 porting the passport-shopify strategy from the Passport.js ecosystem. It is a
@@ -20,11 +20,11 @@ begins).
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/shopify"
+import "goported.com/passport/strategies/shopify"
 ```
 
 ## Usage
@@ -57,7 +57,7 @@ mux := http.NewServeMux()
 | `func NewWithDomain(domain, clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy` | NewWithDomain returns an OAuth2 strategy for the given Shopify store domain (e.g. |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/shopify).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/shopify).
 
 ## Deviations from upstream
 
@@ -66,6 +66,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

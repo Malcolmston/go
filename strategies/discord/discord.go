@@ -37,7 +37,7 @@
 // whatever you need out of Profile.Raw inside your verify function.
 package discord
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Discord. verify maps the fetched
 // profile to an application user.

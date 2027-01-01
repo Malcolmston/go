@@ -51,7 +51,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Sign encodes claims into a signed token using secret.

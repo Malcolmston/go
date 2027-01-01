@@ -1,6 +1,6 @@
 # hmac — authenticates requests by verifying an HMAC-SHA256 signature of the raw request body
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/hmac.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/hmac)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/hmac.svg)](https://pkg.go.dev/goported.com/passport/strategies/hmac)
 
 Package hmac authenticates requests by verifying an HMAC-SHA256 signature of
 the raw request body. It ports the HMAC request-signing pattern seen in the
@@ -18,11 +18,11 @@ callbacks, or to securing internal service-to-service notifications.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/hmac"
+import "goported.com/passport/strategies/hmac"
 ```
 
 ## Usage
@@ -79,7 +79,7 @@ p := passport.New()
 `DefaultMaxBodyBytes`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/hmac).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/hmac).
 
 ## Deviations from upstream
 
@@ -88,6 +88,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -6,8 +6,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/jwtbearer"
+	"goported.com/passport"
+	"goported.com/passport/strategies/jwtbearer"
 )
 
 // ExampleNew shows the full wiring for the RFC 7523 JWT bearer grant. It

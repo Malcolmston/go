@@ -35,7 +35,7 @@
 // Note that Apple requires the client secret to be a short-lived ES256 JWT signed with your key and expects a form_post response mode; this preset passes the client-secret string through verbatim, so minting/rotating that JWT and handling the form_post callback are left to the caller.
 package apple
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Apple. verify maps the fetched
 // profile to an application user.

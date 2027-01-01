@@ -36,7 +36,7 @@ package custom
 import (
 	"net/http"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // AuthFunc inspects the request and returns the authenticated user, or nil to

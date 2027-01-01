@@ -5,9 +5,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/google"
-	"github.com/malcolmston/passport/strategies/oauth2"
+	"goported.com/passport"
+	"goported.com/passport/strategies/google"
+	"goported.com/passport/strategies/oauth2"
 )
 
 // ExampleNew shows the full server-side wiring for the Google OAuth2 strategy.

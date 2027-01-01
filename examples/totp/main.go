@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/totp"
+	"goported.com/passport"
+	"goported.com/passport/strategies/totp"
 )
 
 // secrets holds per-user shared secrets provisioned during enrollment.

@@ -4,9 +4,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/oauth2"
-	"github.com/malcolmston/passport/strategies/patreon"
+	"goported.com/passport"
+	"goported.com/passport/strategies/oauth2"
+	"goported.com/passport/strategies/patreon"
 )
 
 // ExampleNew shows the full wiring for the Patreon OAuth2 strategy. It

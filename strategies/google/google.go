@@ -35,7 +35,7 @@
 // default scopes mirror the upstream Passport.js module.
 package google
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Google. verify maps the fetched
 // profile to an application user.

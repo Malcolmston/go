@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/malcolmston/passport/otpauth"
+	"goported.com/passport/otpauth"
 )
 
 // Example walks a full TOTP enrollment: mint a secret, describe it as an

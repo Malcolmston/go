@@ -42,7 +42,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // ErrInvalidCredentials is a convenience sentinel a Bind func may return to

@@ -6,8 +6,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/headertoken"
+	"goported.com/passport"
+	"goported.com/passport/strategies/headertoken"
 )
 
 // ExampleNew shows the full wiring for the headertoken strategy. It registers

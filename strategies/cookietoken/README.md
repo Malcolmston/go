@@ -1,6 +1,6 @@
 # cookietoken — authenticates requests by reading an opaque token from a named HTTP cookie
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/cookietoken.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/cookietoken)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/cookietoken.svg)](https://pkg.go.dev/goported.com/passport/strategies/cookietoken)
 
 Package cookietoken authenticates requests by reading an opaque token from a
 named HTTP cookie and validating it with a user-supplied VerifyFunc. It is a
@@ -18,11 +18,11 @@ counterpart to a bearer-token strategy.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/cookietoken"
+import "goported.com/passport/strategies/cookietoken"
 ```
 
 ## Usage
@@ -80,7 +80,7 @@ p := passport.New()
 `ErrInvalidToken`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/cookietoken).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/cookietoken).
 
 ## Deviations from upstream
 
@@ -89,6 +89,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Parity tests for jaredhanson/passport-http-bearer.

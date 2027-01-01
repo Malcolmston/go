@@ -19,11 +19,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/pwhash"
-	"github.com/malcolmston/passport/scope"
-	"github.com/malcolmston/passport/strategies/jwt"
-	"github.com/malcolmston/passport/strategies/local"
+	"goported.com/passport"
+	"goported.com/passport/pwhash"
+	"goported.com/passport/scope"
+	"goported.com/passport/strategies/jwt"
+	"goported.com/passport/strategies/local"
 )
 
 // secret signs and verifies tokens. In production load it from the

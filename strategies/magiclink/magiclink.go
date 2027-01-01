@@ -43,7 +43,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Sign builds a magic-link token for email that expires at exp.

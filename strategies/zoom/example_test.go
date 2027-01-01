@@ -5,9 +5,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/oauth2"
-	"github.com/malcolmston/passport/strategies/zoom"
+	"goported.com/passport"
+	"goported.com/passport/strategies/oauth2"
+	"goported.com/passport/strategies/zoom"
 )
 
 // ExampleNew shows the full server-side wiring for the Zoom OAuth 2.0

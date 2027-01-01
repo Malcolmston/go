@@ -1,6 +1,6 @@
 # meetup — provides a passport OAuth2 strategy preset for Meetup, the group-and-event platform
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/meetup.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/meetup)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/meetup.svg)](https://pkg.go.dev/goported.com/passport/strategies/meetup)
 
 Package meetup provides a passport OAuth2 strategy preset for Meetup, the
 group-and-event platform. It is a thin wrapper over strategies/oauth2 that
@@ -16,11 +16,11 @@ that maps the result to your application user.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/meetup"
+import "goported.com/passport/strategies/meetup"
 ```
 
 ## Usage
@@ -48,7 +48,7 @@ mux := http.NewServeMux()
 | `func New(clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy` | New returns an OAuth2 strategy configured for Meetup. |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/meetup).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/meetup).
 
 ## Deviations from upstream
 
@@ -57,6 +57,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

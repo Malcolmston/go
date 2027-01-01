@@ -4,9 +4,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/apple"
-	"github.com/malcolmston/passport/strategies/oauth2"
+	"goported.com/passport"
+	"goported.com/passport/strategies/apple"
+	"goported.com/passport/strategies/oauth2"
 )
 
 // ExampleNew shows the full backend wiring for the Apple OAuth2 strategy. It

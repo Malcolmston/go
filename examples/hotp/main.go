@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/hotp"
+	"goported.com/passport"
+	"goported.com/passport/strategies/hotp"
 )
 
 var (

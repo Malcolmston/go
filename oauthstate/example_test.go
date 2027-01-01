@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/malcolmston/passport/oauthstate"
+	"goported.com/passport/oauthstate"
 )
 
 // ExampleMemoryStore shows the server-side style: a state is issued before the

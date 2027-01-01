@@ -33,7 +33,7 @@
 // exchange. The strategy registers under the name "etsy".
 package etsy
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Etsy.
 func New(clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy {

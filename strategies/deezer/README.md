@@ -1,6 +1,6 @@
 # deezer — provides a passport OAuth2 strategy preset for signing users in with their Deezer
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/deezer.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/deezer)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/deezer.svg)](https://pkg.go.dev/goported.com/passport/strategies/deezer)
 
 Package deezer provides a passport OAuth2 strategy preset for signing users in
 with their Deezer account. It is the Go port of the Passport.js
@@ -17,11 +17,11 @@ registering your own oauth2.Strategy if you need them.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/deezer"
+import "goported.com/passport/strategies/deezer"
 ```
 
 ## Usage
@@ -51,7 +51,7 @@ mux := http.NewServeMux()
 | `func New(clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy` | New returns an OAuth2 strategy configured for Deezer. |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/deezer).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/deezer).
 
 ## Deviations from upstream
 
@@ -60,6 +60,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

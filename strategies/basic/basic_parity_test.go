@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Parity tests for the HTTP Basic strategy against the canonical upstream

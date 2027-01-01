@@ -33,7 +33,7 @@
 // strategy's provider-specific profile parser.
 package zoom
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Zoom. verify maps the fetched
 // profile to an application user.

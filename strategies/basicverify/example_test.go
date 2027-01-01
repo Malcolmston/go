@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/basicverify"
+	"goported.com/passport"
+	"goported.com/passport/strategies/basicverify"
 )
 
 // ExampleNew shows the full wiring for the basicverify strategy: HTTP Basic

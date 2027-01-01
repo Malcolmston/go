@@ -55,7 +55,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Options configures the hmac Strategy.

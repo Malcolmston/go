@@ -1,6 +1,6 @@
 # Passport for Go
 
-`github.com/malcolmston/passport` is a Go port of the Node.js
+`goported.com/passport` is a Go port of the Node.js
 [Passport](https://github.com/jaredhanson/passport) authentication middleware.
 It provides pluggable, strategy-based authentication for `net/http` servers (and
 anything built on `net/http`), using only the Go standard library in its core.
@@ -96,8 +96,8 @@ package main
 import (
     "net/http"
 
-    "github.com/malcolmston/passport"
-    "github.com/malcolmston/passport/strategies/local"
+    "goported.com/passport"
+    "goported.com/passport/strategies/local"
 )
 
 type User struct {
@@ -161,9 +161,9 @@ package main
 import (
     "net/http"
 
-    "github.com/malcolmston/passport"
-    "github.com/malcolmston/passport/strategies/github"
-    "github.com/malcolmston/passport/strategies/oauth2"
+    "goported.com/passport"
+    "goported.com/passport/strategies/github"
+    "goported.com/passport/strategies/oauth2"
 )
 
 func main() {
@@ -219,7 +219,7 @@ endpoints and default scopes preset.
 For symmetric (HS256) tokens, use `strategies/jwt`:
 
 ```go
-import "github.com/malcolmston/passport/strategies/jwt"
+import "goported.com/passport/strategies/jwt"
 
 // Verify HS256-signed bearer tokens. The verify func maps claims to a user.
 strat := jwt.New([]byte("shared-secret"), func(claims jwt.Claims) (any, error) {
@@ -237,7 +237,7 @@ avoid key-confusion attacks:
 import (
     "time"
 
-    "github.com/malcolmston/passport/strategies/jwks"
+    "goported.com/passport/strategies/jwks"
 )
 
 strat := jwks.New(jwks.Options{

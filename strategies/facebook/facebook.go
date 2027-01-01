@@ -37,7 +37,7 @@
 // verify function if your app requires it.
 package facebook
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Facebook. verify maps the fetched
 // profile to an application user.

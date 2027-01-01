@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/refreshtoken"
+	"goported.com/passport"
+	"goported.com/passport/strategies/refreshtoken"
 )
 
 // ExampleNew shows the full wiring for the OAuth2 refresh-token strategy. It

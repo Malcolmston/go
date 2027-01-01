@@ -1,6 +1,6 @@
 # openidconnect — OpenID Connect (OIDC) authentication strategy layered on top of the OAuth 2.0
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/openidconnect.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/openidconnect)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/openidconnect.svg)](https://pkg.go.dev/goported.com/passport/strategies/openidconnect)
 
 Package openidconnect implements an OpenID Connect (OIDC) authentication
 strategy layered on top of the OAuth 2.0 authorization-code flow. It ports
@@ -21,11 +21,11 @@ want for single sign-on and account linking.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/openidconnect"
+import "goported.com/passport/strategies/openidconnect"
 ```
 
 ## Usage
@@ -76,7 +76,7 @@ mux := http.NewServeMux()
 `ErrNoVerificationKey`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/openidconnect).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/openidconnect).
 
 ## Deviations from upstream
 
@@ -85,6 +85,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

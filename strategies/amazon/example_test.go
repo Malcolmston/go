@@ -4,9 +4,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/amazon"
-	"github.com/malcolmston/passport/strategies/oauth2"
+	"goported.com/passport"
+	"goported.com/passport/strategies/amazon"
+	"goported.com/passport/strategies/oauth2"
 )
 
 // ExampleNew shows the full backend wiring for the Amazon OAuth2 strategy. It

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/local"
+	"goported.com/passport"
+	"goported.com/passport/strategies/local"
 )
 
 // buildCallbackApp wires a Passport with the local strategy and a login route

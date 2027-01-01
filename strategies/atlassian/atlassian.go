@@ -35,7 +35,7 @@
 // Atlassian's OAuth normally requires an audience=api.atlassian.com parameter (and typically prompt=consent) on the authorization request, plus a separate call to enumerate accessible cloud resources before reaching product APIs; this preset issues the basic identity flow, leaving those extra parameters and resource lookups to be layered on by the caller.
 package atlassian
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Atlassian. verify maps the fetched
 // profile to an application user.

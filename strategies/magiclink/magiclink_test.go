@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 var secret = []byte("magic-secret")

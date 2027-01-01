@@ -6,8 +6,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/googleidtoken"
+	"goported.com/passport"
+	"goported.com/passport/strategies/googleidtoken"
 )
 
 // ExampleNew shows the full wiring for verifying a Google Sign-In id_token

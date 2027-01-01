@@ -39,7 +39,7 @@
 // function.
 package cognito
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // defaultDomain is a placeholder Cognito hosted-UI domain.
 const defaultDomain = "example.auth.us-east-1.amazoncognito.com"

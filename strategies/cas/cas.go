@@ -41,7 +41,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Config configures the CAS strategy.

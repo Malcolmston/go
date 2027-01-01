@@ -4,9 +4,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/microsoft"
-	"github.com/malcolmston/passport/strategies/oauth2"
+	"goported.com/passport"
+	"goported.com/passport/strategies/microsoft"
+	"goported.com/passport/strategies/oauth2"
 )
 
 // ExampleNew shows the full server-side wiring for the Microsoft OAuth2 strategy.

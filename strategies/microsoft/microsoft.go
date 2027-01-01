@@ -34,7 +34,7 @@
 // function.
 package microsoft
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Microsoft. verify maps the fetched
 // profile to an application user.

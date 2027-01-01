@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/basic"
+	"goported.com/passport"
+	"goported.com/passport/strategies/basic"
 )
 
 // ExampleNew shows the full backend wiring for HTTP Basic authentication

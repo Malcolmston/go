@@ -1,6 +1,6 @@
 # canva — provides an OAuth2 "Sign in with Canva" authentication strategy for the passport port
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/canva.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/canva)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/canva.svg)](https://pkg.go.dev/goported.com/passport/strategies/canva)
 
 Package canva provides an OAuth2 "Sign in with Canva" authentication strategy
 for the passport port. It is a thin preset over the shared strategies/oauth2
@@ -20,11 +20,11 @@ decoded profile to verify.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/canva"
+import "goported.com/passport/strategies/canva"
 ```
 
 ## Exported surface
@@ -36,7 +36,7 @@ import "github.com/malcolmston/passport/strategies/canva"
 | `func New(clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy` | New returns an OAuth2 strategy configured for Canva. |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/canva).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/canva).
 
 ## Deviations from upstream
 
@@ -45,6 +45,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

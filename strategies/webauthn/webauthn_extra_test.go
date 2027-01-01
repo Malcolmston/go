@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 func generateES256(t *testing.T) (*ecdsa.PrivateKey, *ecdsa.PublicKey) {

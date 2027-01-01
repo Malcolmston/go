@@ -4,9 +4,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/auth0"
-	"github.com/malcolmston/passport/strategies/oauth2"
+	"goported.com/passport"
+	"goported.com/passport/strategies/auth0"
+	"goported.com/passport/strategies/oauth2"
 )
 
 // ExampleNew shows the full backend wiring for the Auth0 OAuth2 strategy. It

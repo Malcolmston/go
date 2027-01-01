@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 func authWithCookie(t *testing.T, s *Strategy, value string) *passport.Context {

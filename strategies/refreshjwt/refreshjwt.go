@@ -42,8 +42,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/jwt"
+	"goported.com/passport"
+	"goported.com/passport/strategies/jwt"
 )
 
 // DefaultCookie is the cookie name used when Options.Cookie is empty.

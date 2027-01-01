@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // ---- tiny CBOR encoder for building test attestation data -------------------

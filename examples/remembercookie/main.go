@@ -14,8 +14,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/remembercookie"
+	"goported.com/passport"
+	"goported.com/passport/strategies/remembercookie"
 )
 
 // token is a stored remember-me token keyed by its selector.

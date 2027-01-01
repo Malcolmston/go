@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/querytoken"
+	"goported.com/passport"
+	"goported.com/passport/strategies/querytoken"
 )
 
 // ExampleNew shows the full wiring for the querytoken strategy. It registers the

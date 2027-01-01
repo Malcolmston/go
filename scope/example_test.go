@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 
-	"github.com/malcolmston/passport/scope"
+	"goported.com/passport/scope"
 )
 
 // ExampleParse reads the space-delimited scope value an OAuth provider returns

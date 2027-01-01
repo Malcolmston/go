@@ -33,7 +33,7 @@
 // strategy's provider-specific profile parser.
 package zendesk
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // defaultDomain is a placeholder Zendesk host.
 const defaultDomain = "example.zendesk.com"

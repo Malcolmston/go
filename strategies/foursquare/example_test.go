@@ -5,9 +5,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/foursquare"
-	"github.com/malcolmston/passport/strategies/oauth2"
+	"goported.com/passport"
+	"goported.com/passport/strategies/foursquare"
+	"goported.com/passport/strategies/oauth2"
 )
 
 // ExampleNew shows the full server-side wiring for the Foursquare OAuth2 strategy.

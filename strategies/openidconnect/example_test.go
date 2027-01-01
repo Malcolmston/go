@@ -4,9 +4,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/jwt"
-	"github.com/malcolmston/passport/strategies/openidconnect"
+	"goported.com/passport"
+	"goported.com/passport/strategies/jwt"
+	"goported.com/passport/strategies/openidconnect"
 )
 
 // ExampleNew shows the full wiring for the OpenID Connect strategy. It registers

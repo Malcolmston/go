@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // mustValidate fails the test unless the response validates.

@@ -34,7 +34,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // ErrInvalidToken is a convenience sentinel a Verify func may return to signal

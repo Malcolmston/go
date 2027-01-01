@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 const successXML = `<cas:serviceResponse xmlns:cas="http://www.yale.edu/tp/cas">

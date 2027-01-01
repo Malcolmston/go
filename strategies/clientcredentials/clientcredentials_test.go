@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 func verify(id, secret string) (any, error) {

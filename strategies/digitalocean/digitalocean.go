@@ -33,7 +33,7 @@
 // not persisted for you.
 package digitalocean
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for DigitalOcean. verify maps the fetched
 // profile to an application user.

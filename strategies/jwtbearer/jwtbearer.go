@@ -42,9 +42,9 @@ package jwtbearer
 import (
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/jwks"
-	"github.com/malcolmston/passport/strategies/jwt"
+	"goported.com/passport"
+	"goported.com/passport/strategies/jwks"
+	"goported.com/passport/strategies/jwt"
 )
 
 // GrantType is the RFC 7523 grant_type value for the JWT bearer grant.

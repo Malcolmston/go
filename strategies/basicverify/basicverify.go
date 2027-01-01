@@ -36,7 +36,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // ErrInvalidCredentials is a convenience sentinel a Verify func may return to

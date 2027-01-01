@@ -5,9 +5,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/oauth2"
-	"github.com/malcolmston/passport/strategies/twitter"
+	"goported.com/passport"
+	"goported.com/passport/strategies/oauth2"
+	"goported.com/passport/strategies/twitter"
 )
 
 // ExampleNew shows the full server-side wiring for the Twitter OAuth 2.0

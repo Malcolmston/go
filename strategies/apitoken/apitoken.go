@@ -36,7 +36,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // LookupFunc resolves a presented token to a user. ok is false for unknown or

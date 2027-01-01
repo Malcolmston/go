@@ -1,6 +1,6 @@
 # microsoft — provides a passport OAuth2/OIDC strategy preset for the Microsoft identity platform
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/microsoft.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/microsoft)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/microsoft.svg)](https://pkg.go.dev/goported.com/passport/strategies/microsoft)
 
 Package microsoft provides a passport OAuth2/OIDC strategy preset for the
 Microsoft identity platform (Azure AD / Entra ID), which backs "Sign in with
@@ -19,11 +19,11 @@ application user.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/microsoft"
+import "goported.com/passport/strategies/microsoft"
 ```
 
 ## Usage
@@ -51,7 +51,7 @@ mux := http.NewServeMux()
 | `func New(clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy` | New returns an OAuth2 strategy configured for Microsoft. |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/microsoft).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/microsoft).
 
 ## Deviations from upstream
 
@@ -60,6 +60,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

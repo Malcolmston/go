@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/magiclink"
+	"goported.com/passport"
+	"goported.com/passport/strategies/magiclink"
 )
 
 var secret = []byte("replace-with-a-32-byte-random-secret")

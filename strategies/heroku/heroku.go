@@ -41,7 +41,7 @@
 // PKCE, and no automatic token refresh.
 package heroku
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Heroku. verify maps the fetched
 // profile to an application user.

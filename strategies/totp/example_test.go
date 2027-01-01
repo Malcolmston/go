@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/totp"
+	"goported.com/passport"
+	"goported.com/passport/strategies/totp"
 )
 
 // ExampleNew shows the full wiring for TOTP (RFC 6238) authentication. It

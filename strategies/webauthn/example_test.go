@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/webauthn"
+	"goported.com/passport"
+	"goported.com/passport/strategies/webauthn"
 )
 
 // credStore is a minimal in-memory webauthn.Store: it resolves a credential id

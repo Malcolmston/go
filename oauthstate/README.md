@@ -1,6 +1,6 @@
 # oauthstate — provides CSRF "state" handling for OAuth 2.0 authorization-code flows in the passport
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/oauthstate.svg)](https://pkg.go.dev/github.com/malcolmston/passport/oauthstate)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/oauthstate.svg)](https://pkg.go.dev/goported.com/passport/oauthstate)
 
 Package oauthstate provides CSRF "state" handling for OAuth 2.0
 authorization-code flows in the passport port. The strategies/oauth2 base
@@ -18,11 +18,11 @@ being larger and, if a payload is attached, visible to the user agent.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/oauthstate"
+import "goported.com/passport/oauthstate"
 ```
 
 ## Usage
@@ -97,7 +97,7 @@ tampered: oauthstate: signature mismatch
 `ErrUnknownState`, `ErrBadSignature`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/oauthstate).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/oauthstate).
 
 ## Deviations from upstream
 
@@ -106,6 +106,6 @@ module-wide [`API-DEVIATIONS.md`](../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](..).
+MIT, as part of [`goported.com/passport`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

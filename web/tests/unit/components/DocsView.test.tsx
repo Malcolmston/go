@@ -6,10 +6,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/passport',
+  module: 'goported.com/passport',
   packages: [
     {
-      importPath: 'github.com/malcolmston/passport',
+      importPath: 'goported.com/passport',
       name: 'passport',
       synopsis: 'Package passport is a strategy-based auth middleware.',
       doc: 'Package passport is a strategy-based auth middleware.',

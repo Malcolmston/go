@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/custom"
+	"goported.com/passport"
+	"goported.com/passport/strategies/custom"
 )
 
 // ExampleNew shows the full wiring for the custom strategy: register an arbitrary

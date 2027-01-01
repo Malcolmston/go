@@ -4,9 +4,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/oauth2"
-	"github.com/malcolmston/passport/strategies/onelogin"
+	"goported.com/passport"
+	"goported.com/passport/strategies/oauth2"
+	"goported.com/passport/strategies/onelogin"
 )
 
 // ExampleNew shows the full wiring for the OneLogin OAuth2 strategy. It

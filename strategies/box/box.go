@@ -35,7 +35,7 @@
 // Box's enterprise JWT server auth and refresh tokens are out of scope; only the user-facing authorization-code flow is provided.
 package box
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Box. verify maps the fetched
 // profile to an application user.

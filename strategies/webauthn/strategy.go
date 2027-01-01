@@ -12,7 +12,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Store looks up a registered credential by its id and returns the associated

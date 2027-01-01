@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Twitter's published "Creating a signature" example is a widely used OAuth 1.0a

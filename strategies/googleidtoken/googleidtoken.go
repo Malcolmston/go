@@ -40,9 +40,9 @@ package googleidtoken
 import (
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/jwks"
-	"github.com/malcolmston/passport/strategies/jwt"
+	"goported.com/passport"
+	"goported.com/passport/strategies/jwks"
+	"goported.com/passport/strategies/jwt"
 )
 
 // GoogleCertsURL is Google's published JWKS (JWK Set) endpoint for id_token

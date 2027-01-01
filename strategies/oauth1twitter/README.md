@@ -1,6 +1,6 @@
 # oauth1twitter — thin wrapper over strategies/oauth1 that presets Twitter's OAuth 1.0a endpoints
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/oauth1twitter.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/oauth1twitter)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/oauth1twitter.svg)](https://pkg.go.dev/goported.com/passport/strategies/oauth1twitter)
 
 Package oauth1twitter is a thin wrapper over strategies/oauth1 that presets
 Twitter's OAuth 1.0a endpoints. It exists so applications can authenticate
@@ -18,11 +18,11 @@ the returned strategy with passport under the name "twitter".
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/oauth1twitter"
+import "goported.com/passport/strategies/oauth1twitter"
 ```
 
 ## Usage
@@ -60,7 +60,7 @@ mux := http.NewServeMux()
 `RequestTokenURL`, `AuthorizeURL`, `AccessTokenURL`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/oauth1twitter).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/oauth1twitter).
 
 ## Deviations from upstream
 
@@ -69,6 +69,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

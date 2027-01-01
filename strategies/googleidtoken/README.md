@@ -1,6 +1,6 @@
 # googleidtoken — verifies a Google-style OpenID Connect id_token that is presented directly
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/googleidtoken.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/googleidtoken)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/googleidtoken.svg)](https://pkg.go.dev/goported.com/passport/strategies/googleidtoken)
 
 Package googleidtoken verifies a Google-style OpenID Connect id_token that is
 presented directly by the client — for example the JWT credential returned
@@ -20,11 +20,11 @@ unexpired, and intended for your application before trusting its claims.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/googleidtoken"
+import "goported.com/passport/strategies/googleidtoken"
 ```
 
 ## Usage
@@ -77,7 +77,7 @@ p := passport.New()
 `GoogleCertsURL`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/googleidtoken).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/googleidtoken).
 
 ## Deviations from upstream
 
@@ -86,6 +86,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

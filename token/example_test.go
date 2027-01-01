@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/malcolmston/passport/token"
+	"goported.com/passport/token"
 )
 
 // Example shows the intended lifecycle of an API token: mint it with

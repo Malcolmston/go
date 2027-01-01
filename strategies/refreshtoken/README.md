@@ -1,6 +1,6 @@
 # refreshtoken — authenticates OAuth2-style refresh-token requests
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/refreshtoken.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/refreshtoken)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/refreshtoken.svg)](https://pkg.go.dev/goported.com/passport/strategies/refreshtoken)
 
 Package refreshtoken authenticates OAuth2-style refresh-token requests, the
 grant a client uses at a token endpoint to trade a long-lived refresh_token
@@ -21,11 +21,11 @@ and reuse detection there — capabilities a stateless JWT cannot offer.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/refreshtoken"
+import "goported.com/passport/strategies/refreshtoken"
 ```
 
 ## Usage
@@ -79,7 +79,7 @@ p := passport.New()
 `ErrInvalidToken`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/refreshtoken).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/refreshtoken).
 
 ## Deviations from upstream
 
@@ -88,6 +88,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

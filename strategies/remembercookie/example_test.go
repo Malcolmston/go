@@ -4,8 +4,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/remembercookie"
+	"goported.com/passport"
+	"goported.com/passport/strategies/remembercookie"
 )
 
 // ExampleNew shows the full wiring for persistent "remember me" login using the

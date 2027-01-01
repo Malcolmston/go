@@ -31,7 +31,7 @@
 // leaves richer profile normalization to your verify function.
 package kakao
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Kakao. verify maps the fetched
 // profile to an application user.

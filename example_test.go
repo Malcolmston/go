@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/local"
+	"goported.com/passport"
+	"goported.com/passport/strategies/local"
 )
 
 // account is the application's user model for the examples below.

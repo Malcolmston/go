@@ -4,7 +4,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/malcolmston/passport/strategies/oauth1"
+	"goported.com/passport/strategies/oauth1"
 )
 
 func TestNewNameAndConstruction(t *testing.T) {

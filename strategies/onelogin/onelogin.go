@@ -34,7 +34,7 @@
 // OneLogin's discovery endpoints instead.
 package onelogin
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // defaultDomain is a placeholder OneLogin host.
 const defaultDomain = "example.onelogin.com"

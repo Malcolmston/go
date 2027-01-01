@@ -1,6 +1,6 @@
 # onelogin — provides a passport OAuth2/OIDC strategy preset for OneLogin
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/onelogin.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/onelogin)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/onelogin.svg)](https://pkg.go.dev/goported.com/passport/strategies/onelogin)
 
 Package onelogin provides a passport OAuth2/OIDC strategy preset for OneLogin,
 porting the passport-onelogin / passport-oauth2 wiring used against OneLogin's
@@ -19,11 +19,11 @@ call NewWithDomain with their actual account host.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/onelogin"
+import "goported.com/passport/strategies/onelogin"
 ```
 
 ## Usage
@@ -56,7 +56,7 @@ mux := http.NewServeMux()
 | `func NewWithDomain(domain, clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy` | NewWithDomain returns an OAuth2 strategy for the given OneLogin host (e.g. |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/onelogin).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/onelogin).
 
 ## Deviations from upstream
 
@@ -65,6 +65,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

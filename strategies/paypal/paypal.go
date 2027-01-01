@@ -33,7 +33,7 @@
 // scopes only and does not itself validate the returned id_token.
 package paypal
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for PayPal. verify maps the fetched
 // profile to an application user.

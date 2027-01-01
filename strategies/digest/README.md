@@ -1,6 +1,6 @@
 # digest — SIMPLIFIED form of HTTP Digest access authentication (RFC 7616) using MD5 and qop="auth"
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/digest.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/digest)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/digest.svg)](https://pkg.go.dev/goported.com/passport/strategies/digest)
 
 Package digest implements a SIMPLIFIED form of HTTP Digest access
 authentication (RFC 7616) using MD5 and qop="auth". It is the Go port of the
@@ -19,11 +19,11 @@ passport.NoSession()}.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/digest"
+import "goported.com/passport/strategies/digest"
 ```
 
 ## Usage
@@ -67,7 +67,7 @@ mux := http.NewServeMux()
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/digest).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/digest).
 
 ## Deviations from upstream
 
@@ -76,6 +76,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

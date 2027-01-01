@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/anonymous"
+	"goported.com/passport"
+	"goported.com/passport/strategies/anonymous"
 )
 
 // ExampleNew shows the full wiring for the anonymous strategy: register it with

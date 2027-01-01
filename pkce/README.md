@@ -1,6 +1,6 @@
 # pkce — implements Proof Key for Code Exchange (PKCE, RFC 7636) for the passport port
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/pkce.svg)](https://pkg.go.dev/github.com/malcolmston/passport/pkce)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/pkce.svg)](https://pkg.go.dev/goported.com/passport/pkce)
 [![Parity](https://img.shields.io/badge/parity-100%25-brightgreen)](https://github.com/malcolmston/go/tree/main/parity/passport/nested/pkce)
 
 Package pkce implements Proof Key for Code Exchange (PKCE, RFC 7636) for the
@@ -22,11 +22,11 @@ previously seen challenge matches the transformed verifier.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/pkce"
+import "goported.com/passport/pkce"
 ```
 
 ## Usage
@@ -100,7 +100,7 @@ verified: true
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/pkce).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/pkce).
 
 ## Measured parity
 
@@ -126,6 +126,6 @@ module-wide [`API-DEVIATIONS.md`](../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](..).
+MIT, as part of [`goported.com/passport`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

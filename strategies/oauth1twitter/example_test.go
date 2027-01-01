@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/oauth1twitter"
+	"goported.com/passport"
+	"goported.com/passport/strategies/oauth1twitter"
 )
 
 // ExampleNew shows the full server-side wiring for the Twitter OAuth 1.0a

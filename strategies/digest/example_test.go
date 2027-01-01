@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/digest"
+	"goported.com/passport"
+	"goported.com/passport/strategies/digest"
 )
 
 // ExampleNew shows the full wiring for simplified HTTP Digest authentication (RFC

@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/magiclink"
+	"goported.com/passport"
+	"goported.com/passport/strategies/magiclink"
 )
 
 // ExampleNew shows the full server-side wiring for passwordless "magic link"

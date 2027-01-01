@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/oauth1"
+	"goported.com/passport"
+	"goported.com/passport/strategies/oauth1"
 )
 
 // ExampleNew shows the full server-side wiring for the generic OAuth 1.0a

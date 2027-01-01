@@ -1,6 +1,6 @@
 # scope — provides an ordered set type for working with OAuth 2.0 scope strings in the passport
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/scope.svg)](https://pkg.go.dev/github.com/malcolmston/passport/scope)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/scope.svg)](https://pkg.go.dev/goported.com/passport/scope)
 
 Package scope provides an ordered set type for working with OAuth 2.0 scope
 strings in the passport port. OAuth authorization requests carry scopes as a
@@ -16,11 +16,11 @@ deterministic; the zero value is not usable — build sets with New or Parse.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/scope"
+import "goported.com/passport/scope"
 ```
 
 ## Usage
@@ -84,7 +84,7 @@ rendered: openid profile email
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/scope).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/scope).
 
 ## Deviations from upstream
 
@@ -93,6 +93,6 @@ module-wide [`API-DEVIATIONS.md`](../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](..).
+MIT, as part of [`goported.com/passport`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

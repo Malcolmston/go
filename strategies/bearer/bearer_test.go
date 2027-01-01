@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 func verifier(t *testing.T) VerifyFunc {

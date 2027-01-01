@@ -40,7 +40,7 @@
 // Gitea instances.
 package gitea
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // defaultHost is a placeholder Gitea host.
 const defaultHost = "gitea.example.com"

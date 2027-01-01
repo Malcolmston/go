@@ -1,6 +1,6 @@
 # headertoken — authenticates requests by reading an opaque token from an arbitrary
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/headertoken.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/headertoken)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/headertoken.svg)](https://pkg.go.dev/goported.com/passport/strategies/headertoken)
 
 Package headertoken authenticates requests by reading an opaque token from an
 arbitrary, caller-specified request header and validating it with a
@@ -21,11 +21,11 @@ map a raw string to an application user with minimal ceremony.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/headertoken"
+import "goported.com/passport/strategies/headertoken"
 ```
 
 ## Usage
@@ -77,7 +77,7 @@ fetch("/api/me", { headers: { "X-Auth-Token": token } })
 `ErrInvalidToken`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/headertoken).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/headertoken).
 
 ## Deviations from upstream
 
@@ -86,6 +86,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

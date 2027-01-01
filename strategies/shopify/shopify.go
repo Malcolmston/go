@@ -38,7 +38,7 @@
 // the Node original.
 package shopify
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // defaultDomain is a placeholder shop host. Real deployments must supply their
 // own store domain via NewWithDomain.

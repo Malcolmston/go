@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/passport/strategies/jwt"
+	"goported.com/passport/strategies/jwt"
 )
 
 // The tokens below were produced by Node's jsonwebtoken@9 (the reference

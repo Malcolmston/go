@@ -61,7 +61,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Claims is the decoded JWT payload.

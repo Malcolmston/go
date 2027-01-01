@@ -6,8 +6,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/ldap"
+	"goported.com/passport"
+	"goported.com/passport/strategies/ldap"
 )
 
 // ExampleNew shows the full server-side wiring for the LDAP strategy: register it

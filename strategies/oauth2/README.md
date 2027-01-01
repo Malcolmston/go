@@ -1,6 +1,6 @@
 # oauth2 — generic, standard-library-only OAuth 2.0 authorization-code strategy for the passport
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/oauth2.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/oauth2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/oauth2.svg)](https://pkg.go.dev/goported.com/passport/strategies/oauth2)
 
 Package oauth2 implements a generic, standard-library-only OAuth 2.0
 authorization-code strategy for the passport port. It is the shared engine
@@ -23,11 +23,11 @@ here applies unchanged.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 ```
 
 ## Usage
@@ -75,7 +75,7 @@ mux := http.NewServeMux()
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/oauth2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/oauth2).
 
 ## Deviations from upstream
 
@@ -84,6 +84,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

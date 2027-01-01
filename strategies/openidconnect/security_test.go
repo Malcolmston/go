@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/jwt"
+	"goported.com/passport"
+	"goported.com/passport/strategies/jwt"
 )
 
 // tokenServerFor returns a stub token endpoint that hands back idToken.

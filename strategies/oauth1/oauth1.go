@@ -56,7 +56,7 @@ import (
 	"crypto/sha1"
 	"encoding/base64"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Config holds the client credentials and endpoints for an OAuth 1.0a provider.

@@ -56,7 +56,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Config holds the endpoints and client credentials for an OAuth2 provider.

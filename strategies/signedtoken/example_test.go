@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/signedtoken"
+	"goported.com/passport"
+	"goported.com/passport/strategies/signedtoken"
 )
 
 // ExampleNew shows the full wiring for the signedtoken strategy. It mints a

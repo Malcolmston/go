@@ -1,6 +1,6 @@
 # gitlab — provides a passport OAuth2 authorization-code strategy preset for the GitLab identity
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/gitlab.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/gitlab)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/gitlab.svg)](https://pkg.go.dev/goported.com/passport/strategies/gitlab)
 
 Package gitlab provides a passport OAuth2 authorization-code strategy preset
 for the GitLab identity provider. It is a thin wrapper around the shared
@@ -17,11 +17,11 @@ GitLab's endpoints and scope onto the generic OAuth2 strategy by hand.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/gitlab"
+import "goported.com/passport/strategies/gitlab"
 ```
 
 ## Usage
@@ -53,7 +53,7 @@ const page = `<!doctype html>
 | `func New(clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy` | New returns an OAuth2 strategy configured for Gitlab. |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/gitlab).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/gitlab).
 
 ## Deviations from upstream
 
@@ -62,6 +62,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

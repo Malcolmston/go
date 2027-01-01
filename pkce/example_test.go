@@ -3,7 +3,7 @@ package pkce_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/passport/pkce"
+	"goported.com/passport/pkce"
 )
 
 // Example shows the two halves of a PKCE-protected authorization-code flow: the

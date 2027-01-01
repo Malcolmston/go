@@ -35,7 +35,7 @@
 // leaves any additional token handling to your verify function.
 package keycloak
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 const (
 	defaultHost  = "keycloak.example.com"

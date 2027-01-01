@@ -5,9 +5,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/instagram"
-	"github.com/malcolmston/passport/strategies/oauth2"
+	"goported.com/passport"
+	"goported.com/passport/strategies/instagram"
+	"goported.com/passport/strategies/oauth2"
 )
 
 // ExampleNew shows the full wiring for the Instagram OAuth2 strategy. First the

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.0
+
+- Move the Go module and imports to `goported.com/passport`. Existing GitHub-path releases remain unchanged.
+
 All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),

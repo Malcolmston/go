@@ -1,6 +1,6 @@
 # saml — SAML 2.0 Service Provider (SP) handler for the Web Browser SSO Profile using the HTTP
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/saml.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/saml)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/saml.svg)](https://pkg.go.dev/goported.com/passport/strategies/saml)
 
 Package saml implements a SAML 2.0 Service Provider (SP) handler for the Web
 Browser SSO Profile using the HTTP POST binding. It ports the server-side
@@ -18,11 +18,11 @@ SAML rather than OpenID Connect. If you get to choose, OIDC
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/saml"
+import "goported.com/passport/strategies/saml"
 ```
 
 ## Usage
@@ -237,7 +237,7 @@ true false true
 `ErrMalformedArtifact`, `ErrArtifactSourceID`, `ErrArtifactStatus`, `ErrArtifactInResponseTo`, `ErrNoSigningKey`, `ErrMissingSignature`, `ErrDuplicateParameter`, `ErrNoEntityDescriptor`, `ErrNoIDPDescriptor`, `ErrNoSSOService`, `ErrNoSigningCertificate`, `ErrMetadataExpired`, `ErrLogoutStatus`, `ErrInResponseTo`, `ErrStatus`, `ErrConditions`, `ErrEncrypted`, `ErrAmbiguousAssertion`, `ErrNoCertificates`, `ErrNoSignature`, `ErrSignatureInvalid`, `ErrWeakAlgorithm`, `ErrUntrustedCertificate`, `ErrNoDecryptionKey`, `ErrNoSharedKey`, `ErrDecryptFailed`, `ErrDecryptedTooLarge`, `ErrDoctype`, `ErrInsecureTLS`, `ErrMalformedDuration`, `ErrNoNameID`, `ErrReplay`, `ErrReplayCacheFull`, `ErrSOAPFault`, `ErrTooLarge`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/saml).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/saml).
 
 ## Deviations from upstream
 
@@ -246,6 +246,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

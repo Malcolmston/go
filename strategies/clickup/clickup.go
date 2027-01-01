@@ -35,7 +35,7 @@
 // ClickUp does not issue refresh tokens, so access tokens are long-lived until the user revokes them.
 package clickup
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for ClickUp.
 func New(clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy {

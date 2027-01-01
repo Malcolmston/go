@@ -1,6 +1,6 @@
 # bearer — implements HTTP Bearer token authentication (RFC 6750) for the passport port
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/bearer.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/bearer)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/bearer.svg)](https://pkg.go.dev/goported.com/passport/strategies/bearer)
 
 Package bearer implements HTTP Bearer token authentication (RFC 6750) for the
 passport port. It is a Go port of passport-http-bearer: a client presents an
@@ -16,11 +16,11 @@ token, not a cookie, authenticates every request.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/bearer"
+import "goported.com/passport/strategies/bearer"
 ```
 
 ## Usage
@@ -74,7 +74,7 @@ p := passport.New()
 `ErrInvalidToken`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/bearer).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/bearer).
 
 ## Deviations from upstream
 
@@ -83,6 +83,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

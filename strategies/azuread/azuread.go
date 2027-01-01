@@ -37,7 +37,7 @@
 // caller and the surrounding passport.Passport instance.
 package azuread
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy for Azure AD using the "common" endpoint.
 func New(clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy {

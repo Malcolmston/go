@@ -1,6 +1,6 @@
 # linear — provides an OAuth2 "Sign in with Linear" authentication strategy for the passport port
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/linear.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/linear)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/linear.svg)](https://pkg.go.dev/goported.com/passport/strategies/linear)
 
 Package linear provides an OAuth2 "Sign in with Linear" authentication
 strategy for the passport port. It is a thin preset over the shared
@@ -20,11 +20,11 @@ function is responsible for loading identity via the provider API.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/linear"
+import "goported.com/passport/strategies/linear"
 ```
 
 ## Exported surface
@@ -36,7 +36,7 @@ import "github.com/malcolmston/passport/strategies/linear"
 | `func New(clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy` | New returns an OAuth2 strategy configured for Linear. |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/linear).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/linear).
 
 ## Deviations from upstream
 
@@ -45,6 +45,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

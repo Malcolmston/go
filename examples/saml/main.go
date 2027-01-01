@@ -21,8 +21,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/saml"
+	"goported.com/passport"
+	"goported.com/passport/strategies/saml"
 )
 
 const (

@@ -5,9 +5,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/hubspot"
-	"github.com/malcolmston/passport/strategies/oauth2"
+	"goported.com/passport"
+	"goported.com/passport/strategies/hubspot"
+	"goported.com/passport/strategies/oauth2"
 )
 
 // ExampleNew shows the full wiring for the HubSpot OAuth2 strategy. First the

@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/cookietoken"
+	"goported.com/passport"
+	"goported.com/passport/strategies/cookietoken"
 )
 
 // ExampleNew shows the full wiring for the cookietoken strategy. It registers the

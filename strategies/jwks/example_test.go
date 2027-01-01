@@ -6,8 +6,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/jwks"
+	"goported.com/passport"
+	"goported.com/passport/strategies/jwks"
 )
 
 // ExampleNew shows the full wiring for the JWKS strategy. The strategy is

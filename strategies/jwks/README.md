@@ -1,6 +1,6 @@
 # jwks — verifies JSON Web Tokens signed with asymmetric keys (RS256/384/ 512, PS256/384/512
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/jwks.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/jwks)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/jwks.svg)](https://pkg.go.dev/goported.com/passport/strategies/jwks)
 
 Package jwks verifies JSON Web Tokens signed with asymmetric keys (RS256/384/
 512, PS256/384/512, ES256/384/512) whose public keys are published as a JWKS
@@ -21,11 +21,11 @@ published JWKS, so keys can rotate without redeploying your application.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/jwks"
+import "goported.com/passport/strategies/jwks"
 ```
 
 ## Usage
@@ -121,7 +121,7 @@ const page = `<!doctype html>
 `ErrMalformed`, `ErrSignature`, `ErrAlgorithm`, `ErrKey`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/jwks).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/jwks).
 
 ## Deviations from upstream
 
@@ -130,6 +130,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

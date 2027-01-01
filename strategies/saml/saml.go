@@ -164,7 +164,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // defaultClockSkew is the tolerance applied to every timestamp comparison.

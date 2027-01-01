@@ -5,9 +5,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/gumroad"
-	"github.com/malcolmston/passport/strategies/oauth2"
+	"goported.com/passport"
+	"goported.com/passport/strategies/gumroad"
+	"goported.com/passport/strategies/oauth2"
 )
 
 // ExampleNew shows the full wiring for the Gumroad OAuth2 strategy. First the

@@ -4,8 +4,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/cas"
+	"goported.com/passport"
+	"goported.com/passport/strategies/cas"
 )
 
 // ExampleNew shows the full backend wiring for the CAS (Central Authentication

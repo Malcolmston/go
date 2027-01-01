@@ -35,7 +35,7 @@
 // preset endpoints and default scopes mirror the upstream Passport.js module.
 package github
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Github. verify maps the fetched
 // profile to an application user.

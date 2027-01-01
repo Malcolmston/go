@@ -39,7 +39,7 @@
 // PKCE, and no automatic token refresh.
 package instagram
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Instagram. verify maps the fetched
 // profile to an application user.

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 func future() float64 { return float64(time.Now().Add(time.Hour).Unix()) }

@@ -1,6 +1,6 @@
 # slack — provides a Passport strategy preset for signing users in with Slack using OAuth 2.0
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/slack.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/slack)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/slack.svg)](https://pkg.go.dev/goported.com/passport/strategies/slack)
 
 Package slack provides a Passport strategy preset for signing users in with
 Slack using OAuth 2.0. It is the Go port of the passport-slack strategy from
@@ -18,11 +18,11 @@ identity providers is close to a one-line change.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/slack"
+import "goported.com/passport/strategies/slack"
 ```
 
 ## Usage
@@ -49,7 +49,7 @@ http.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
 | `func New(clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy` | New returns an OAuth2 strategy configured for Slack. |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/slack).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/slack).
 
 ## Deviations from upstream
 
@@ -58,6 +58,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

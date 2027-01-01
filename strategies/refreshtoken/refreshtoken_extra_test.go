@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // errReader always fails on Read, to exercise the body-read error path.

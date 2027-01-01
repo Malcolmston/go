@@ -33,7 +33,7 @@
 // strategy's provider-specific profile parser. Note one deliberate difference from the Node original: passport-twitter implements Twitter's older OAuth 1.0a handshake, whereas this preset targets Twitter's OAuth 2.0 authorization endpoints, matching the OAuth 2.0 design of every other preset in this library.
 package twitter
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Twitter. verify maps the fetched
 // profile to an application user.

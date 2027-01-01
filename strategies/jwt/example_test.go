@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/jwt"
+	"goported.com/passport"
+	"goported.com/passport/strategies/jwt"
 )
 
 // ExampleNew shows the full wiring for the JWT strategy. It registers the

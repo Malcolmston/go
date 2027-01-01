@@ -6,8 +6,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/hmac"
+	"goported.com/passport"
+	"goported.com/passport/strategies/hmac"
 )
 
 // ExampleNew shows the full wiring for the hmac strategy. It registers the

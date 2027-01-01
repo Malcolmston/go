@@ -5,7 +5,7 @@ import (
 	"encoding/hex"
 	"fmt"
 
-	"github.com/malcolmston/passport/pwhash"
+	"goported.com/passport/pwhash"
 )
 
 // ExampleHash shows the two operations a local username/password strategy

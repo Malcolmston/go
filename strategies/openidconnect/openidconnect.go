@@ -71,9 +71,9 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/jwks"
-	"github.com/malcolmston/passport/strategies/jwt"
+	"goported.com/passport"
+	"goported.com/passport/strategies/jwks"
+	"goported.com/passport/strategies/jwt"
 )
 
 // Config holds the OIDC client configuration.

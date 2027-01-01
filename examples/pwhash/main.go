@@ -18,9 +18,9 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/pwhash"
-	"github.com/malcolmston/passport/strategies/local"
+	"goported.com/passport"
+	"goported.com/passport/pwhash"
+	"goported.com/passport/strategies/local"
 )
 
 // User is the application's user model. Note what it does *not* contain: a

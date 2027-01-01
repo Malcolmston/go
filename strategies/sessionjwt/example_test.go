@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/jwt"
-	"github.com/malcolmston/passport/strategies/sessionjwt"
+	"goported.com/passport"
+	"goported.com/passport/strategies/jwt"
+	"goported.com/passport/strategies/sessionjwt"
 )
 
 // ExampleNew shows the full wiring for the stateless session JWT strategy. It

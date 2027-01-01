@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 func jwkFor(kid string, key *rsa.PrivateKey) JWK {

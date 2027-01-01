@@ -1,10 +1,10 @@
 # strategies — the credential verifiers passport authenticates with
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies.svg)](https://pkg.go.dev/goported.com/passport/strategies)
 
 This directory is not a Go package of its own — it holds no non-test source.
 It is the namespace under which every bundled
-[`passport.Strategy`](https://pkg.go.dev/github.com/malcolmston/passport#Strategy)
+[`passport.Strategy`](https://pkg.go.dev/goported.com/passport#Strategy)
 lives, one importable package each, so a program links only the providers it
 actually uses.
 
@@ -22,11 +22,11 @@ go test ./strategies/
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/local"
+import "goported.com/passport/strategies/local"
 ```
 
 ## The 154 bundled strategies
@@ -94,6 +94,6 @@ p.Use(github.New(clientID, clientSecret, "https://example.com/auth/callback",
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](..).
+MIT, as part of [`goported.com/passport`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

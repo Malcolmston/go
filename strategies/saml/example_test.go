@@ -7,8 +7,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/saml"
+	"goported.com/passport"
+	"goported.com/passport/strategies/saml"
 )
 
 // ExampleMemoryReplayCache shows the replay protection in isolation: the first

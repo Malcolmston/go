@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/apikey"
+	"goported.com/passport"
+	"goported.com/passport/strategies/apikey"
 )
 
 // ExampleNew shows the full backend wiring for API-key authentication. It

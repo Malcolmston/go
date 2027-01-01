@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/sessiontoken"
+	"goported.com/passport"
+	"goported.com/passport/strategies/sessiontoken"
 )
 
 // ExampleNew shows the full wiring for the sessiontoken strategy. It registers

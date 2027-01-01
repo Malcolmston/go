@@ -38,8 +38,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/httpauth"
+	"goported.com/passport"
+	"goported.com/passport/httpauth"
 )
 
 // ErrInvalidCredentials is a convenience sentinel a VerifyFunc may return to

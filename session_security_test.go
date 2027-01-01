@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/local"
+	"goported.com/passport"
+	"goported.com/passport/strategies/local"
 )
 
 // recordingStore wraps a Store so tests can observe which session ids were

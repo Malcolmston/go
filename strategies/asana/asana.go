@@ -35,7 +35,7 @@
 // Refresh tokens and Asana's per-workspace scoping are left to the caller.
 package asana
 
-import "github.com/malcolmston/passport/strategies/oauth2"
+import "goported.com/passport/strategies/oauth2"
 
 // New returns an OAuth2 strategy configured for Asana. verify maps the fetched
 // profile to an application user.

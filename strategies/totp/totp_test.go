@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // RFC 6238 Appendix B SHA1 vectors, truncated to 6 digits.

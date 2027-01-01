@@ -19,8 +19,8 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/webauthn"
+	"goported.com/passport"
+	"goported.com/passport/strategies/webauthn"
 )
 
 // demoUser is the single account this demo registers passkeys for.

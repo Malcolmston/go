@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/anonymous"
-	"github.com/malcolmston/passport/strategies/basic"
-	"github.com/malcolmston/passport/strategies/bearer"
-	"github.com/malcolmston/passport/strategies/jwt"
+	"goported.com/passport"
+	"goported.com/passport/strategies/anonymous"
+	"goported.com/passport/strategies/basic"
+	"goported.com/passport/strategies/bearer"
+	"goported.com/passport/strategies/jwt"
 )
 
 func guardedApp(p *passport.Passport, name string, opts passport.Options) http.Handler {

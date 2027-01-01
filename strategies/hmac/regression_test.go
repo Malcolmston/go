@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 var testSecret = []byte("shared-webhook-secret")

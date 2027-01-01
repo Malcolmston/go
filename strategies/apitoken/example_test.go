@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/apitoken"
+	"goported.com/passport"
+	"goported.com/passport/strategies/apitoken"
 )
 
 // ExampleNew shows the full backend wiring for opaque API-token authentication.

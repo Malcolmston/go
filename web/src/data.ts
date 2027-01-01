@@ -11,7 +11,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const LIB: Lib = {
   id: "passport", name: "Passport", icon: '<i class="fa-solid fa-shield-halved"></i>', accent: "#7ee787",
-  pkg: "github.com/malcolmston/passport", node: "jaredhanson/passport",
+  pkg: "goported.com/passport", node: "jaredhanson/passport",
   repo: "https://github.com/malcolmston/passport", docs: "https://malcolmston.github.io/passport/",
   tagline: "Simple, unobtrusive authentication for net/http.",
   blurb: "A strategy-based authentication middleware for net/http, ported from Passport.js. 104 interchangeable " +

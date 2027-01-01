@@ -1,6 +1,6 @@
 # local — implements the username-and-password authentication strategy
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/local.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/local)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/local.svg)](https://pkg.go.dev/goported.com/passport/strategies/local)
 
 Package local implements the username-and-password authentication strategy, a
 standard-library-only Go port of passport-local. Credentials are read from the
@@ -17,11 +17,11 @@ authenticated.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/local"
+import "goported.com/passport/strategies/local"
 ```
 
 ## Usage
@@ -71,7 +71,7 @@ mux := http.NewServeMux()
 `ErrInvalidCredentials`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/local).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/local).
 
 ## Deviations from upstream
 
@@ -80,6 +80,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

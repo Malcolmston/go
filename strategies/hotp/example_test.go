@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/hotp"
+	"goported.com/passport"
+	"goported.com/passport/strategies/hotp"
 )
 
 // ExampleNew shows the full wiring for HOTP (RFC 4226) authentication. The

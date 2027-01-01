@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 var otpSecret = []byte("12345678901234567890")

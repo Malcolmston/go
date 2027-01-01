@@ -1,6 +1,6 @@
 # auth0 — provides an OAuth2/OIDC "Sign in with Auth0" authentication strategy for the passport
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/auth0.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/auth0)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/auth0.svg)](https://pkg.go.dev/goported.com/passport/strategies/auth0)
 
 Package auth0 provides an OAuth2/OIDC "Sign in with Auth0" authentication
 strategy for the passport port. It is the Go equivalent of the passport-auth0
@@ -21,11 +21,11 @@ the strategy at their actual tenant domain (for example
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/auth0"
+import "goported.com/passport/strategies/auth0"
 ```
 
 ## Usage
@@ -61,7 +61,7 @@ const page = `<!doctype html>
 | `func NewWithDomain(domain, clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy` | NewWithDomain returns an OAuth2 strategy for the given Auth0 tenant domain (e.g. |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/auth0).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/auth0).
 
 ## Deviations from upstream
 
@@ -70,6 +70,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

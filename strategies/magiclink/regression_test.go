@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 func authenticate(t *testing.T, s *Strategy, token string) *passport.Context {

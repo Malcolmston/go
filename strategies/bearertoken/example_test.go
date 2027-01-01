@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/bearertoken"
+	"goported.com/passport"
+	"goported.com/passport/strategies/bearertoken"
 )
 
 // ExampleNew shows the full backend wiring for opaque bearer-token authentication

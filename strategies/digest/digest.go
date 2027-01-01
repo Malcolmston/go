@@ -47,8 +47,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/httpauth"
+	"goported.com/passport"
+	"goported.com/passport/httpauth"
 )
 
 // Options configures the digest Strategy.

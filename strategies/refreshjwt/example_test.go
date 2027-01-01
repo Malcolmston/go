@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/jwt"
-	"github.com/malcolmston/passport/strategies/refreshjwt"
+	"goported.com/passport"
+	"goported.com/passport/strategies/jwt"
+	"goported.com/passport/strategies/refreshjwt"
 )
 
 // ExampleNew shows the full wiring for the refresh-token JWT strategy. It

@@ -4,9 +4,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/atlassian"
-	"github.com/malcolmston/passport/strategies/oauth2"
+	"goported.com/passport"
+	"goported.com/passport/strategies/atlassian"
+	"goported.com/passport/strategies/oauth2"
 )
 
 // ExampleNew shows the full backend wiring for the Atlassian OAuth2 strategy. It

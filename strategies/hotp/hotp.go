@@ -46,7 +46,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // Digits is the number of digits in a generated HOTP code.

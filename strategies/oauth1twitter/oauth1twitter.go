@@ -36,7 +36,7 @@
 // the verify function via the returned token parameters.
 package oauth1twitter
 
-import "github.com/malcolmston/passport/strategies/oauth1"
+import "goported.com/passport/strategies/oauth1"
 
 // Twitter's OAuth 1.0a endpoints.
 const (

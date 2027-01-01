@@ -1,6 +1,6 @@
 # magiclink — implements passwordless "magic link" authentication
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/magiclink.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/magiclink)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/magiclink.svg)](https://pkg.go.dev/goported.com/passport/strategies/magiclink)
 
 Package magiclink implements passwordless "magic link" authentication, a
 standard-library-only strategy in the spirit of passport-magic-login. Instead
@@ -20,11 +20,11 @@ email as the authenticated user for passport to serialize into the session.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/magiclink"
+import "goported.com/passport/strategies/magiclink"
 ```
 
 ## Usage
@@ -73,7 +73,7 @@ mux := http.NewServeMux()
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/magiclink).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/magiclink).
 
 ## Deviations from upstream
 
@@ -82,6 +82,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

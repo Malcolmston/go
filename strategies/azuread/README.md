@@ -1,6 +1,6 @@
 # azuread — provides an OAuth2/OIDC "Sign in with Microsoft" authentication strategy
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/azuread.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/azuread)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/azuread.svg)](https://pkg.go.dev/goported.com/passport/strategies/azuread)
 
 Package azuread provides an OAuth2/OIDC "Sign in with Microsoft"
 authentication strategy for the passport port, targeting Azure AD (the
@@ -21,11 +21,11 @@ restrict login to a specific tenant (a tenant id or domain) or to the
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/azuread"
+import "goported.com/passport/strategies/azuread"
 ```
 
 ## Usage
@@ -61,7 +61,7 @@ const page = `<!doctype html>
 | `func NewWithTenant(tenant, clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy` | NewWithTenant returns an OAuth2 strategy for the given Azure AD tenant (a tenant ID/domain, or "common", "organizations", "consumers"). |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/azuread).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/azuread).
 
 ## Deviations from upstream
 
@@ -70,6 +70,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

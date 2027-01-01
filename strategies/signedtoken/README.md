@@ -1,6 +1,6 @@
 # signedtoken — implements self-contained, stateless bearer-token authentication using
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/signedtoken.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/signedtoken)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/signedtoken.svg)](https://pkg.go.dev/goported.com/passport/strategies/signedtoken)
 
 Package signedtoken implements self-contained, stateless bearer-token
 authentication using HMAC-SHA256-signed JSON claims. A token carries its own
@@ -22,11 +22,11 @@ request authentication with no cookie.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/signedtoken"
+import "goported.com/passport/strategies/signedtoken"
 ```
 
 ## Usage
@@ -91,7 +91,7 @@ secret := []byte("super-secret-hmac-key")
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/signedtoken).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/signedtoken).
 
 ## Deviations from upstream
 
@@ -100,6 +100,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

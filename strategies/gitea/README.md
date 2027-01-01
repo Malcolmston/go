@@ -1,6 +1,6 @@
 # gitea — provides a passport OAuth2 authorization-code strategy preset for the Gitea identity
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/passport/strategies/gitea.svg)](https://pkg.go.dev/github.com/malcolmston/passport/strategies/gitea)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/passport/strategies/gitea.svg)](https://pkg.go.dev/goported.com/passport/strategies/gitea)
 
 Package gitea provides a passport OAuth2 authorization-code strategy preset
 for the Gitea identity provider. It is a thin wrapper around the shared
@@ -22,11 +22,11 @@ real instance.
 ## Install
 
 ```sh
-go get github.com/malcolmston/passport@v0.4.0
+go get goported.com/passport@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/passport/strategies/gitea"
+import "goported.com/passport/strategies/gitea"
 ```
 
 ## Usage
@@ -59,7 +59,7 @@ const page = `<!doctype html>
 | `func NewWithDomain(host, clientID, clientSecret, redirectURL string, verify oauth2.VerifyFunc) *oauth2.Strategy` | NewWithDomain returns an OAuth2 strategy for the given Gitea host (e.g. |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/passport/strategies/gitea).
+[pkg.go.dev](https://pkg.go.dev/goported.com/passport/strategies/gitea).
 
 ## Deviations from upstream
 
@@ -68,6 +68,6 @@ module-wide [`API-DEVIATIONS.md`](../../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/passport`](../..).
+MIT, as part of [`goported.com/passport`](../..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

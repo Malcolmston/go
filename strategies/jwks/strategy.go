@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/malcolmston/passport"
+	"goported.com/passport"
 )
 
 // VerifyFunc maps verified token claims to an application user. Return
