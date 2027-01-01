@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 const publicRepos = new Set(Object.keys(modules));
 const maxPreview = 256 * 1024;
 const pageSize = 25;
+const activityLimit = 100;
 type Ref = { name: string; kind: string; shortName: string; hash: string; peeledHash?: string };
 type Entry = { name: string; mode: string; type: string; size?: number };
 type Commit = { hash: string; message: string; authoredAt: number; author: { name: string } };
@@ -49,7 +50,15 @@ async function resolveRef(repo: Repository, page: Refs, request: string) {
   if (ref === page.head?.target && page.head.hash) return { ref, hash: page.head.hash };
   // Artifacts accepts short names and commit IDs. Resolve a full ref to its
   // exact object to distinguish same-named branches and annotated tags.
-  if (!ref.startsWith('refs/')) return { ref, hash: ref };
+  if (ref === page.head.hash || page.refs.some(row => (row.peeledHash || row.hash) === ref)) {
+    return { ref, hash: ref };
+  }
+  if (!ref.startsWith('refs/')) {
+    // Verify unlisted commit IDs and disambiguate short names. Pin every read
+    // to the same revision, even if the branch moves during this request.
+    const [commit] = await repo.log({ ref, offset: 0, limit: 1 });
+    return commit ? { ref, hash: commit.hash } : null;
+  }
   const entry = page.refs.find(row => row.name === ref) ??
     (await repo.listRefs({ prefix: ref, limit: 10 })).refs.find(row => row.name === ref);
   return entry ? { ref, hash: entry.peeledHash || entry.hash } : null;
@@ -99,6 +108,40 @@ function label(value: string) {
   return value.slice(0, 320).split(/[\r\n]/, 1)[0].replace(/\S+@\S+/g, '[redacted]');
 }
 
+function commitSummary(row: Commit) {
+  const date = new Date(row.authoredAt * 1000);
+  return { hash: row.hash, message: label(row.message), author: label(row.author?.name || ''),
+    date: Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : '' };
+}
+
+// The binding walks the first-parent chain newest first. Limit activity to one
+// log page and one directory lookup. Never return commit bodies or emails.
+async function recentActivity(repo: Repository, ref: string) {
+  const rows = await repo.log({ ref, offset: 0, limit: activityLimit });
+  const sample = rows.slice(0, activityLimit).map(commitSummary);
+  const authors = new Map<string, number>();
+  const dates = new Map<string, number>();
+  for (const { author, date } of sample) {
+    const name = author.trim() || 'Unknown';
+    authors.set(name, (authors.get(name) ?? 0) + 1);
+    if (date) dates.set(date, (dates.get(date) ?? 0) + 1);
+  }
+
+  // A regular file confirms that a definition exists, never a run outcome.
+  const ci = await repo.readTree({ ref, path: '.goported', limit: 1000 });
+  const configured = ci?.entries.some(entry => entry.name === 'ci.yml' && regularFile(entry));
+  return {
+    sampleSize: sample.length,
+    uniqueAuthors: authors.size,
+    authors: Array.from(authors, ([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+    dates: Array.from(dates, ([date, count]) => ({ date, count }))
+      .sort((a, b) => a.date.localeCompare(b.date)),
+    latest: sample[0] ?? null,
+    ciPath: configured ? '.goported/ci.yml' : null,
+  };
+}
+
 async function handleGET(request: Request) {
   const params = new URL(request.url).searchParams;
   const name = params.get('repo') || '';
@@ -106,7 +149,7 @@ async function handleGET(request: Request) {
   const view = params.get('view') || 'tree', path = params.get('path') || '';
   const requested = params.get('ref') || 'HEAD', cursor = params.get('cursor') || undefined;
   const offset = params.get('offset') || '0';
-  if (!['tree', 'file', 'commits', 'refs'].includes(view) || !validPath(path) || !validRef(requested) ||
+  if (!['tree', 'file', 'commits', 'refs', 'activity'].includes(view) || !validPath(path) || !validRef(requested) ||
       (view === 'file' && !path) || (cursor && cursor.length > 2048) || !/^\d{1,4}$/.test(offset)) {
     return json({ error: 'Invalid repository location' }, 400);
   }
@@ -121,17 +164,14 @@ async function handleGET(request: Request) {
     const page = await repo.listRefs({ limit: 100, cursor: view === 'refs' ? cursor : undefined });
     const selected = await resolveRef(repo, page, requested);
     if (!selected) return json({ error: 'Reference not found' }, 404);
-    const base = { ref: selected.ref, refs: page.refs.filter(item => validRef(item.name)).map(publicRef) };
+    const base = { ref: selected.ref, hash: selected.hash, refs: page.refs.filter(item => validRef(item.name)).map(publicRef) };
     const ref = selected.hash;
 
     if (view === 'refs') return json({ ...base, cursor: page.cursor, hasMore: Boolean(page.cursor) });
+    if (view === 'activity') return json({ ...base, activity: await recentActivity(repo, ref) });
     if (view === 'commits') {
       const rows = await repo.log({ ref, offset: Number(offset), limit: pageSize + 1 });
-      const commits = rows.slice(0, pageSize).map(row => {
-        const date = new Date(row.authoredAt * 1000);
-        return { hash: row.hash, message: label(row.message), author: label(row.author?.name || ''),
-          date: Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : '' };
-      });
+      const commits = rows.slice(0, pageSize).map(commitSummary);
       return json({ ...base, commits, hasMore: rows.length > pageSize && Number(offset) < 9975 });
     }
     if (view === 'file') {

@@ -172,6 +172,11 @@ test('Enter opens a module once and Setup preserves its pinned version', async (
       ? { versions: ['v0.6.0', 'v0.5.0'], latest: 'v0.6.0' } : { modules: ['express', 'reactcli'] },
   }));
   await gotoTab(page, 'repository');
+  const tabs = page.getByRole('tablist', { name: 'Go Repository sections' }).getByRole('tab');
+  await expect(tabs).toHaveText(['Setup', 'Modules']);
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+  await tabs.last().click();
+  await expect(page).toHaveURL(/\/repository#modules$/);
   const search = page.getByRole('searchbox', { name: 'Find a module' });
   await search.fill('express');
   await search.press('Enter');

@@ -48,7 +48,7 @@ describe('Public Git browser', () => {
     const response = await request({ cursor: 'page' });
     expect(get).toHaveBeenCalledWith('express');
     expect(repo.readTree).toHaveBeenCalledWith({ ref: hash, path: '', limit: 200, cursor: 'page' });
-    expect(await response.json()).toEqual({ ref: branch.name, refs: [branch, {
+    expect(await response.json()).toEqual({ ref: branch.name, hash, refs: [branch, {
       name: tag.name, shortName: tag.shortName, kind: 'tag', hash: tag.peeledHash,
     }], entries: [{ name: 'src', type: 'tree' }, { name: 'go.mod', type: 'file', size: 8 },
       { name: 'vendor', type: 'other' }], cursor: 'next-tree', hasMore: true });
@@ -59,7 +59,7 @@ describe('Public Git browser', () => {
     repo.listRefs.mockResolvedValueOnce({ head, refs: [tag] });
     const response = await request({ view: 'refs', cursor: 'next-refs' });
     expect(repo.listRefs).toHaveBeenCalledWith({ limit: 100, cursor: 'next-refs' });
-    expect(await response.json()).toMatchObject({ ref: branch.name, refs: [{ hash: tag.peeledHash }], hasMore: false });
+    expect(await response.json()).toMatchObject({ ref: branch.name, hash, refs: [{ hash: tag.peeledHash }], hasMore: false });
     await request({ ref: tag.name });
     expect(repo.readTree).toHaveBeenCalledWith(expect.objectContaining({ ref: tag.peeledHash }));
     expect((await request({ ref: 'refs/tags/v' })).status).toBe(404);
@@ -71,7 +71,7 @@ describe('Public Git browser', () => {
     const response = await request({ view: 'file', path: 'src/go.mod', ref: hash });
     expect(response.headers.get('content-type')).toContain('application/json');
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
-    expect(await response.json()).toMatchObject({ ref: hash, text: '<html>\n', size: 8 });
+    expect(await response.json()).toMatchObject({ ref: hash, hash, text: '<html>\n', size: 8 });
     expect(repo.readTree).toHaveBeenCalledWith(expect.objectContaining({ path: 'src', ref: hash }));
     expect(repo.readFile).toHaveBeenCalledWith({ ref: hash, path: 'src/go.mod' });
   });
@@ -102,9 +102,68 @@ describe('Public Git browser', () => {
     const result = await (await request({ view: 'commits', offset: '25' })).json();
     expect(repo.log).toHaveBeenCalledWith({ ref: hash, offset: 25, limit: 26 });
     expect(result.hasMore).toBe(true);
+    expect(result.hash).toBe(hash);
     expect(result.commits).toHaveLength(25);
     expect(result.commits[0]).toEqual({ hash, message: 'Fix by [redacted]', author: 'Alice', date: '2023-11-14' });
     expect(JSON.stringify(result)).not.toContain('alice@example.com');
+  });
+
+  it('resolves a short name to a commit before browsing, even if the branch moves', async () => {
+    repo.log.mockResolvedValueOnce([{ hash }]).mockResolvedValueOnce([]);
+    const result = await (await request({ ref: 'main' })).json();
+    expect(result).toMatchObject({ ref: 'main', hash });
+    expect(repo.log).toHaveBeenCalledWith({ ref: 'main', offset: 0, limit: 1 });
+    expect(repo.readTree).toHaveBeenCalledWith(expect.objectContaining({ ref: hash }));
+    expect((await request({ ref: 'missing' })).status).toBe(404);
+    repo.log.mockResolvedValueOnce([]);
+    expect((await request({ view: 'refs', ref: 'd'.repeat(40) })).status).toBe(404);
+    expect(repo.readTree).toHaveBeenCalledOnce();
+  });
+
+  it('groups redacted first-parent activity and confirms PortCI at the peeled tag', async () => {
+    const commit = { hash: tag.peeledHash, message: 'Fix by mail@example.com\nBody',
+      author: { name: 'Alice <mail@example.com>', email: 'private@example.com' }, authoredAt: 1700000000 };
+    repo.log.mockResolvedValue([commit, { ...commit, author: { name: 'Bob' } },
+      { ...commit, authoredAt: 1699827200 }]);
+    repo.readTree.mockResolvedValue({ entries: [{ ...file, name: 'ci.yml' }] });
+    const result = await (await request({ view: 'activity', ref: tag.name })).json();
+    expect(result.hash).toBe(tag.peeledHash);
+    expect(result.activity).toEqual({
+      sampleSize: 3, uniqueAuthors: 2,
+      authors: [{ name: 'Alice [redacted]', count: 2 }, { name: 'Bob', count: 1 }],
+      dates: [{ date: '2023-11-12', count: 1 }, { date: '2023-11-14', count: 2 }],
+      latest: { hash: tag.peeledHash, message: 'Fix by [redacted]', author: 'Alice [redacted]', date: '2023-11-14' },
+      ciPath: '.goported/ci.yml',
+    });
+    expect(JSON.stringify(result)).not.toMatch(/@example\.com|Body/);
+    expect(repo.log).toHaveBeenCalledWith({ ref: tag.peeledHash, offset: 0, limit: 100 });
+    expect(repo.readTree).toHaveBeenCalledWith({ ref: tag.peeledHash, path: '.goported', limit: 1000 });
+    expect(repo.readFile).not.toHaveBeenCalled();
+  });
+
+  it('caps the window at 100 commits and does not page or read configuration contents', async () => {
+    const commit = { hash, message: 'Latest', author: { name: 'Alice' }, authoredAt: 1700000000 };
+    repo.log.mockResolvedValue([...Array(100).fill(commit), { ...commit, author: { name: 'Out of range' } }]);
+    repo.readTree.mockResolvedValue({ entries: [{ ...file, mode: '120000', name: 'ci.yml' }], cursor: 'next' });
+    const result = await (await request({ view: 'activity' })).json();
+    expect(result.activity).toMatchObject({
+      sampleSize: 100, uniqueAuthors: 1, authors: [{ name: 'Alice', count: 100 }],
+      dates: [{ date: '2023-11-14', count: 100 }], ciPath: null,
+    });
+    expect(repo.listRefs).toHaveBeenCalledOnce();
+    expect(repo.log).toHaveBeenCalledOnce();
+    expect(repo.log).toHaveBeenCalledWith({ ref: hash, offset: 0, limit: 100 });
+    expect(repo.readTree).toHaveBeenCalledOnce();
+    expect(repo.readFile).not.toHaveBeenCalled();
+  });
+
+  it('handles a missing PortCI folder and empty history without inventing activity', async () => {
+    repo.log.mockResolvedValue([]);
+    repo.readTree.mockResolvedValue(null);
+    expect(await (await request({ view: 'activity' })).json()).toMatchObject({
+      ref: branch.name, hash,
+      activity: { sampleSize: 0, uniqueAuthors: 0, authors: [], dates: [], latest: null, ciPath: null },
+    });
   });
 
   it('sanitizes errors and releases the repository capability even on failure', async () => {

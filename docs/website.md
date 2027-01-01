@@ -22,9 +22,15 @@ works without Cloudflare credentials. GitHub release history is fetched only whe
   /api/git route uses the HOSTED_GIT binding to read public library files,
   tags, branches and commits. Local builds without that binding offer a link
   to the hosted browser. Clones still use git.goported.com.
+  Activity covers up to 100 first-parent commits per selected revision.
+  The CI/CD badge links to the revision’s PortCI definition. It does not
+  report a run result. Stars and edited browser forks are local to this
+  browser. Use Download patch to keep a copy outside the browser, then
+  use the contributor dashboard to submit a change for review.
 - [Setup](https://goported.com/repository#setup) covers one-off downloads,
   saving GOPROXY, checking it and removing the saved setting.
-- [Go Repository](https://goported.com/repository) browses modules and versions from
+- [Go Repository](https://goported.com/repository) opens Setup first.
+  [Modules](https://goported.com/repository#modules) browses modules and versions from
   [the Go proxy](https://repository.goported.com/v1/modules). Import paths remain
   `goported.com/<slug>`. The website server requests the catalog and only the selected module's versions.
 - [Developers](https://goported.com/developers) links to the [REST API](https://api.goported.com/openapi.json),

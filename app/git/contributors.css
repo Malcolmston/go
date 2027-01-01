@@ -1,0 +1,50 @@
+.git-contributors {
+  min-width: 0; font-variant-numeric: tabular-nums;
+  --avatar-size: 2.1rem; --author-gap: .75rem;
+}
+.git-contributors h2 { font-size: 1.07rem; line-height: 1.4; margin: 0; }
+.git-contributors :is(p, h2 span, figcaption span, .git-activity-axis, .git-author-count) {
+  font-size: .82rem; font-weight: 450; color: var(--fg-muted);
+}
+.git-contributors h2 span { margin-left: .3rem; }
+.git-contributors p { margin: .3rem 0 .85rem; }
+.git-contributors ol { margin: 0; padding: 0; list-style: none; }
+.git-contributors li {
+  display: grid; align-items: center; gap: .4rem var(--author-gap); margin: 0; padding: .8rem 0;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(70px, 30%) 3.1rem;
+  border-top: 1px solid var(--edge); font-size: .9rem;
+}
+.git-contributors bdi { font-weight: 600; overflow-wrap: anywhere; }
+.git-initials {
+  display: inline-grid; place-items: center; width: var(--avatar-size); height: var(--avatar-size);
+  background: var(--portal-selected); color: var(--link); border-radius: 50%; font-weight: 700; font-size: .76rem;
+}
+.git-contributors li:nth-child(3n + 2) .git-initials { background: var(--glass-2); color: var(--portal-positive); }
+.git-contributors li:nth-child(3n + 3) .git-initials { background: var(--glass-2); color: var(--syntax-key); }
+.git-author-track { height: 6px; background: var(--glass-hi); border-radius: 3px; }
+.git-author-track span { display: block; height: 100%; border-radius: inherit; background: var(--link); }
+.git-author-share { text-align: right; font-size: .83rem; }
+.git-contributors-compact { --avatar-size: 1.75rem; --author-gap: .55rem; }
+.git-contributors-compact h2 { font-size: .94rem; }
+.git-contributors-compact p { font-size: .77rem; margin-bottom: .45rem; }
+.git-contributors-compact li { grid-template-columns: auto minmax(0, 1fr) auto; padding: .35rem 0; border: 0; font-size: .82rem; }
+.git-activity { margin: 0 0 1.7rem; }
+.git-activity :is(figcaption, .git-activity-axis, dl div) {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem;
+}
+.git-activity-bars {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: min(.4vw, 3px);
+  height: 100px; margin: 1rem 0 .4rem; border-bottom: 1px solid var(--edge-2);
+  background: repeating-linear-gradient(to top, transparent 0 24px, var(--edge) 24px 25px);
+}
+.git-activity-bars span { flex: 1; max-width: 44px; min-height: 2px; background: var(--link); border-radius: 2px 2px 0 0; }
+.git-activity-bars span:hover { background: var(--portal-positive); }
+.git-activity details { font-size: .83rem; margin-top: .25rem; }
+.git-activity dl { margin: 0; max-width: 30rem; }
+.git-activity dl div { padding: .25rem 0; border-bottom: 1px solid var(--edge); }
+.git-activity dd { margin: 0; }
+@container status (max-width: 520px) {
+  .git-contributors:not(.git-contributors-compact) li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .git-author-track { grid-column: 2; }
+  .git-activity-bars { gap: 1px; }
+}
