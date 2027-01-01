@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/pdfkit',
+  module: 'goported.com/pdfkit',
   packages: [
     {
-      importPath: 'github.com/malcolmston/pdfkit',
+      importPath: 'goported.com/pdfkit',
       name: 'pdfkit',
       synopsis: 'Package pdfkit is a standard-library-only Go PDF generator.',
       doc: 'Package pdfkit is a standard-library-only Go PDF generator.',

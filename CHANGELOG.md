@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0
+
+- Move the Go module and imports to `goported.com/pdfkit`. Existing GitHub-path releases remain unchanged.
+
 ## 0.3.0
 
 Added a batch of new exported functionality moving pdfkit closer to feature

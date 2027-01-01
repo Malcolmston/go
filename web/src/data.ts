@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const PDFKIT: Lib = {
   id:"pdfkit", name:"PDFKit", icon:'<i class="fa-solid fa-file-pdf"></i>', accent:"#e5484d",
-  pkg:"github.com/malcolmston/pdfkit", node:"foliojs/pdfkit",
+  pkg:"goported.com/pdfkit", node:"foliojs/pdfkit",
   repo:"https://github.com/malcolmston/pdfkit", docs:"https://malcolmston.github.io/pdfkit/",
   tagline:"PDFKit-style PDF generation in pure Go.",
   blurb:"A from-scratch, standard-library-only Go take on Node's PDFKit: build a document, add pages, draw text, "+
@@ -42,7 +42,7 @@ doc.font("Helvetica").fontSize(24).text("Hello, PDF!", 72, 72);
 doc.rect(72, 120, 200, 80).stroke();
 doc.end();`,
   go_code:
-`import "github.com/malcolmston/pdfkit"
+`import "goported.com/pdfkit"
 
 doc := pdfkit.New()
 page := doc.AddPage(pdfkit.A4)

@@ -3,7 +3,7 @@ package pdfkit_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/pdfkit"
+	"goported.com/pdfkit"
 )
 
 // Example builds a one-page document and reports structural facts about the

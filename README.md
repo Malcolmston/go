@@ -28,7 +28,7 @@ files.
 ## Install
 
 ```sh
-go get github.com/malcolmston/pdfkit
+go get goported.com/pdfkit
 ```
 
 Requires Go 1.24 or newer. No external modules are used.
@@ -41,7 +41,7 @@ package main
 import (
 	"log"
 
-	"github.com/malcolmston/pdfkit"
+	"goported.com/pdfkit"
 )
 
 func main() {
