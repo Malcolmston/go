@@ -1,6 +1,6 @@
 # JSONata for Go
 
-Install: `go get github.com/malcolmston/jsonata@v0.1.0`.
+Install: `go get goported.com/jsonata@v0.2.0`.
 
 A standard-library-only evaluator implementing a bounded subset of
 [JSONata](https://docs.jsonata.org/), intended for local JSON transformations.
@@ -15,7 +15,7 @@ package main
 import (
     "encoding/json"
     "fmt"
-    "github.com/malcolmston/jsonata"
+    "goported.com/jsonata"
 )
 
 func main() {
