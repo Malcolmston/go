@@ -54,7 +54,7 @@ Missing/diff/untested are **inventory rows**. Cases show matches/total, with rep
 | P1 | [lucene](https://github.com/malcolmston/lucene/tree/f6877e27465896ecbfe6e22b4efbcfb873f05977) | 179 / 237 | 58 | 0 | 13 | 25 | 11 | lucene@9.11.1 |
 | P1 | [oban](https://github.com/malcolmston/oban/tree/7147ddc015945aaed90fd4c9816605e1c9347721) | 136 / 165 | 29 | 0 | 12 | 7 | 67 | oban@2.23.1 |
 | P1 | [yaml](https://github.com/Malcolmston/yaml/tree/c8ede97a2b6bb9c9a3cf2435d1b270491c056a9c) | 990 / 1071 | 74 | 7 | 11 | 25 | 30 | yaml@2.6.1+yaml-test-suite@da267a5c4782e7361e82889e76c0dc7df0e1e870 |
-| P1 | [jest](https://github.com/malcolmston/jest/tree/fc19c60ec8b32cdc373f6a89998c44a3d78ad6e0) | 311 / 369 | 31 | 27 | 10 | 12 | 3 | [object Object] |
+| P1 | [jest](https://github.com/malcolmston/jest/tree/fc19c60ec8b32cdc373f6a89998c44a3d78ad6e0) | 311 / 369 | 31 | 27 | 10 | 12 | 3 | expect@29.7.0 + jest-mock@29.7.0 (group-specific pins) |
 | P1 | [algebra](https://github.com/malcolmston/algebra/tree/16fe1b04fc99b2e1a92ebe51cb562aadaac595a1) | 265 / 292 | 27 | — | 10 | 12 | 2 | sympy@1.14.0 |
 | P1 | [liveview](https://github.com/malcolmston/liveview/tree/f162453b8ae0d84741acb709a3f843a0e3654dbc) | 69 / 94 | 25 | 0 | 9 | 6 | 67 | phoenix_live_view@1.2.9 |
 | P1 | [prisma](https://github.com/malcolmston/prisma/tree/7e292b5c8fee174de8cf96df2a2fe1159d7b1946) | 81 / 112 | 31 | 0 | 7 | 4 | 4 | prisma@5.22.0 |
@@ -141,3 +141,7 @@ Missing/diff/untested are **inventory rows**. Cases show matches/total, with rep
 ## Repeatable audit
 
 From a checkout with submodules initialized, run `python3 scripts/api-gap-audit.py` to regenerate a current JSON inventory into `data/port-gap-current.json`. This reports measured artifacts separately from API inventories and flags missing evidence or changed pins. Run each original-backed parity suite against the current Go gitlink before treating the case counts as current. React CLI is discovered under either the old root path or the nested React submodule.
+
+## Direct original export discovery
+
+The on-demand `original-export-discovery` workflow installs exact npm originals from the committed harness lockfiles, or exact package pins from scoped Node reports when no dedicated lockfile exists. Run `node scripts/audit-upstream-exports.mjs mathjs datefns react` locally with npm and Node available. The [sample](../data/upstream-export-sample.json) reflects actual MathJS 15.3.0, date-fns 4.4.0, React 19.2.7 and react-dom 19.2.7 exports and their public prototype names. For a scoped report without a lockfile, transitive dependencies are resolved afresh; the direct package remains pinned. Indirect oracles are excluded. Name differences are **candidate gaps**, not verified missing APIs or behavioral parity. The probe does not execute exported functions or getters, and it does not enumerate deep/subpath exports. The workflow has read-only repository permissions, disables install scripts and keeps downloads in temporary directories.
