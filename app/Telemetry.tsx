@@ -95,7 +95,7 @@ export default function Telemetry() {
     const click = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const target = event.target.closest('button,a,[role="button"],[role="tab"],[role="menuitem"],summary,input[type="button"],input[type="submit"]');
-      if (!target || target.closest('form,[data-private],.ace_editor')) return;
+      if (!target || target.closest('[data-private],.ace_editor')) return;
       report('goported.interaction', { control: targetKey(target), component: componentName(target), kind: target.tagName.toLowerCase() });
     };
     // Observe labeled components entering the viewport, not mouse movements or eyes.

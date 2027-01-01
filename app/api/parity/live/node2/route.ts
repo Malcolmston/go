@@ -1,5 +1,8 @@
+import { observeRoute } from '../../../../../src/operationalTelemetry';
 import { handleLiveRun } from '../../../../../api/_lib/live-parity';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 export const maxDuration=60;
-export async function POST(request:Request){return handleLiveRun(request,'node2');}
+async function handlePOST(request:Request){return handleLiveRun(request,'node2');}
+
+export const POST = observeRoute('/api/parity/live/node2', 'POST', handlePOST);

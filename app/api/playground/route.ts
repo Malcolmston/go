@@ -1,3 +1,4 @@
+import { observeRoute } from '../../../src/operationalTelemetry';
 import { getExample } from '../../../api/_lib/data';
 import { parsePlaygroundRequest } from '../../../src/playgroundRequest';
 import { PlaygroundBusy, runExample } from './runner';
@@ -48,7 +49,7 @@ async function readInput(request: Request) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const origin = request.headers.get('origin');
   const host = request.headers.get('host') ?? new URL(request.url).host;
   // Next normalizes loopback URLs to localhost. Match the browser's actual
@@ -97,3 +98,5 @@ export async function POST(request: Request) {
     active--;
   }
 }
+
+export const POST = observeRoute('/api/playground', 'POST', handlePOST);
