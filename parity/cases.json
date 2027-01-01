@@ -1,0 +1,1552 @@
+[
+  {
+    "id": "minimal",
+    "group": "workbook",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Sheet1",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "strings",
+    "group": "types",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Text",
+          "cells": [
+            {
+              "address": "A1",
+              "value": "Hello"
+            },
+            {
+              "address": "A2",
+              "value": ""
+            },
+            {
+              "address": "A3",
+              "value": "a & <b> \"quotes\""
+            },
+            {
+              "address": "A4",
+              "value": "  spaces  "
+            },
+            {
+              "address": "A5",
+              "value": "世界 😀"
+            },
+            {
+              "address": "A6",
+              "value": "line\nsecond"
+            },
+            {
+              "address": "A7",
+              "value": "same"
+            },
+            {
+              "address": "A8",
+              "value": "same"
+            }
+          ],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "numbers",
+    "group": "types",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Numbers",
+          "cells": [
+            {
+              "address": "A1",
+              "value": 0
+            },
+            {
+              "address": "A2",
+              "value": 1
+            },
+            {
+              "address": "A3",
+              "value": -2.5
+            },
+            {
+              "address": "A4",
+              "value": 0.001
+            },
+            {
+              "address": "A5",
+              "value": 1234567890123
+            },
+            {
+              "address": "A6",
+              "value": 9e+21
+            },
+            {
+              "address": "A7",
+              "value": 3e-10
+            }
+          ],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "boolean",
+    "group": "types",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Bools",
+          "cells": [
+            {
+              "address": "A1",
+              "value": true
+            },
+            {
+              "address": "A2",
+              "value": false
+            },
+            {
+              "address": "B2",
+              "value": null
+            }
+          ],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "formulas",
+    "group": "formula",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Calc",
+          "cells": [
+            {
+              "address": "A1",
+              "value": 1
+            },
+            {
+              "address": "A2",
+              "value": 2
+            },
+            {
+              "address": "A3",
+              "value": {
+                "formula": "SUM(A1:A2)",
+                "result": 3
+              }
+            },
+            {
+              "address": "B1",
+              "value": {
+                "formula": "A1=A2",
+                "result": false
+              }
+            },
+            {
+              "address": "B2",
+              "value": {
+                "formula": "\"yes\"",
+                "result": "yes"
+              }
+            },
+            {
+              "address": "C1",
+              "value": {
+                "formula": "A1*0",
+                "result": 0
+              }
+            },
+            {
+              "address": "C2",
+              "value": {
+                "formula": "A1+A2"
+              }
+            }
+          ],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "multisheet",
+    "group": "workbook",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "North",
+          "cells": [
+            {
+              "address": "A1",
+              "value": "n"
+            },
+            {
+              "address": "C2",
+              "value": 2
+            }
+          ],
+          "rows": []
+        },
+        {
+          "name": "南",
+          "cells": [
+            {
+              "address": "B9",
+              "value": "s"
+            }
+          ],
+          "rows": []
+        },
+        {
+          "name": "R & D",
+          "cells": [
+            {
+              "address": "AA1",
+              "value": true
+            }
+          ],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "wide",
+    "group": "address",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Coordinates",
+          "cells": [
+            {
+              "address": "Z1",
+              "value": "z"
+            },
+            {
+              "address": "AA1",
+              "value": "aa"
+            },
+            {
+              "address": "ZZ2",
+              "value": 702
+            },
+            {
+              "address": "AAA2",
+              "value": 703
+            },
+            {
+              "address": "XFD3",
+              "value": 16384
+            }
+          ],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "sparse",
+    "group": "workbook",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Sparse",
+          "cells": [
+            {
+              "address": "B3",
+              "value": "b"
+            },
+            {
+              "address": "C12",
+              "value": 42
+            },
+            {
+              "address": "A1",
+              "value": "first"
+            },
+            {
+              "address": "D3",
+              "value": null
+            }
+          ],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "rows",
+    "group": "rows",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Rows",
+          "cells": [],
+          "rows": [
+            [
+              "Name",
+              "Value"
+            ],
+            [
+              "x",
+              1
+            ],
+            [
+              "y",
+              null,
+              true
+            ],
+            [
+              "z",
+              -7.5
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "rows-after-cells",
+    "group": "rows",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Rows",
+          "cells": [
+            {
+              "address": "B4",
+              "value": "last"
+            },
+            {
+              "address": "C1",
+              "value": 3
+            }
+          ],
+          "rows": [
+            [
+              "new",
+              1
+            ],
+            [
+              "next",
+              2
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "overwrite",
+    "group": "types",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Cells",
+          "cells": [
+            {
+              "address": "A1",
+              "value": "old"
+            },
+            {
+              "address": "A1",
+              "value": "new"
+            },
+            {
+              "address": "B1",
+              "value": 1
+            },
+            {
+              "address": "B1",
+              "value": null
+            }
+          ],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "invalid-name",
+    "group": "errors",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "bad/name",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "duplicate-name",
+    "group": "errors",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data",
+          "cells": [],
+          "rows": []
+        },
+        {
+          "name": "data",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "address-1-1",
+    "group": "address",
+    "fn": "address",
+    "upstreamFn": "Worksheet.getCell.address",
+    "goFn": "Address",
+    "input": {
+      "row": 1,
+      "column": 1
+    }
+  },
+  {
+    "id": "address-1-26",
+    "group": "address",
+    "fn": "address",
+    "upstreamFn": "Worksheet.getCell.address",
+    "goFn": "Address",
+    "input": {
+      "row": 1,
+      "column": 26
+    }
+  },
+  {
+    "id": "address-2-27",
+    "group": "address",
+    "fn": "address",
+    "upstreamFn": "Worksheet.getCell.address",
+    "goFn": "Address",
+    "input": {
+      "row": 2,
+      "column": 27
+    }
+  },
+  {
+    "id": "address-12-52",
+    "group": "address",
+    "fn": "address",
+    "upstreamFn": "Worksheet.getCell.address",
+    "goFn": "Address",
+    "input": {
+      "row": 12,
+      "column": 52
+    }
+  },
+  {
+    "id": "address-42-53",
+    "group": "address",
+    "fn": "address",
+    "upstreamFn": "Worksheet.getCell.address",
+    "goFn": "Address",
+    "input": {
+      "row": 42,
+      "column": 53
+    }
+  },
+  {
+    "id": "address-3-702",
+    "group": "address",
+    "fn": "address",
+    "upstreamFn": "Worksheet.getCell.address",
+    "goFn": "Address",
+    "input": {
+      "row": 3,
+      "column": 702
+    }
+  },
+  {
+    "id": "address-99-703",
+    "group": "address",
+    "fn": "address",
+    "upstreamFn": "Worksheet.getCell.address",
+    "goFn": "Address",
+    "input": {
+      "row": 99,
+      "column": 703
+    }
+  },
+  {
+    "id": "address-1-16384",
+    "group": "address",
+    "fn": "address",
+    "upstreamFn": "Worksheet.getCell.address",
+    "goFn": "Address",
+    "input": {
+      "row": 1,
+      "column": 16384
+    }
+  },
+  {
+    "id": "address-100-128",
+    "group": "address",
+    "fn": "address",
+    "upstreamFn": "Worksheet.getCell.address",
+    "goFn": "Address",
+    "input": {
+      "row": 100,
+      "column": 128
+    }
+  },
+  {
+    "id": "generated-workbook-0",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 0",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 0.0
+            },
+            {
+              "address": "D3",
+              "value": "item-0"
+            },
+            {
+              "address": "A1",
+              "value": true
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 0.0
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 0",
+              0
+            ],
+            [
+              "unicode 你好",
+              true
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-1",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 1",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 0.125
+            },
+            {
+              "address": "D3",
+              "value": "item-1"
+            },
+            {
+              "address": "A1",
+              "value": false
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 0.25
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 1",
+              1
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-2",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 2",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 0.25
+            },
+            {
+              "address": "D3",
+              "value": "item-2"
+            },
+            {
+              "address": "A1",
+              "value": true
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 0.5
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 2",
+              2
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-3",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 3",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 0.375
+            },
+            {
+              "address": "D3",
+              "value": "item-3"
+            },
+            {
+              "address": "A1",
+              "value": false
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 0.75
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 3",
+              3
+            ],
+            [
+              "unicode 你好",
+              true
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-4",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 4",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 0.5
+            },
+            {
+              "address": "D3",
+              "value": "item-4"
+            },
+            {
+              "address": "A1",
+              "value": true
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 1.0
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 4",
+              4
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-5",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 5",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 0.625
+            },
+            {
+              "address": "D3",
+              "value": "item-5"
+            },
+            {
+              "address": "A1",
+              "value": false
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 1.25
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 5",
+              5
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-6",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 6",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 0.75
+            },
+            {
+              "address": "D3",
+              "value": "item-6"
+            },
+            {
+              "address": "A1",
+              "value": true
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 1.5
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 6",
+              6
+            ],
+            [
+              "unicode 你好",
+              true
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-7",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 7",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 0.875
+            },
+            {
+              "address": "D3",
+              "value": "item-7"
+            },
+            {
+              "address": "A1",
+              "value": false
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 1.75
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 7",
+              7
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-8",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 8",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 1.0
+            },
+            {
+              "address": "D3",
+              "value": "item-8"
+            },
+            {
+              "address": "A1",
+              "value": true
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 2.0
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 8",
+              8
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-9",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 9",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 1.125
+            },
+            {
+              "address": "D3",
+              "value": "item-9"
+            },
+            {
+              "address": "A1",
+              "value": false
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 2.25
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 9",
+              9
+            ],
+            [
+              "unicode 你好",
+              true
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-10",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 10",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 1.25
+            },
+            {
+              "address": "D3",
+              "value": "item-10"
+            },
+            {
+              "address": "A1",
+              "value": true
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 2.5
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 10",
+              10
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-11",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 11",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 1.375
+            },
+            {
+              "address": "D3",
+              "value": "item-11"
+            },
+            {
+              "address": "A1",
+              "value": false
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 2.75
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 11",
+              11
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-12",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 12",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 1.5
+            },
+            {
+              "address": "D3",
+              "value": "item-12"
+            },
+            {
+              "address": "A1",
+              "value": true
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 3.0
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 12",
+              12
+            ],
+            [
+              "unicode 你好",
+              true
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-13",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 13",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 1.625
+            },
+            {
+              "address": "D3",
+              "value": "item-13"
+            },
+            {
+              "address": "A1",
+              "value": false
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 3.25
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 13",
+              13
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-14",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 14",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 1.75
+            },
+            {
+              "address": "D3",
+              "value": "item-14"
+            },
+            {
+              "address": "A1",
+              "value": true
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 3.5
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 14",
+              14
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-15",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 15",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 1.875
+            },
+            {
+              "address": "D3",
+              "value": "item-15"
+            },
+            {
+              "address": "A1",
+              "value": false
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 3.75
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 15",
+              15
+            ],
+            [
+              "unicode 你好",
+              true
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-16",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 16",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 2.0
+            },
+            {
+              "address": "D3",
+              "value": "item-16"
+            },
+            {
+              "address": "A1",
+              "value": true
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 4.0
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 16",
+              16
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-17",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 17",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 2.125
+            },
+            {
+              "address": "D3",
+              "value": "item-17"
+            },
+            {
+              "address": "A1",
+              "value": false
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 4.25
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 17",
+              17
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-18",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 18",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 2.25
+            },
+            {
+              "address": "D3",
+              "value": "item-18"
+            },
+            {
+              "address": "A1",
+              "value": true
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 4.5
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 18",
+              18
+            ],
+            [
+              "unicode 你好",
+              true
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-workbook-19",
+    "group": "generated",
+    "fn": "xlsx",
+    "upstreamFn": "Workbook.xlsx.writeBuffer/load",
+    "goFn": "Workbook.Bytes/Read",
+    "input": {
+      "sheets": [
+        {
+          "name": "Data 19",
+          "cells": [
+            {
+              "address": "B2",
+              "value": 2.375
+            },
+            {
+              "address": "D3",
+              "value": "item-19"
+            },
+            {
+              "address": "A1",
+              "value": false
+            },
+            {
+              "address": "AA4",
+              "value": {
+                "formula": "B2*2",
+                "result": 4.75
+              }
+            }
+          ],
+          "rows": [
+            [
+              "row 19",
+              19
+            ],
+            [
+              "unicode 你好",
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "cells": [],
+          "rows": []
+        }
+      ]
+    }
+  }
+]
