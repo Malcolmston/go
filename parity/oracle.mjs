@@ -1,0 +1,1 @@
+import * as S from 'simple-statistics';export const upstream=c=>{const {x,y,p,points}=c.input;if(c.fn==='meanAbsoluteDeviation'){const m=S.mean(x);return S.mean(x.map(v=>Math.abs(v-m)))}if(c.fn==='quantile')return S.quantile(x,p);if(c.fn==='linearRegression')return S.linearRegression(points);return S[c.fn](x,y)};
