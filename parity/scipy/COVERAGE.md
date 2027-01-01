@@ -1,7 +1,7 @@
 # scipy — measured parity coverage
 
 - **Upstream oracle:** scipy@1.17.0
-- **Go port:** github.com/malcolmston/go/scipy
+- **Go port:** github.com/malcolmston/scipy
 - **Reproduce:** install pinned oracle dependencies per the [README](../../scipy/README.md), then run `GOWORK=off python parity/run.py`.
 
 This is a bounded tested subset only. See [documented deviations and limitations](../../scipy/API-DEVIATIONS.md).

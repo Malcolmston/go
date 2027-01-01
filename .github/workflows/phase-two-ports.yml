@@ -1,21 +1,32 @@
 name: Phase two library tests
 
-# These modules live in this repository rather than submodules. Build each
+# These modules are standalone Git submodules. Build each
 # independently, compare it with its pinned upstream oracle, and verify the
 # committed canonical parity artifacts before checking the browser projection.
 on:
   push:
     branches: [main]
     paths:
+      - '.gitmodules'
+      - 'decimal'
       - 'decimal/**'
+      - 'exceljs'
       - 'exceljs/**'
+      - 'docx'
       - 'docx/**'
+      - 'networkx'
       - 'networkx/**'
+      - 'graphql'
       - 'graphql/**'
+      - 'jsonata'
       - 'jsonata/**'
+      - 'scipy'
       - 'scipy/**'
+      - 'sklearn'
       - 'sklearn/**'
+      - 'turf'
       - 'turf/**'
+      - 'toml'
       - 'toml/**'
       - 'parity/decimal/**'
       - 'parity/exceljs/**'
@@ -34,15 +45,26 @@ on:
       - '.github/workflows/phase-two-ports.yml'
   pull_request:
     paths:
+      - '.gitmodules'
+      - 'decimal'
       - 'decimal/**'
+      - 'exceljs'
       - 'exceljs/**'
+      - 'docx'
       - 'docx/**'
+      - 'networkx'
       - 'networkx/**'
+      - 'graphql'
       - 'graphql/**'
+      - 'jsonata'
       - 'jsonata/**'
+      - 'scipy'
       - 'scipy/**'
+      - 'sklearn'
       - 'sklearn/**'
+      - 'turf'
       - 'turf/**'
+      - 'toml'
       - 'toml/**'
       - 'parity/decimal/**'
       - 'parity/exceljs/**'
@@ -101,6 +123,9 @@ jobs:
       ORACLE: ${{ matrix.oracle }}
     steps:
       - uses: actions/checkout@v7
+      - name: Check out the pinned port only
+        working-directory: .
+        run: git submodule update --init --depth 1 -- "$PORT"
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.work
@@ -167,6 +192,6 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - name: Verify canonical artifact inventory
-        run: node scripts/sync-phase-two-parity.mjs --check
+        run: node scripts/sync-phase-two-parity.mjs --canonical-only --check
       - name: Verify browser projection
         run: node scripts/sync-inrepo-parity.mjs --projection-only --check

@@ -54,7 +54,22 @@ on:
       - "api/**"
       - "scripts/**"
       - "parity/**"
-      # Module oracle updates also trigger a deployment.
+      # Module pointer and canonical oracle updates also trigger a deployment.
+      - ".gitmodules"
+      - "zod"
+      - "jsonpatch"
+      - "commander"
+      - "xmlparser"
+      - "decimal"
+      - "docx"
+      - "exceljs"
+      - "graphql"
+      - "jsonata"
+      - "networkx"
+      - "scipy"
+      - "sklearn"
+      - "toml"
+      - "turf"
       - "zod/parity.json"
       - "jsonpatch/parity/parity.json"
       - "commander/parity.json"
@@ -127,7 +142,7 @@ jobs:
 
       - name: Verify shared parity artifacts
         run: |
-          node scripts/sync-phase-two-parity.mjs --check
+          node scripts/sync-phase-two-parity.mjs --canonical-only --check
           node scripts/sync-inrepo-parity.mjs --projection-only --check
 
       - name: Install Vercel CLI
