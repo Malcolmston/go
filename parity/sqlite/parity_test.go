@@ -1,5 +1,5 @@
 // Package parity drives the upstream oracle (the real SQLite, via the sqlite3
-// 3.45.3 CLI) and the Go port (github.com/malcolmston/sqlite) over the same
+// 3.45.3 CLI) and the Go port (goported.com/sqlite) over the same
 // case files and compares their answers. Upstream is the oracle: nothing here
 // hand-writes an expected value.
 //
@@ -269,17 +269,51 @@ type score struct {
 	ExtraAccepted []string `json:"extraAccepted"`
 }
 
-var modLine = regexp.MustCompile(`github\.com/malcolmston/sqlite\s+(v\S+)`)
-
+// Record the resolved module source rather than the historical require-line
+// version, so a live checkout replacement is identifiable in the report.
 func goModuleVersion() string {
-	raw, err := os.ReadFile("go.mod")
+	const path = "goported.com/sqlite"
+	type moduleInfo struct {
+		Path, Version, Dir string
+		Replace            *moduleInfo
+	}
+	raw, err := exec.Command("go", "list", "-m", "-json", path).Output()
+	var m moduleInfo
+	if err != nil || json.Unmarshal(raw, &m) != nil {
+		return path + " (source unknown)"
+	}
+	if m.Replace == nil {
+		return m.Path + " " + m.Version
+	}
+	r := m.Replace
+	if r.Version != "" {
+		return m.Path + " => " + r.Path + " " + r.Version
+	}
+	if r.Dir == "" {
+		return path + " (local replacement; commit unknown)"
+	}
+	top, err := exec.Command("git", "-C", r.Dir, "rev-parse", "--show-toplevel").Output()
 	if err != nil {
-		return "unknown"
+		return path + " (local replacement; commit unknown)"
 	}
-	if m := modLine.FindSubmatch(raw); m != nil {
-		return "github.com/malcolmston/sqlite " + string(m[1])
+	root, e1 := filepath.EvalSymlinks(strings.TrimSpace(string(top)))
+	dir, e2 := filepath.EvalSymlinks(r.Dir)
+	if e1 != nil || e2 != nil || root != dir {
+		return path + " (local replacement; commit unknown)"
 	}
-	return "unknown"
+	sha, err := exec.Command("git", "-C", r.Dir, "rev-parse", "HEAD").Output()
+	if err != nil {
+		return path + " (local replacement; commit unknown)"
+	}
+	result := path + " " + strings.TrimSpace(string(sha))
+	state, err := exec.Command("git", "-C", r.Dir, "status", "--porcelain", "--untracked-files=normal").Output()
+	if err != nil {
+		return result + " (local checkout; state unknown)"
+	}
+	if len(state) != 0 {
+		return result + " (dirty local checkout)"
+	}
+	return result + " (local checkout)"
 }
 
 // ------------------------------------------------------------------- harness

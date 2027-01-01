@@ -1,5 +1,27 @@
 # `sqlite` parity coverage
 
+## Latest live checkout comparison (SQLite 3.45.3)
+
+The aggregator now pins `goported.com/sqlite` at standalone commit
+`155974b8cae1578b82ea91d6baa9f5d4cf475f79`. The original SQLite 3.45.3 CLI
+(source ID `8653b758870e6ef0c98d46b3ace27849054af85da891eb121e9aaa537f1e8355`)
+was built directly from the official release amalgamation and run against each
+gitlink.
+
+- Old pin `29ebed23...`: **295/428 (68.93%)**, 133 mismatches.
+- New pin: **312/428 (72.90%)**, 116 mismatches (4 silent wrong answers,
+  112 unsupported); 17 fixed mismatch IDs, zero new mismatches.
+- Resolved GLOB predicates/calls, LIKE function and ESCAPE, multi-argument
+  MIN/MAX, lazy IIF, LIKELY/UNLIKELY, TOTAL and GROUP_CONCAT.
+- Standalone Go unit, vet, race, and a 40-query exact-version live differential
+  regression passed. The relative module replacement exercises the gitlink;
+  `parity.json` identifies that checkout.
+
+The detailed case tables and broad API inventories below remain the historical
+analysis of published v0.2.0, not a regenerated symbol inventory.
+
+## Historical published-module coverage (v0.2.0)
+
 | | |
 | --- | --- |
 | upstream oracle | **`sqlite3` 3.45.3** (`sqlite3 --version` -> `3.45.3 2024-04-15 13:34:05 8653b758870e6ef0c98d46b3ace27849054af85da891eb121e9aaa537f1e8355 (64-bit)`) |

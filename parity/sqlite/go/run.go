@@ -1,4 +1,4 @@
-// Command run is the Go-side parity runner for github.com/malcolmston/sqlite,
+// Command run is the Go-side parity runner for goported.com/sqlite,
 // the pure-Go in-memory SQL engine that registers the "mstsqlite" database/sql
 // driver.
 //
@@ -38,7 +38,7 @@ import (
 	"strconv"
 	"strings"
 
-	_ "github.com/malcolmston/sqlite" // registers the "mstsqlite" driver
+	_ "goported.com/sqlite" // registers the "mstsqlite" driver
 )
 
 // ------------------------------------------------------------------ protocol
