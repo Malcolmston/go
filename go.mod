@@ -1,3 +1,3 @@
-module github.com/malcolmston/sklearn
+module goported.com/sklearn
 
 go 1.24.7

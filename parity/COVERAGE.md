@@ -1,7 +1,7 @@
 # sklearn — measured parity coverage
 
 - **Upstream oracle:** scikit-learn@1.8.0
-- **Go port:** github.com/malcolmston/sklearn
+- **Go port:** goported.com/sklearn
 - **Reproduce:** install pinned oracle dependencies per the [README](../README.md), then run `GOWORK=off python parity/run.py`.
 
 This is a bounded tested subset only. See [documented deviations and limitations](../API-DEVIATIONS.md).

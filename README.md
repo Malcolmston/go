@@ -1,6 +1,6 @@
 # scikit-learn for Go (scoped initial port)
 
-Install: `go get github.com/malcolmston/sklearn@v0.1.0`.
+Install: `go get goported.com/sklearn@v0.2.0`.
 
 A standalone, standard-library-first package inspired by [scikit-learn](https://scikit-learn.org/). It implements dense, finite-data StandardScaler and one-numeric-feature ordinary least squares LinearRegression. This is an independent implementation.
 
@@ -12,7 +12,7 @@ package main
 import (
     "fmt"
     "log"
-    "github.com/malcolmston/sklearn"
+    "goported.com/sklearn"
 )
 func main() {
     scaler := sklearn.NewStandardScaler(true, true)

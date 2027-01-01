@@ -4,7 +4,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
-	"github.com/malcolmston/sklearn"
+	"goported.com/sklearn"
 	"os"
 )
 
