@@ -91,3 +91,18 @@ overview in [`doc.go`](doc.go).
 ## License
 
 See repository.
+
+### Additional DataFrame and Series operations
+
+Both types support `Empty()`, `Size()`, negative `Head`/`Tail` counts, and
+negative positional bounds in `ILoc(start, end)`. A DataFrame with no columns
+retains its row labels. `DataFrame.AddPrefix/AddSuffix` rename columns (the
+default pandas axis); the Series versions rename index labels using Go's
+text formatting. `DTypes()` returns column types in order. `DataFrame.IsNA/NotNA`
+return boolean frames preserving the axes and `Series.NotNA` returns a boolean
+slice. These masks use the package's existing explicit missing-value model;
+they do not add pandas' full dtype/NaN inference or arbitrary axis options.
+
+To run the direct differential regression against pandas 2.3.3, set
+`PANDAS_PARITY_PYTHON` to a Python interpreter with that exact version installed
+and run `go test -run TestCoreGapLivePandas -v`.

@@ -172,15 +172,17 @@ func (s *Series) DropNA() *Series {
 }
 
 // Head returns the first n rows (all rows when n exceeds the length).
-func (s *Series) Head(n int) *Series { return s.slice(0, minInt(n, s.Len())) }
+func (s *Series) Head(n int) *Series { return s.slice(0, headEnd(n, s.Len())) }
 
-// Tail returns the last n rows.
+// Tail returns the last n rows; negative n excludes the first -n rows.
 func (s *Series) Tail(n int) *Series {
-	start := s.Len() - n
-	if start < 0 {
-		start = 0
-	}
-	return s.slice(start, s.Len())
+	return s.slice(tailStart(n, s.Len()), s.Len())
+}
+
+// ILoc returns the half-open positional range, including negative bounds.
+func (s *Series) ILoc(start, end int) *Series {
+	start, end = sliceBounds(start, end, s.Len())
+	return s.slice(start, end)
 }
 
 // slice returns the half-open range [start, end).

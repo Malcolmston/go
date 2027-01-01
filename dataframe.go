@@ -148,10 +148,7 @@ func (df *DataFrame) Shape() (rows, cols int) {
 
 // NumRows returns the number of rows.
 func (df *DataFrame) NumRows() int {
-	if len(df.columns) == 0 {
-		return 0
-	}
-	return df.columns[0].Len()
+	return len(df.index)
 }
 
 // NumCols returns the number of columns.
@@ -261,7 +258,7 @@ func (df *DataFrame) Rename(mapping map[string]string) *DataFrame {
 // the same name already exists). The column length must match the row count of
 // a non-empty frame.
 func (df *DataFrame) WithColumn(col *Series) (*DataFrame, error) {
-	if df.NumCols() > 0 && col.Len() != df.NumRows() {
+	if (df.NumCols() > 0 || df.NumRows() > 0) && col.Len() != df.NumRows() {
 		return nil, fmt.Errorf("pandas: column %q has length %d, want %d", col.Name(), col.Len(), df.NumRows())
 	}
 	c := df.Copy()
@@ -281,30 +278,18 @@ func (df *DataFrame) WithColumn(col *Series) (*DataFrame, error) {
 
 // Head returns the first n rows.
 func (df *DataFrame) Head(n int) *DataFrame {
-	return df.sliceRows(0, minInt(n, df.NumRows()))
+	return df.sliceRows(0, headEnd(n, df.NumRows()))
 }
 
-// Tail returns the last n rows.
+// Tail returns the last n rows; negative n excludes the first -n rows.
 func (df *DataFrame) Tail(n int) *DataFrame {
-	start := df.NumRows() - n
-	if start < 0 {
-		start = 0
-	}
-	return df.sliceRows(start, df.NumRows())
+	return df.sliceRows(tailStart(n, df.NumRows()), df.NumRows())
 }
 
-// ILoc returns the half-open range of rows [start, end) by position, mirroring
-// pandas iloc slicing. Out-of-range bounds are clamped.
+// ILoc returns the half-open range [start, end) by position, resolving
+// negative indices from the end and clamping out-of-range bounds.
 func (df *DataFrame) ILoc(start, end int) *DataFrame {
-	if start < 0 {
-		start = 0
-	}
-	if end > df.NumRows() {
-		end = df.NumRows()
-	}
-	if start > end {
-		start = end
-	}
+	start, end = sliceBounds(start, end, df.NumRows())
 	return df.sliceRows(start, end)
 }
 
