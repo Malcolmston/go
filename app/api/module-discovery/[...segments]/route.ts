@@ -1,3 +1,4 @@
+import { observeRoute } from '../../../../src/operationalTelemetry';
 import modules from "../modules.json";
 
 function metadata(prefix: string, origin: string, vcs: "git" | "mod" = "git") {
@@ -7,7 +8,7 @@ function metadata(prefix: string, origin: string, vcs: "git" | "mod" = "git") {
   );
 }
 
-export async function GET(_: Request, { params }: { params: Promise<{ segments: string[] }> }) {
+async function handleGET(_: Request, { params }: { params: Promise<{ segments: string[] }> }) {
   const { segments } = await params;
   const name = segments[0];
   if (Object.prototype.hasOwnProperty.call(modules, name)) {
@@ -40,3 +41,5 @@ export async function GET(_: Request, { params }: { params: Promise<{ segments: 
     return new Response("Module registry unavailable", { status: 503 });
   }
 }
+
+export const GET = observeRoute('/api/module-discovery', 'GET', handleGET);

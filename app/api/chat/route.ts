@@ -1,3 +1,4 @@
+import { monitorAsk } from './agentTelemetry';
 import { observeRoute } from '../../../src/operationalTelemetry';
 // Ask streams a grounded reply through Workers AI or the configured gateway.
 // Catalog, graph, examples and documentation are read from the website build.
@@ -223,7 +224,10 @@ async function handlePOST(req: Request): Promise<Response> {
     // A missing or incomplete deployment asset must not break the conversation.
   }
 
-  const result = streamText({
+  const monitor = monitorAsk(isCloudflareModel, req.signal);
+  const result = monitor.setup(() => streamText({
+    ...monitor.callbacks,
+    abortSignal: req.signal,
     model,
     system: system + context,
     messages: modelMessages,
@@ -239,10 +243,11 @@ async function handlePOST(req: Request): Promise<Response> {
       findLibraries: tool({
         description: 'Match a library, original ecosystem or use case to GoPorted libraries. Returns up to five matches with module paths, Go-specific notes, counts and page links.',
         inputSchema: z.object({ query: z.string().min(1).max(MAX_TOOL_QUERY_LEN) }),
-        execute: async ({ query }) => {
+        execute: async ({ query }, options) => {
           try {
             return findLibraries(query);
           } catch {
+            monitor.toolFailed(options?.toolCallId);
             return [];
           }
         },
@@ -253,10 +258,11 @@ async function handlePOST(req: Request): Promise<Response> {
           package: z.string().min(1).max(MAX_TOOL_QUERY_LEN),
           target: z.string().min(1).max(MAX_TOOL_QUERY_LEN).optional(),
         }),
-        execute: async ({ package: name, target }) => {
+        execute: async ({ package: name, target }, options) => {
           try {
             return getConnections(name, target);
           } catch {
+            monitor.toolFailed(options?.toolCallId);
             return { found: false, graphUrl: '/explore', candidates: [] };
           }
         },
@@ -277,11 +283,11 @@ async function handlePOST(req: Request): Promise<Response> {
         }),
         // A tool that throws aborts the whole stream; the corpus is best-effort,
         // so a failure degrades to "no results" and the model says it found none.
-        execute: async ({ query, library }) => {
+        execute: async ({ query, library }, options) => {
           try {
             return await runSymbolSearch(query, library, TOOL_HITS);
-          } catch (err) {
-            console.error('[chat] searchSymbols failed', err);
+          } catch {
+            monitor.toolFailed(options?.toolCallId);
             return [];
           }
         },
@@ -295,7 +301,7 @@ async function handlePOST(req: Request): Promise<Response> {
             .max(64)
             .describe('The library id to fetch the runnable example for, e.g. "express", "socket.io", "jwt".'),
         }),
-        execute: async ({ library }) => {
+        execute: async ({ library }, options) => {
           try {
             const lib = repositoryId(String(library ?? '').trim());
             // Validate the id shape before lookup — the model (and thus the
@@ -315,8 +321,8 @@ async function handlePOST(req: Request): Promise<Response> {
               code,
               readme,
             };
-          } catch (err) {
-            console.error('[chat] getExample failed', err);
+          } catch {
+            monitor.toolFailed(options?.toolCallId);
             return { found: false, library: String(library ?? '') };
           }
         },
@@ -328,7 +334,7 @@ async function handlePOST(req: Request): Promise<Response> {
           severity: z.enum(['critical', 'high', 'medium', 'low']).optional(),
           query: z.string().max(MAX_TOOL_QUERY_LEN).optional().describe('Published identifier or summary text.'),
         }),
-        execute: async ({ library, severity, query }) => {
+        execute: async ({ library, severity, query }, options) => {
           try {
             const scope = library ? repositoryId(library) : '';
             const term = query?.slice(0, MAX_TOOL_QUERY_LEN).trim().toLowerCase() ?? '';
@@ -345,27 +351,26 @@ async function handlePOST(req: Request): Promise<Response> {
                 url: '/security?library=' + encodePathPart(f.library) + '&finding=' + encodePathPart(f.id),
               }));
           } catch {
+            monitor.toolFailed(options?.toolCallId);
             return [];
           }
         },
       }),
     },
-  });
+  }));
 
-  return createUIMessageStreamResponse({
+  return monitor.setup(() => createUIMessageStreamResponse({
     stream: toUIMessageStream({
       stream: result.stream,
       // Errors raised mid-stream (gateway auth failure, provider outage, rate
-      // limit) are logged server-side and replaced with a fixed message. The raw
-      // provider error can embed request URLs, model config, and — for auth
-      // failures — fragments of the credential, none of which may reach a client.
-      onError: (err) => {
-        console.error('[chat] stream error', err);
+      // limit) are reported without any provider details or request data.
+      onError: () => {
+        monitor.fail();
         return 'The assistant is temporarily unavailable. Please try again.';
       },
     }),
     headers: { ...CORS_HEADERS, 'Cache-Control': 'no-store' },
-  });
+  }));
 }
 
 export const POST = observeRoute('/api/chat', 'POST', handlePOST);

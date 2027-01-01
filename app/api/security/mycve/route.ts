@@ -1,3 +1,4 @@
+import { observeRoute } from '../../../../src/operationalTelemetry';
 import snapshot from '../../../security/mycve-snapshot.json';
 import { publicAdvisories } from '../../../../api/_lib/mycve';
 
@@ -73,10 +74,12 @@ async function catalogFeed() {
   return feed;
 }
 
-export async function GET() {
+async function handleGET() {
   const [catalog, project, feed] = await Promise.all([catalogSync(), publicCounts(), catalogFeed()]);
   const ttl = catalog && project.state !== 'unavailable' && feed.source === 'live' ? 300 : 30;
   return Response.json({ catalog, project, feed }, {
     headers: { 'Cache-Control': 'public, max-age=' + ttl + ', s-maxage=' + ttl },
   });
 }
+
+export const GET = observeRoute('/api/security/mycve', 'GET', handleGET);

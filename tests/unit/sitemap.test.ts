@@ -33,20 +33,23 @@ describe('siteUrl', () => {
 });
 
 describe('sitemap entries', () => {
+  const fixedPaths = [
+    '',
+    '/parity',
+    '/security',
+    '/explore',
+    '/releases',
+    '/howto',
+    '/faq',
+    '/ai',
+    '/ask',
+    '/about',
+    '/developers',
+  ];
+
   it('lists the home page and every fixed section, absolute', () => {
     const urls = entries().map((e) => e.url);
-    for (const path of [
-      '',
-      '/parity',
-      '/security',
-      '/explore',
-      '/releases',
-      '/howto',
-      '/faq',
-      '/ai',
-      '/ask',
-      '/about',
-    ]) {
+    for (const path of fixedPaths) {
       expect(urls).toContain(`${ORIGIN}${path}`);
     }
   });
@@ -74,7 +77,7 @@ describe('sitemap entries', () => {
     for (const slug of slugs) {
       expect(urls.has(`${ORIGIN}/parity/${encodeURIComponent(slug)}`)).toBe(true);
     }
-    expect(entries()).toHaveLength(10 + LIBS.length + slugs.length);
+    expect(entries()).toHaveLength(fixedPaths.length + LIBS.length + slugs.length);
   });
 
   it('emits unique, absolute URLs with a valid priority and a real lastModified', () => {

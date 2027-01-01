@@ -1,3 +1,4 @@
+import { observeRoute } from '../../../src/operationalTelemetry';
 // app/api/health/route.ts — Next.js Route Handler port of api/health.js.
 //
 // Health probe for the go aggregator, reusing the shared ESM lib in
@@ -27,7 +28,7 @@ export async function OPTIONS(): Promise<Response> {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export async function GET(): Promise<Response> {
+async function handleGET(): Promise<Response> {
   // `ok` and `es` are the stable contract the frontend probe (src/api/graph.ts
   // hasApi()) depends on. The corpus counters below are additive diagnostics —
   // they make it possible to tell "functions are up but the data files did not
@@ -120,3 +121,5 @@ export async function GET(): Promise<Response> {
     }
   );
 }
+
+export const GET = observeRoute('/api/health', 'GET', handleGET);

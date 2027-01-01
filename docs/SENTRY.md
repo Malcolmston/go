@@ -1,9 +1,28 @@
-# GoPorted observability
-Production project: malcolm-w2/goported (Sentry Next.js).
-Cloudflare: NEXT_PUBLIC_SENTRY_DSN is the public ingestion DSN (browser build and Worker secret); SENTRY_AUTH_TOKEN is a dedicated org:ci build-only token stored in GitHub Actions secrets. Never commit a token. The production Cloudflare deployment uses the Next.js Cloudflare-specific Sentry entrypoint, and GitHub deployment still needs its scoped Cloudflare credential. The 2027-01-01 production build uploaded Node, Edge, and browser source maps successfully. Production server requests plus opted-in browser page views, component dwell, and interactions were confirmed in Sentry Logs with environment cloudflare-production. No real visitor data or consent settings were modified.
+# GoPorted website monitoring
 
-Errors and request exceptions are captured from client, server, and edge with request data and user fields removed. Error type and stack frames are preserved; raw error message text is not retained. Automated traces sample 10% for cost control. API logs report route, method, response status and duration, not payloads. No uptime monitor is configured.
+The website sends data to the Sentry project `malcolm-w2/goported`. Filter by the environment `cloudflare-production`. The Cloudflare Worker wrapper initializes the server SDK. Next.js initializes the browser SDK and handles server initialization in other runtimes. Keep the two server paths mutually exclusive.
 
-Anonymous interaction analytics run by default when a public Sentry DSN is configured. This records page views, visible page dwell, anonymous session heartbeats, control structure, React component annotations and viewport-visible component dwell without recording entered text. It respects global privacy control and do-not-track. Session replay is limited to previous explicit opt-ins. It samples 10% of those sessions and all of their error sessions. Text, inputs, media, editors and forms are masked/blocked. Custom replay network and console events are not retained. Anonymous sessions are not identities or eye tracking.
+The public ingestion DSN is `NEXT_PUBLIC_SENTRY_DSN` at build time and on the Worker. The deployment workflow uses `SENTRY_AUTH_TOKEN` only for source maps. Keep that credential out of runtime bindings, browser bundles, and the repository.
 
-Use Sentry Logs to filter goported.interaction, goported.page_view, goported.page_dwell, goported.session_heartbeat, goported.component_dwell, and goported.server.request. Group by route, component, or session_id. Dwell values are cumulative per page visit; use the latest/max rather than summing heartbeat values. Review Replay and Performance for sampled sessions and traces.
+## What to look for
+
+| Sentry view | Signals |
+| --- | --- |
+| Metrics | Counters for `goported.page_view`, `goported.interaction`, `goported.server.request`, `goported.server.failure` and `goported.ask.turn`. Millisecond distributions for `goported.page_dwell`, `goported.component_dwell`, `goported.server.duration` and `goported.ask.duration`. |
+| Issues | Client and server exceptions, handled API 5xx responses grouped by route, method and status, and Ask stream failures. A 4xx, a cancelled stream, or a nonzero exit from a visitor's program is not itself a server exception. |
+| Agents | `GoPorted Ask` turns with child model and tool spans. View model, tool, duration, status and token counts when reported by the provider. Local lookups and documentation searches do not call the model. |
+| Profiles | Browser JavaScript CPU samples on compatible browsers. The site serves the `Document-Policy` header for JS profiling. Ten percent of eligible sessions participate, and the profiler runs during sampled traces. This does not install a native Node.js profiler on Cloudflare. |
+| Replays | Masked DOM playback for sessions with prior explicit consent. Sample 10% of eligible sessions and retain error replays for eligible sessions. |
+| Logs | Page views, interactions, component and page dwell, anonymous session heartbeats and server request summaries. Use the latest cumulative dwell value per page visit. |
+
+## Sampling and data boundaries
+
+Server traces for the Ask API are prioritized to keep the entire agent trace together. Other server routes inherit the upstream decision or sample 10%. The browser trace sample rate is 10%. Request duration measures the time to return a response. Ask duration measures the whole stream through completion, failure or cancellation.
+
+Metric dimensions use fixed route templates, status codes, component names, control types and outcomes. Session IDs belong only to usage logs. The website respects Do Not Track and Global Privacy Control for usage metrics, profiling and replay. Replay blocks forms, chat messages, code, editors and playground output, drops custom network and console events, and rejects pages containing queries or fragments. No new visitors are automatically enrolled in replay.
+
+The AI callbacks record fixed model and tool labels and numeric usage. They exclude prompts, answers, tool arguments and results. The shared scrubbers strip request contents, exception text, unapproved span attributes and dynamic URL data. Keep the correlation IDs used by Sentry for traces, profiles and replay. Do not enable a second automatic AI integration alongside the manual spans.
+
+## Verification
+
+Run the unit suite, both TypeScript checks and `pnpm cf:build`. Verify the Worker bundle with `pnpm exec wrangler versions upload --dry-run`. Test synthetic exceptions and privacy markers in an isolated browser with an intercepted transport. Check browser metrics, profile chunks and consent-gated replay envelopes. In production, check Sentry Metrics, Logs and the agent spans for a normal Ask request. Confirm that links and the streaming UI work before closing the release.
