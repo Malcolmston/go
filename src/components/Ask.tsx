@@ -111,13 +111,37 @@ function CodeFence({ children }: { children?: ReactNode }) {
   return <AceCode text={text} language={language} label={language === 'golang' ? 'Go' : syntax || 'Code'} />;
 }
 
+// Some answers put simple HTML links in Markdown tables. Recover only local
+// anchors with a plain-text label. Leave all other HTML inert, and keep code
+// examples verbatim. The result goes through the normal Markdown URL handler.
+type MarkdownPart = { type: string; value?: string; children?: MarkdownPart[]; url?: string };
+function localCitations() {
+  function visit(node: MarkdownPart) {
+    const parts = node.children;
+    if (!parts || node.type === 'link' || node.type === 'linkReference') return;
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      if (part.type !== 'html') {
+        visit(part);
+        continue;
+      }
+      const match = /^<a\s+href=(["'])(\/[a-z0-9][\w./#?%&=+~-]*)\1\s*>$/i.exec(part.value ?? '');
+      if (match && parts[i + 1]?.type === 'text' && parts[i + 2]?.type === 'html'
+          && /^<\/a>$/i.test(parts[i + 2].value ?? '')) {
+        parts.splice(i, 3, { type: 'link', url: match[2].replaceAll('&amp;', '&'), children: [parts[i + 1]] });
+      }
+    }
+  }
+  return visit;
+}
+
 // Render an assistant message as Markdown (GFM: tables, code, lists, links).
 // Links get the ask-link style; external ones open in a new tab.
 function AnswerMarkdown({ text }: { text: string }) {
   return (
     <div className="ask-md">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, localCitations]}
         components={{
           pre: CodeFence,
           a: ({ href, children }) => {
