@@ -26,4 +26,68 @@ describe('Releases', () => {
     expect(container.querySelectorAll('.rel-lib').length).toBe(LIBS.filter((l) => !l.inRepo).length + 1);
     expect(screen.getByRole('heading', { name: 'malcolmston/go' })).toBeInTheDocument();
   });
+
+  it('filters by ecosystem with custom options, dismisses outside and resets both menus', () => {
+    const { container } = render(<Releases />);
+    expect(container.querySelector('select, option')).toBeNull();
+    const ecosystem = screen.getByRole('combobox', { name: 'Original ecosystem' });
+    const sort = screen.getByRole('combobox', { name: 'Sort' });
+    fireEvent.click(ecosystem);
+    expect(screen.getByRole('listbox')).toHaveAttribute('id', ecosystem.getAttribute('aria-controls'));
+    fireEvent.click(screen.getByRole('option', { name: 'Collection' }));
+    expect(container.querySelectorAll('.rel-lib')).toHaveLength(1);
+    expect(ecosystem).toHaveFocus();
+    fireEvent.click(sort);
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    fireEvent.click(sort);
+    fireEvent.click(screen.getByRole('option', { name: 'Name A–Z' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(ecosystem).toHaveTextContent('All ecosystems');
+    expect(sort).toHaveTextContent('Collection order');
+    expect(container.querySelectorAll('.rel-lib')).toHaveLength(LIBS.filter(l => !l.inRepo).length + 1);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('previews a keyboard choice, commits on Enter, and cancels on Escape or Tab', () => {
+    const { container } = render(<Releases />);
+    const sort = screen.getByRole('combobox', { name: 'Sort' });
+    const press = (key: string) => fireEvent.keyDown(sort, { key });
+    sort.focus();
+    press('n');
+    expect(screen.getByRole('option', { name: 'Name A–Z' })).toHaveAttribute('id', sort.getAttribute('aria-activedescendant'));
+    press('ArrowDown');
+    press('Enter');
+    expect(sort).toHaveTextContent('Name Z–A');
+    const names = Array.from(container.querySelectorAll('.rel-line h3'), item => item.textContent || '');
+    expect(names).toEqual([...names].sort((a, b) => b.localeCompare(a, 'en')));
+    for (const key of ['Escape', 'Tab']) {
+      press(' ');
+      press('Home');
+      press(key);
+      expect(sort).toHaveAttribute('aria-expanded', 'false');
+      expect(sort).toHaveTextContent('Name Z–A');
+    }
+  });
+
+  it('uses custom release toggles and retains the loaded notes when reopening history', async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ releases: [
+      { id: 2, tag_name: 'v2', body: 'Second release' },
+      { id: 1, tag_name: 'v1', body: 'First release' },
+    ] }) });
+    const { container } = render(<Releases />);
+    const history = screen.getByRole('button', { name: 'Load release history for Express' });
+    fireEvent.click(history);
+    expect(await screen.findByText('Second release')).toBeVisible();
+    expect(container.querySelector('details, summary')).toBeNull();
+    const older = screen.getByRole('button', { name: 'v1' });
+    expect(older).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(older);
+    expect(screen.getByText('First release')).toBeVisible();
+    fireEvent.click(history);
+    expect(screen.getByText('First release')).not.toBeVisible();
+    fireEvent.click(history);
+    expect(screen.getByText('First release')).toBeVisible();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
 });
