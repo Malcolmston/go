@@ -90,7 +90,11 @@ const nextConfig = {
     };
   },
   async headers() {
-    return staticDataHeaders();
+    return [
+      // Chromium requires this policy on the document to allow JS self-profiling.
+      { source: '/:path*', headers: [{ key: 'Document-Policy', value: 'js-profiling' }] },
+      ...staticDataHeaders(),
+    ];
   },
   webpack: (config) => {
     config.resolve.alias['go-ui'] = path.resolve(__dirname, 'ui/src/index.ts');

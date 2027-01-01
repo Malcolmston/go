@@ -3,14 +3,11 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import * as Sentry from '@sentry/nextjs';
 import { safeRoute } from '../src/telemetry';
+import { privacySignal, replayAllowed, scrubReplay, sessionKey } from '../src/browserTelemetry';
 
-const sessionKey = 'goported-analytics-v1';
 let replayInstalled = false;
 let sessionId: string | undefined;
 let sessionStart = 0;
-function privacySignal() {
-  return navigator.doNotTrack === '1' || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
-}
 function targetKey(element: Element) {
   // Structural indicator only: no text, values, hrefs, or arbitrary IDs.
   const parts: string[] = [];
@@ -45,24 +42,27 @@ export default function Telemetry() {
       try { sessionStorage.setItem(sessionKey, JSON.stringify({ id: sessionId, started: sessionStart })); } catch { /* storage optional */ }
     }
     // Enabling anonymous usage metrics does not enroll new visitors in replay.
-    try { if (localStorage.getItem(sessionKey) !== 'yes') return; } catch { return; }
-    if (!replayInstalled) {
+    if (!replayInstalled && replayAllowed()) {
+      Sentry.addEventProcessor(scrubReplay);
       Sentry.addIntegration(Sentry.replayIntegration({
         maskAllText: true, maskAllInputs: true, blockAllMedia: true,
         networkCaptureBodies: false,
         networkDetailAllowUrls: [],
+        // This hook only sees custom events such as network and console entries.
+        // The SDK independently records the masked DOM and interaction timeline.
         beforeAddRecordingEvent: () => null,
-        block: ['.ace_editor', 'textarea', '[contenteditable]', 'form', '[data-private]'],
+        maskAttributes: ['title', 'placeholder', 'aria-label', 'aria-valuetext', 'alt', 'value', 'href'],
+        block: ['.ace_editor', '.gp-editor', '.gp-output', '.ask-msg', '.ask-compose',
+          'pre', 'code', 'textarea', '[contenteditable]', 'form', '[data-private]'],
       }));
       replayInstalled = true;
-    } else {
-      // Resume error-only buffering rather than forcing a full replay.
-      Sentry.getReplay()?.startBuffering();
     }
   }, []);
   useEffect(() => {
     if (!process.env.NEXT_PUBLIC_SENTRY_DSN || !sessionId || privacySignal()) return;
     const route = safeRoute(pathname);
+    // Use route templates in metric dimensions. Keep session and control IDs in logs only.
+    const metricRoute = route.replace(/^\/(lib|parity)\/[^/]+$/, '/$1/:library');
     const id = sessionId;
     const started = Date.now();
     let activeSince = document.visibilityState === 'visible' ? started : 0;
@@ -72,9 +72,21 @@ export default function Telemetry() {
     const saveTime = () => {
       if (activeSince) { activeMs += Date.now() - activeSince; activeSince = 0; }
     };
+    let reportedMs = 0;
+    const reportDwell = () => {
+      saveTime();
+      report('goported.page_dwell', { visible_ms: activeMs });
+      // Dwell logs are cumulative. Metrics count each visible interval only once.
+      if (activeMs > reportedMs) {
+        Sentry.metrics.distribution('goported.page_dwell', activeMs - reportedMs, {
+          unit: 'millisecond', attributes: { route: metricRoute },
+        });
+        reportedMs = activeMs;
+      }
+    };
     const visibility = () => {
       if (document.visibilityState === 'visible') { if (!activeSince) activeSince = Date.now(); }
-      else { saveTime(); report('goported.page_dwell', { visible_ms: activeMs }); }
+      else reportDwell();
     };
     const heartbeat = () => report('goported.session_heartbeat', {
       visible_ms: activeMs + (activeSince ? Date.now() - activeSince : 0),
@@ -84,7 +96,11 @@ export default function Telemetry() {
       if (!(event.target instanceof Element)) return;
       const target = event.target.closest('button,a,[role="button"],[role="tab"],[role="menuitem"],[role="option"],summary,input[type="button"],input[type="submit"]');
       if (!target || target.closest('[data-private],.ace_editor')) return;
-      report('goported.interaction', { control: targetKey(target), component: componentName(target), kind: target.tagName.toLowerCase() });
+      const tag = target.tagName.toLowerCase();
+      const kind = ['button', 'a', 'summary', 'input'].includes(tag) ? tag : 'other';
+      const component = componentName(target);
+      report('goported.interaction', { control: targetKey(target), component, kind });
+      Sentry.metrics.count('goported.interaction', 1, { attributes: { route: metricRoute, component, kind } });
     };
     // Observe labeled components entering the viewport, not mouse movements or eyes.
     const visible = new Map<Element, number>();
@@ -130,6 +146,9 @@ export default function Telemetry() {
       for (const [component, elapsed] of componentTimes) {
         if (elapsed >= 1000) {
           report('goported.component_dwell', { component, visible_ms: elapsed });
+          Sentry.metrics.distribution('goported.component_dwell', elapsed, {
+            unit: 'millisecond', attributes: { route: metricRoute, component },
+          });
           componentTimes.delete(component);
         }
       }
@@ -137,19 +156,19 @@ export default function Telemetry() {
     const componentTimer = window.setInterval(flushComponents, 30000);
     window.addEventListener('pagehide', flushComponents);
     report('goported.page_view');
+    Sentry.metrics.count('goported.page_view', 1, { attributes: { route: metricRoute } });
     document.addEventListener('click', click, true);
     document.addEventListener('visibilitychange', visibility);
     window.addEventListener('pagehide', heartbeat);
     const timer = window.setInterval(heartbeat, 30000);
     return () => {
-      saveTime();
+      reportDwell();
       flushComponents();
       observer?.disconnect();
       window.clearInterval(scanTimer);
       window.clearInterval(componentTimer);
       window.removeEventListener('pagehide', flushComponents);
       document.removeEventListener('visibilitychange', componentVisibility);
-      report('goported.page_dwell', { visible_ms: activeMs });
       document.removeEventListener('click', click, true);
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('pagehide', heartbeat);
