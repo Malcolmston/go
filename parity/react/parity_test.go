@@ -257,9 +257,11 @@ func TestParity(t *testing.T) {
 	gorun := startRunner(t, "go", exec.Command(bin))
 
 	s := score{
-		Library:  "react",
-		GoModule: goModuleVersion(),
-		Upstream: upstream,
+		Library:      "react",
+		GoModule:     goModuleVersion(),
+		Upstream:     upstream,
+		Mismatched:   []string{},
+		DeviationIDs: []string{},
 	}
 	byGroup := map[string]*groupScore{}
 	var order []string
