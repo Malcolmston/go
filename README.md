@@ -5,7 +5,7 @@ Scoped, independent Go port of [`minimatch@11.0.33`](https://www.npmjs.com/packa
 ## Install
 
 ```sh
-go get github.com/malcolmston/minimatch@v0.1.0
+go get goported.com/minimatch@v0.2.0
 ```
 
 ## Features

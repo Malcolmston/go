@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	"github.com/malcolmston/minimatch/internal/paritycase"
+	"goported.com/minimatch/internal/paritycase"
 	"os"
 )
 

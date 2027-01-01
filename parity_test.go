@@ -2,7 +2,7 @@ package minimatch_test
 
 import (
 	"encoding/json"
-	"github.com/malcolmston/minimatch/internal/paritycase"
+	"goported.com/minimatch/internal/paritycase"
 	"os"
 	"reflect"
 	"testing"

@@ -1,3 +1,3 @@
-module github.com/malcolmston/minimatch
+module goported.com/minimatch
 
 go 1.24.7
