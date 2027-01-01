@@ -110,20 +110,14 @@ func TestExportStarWarns(t *testing.T) {
 	}
 }
 
-// TestJSXWarnsRatherThanSilentlySucceeding matters because the failure it
-// prevents is invisible: a browser served JSX fails at parse time, in the
-// console, long after the build said it was fine.
-func TestJSXWarnsRatherThanSilentlySucceeding(t *testing.T) {
+func TestJSXEmitsBrowserURL(t *testing.T) {
 	dir := writeModule(t, "Button.jsx", "'use client';\nexport function Button() { return <b/>; }\n")
 	result, err := Scan(dir, "/client")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(result.Modules) != 0 {
-		t.Errorf("modules = %d, want 0 — a .jsx file is not browser-ready", len(result.Modules))
-	}
-	if len(result.Warnings) != 1 || !strings.Contains(result.Warnings[0], "browser") {
-		t.Errorf("warnings = %v, want one explaining the transform is missing", result.Warnings)
+	if len(result.Modules) != 1 || result.Modules[0].URL != "/client/Button.js" {
+		t.Fatalf("JSX browser module: %+v", result)
 	}
 }
 
@@ -213,6 +207,11 @@ func TestGeneratedEntryMentionsItsConfiguration(t *testing.T) {
 	entry, err := GenerateEntry(Options{RSCPath: "/api/rsc", MountID: "app"})
 	if err != nil {
 		t.Fatal(err)
+	}
+	shim := strings.Index(entry, "globalThis.__webpack_require__.u")
+	decoder := strings.Index(entry, `await import("react-server-dom-webpack/client.browser")`)
+	if shim < 0 || decoder < shim || strings.Contains(entry, "import { createFromFetch }") {
+		t.Fatalf("decoder executed before webpack globals: %s", entry)
 	}
 	for _, want := range []string{
 		`fetch("/api/rsc")`,

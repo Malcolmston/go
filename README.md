@@ -179,8 +179,12 @@ code, and the file's contents are always exactly a function of `react.json`.
 - Only the Tailwind integration exists so far.
 - Live reload is a full page reload, not React Fast Refresh; it does not preserve client
   state across source edits.
-- Client components are plain ES modules, not a JSX/TypeScript build pipeline.
-  The current RSC bridge relies on an external ESM host for its browser runtime.
+- The RSC compiler transforms local JS/MJS/JSX/TS/TSX sources with embedded
+  esbuild (no Node installation required). It emits one browser ES module per
+  source, keeps module IDs stable, and rewrites local imports to emitted paths.
+  Bare imports must be available in the browser import map; the React runtime
+  still comes from an external ESM host. npm dependency bundling, TypeScript
+  type-checking, CSS imports, and Fast Refresh are not implemented.
 - The download path has not been exercised against the live GitHub API in
   automated tests; the checksum and pinning logic is unit-reviewed, not
   integration-tested.
