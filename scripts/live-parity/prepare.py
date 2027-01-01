@@ -46,6 +46,9 @@ def pack(m,entry,target,init):
  archive=DEST/group/(m+'.tar.gz');archive.parent.mkdir(parents=True,exist_ok=True)
  with tempfile.TemporaryDirectory(prefix='live-parity-build-') as t:
   stage=P(t); d=stage/'parity';d.mkdir()
+  # Some adapters derive their report identity from the checked-out module.
+  # Preserve that pinned metadata without shipping Go source or stale reports.
+  shutil.copy2(src/'go.mod',stage/'go.mod')
   # Intentionally omit historical reports/expectations: the oracle must produce
   # a new parity.json when invoked, never accidentally reuse a previous result.
   for f in p.iterdir():
