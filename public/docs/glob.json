@@ -1,0 +1,95 @@
+{
+  "module": "github.com/malcolmston/glob",
+  "generatedAt": "2027-01-01T04:18:44Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/glob",
+      "name": "glob",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Options",
+          "signature": "type Options struct{ Dot, NoDir, NoCase bool }",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Glob",
+          "signature": "func Glob(root, pattern string, o Options) ([]string, error)",
+          "doc": ""
+        },
+        {
+          "name": "GlobFS",
+          "signature": "func GlobFS(root fs.FS, pattern string, o Options) ([]string, error)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/glob/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string          `json:\"id\"`\n\tInput json.RawMessage `json:\"input\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/glob/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/glob/internal/paritycase",
+      "name": "paritycase",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tPattern            string\n\tFiles              []string\n\tDot, NoDir, NoCase bool\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Eval",
+          "signature": "func Eval(raw json.RawMessage) (any, error)",
+          "doc": ""
+        }
+      ]
+    }
+  ]
+}

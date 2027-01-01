@@ -1,0 +1,126 @@
+{
+  "module": "github.com/malcolmston/icaljs",
+  "generatedAt": "2027-01-01T04:18:45Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/icaljs",
+      "name": "icaljs",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Component",
+          "signature": "type Component struct {\n\tName       string\n\tProperties []Property\n\tChildren   []*Component\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Parse",
+              "signature": "func Parse(input string) (*Component, error)",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "Components",
+              "recv": "*Component",
+              "signature": "func (c *Component) Components(name string) []*Component",
+              "doc": ""
+            },
+            {
+              "name": "Events",
+              "recv": "*Component",
+              "signature": "func (c *Component) Events() ([]Event, error)",
+              "doc": ""
+            },
+            {
+              "name": "Property",
+              "recv": "*Component",
+              "signature": "func (c *Component) Property(name string) (Property, bool)",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Event",
+          "signature": "type Event struct {\n\tUID         string\n\tSummary     string\n\tDescription string\n\tLocation    string\n\tStart       string\n\tEnd         string\n\tCategories  []string\n\tTimeZone    string\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Property",
+          "signature": "type Property struct {\n\tName       string\n\tParameters map[string][]string\n\tRaw        string\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "DateTime",
+              "recv": "Property",
+              "signature": "func (p Property) DateTime() (string, error)",
+              "doc": ""
+            },
+            {
+              "name": "Parameter",
+              "recv": "Property",
+              "signature": "func (p Property) Parameter(name string) []string",
+              "doc": ""
+            },
+            {
+              "name": "Text",
+              "recv": "Property",
+              "signature": "func (p Property) Text() string",
+              "doc": ""
+            },
+            {
+              "name": "TextList",
+              "recv": "Property",
+              "signature": "func (p Property) TextList() []string",
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/icaljs/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string\n\tFn    string\n\tInput json.RawMessage\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/icaljs/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

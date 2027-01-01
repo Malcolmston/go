@@ -1,0 +1,83 @@
+{
+  "module": "github.com/malcolmston/jszip",
+  "generatedAt": "2027-01-01T04:18:45Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/jszip",
+      "name": "jszip",
+      "synopsis": "Package jszip creates and reads bounded ZIP archives in memory.",
+      "doc": "Package jszip creates and reads bounded ZIP archives in memory.\n",
+      "consts": [
+        {
+          "names": [
+            "MaxBytes"
+          ],
+          "signature": "const MaxBytes = 64 \u003c\u003c 20",
+          "doc": ""
+        },
+        {
+          "names": [
+            "MaxEntries"
+          ],
+          "signature": "const MaxEntries = 10000",
+          "doc": ""
+        }
+      ],
+      "vars": [],
+      "types": [
+        {
+          "name": "Entry",
+          "signature": "type Entry struct {\n\tName string `json:\"name\"`\n\tData []byte `json:\"data\"`\n\tDir  bool   `json:\"dir\"`\n}",
+          "doc": "Entry represents a regular file or an explicitly declared directory.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Load",
+              "signature": "func Load(data []byte) ([]Entry, error)",
+              "doc": "Load opens a ZIP archive without extracting to disk.\n"
+            }
+          ],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Create",
+          "signature": "func Create(entries []Entry, deflate bool) ([]byte, error)",
+          "doc": "Create generates an archive using Store or Deflate.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/jszip/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tFn    string\n\tInput Input\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tEntries []lib.Entry\n\tDeflate bool\n\tArchive []byte\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    }
+  ]
+}

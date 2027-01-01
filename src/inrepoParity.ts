@@ -375,5 +375,141 @@ export const IN_REPO_PARITY = {
     "mismatch": 0,
     "deviations": 0,
     "parityPercent": 100
+  },
+  "micromatch": {
+    "upstream": "micromatch@4.0.8",
+    "cases": 36,
+    "match": 36,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "glob": {
+    "upstream": "glob@15.0.21",
+    "cases": 28,
+    "match": 28,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "luxon": {
+    "upstream": "luxon@3.7.2",
+    "cases": 112,
+    "match": 112,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "datefns": {
+    "upstream": "date-fns@4.4.0",
+    "cases": 112,
+    "match": 112,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "dayjs": {
+    "upstream": "dayjs@1.11.23",
+    "cases": 112,
+    "match": 112,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "cronparser": {
+    "upstream": "cron-parser@5.12.1",
+    "cases": 48,
+    "match": 48,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "icaljs": {
+    "upstream": "ical.js@2.2.1",
+    "cases": 31,
+    "match": 31,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "mustache": {
+    "upstream": "mustache@4.2.0",
+    "cases": 38,
+    "match": 38,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "ejs": {
+    "upstream": "ejs@7.0.2",
+    "cases": 33,
+    "match": 33,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "fflate": {
+    "upstream": "fflate@0.8.4",
+    "cases": 191,
+    "match": 191,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "pako": {
+    "upstream": "pako@3.0.3",
+    "cases": 182,
+    "match": 182,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "nunjucks": {
+    "upstream": "nunjucks@3.2.5",
+    "cases": 47,
+    "match": 47,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "liquidjs": {
+    "upstream": "liquidjs@10.31.2",
+    "cases": 48,
+    "match": 48,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "turndown": {
+    "upstream": "turndown@7.2.5",
+    "cases": 53,
+    "match": 53,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "csstree": {
+    "upstream": "css-tree@3.2.1",
+    "cases": 96,
+    "match": 96,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "jszip": {
+    "upstream": "jszip@3.10.2",
+    "cases": 48,
+    "match": 48,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "tar": {
+    "upstream": "tar@8.2.4",
+    "cases": 24,
+    "match": 24,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
   }
 } as const;

@@ -1,0 +1,92 @@
+{
+  "module": "github.com/malcolmston/pako",
+  "generatedAt": "2027-01-01T04:18:45Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/pako",
+      "name": "pako",
+      "synopsis": "Package pako supplies interoperable synchronous compression helpers.",
+      "doc": "Package pako supplies interoperable synchronous compression helpers.\n",
+      "consts": [
+        {
+          "names": [
+            "MaxDecodedBytes"
+          ],
+          "signature": "const MaxDecodedBytes = 64 \u003c\u003c 20",
+          "doc": "MaxDecodedBytes bounds memory usage for convenience decompression helpers.\n"
+        },
+        {
+          "names": [
+            "MaxInputBytes"
+          ],
+          "signature": "const MaxInputBytes = 64 \u003c\u003c 20",
+          "doc": "MaxInputBytes bounds the in-memory compression input.\n"
+        }
+      ],
+      "vars": [],
+      "types": [],
+      "funcs": [
+        {
+          "name": "Deflate",
+          "signature": "func Deflate(data []byte, level int) ([]byte, error)",
+          "doc": ""
+        },
+        {
+          "name": "DeflateRaw",
+          "signature": "func DeflateRaw(data []byte, level int) ([]byte, error)",
+          "doc": ""
+        },
+        {
+          "name": "Gzip",
+          "signature": "func Gzip(data []byte, level int) ([]byte, error)",
+          "doc": ""
+        },
+        {
+          "name": "Inflate",
+          "signature": "func Inflate(data []byte) ([]byte, error)",
+          "doc": ""
+        },
+        {
+          "name": "InflateRaw",
+          "signature": "func InflateRaw(data []byte) ([]byte, error)",
+          "doc": ""
+        },
+        {
+          "name": "Ungzip",
+          "signature": "func Ungzip(data []byte) ([]byte, error)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/pako/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tFn    string\n\tInput Input\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tMode, Data, Compressed string\n\tLevel                  int\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    }
+  ]
+}
