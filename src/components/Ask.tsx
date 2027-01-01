@@ -4,7 +4,7 @@ import { useChat } from '@ai-sdk/react';
 import { isValidElement, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { AskTools, Spotlight, LibraryRoutes, modes, useGraph, type OpenTool } from './AskTools';
-import { shortcut, type AskMode, type RecordSummary } from '../askIndex';
+import { docsLink, slug, shortcut, type AskMode, type RecordSummary } from '../askIndex';
 import { repoKey } from '../parityLookup';
 import { DocumentationSearch } from './DocumentationAsk';
 import { copyTextAsync } from 'go-ui';
@@ -125,7 +125,7 @@ function localCitations() {
         visit(part);
         continue;
       }
-      const match = /^<a\s+href=(["'])(\/[a-z0-9][\w./#?%&=+~-]*)\1\s*>$/i.exec(part.value ?? '');
+      const match = /^<a\s+href=(["'])((?:https?:\/\/(?:www\.)?goported\.com)?\/[a-z0-9][\w./#?%&=+~-]*)\1\s*>$/i.exec(part.value ?? '');
       if (match && parts[i + 1]?.type === 'text' && parts[i + 2]?.type === 'html'
           && /^<\/a>$/i.test(parts[i + 2].value ?? '')) {
         parts.splice(i, 3, { type: 'link', url: match[2].replaceAll('&amp;', '&'), children: [parts[i + 1]] });
@@ -133,6 +133,19 @@ function localCitations() {
     }
   }
   return visit;
+}
+
+// The model sometimes treats a Go module as a web page. Link a known
+// module to its overview, and a package to its API section.
+function citationHref(href: string) {
+  const path = href.replace(/^(?:https?:\/\/)?(?:www\.)?goported\.com(?=\/)/i, '');
+  if (path.startsWith('//')) return href;
+  const match = /^\/([\w.-]+)(?:\/([^?#]+?))?\/?([?#].*)?$/.exec(path);
+  if (!match) return path;
+  const id = slug(match[1].toLowerCase());
+  const lib = LIBS.find(l => l.id === id);
+  if (!lib) return path;
+  return match[2] ? docsLink(id, lib.pkg + '/' + match[2]) : '/lib/' + id + (match[3] ?? '');
 }
 
 // Render an assistant message as Markdown (GFM: tables, code, lists, links).
@@ -145,7 +158,7 @@ function AnswerMarkdown({ text }: { text: string }) {
         components={{
           pre: CodeFence,
           a: ({ href, children }) => {
-            const url = href ?? '';
+            const url = citationHref(href ?? '');
             const external = /^https?:\/\//.test(url);
             return (
               <a
@@ -231,6 +244,19 @@ function answerError(message: string) {
     return 'Try a shorter question or start a new chat.';
   }
   return 'Try again or look up a package in the documentation.';
+}
+
+function LookupResult({ parts, retry }: { parts: readonly ToolPart[]; retry?: () => void }) {
+  const example = parts.findLast(p => p.type === 'tool-getExample' && p.state === 'output-available');
+  const result = example?.output as { found?: boolean; library?: string; code?: string; truncated?: boolean } | undefined;
+  const lib = result?.found && LIBS.find(l => l.id === result.library);
+  const code = lib && !result?.truncated && typeof result?.code === 'string' && result.code.trim();
+  return <div className="ask-md">
+    <p>{lib && code ? 'The assistant stopped after looking up the example. Here is the published ' + lib.name + ' program.'
+      : 'The assistant finished without a written answer.'}</p>
+    {lib && code && <AceCode language={lib.tool ? 'sh' : 'golang'} text={code} label={lib.tool ? 'Shell' : 'Go'} />}
+    {retry && <button type="button" className="answer-action" onClick={retry}>Try again</button>}
+  </div>;
 }
 
 function ToolLinks({ parts, open }: { parts: readonly ToolPart[]; open: OpenTool }) {
@@ -393,6 +419,12 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
                     );
                   })}
 
+                  {!isUser && complete && !answer.trim() && !error &&
+                    <LookupResult parts={message.parts as readonly ToolPart[]}
+                      retry={!busy && message === messages.at(-1) ? () => regenerate() : undefined} />}
+                  {!isUser && !complete && !message.parts.some(part => (part.type === 'text' && part.text) ||
+                    (part.type.startsWith('tool-') && 'state' in part && String(part.state).startsWith('input-'))) &&
+                    <div className="ask-tool muted" role="status">Preparing an answer…</div>}
                   {!isUser && complete && <ToolLinks parts={message.parts} open={open} />}
                   {sources.length > 0 && (
                     <div className="ask-sources">
