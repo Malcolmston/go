@@ -3,10 +3,9 @@
 import { useChat } from '@ai-sdk/react';
 import { isValidElement, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { AskTools, Spotlight, LibraryRoutes, modes, useGraph, type OpenTool } from './AskTools';
-import { docsLink, slug, shortcut, type AskMode, type RecordSummary } from '../askIndex';
+import { docsLink, slug } from '../askIndex';
+import { search, type SearchHit } from '../api/graph';
 import { repoKey } from '../parityLookup';
-import { DocumentationSearch } from './DocumentationAsk';
 import { copyTextAsync } from 'go-ui';
 import { ReleaseMenu } from './ReleaseMenu';
 import { ecosystemOf, groupByOrigin } from '../libraryOrigins';
@@ -259,7 +258,7 @@ function LookupResult({ parts, retry }: { parts: readonly ToolPart[]; retry?: ()
   </div>;
 }
 
-function ToolLinks({ parts, open }: { parts: readonly ToolPart[]; open: OpenTool }) {
+function ToolLinks({ parts }: { parts: readonly ToolPart[] }) {
   const links = new Map<string, string>();
   for (const part of parts) {
     if (part.state !== 'output-available' ||
@@ -274,30 +273,52 @@ function ToolLinks({ parts, open }: { parts: readonly ToolPart[]; open: OpenTool
           part.type === 'tool-getExample' ? 'Open example' : label);
       }
       if (part.type === 'tool-getConnections' && result.found && typeof result.package === 'string') {
-        links.set('map:' + result.package, 'Inspect ' + result.package.replace('goported.com/', ''));
+        links.set('/explore?package=' + encodeURIComponent(result.package), 'Inspect ' + result.package.replace('goported.com/', ''));
       }
     }
   }
   if (!links.size) return null;
   return <div className="ask-route-actions">{Array.from(links, ([url, label]) =>
-    url.startsWith('map:') ? <button key={url} onClick={() => open('connections', undefined, url.slice(4))}>{label}</button> :
-      <Link key={url} href={url}>{label} ↗</Link>)}</div>;
+    <Link key={url} href={url}>{label} ↗</Link>)}</div>;
 }
 
-export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; records?: RecordSummary[] } = {}) {
+type InlineSearch = { query: string; library?: string; hits: SearchHit[]; status: 'pending' | 'ready' | 'error' };
+
+// A direct index lookup is an explicit, non-AI fallback in the same conversation.
+// It never substitutes a second model or switches the user into another tool.
+function InlineResults({ result }: { result: InlineSearch }) {
+  return <div className="ask-msg ask-msg-ai">
+    <div className="ask-role"><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /> Documentation results</div>
+    <div className="ask-body">
+      {result.status === 'pending' ? <p role="status">Searching the published Go API index…</p>
+        : result.status === 'error' ? <p role="alert">Documentation search is unavailable. Please try again.</p>
+        : result.hits.length === 0 ? <p>No indexed symbols matched. Try a function or package name.</p>
+        : <div className="ask-inline-results">{result.hits.map(hit => {
+          const path = docsLink(hit.library, hit.packageImportPath);
+          return <article className="answer-hit" key={hit.id}>
+            <h3 className="doc-hit-title"><Link href={hit.anchor ? path + '/' + encodeURIComponent(hit.anchor) : path}>{hit.name}</Link></h3>
+            <p className="answer-path">{hit.kind} · {hit.packageImportPath}</p>
+            {hit.doc && <p>{hit.doc.length > 240 ? hit.doc.slice(0, 240).trimEnd() + '…' : hit.doc}</p>}
+            {hit.signature && <AceCode language="golang" text={hit.signature} label="Go signature" />}
+          </article>;
+        })}</div>}
+    </div>
+  </div>;
+}
+
+export function Ask({ aiEnabled = true }: { aiEnabled?: boolean } = {}) {
   const [input, setInput] = useState('');
-  const [mode, setMode] = useState<AskMode>(aiEnabled ? 'chat' : 'docs');
-  const [initial, setInitial] = useState('');
-  const [requestedDocs, setRequestedDocs] = useState({ value: '', revision: 0 });
-  const [visitedDocs, setVisitedDocs] = useState(!aiEnabled);
-  const graph = useGraph();
   const [libraryId, setLibraryId] = useState('');
   const [ideaSet, setIdeaSet] = useState(0);
+  const [lookup, setLookup] = useState<InlineSearch>();
+  const request = useRef(0);
+  const lastQuery = useRef<{ text: string; library?: string } | undefined>(undefined);
   const field = useRef<HTMLTextAreaElement>(null);
   const latestQuestion = useRef<HTMLDivElement>(null);
   const { messages, sendMessage, setMessages, status, error, regenerate, stop, clearError } = useChat();
-  const busy = status === 'submitted' || status === 'streaming';
-  const chatting = mode === 'chat' && messages.length > 0;
+  const modelBusy = status === 'submitted' || status === 'streaming';
+  const busy = modelBusy || lookup?.status === 'pending';
+  const chatting = messages.length > 0 || Boolean(lookup);
   const library = LIBS.find(lib => lib.id === libraryId);
   const ideas = library ? focusedSuggestions : suggestions;
   const questionId = messages.findLast(message => message.role === 'user')?.id;
@@ -307,36 +328,33 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
     if (questionId) latestQuestion.current?.scrollIntoView?.({ block: 'nearest' });
   }, [questionId]);
 
-  const open: OpenTool = (next, lib, query = '') => {
-    const target = next === 'chat' && !aiEnabled ? 'docs' : next;
-    if (lib) setLibraryId(lib.id);
-    if (next === 'find' && query && !lib) setLibraryId('');
-    setMode(target);
-    setInitial(query);
-    setIdeaSet(0);
-    if (target === 'docs') {
-      setVisitedDocs(true);
-      if (query) setRequestedDocs(prev => ({ value: query, revision: prev.revision + 1 }));
+  useEffect(() => () => { request.current++; }, []);
+
+  async function runDocs(question: string, scope?: string) {
+    const id = ++request.current;
+    setLookup({ query: question, library: scope, hits: [], status: 'pending' });
+    try {
+      const result = await search(question, 12, scope);
+      if (request.current === id) setLookup({ query: question, library: scope, hits: result.hits, status: 'ready' });
+    } catch {
+      if (request.current === id) setLookup({ query: question, library: scope, hits: [], status: 'error' });
     }
-    if (target === 'chat') {
-      if (query) setInput(value => value.trim() ? value.trimEnd() + '\n' + query : query);
-      requestAnimationFrame(() => field.current?.focus());
-    }
-  };
+  }
 
   function send(text: string, fromStarter = false) {
     const question = text.trim();
     if (!question || busy) return;
     clearError();
-    const direct = !fromStarter && shortcut(question, library);
-    if (direct) {
-      open(direct.mode, direct.lib, direct.query);
-      setInput('');
-      return;
+    lastQuery.current = { text: question, library: library && repoKey(library) };
+    setLookup(undefined);
+    // Every topic, including docs, graph and security questions, goes through
+    // the same grounded Claude request. No client-side mode switching.
+    if (aiEnabled) {
+      const context = library ? `I'm using ${library.name} (${library.pkg}).\n\n` : '';
+      sendMessage({ text: context + question });
+    } else {
+      void runDocs(question, lastQuery.current.library);
     }
-    // The same context is visible in the conversation and on the wire.
-    const context = library ? `I'm using ${library.name} (${library.pkg}).\n\n` : '';
-    sendMessage({ text: context + question });
     if (!fromStarter) setInput('');
     field.current?.focus({ preventScroll: true });
   }
@@ -347,11 +365,18 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
   }
 
   function openDocs() {
-    open('docs');
+    const previous = lastQuery.current;
+    if (!previous) return;
+    clearError();
+    void runDocs(previous.text, previous.library);
   }
+
   function reset() {
+    request.current++;
+    lastQuery.current = undefined;
     clearError();
     setMessages([]);
+    setLookup(undefined);
     setInput('');
     setLibraryId('');
     setIdeaSet(0);
@@ -361,37 +386,20 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
   return (
     <section className="view active answers-view ask-page" id="view-ask" data-conversation={chatting}>
       <header className="ask-heading">
-        <h1><AssistantMark /> Ask GoPorted</h1>
-        <div className="ask-focus">
-          {!library && <i className="fa-solid fa-layer-group" aria-hidden="true" />}
-          <ReleaseMenu label="Library focus" hideLabel value={libraryId} options={libraryOptions}
-            onChange={value => {
-              setLibraryId(value);
-              setIdeaSet(0);
-              setInitial('');
-              setRequestedDocs({ value: '', revision: 0 });
-            }} />
+        <div className="ask-heading-title">
+          <h1><AssistantMark /> Ask GoPorted</h1>
+          {!chatting && <p>{aiEnabled ? 'Search Go APIs, explore package connections, and build with Claude.' : 'Search the published Go API documentation.'}</p>}
         </div>
+        {chatting && <button className="ask-new-chat" type="button" disabled={busy} onClick={reset}>
+          <i className="fa-solid fa-plus" aria-hidden="true" /> New chat
+        </button>}
       </header>
-      <nav className="ask-modes" aria-label="Ask tools">
-        {modes.filter(([id]) => id !== 'chat' || aiEnabled).map(([id, label, icon]) => (
-          <button key={id} type="button" aria-pressed={mode === id} onClick={() => open(id)}>
-            <i className={icon} aria-hidden="true" />{label}
-          </button>
-        ))}
-      </nav>
-      {visitedDocs && <div hidden={mode !== 'docs'}>
-        <DocumentationSearch key={libraryId + '-' + requestedDocs.revision} initial={requestedDocs.value}
-          library={library && repoKey(library)} active={mode === 'docs'} />
-      </div>}
-      <AskTools key={[mode, libraryId, initial].join(':')} mode={mode} chat={aiEnabled}
-        graph={graph} records={records} open={open} library={library} initial={initial} />
-      <div hidden={mode !== 'chat'}>
+      <div className="ask-thread">
         <div className="answer-log" role="log" aria-live="polite" aria-label="Conversation">
           {messages.map((message) => {
             const isUser = message.role === 'user';
             const sources = !isUser ? messageSources(message.parts as readonly ToolPart[]) : [];
-            const complete = !busy || message !== messages.at(-1);
+            const complete = !modelBusy || message !== messages.at(-1);
             const answer = !isUser && complete
               ? message.parts.flatMap(part => part.type === 'text' ? [part.text] : []).join('\n\n') : '';
             return (
@@ -425,7 +433,7 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
                   {!isUser && !complete && !message.parts.some(part => (part.type === 'text' && part.text) ||
                     (part.type.startsWith('tool-') && 'state' in part && String(part.state).startsWith('input-'))) &&
                     <div className="ask-tool muted" role="status">Preparing an answer…</div>}
-                  {!isUser && complete && <ToolLinks parts={message.parts} open={open} />}
+                  {!isUser && complete && <ToolLinks parts={message.parts} />}
                   {sources.length > 0 && (
                     <div className="ask-sources">
                       <div className="ask-sources-h muted">API references</div>
@@ -448,7 +456,7 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
             );
           })}
 
-          {busy && messages[messages.length - 1]?.role === 'user' && (
+          {modelBusy && messages[messages.length - 1]?.role === 'user' && (
             <div className="ask-msg ask-msg-ai">
               <div className="ask-role"><AssistantMark /> GoPorted</div>
               <div className="ask-body">
@@ -457,13 +465,19 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
             </div>
           )}
 
+          {lookup && <>
+            {!aiEnabled && <div className="ask-msg ask-msg-user">
+              <div className="ask-role">You</div><div className="ask-body"><div className="ask-user-text">{lookup.query}</div></div>
+            </div>}
+            <InlineResults result={lookup} />
+          </>}
           {error && (
             <div className="ask-error" role="alert">
               <b>The assistant couldn&apos;t answer.</b>{' '}
               <span className="muted">{answerError(error.message)}</span>
               <div className="ask-error-actions">
                 <button type="button" className="answer-action" onClick={() => regenerate()}>Try again</button>
-                <button type="button" className="answer-action" onClick={openDocs}>Search docs instead</button>
+                {lastQuery.current && <button type="button" className="answer-action" onClick={openDocs}>Look up documentation</button>}
                 <button type="button" className="answer-action" onClick={() => clearError()}>Dismiss</button>
               </div>
             </div>
@@ -487,25 +501,26 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
                 }
               }}
               placeholder={library ? `Ask about ${library.name} in Go…`
-                : messages.length ? 'Ask a follow-up question…' : 'What are you building? Ask about a library, a package connection or your Go code…'}
+                : chatting ? 'Ask a follow-up question…' : 'Ask about a library, API, package connection, or Go code…'}
               aria-label="Ask the go assistant"
             />
             <div className="ask-actions">
-              <button type="button" className="ask-navigate" onClick={() => open('navigate', library)}>
-                <i className="fa-solid fa-location-arrow" aria-hidden="true" /> Go to a page
-              </button>
-              {busy && <button className="btn" type="button" onClick={() => stop()}>Stop</button>}
-              <button className="btn primary" type="submit" disabled={busy || !input.trim()}>
-                {busy ? 'Sending…' : 'Send'} <i className="fa-solid fa-arrow-up" aria-hidden="true" />
-              </button>
+              <div className="ask-focus">
+                {!library && <i className="fa-solid fa-layer-group" aria-hidden="true" />}
+                <ReleaseMenu label="Library focus" hideLabel value={libraryId} options={libraryOptions}
+                  onChange={value => { setLibraryId(value); setIdeaSet(0); }} />
+              </div>
+              <span className="ask-model">{aiEnabled ? 'Claude Sonnet 5.6' : 'API index'}</span>
+              {modelBusy ? <button className="ask-send" type="button" onClick={() => stop()} aria-label="Stop" title="Stop generating">
+                <i className="fa-solid fa-stop" aria-hidden="true" />
+              </button> : <button className="ask-send" type="submit" aria-label="Send" title="Send question" disabled={busy || !input.trim()}>
+                <i className="fa-solid fa-arrow-up" aria-hidden="true" />
+              </button>}
             </div>
           </form>
           <div className="ask-meta">
-            {chatting && <button className="answer-action ask-reset" type="button" disabled={busy} onClick={reset}>
-              <i className="fa-solid fa-plus" aria-hidden="true" /> New chat
-            </button>}
             <span className="answer-disclaimer">
-              AI can make mistakes. Verify answers in the{' '}
+              {aiEnabled ? 'AI can make mistakes. Verify answers in the ' : 'Browse the '}
               <Link href={library ? '/lib/' + library.id + '#doc/' + encodeURIComponent(library.pkg) : '/explore'}>
                 {library ? library.name + ' docs' : 'library docs'}
               </Link>.
@@ -514,8 +529,7 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
           </div>
         </div>
 
-        {library && <LibraryRoutes library={library} />}
-        {mode === 'chat' && !messages.length && !error && (
+        {!chatting && !error && (
           <div className="ask-launch">
           <section className="ask-starters" aria-labelledby="ask-ideas-title">
             <div className="ask-starter-head">
@@ -543,7 +557,6 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
               ))}
             </ul>
           </section>
-          <Spotlight graph={graph} library={library} open={open} />
           </div>
         )}
       </div>
