@@ -16,7 +16,7 @@ import (
 // defaultReactVersion is the version of the react library a new project
 // requires. It is a variable so a build can stamp it.
 // Exact post-vanity-migration revision; old tags declare github.com module paths.
-var defaultReactVersion = "v0.2.1-0.20270101131941-b994505d835c"
+var defaultReactVersion = "v0.2.1-0.20270101134038-32a5b161c68a"
 
 func newNewCommand() *cobra.Command {
 	var (
