@@ -1,4 +1,6 @@
 import path from 'node:path';
+import sentry from '@sentry/nextjs/config';
+const { withSentryConfig } = sentry;
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -105,4 +107,11 @@ const nextConfig = {
     return config;
   },
 };
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: 'malcolm-w2',
+  project: 'goported',
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: true,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN, delete: true },
+  reactComponentAnnotation: { enabled: true },
+});

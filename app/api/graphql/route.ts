@@ -1,3 +1,4 @@
+import { observeRoute } from '../../../src/operationalTelemetry';
 // app/api/graphql/route.ts — Next.js Route Handler port of api/graphql.js.
 //
 // Serves the package-connection graph GraphQL API over graphql-js, reusing the
@@ -419,7 +420,7 @@ export async function OPTIONS(): Promise<Response> {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export async function GET(req: Request): Promise<Response> {
+async function handleGET(req: Request): Promise<Response> {
   const params = new URL(req.url).searchParams;
   return execute(
     params.get('query'),
@@ -428,10 +429,14 @@ export async function GET(req: Request): Promise<Response> {
   );
 }
 
-export async function POST(req: Request): Promise<Response> {
+async function handlePOST(req: Request): Promise<Response> {
   const body = await readBody(req);
   if (body == null) {
     return jsonResponse(400, { errors: [{ message: 'Invalid or oversized JSON body' }] });
   }
   return execute(body.query, parseVariables(body.variables), body.operationName);
 }
+
+export const GET = observeRoute('/api/graphql', 'GET', handleGET);
+
+export const POST = observeRoute('/api/graphql', 'POST', handlePOST);

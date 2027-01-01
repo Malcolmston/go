@@ -1,3 +1,4 @@
+import { observeRoute } from '../../../src/operationalTelemetry';
 // Search the immutable, build-generated symbol corpus. No external service.
 import { search, queryTokens } from '../../../api/_lib/bm25';
 import { getSymbols } from '../../../api/_lib/data';
@@ -17,7 +18,7 @@ export async function OPTIONS(): Promise<Response> {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export async function GET(req: Request): Promise<Response> {
+async function handleGET(req: Request): Promise<Response> {
   const { q, first, library, kinds } = parseSearchParams(new URL(req.url).searchParams);
   const startedAt = Date.now();
   try {
@@ -37,3 +38,5 @@ export async function GET(req: Request): Promise<Response> {
     );
   }
 }
+
+export const GET = observeRoute('/api/search', 'GET', handleGET);

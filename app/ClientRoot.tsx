@@ -6,6 +6,7 @@ import { Layout } from 'go-ui';
 import type { Tab } from 'go-ui';
 import { pathForTab, tabForPath } from './nav';
 import SiteTopbar from './SiteTopbar';
+import Telemetry from './Telemetry';
 
 const BRAND = { title: 'malcolmston', sub: '/go', initials: 'go', href: '/' };
 
@@ -13,6 +14,7 @@ const FOOTER: ReactNode = (
   <div>
     <span className="grad-text" style={{ fontWeight: 700 }}>malcolmston/go</span> — independent Go ports and developer documentation.
     <div className="small dim" style={{ marginTop: '.4rem' }}>MIT licensed · independent re-implementations</div>
+    <Telemetry />
   </div>
 );
 

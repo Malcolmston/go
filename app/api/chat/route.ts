@@ -1,3 +1,4 @@
+import { observeRoute } from '../../../src/operationalTelemetry';
 // app/api/chat/route.ts — the /ask assistant backend.
 //
 // Streams an answer from a chat model (via the Vercel AI Gateway, authenticated
@@ -187,7 +188,7 @@ export async function OPTIONS(): Promise<Response> {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export async function POST(req: Request): Promise<Response> {
+async function handlePOST(req: Request): Promise<Response> {
   // --- Read + validate the request body -----------------------------------
   let raw: string;
   try {
@@ -390,3 +391,5 @@ export async function POST(req: Request): Promise<Response> {
     headers: { ...CORS_HEADERS, 'Cache-Control': 'no-store' },
   });
 }
+
+export const POST = observeRoute('/api/chat', 'POST', handlePOST);

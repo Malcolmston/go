@@ -1,3 +1,4 @@
+import { observeRoute } from '../../../src/operationalTelemetry';
 // app/api/parity/route.ts — the measured parity summary, live from the corpus.
 //
 //   GET /api/parity              -> { generatedAt, libraries: { <id>: entry } }
@@ -41,7 +42,7 @@ export async function OPTIONS(): Promise<Response> {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export async function GET(req: Request): Promise<Response> {
+async function handleGET(req: Request): Promise<Response> {
   let lib = '';
   try {
     lib = (new URL(req.url).searchParams.get('lib') ?? '').trim().toLowerCase();
@@ -77,3 +78,5 @@ export async function GET(req: Request): Promise<Response> {
 
   return Response.json(summary, { headers: { ...CORS_HEADERS, ...CACHE_HEADERS } });
 }
+
+export const GET = observeRoute('/api/parity', 'GET', handleGET);

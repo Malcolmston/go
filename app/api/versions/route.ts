@@ -1,3 +1,4 @@
+import { observeRoute } from '../../../src/operationalTelemetry';
 // app/api/versions/route.ts — release metadata for every ported repo, fetched
 // once on the server instead of once per browser.
 //
@@ -178,7 +179,7 @@ export async function OPTIONS(): Promise<Response> {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export async function GET(req: Request): Promise<Response> {
+async function handleGET(req: Request): Promise<Response> {
   let repo = '';
   try {
     repo = (new URL(req.url).searchParams.get('repo') ?? '').trim();
@@ -238,3 +239,5 @@ export async function GET(req: Request): Promise<Response> {
     }
   );
 }
+
+export const GET = observeRoute('/api/versions', 'GET', handleGET);
