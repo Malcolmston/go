@@ -190,6 +190,23 @@ describe('Ask', () => {
     expect(chat.sendMessage).toHaveBeenCalledWith({ text: 'First line\nNext line' });
   });
 
+  it('repairs local citations in answer tables while preserving literal code and ignoring arbitrary HTML', async () => {
+    const text = [
+      '| Library | Page |', '| --- | --- |',
+      '| Express | <a href="/lib/express">/lib/express</a> |',
+      '| Morgan | <a href="/lib/morgan">Morgan docs</a> |',
+      '', '<a href="//elsewhere.example">untrusted</a>',
+      '', '<a href="/lib/express" class="extra">extra attributes</a>',
+      '', '`<a href="/lib/react">example</a>`',
+    ].join('\n');
+    chat.messages = [{ id: 'a', role: 'assistant', parts: [{ type: 'text', text }] }];
+    render(<Ask />);
+    expect(screen.getByRole('link', { name: '/lib/express' })).toHaveAttribute('href', '/lib/express');
+    expect(screen.getByRole('link', { name: 'Morgan docs' })).toHaveAttribute('href', '/lib/morgan');
+    expect(screen.queryByRole('link', { name: /untrusted|extra attributes|example/ })).toBeNull();
+    expect(screen.getByText('<a href="/lib/react">example</a>').tagName).toBe('CODE');
+  });
+
   it('keeps identically named symbols linked to the correct subpackage', () => {
     const hit = { name: 'New', library: 'express', kind: 'func', url: '/lib/express#sym-New' };
     chat.messages = [{ id: 'reply', role: 'assistant', parts: [{

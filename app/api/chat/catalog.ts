@@ -64,7 +64,7 @@ export function findLibraries(query: string) {
       const url = '/lib/' + encodePathPart(lib.id);
       return {
         kind: 'library' as const, library: lib.id, name: lib.name, package: lib.pkg,
-        origin, description, goNote,
+        origin, upstream: lib.node, description, goNote,
         packageCount: entry?.packageCount ?? null, symbolCount: entry?.symbolCount ?? null,
         url, exampleUrl: url + '#examples', graphUrl: '/explore?library=' + encodePathPart(lib.id),
       };

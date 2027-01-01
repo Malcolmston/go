@@ -63,6 +63,9 @@ describe('catalog help', () => {
 
   it('grounds a named package pair even before the model requests a graph tool', () => {
     const data = JSON.parse(catalogContext('How are Express and Morgan connected?'));
+    expect(data.matches.map((m: { upstream: string }) => m.upstream)).toEqual(
+      expect.arrayContaining(['expressjs/express', 'expressjs/morgan']),
+    );
     expect(data.connection).toMatchObject({
       from: root + 'express', hops: 1, path: [{ package: root + 'morgan', kind: 'shared-upstream' }],
     });
