@@ -1,9 +1,11 @@
 import { Sandbox } from '@vercel/sandbox';
 import type { LiveRunner, LiveResult } from './live-parity';
+import { runCloudflareParity } from './live-parity-cloudflare';
 
 // Every request clones an already warmed, immutable language snapshot. No
 // credentials, request text or user-selected command enter the isolated VM.
 export async function runSandbox(r:LiveRunner,signal:AbortSignal,stage:(stage:string)=>void):Promise<LiveResult>{
+  if(r.provider==='cloudflare')return runCloudflareParity(r,signal,stage);
   if(!r.snapshotId || !r.language || !r.sourceCommit || Date.parse(r.expiresAt??'')<=Date.now())throw Error('unprepared sandbox');
   const started=Date.now(),runId=crypto.randomUUID(),abort=new AbortController();
   const cancel=()=>abort.abort();

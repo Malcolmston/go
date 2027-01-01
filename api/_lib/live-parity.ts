@@ -6,11 +6,12 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { getCloudflareParityCatalog, allowCloudflareParity } from './live-parity-cloudflare';
 
 export interface LiveRunner {
   id: string; group: string; upstream: string; goModule: string; gitSha: string;
   cases: number; entry: string; kind?: 'script'|'test'; report?: 'parity.json'|'parity/parity.json'; archiveBytes: number; rawBytes: number; sha256: string; target: string;
-  snapshotId?: string; sourceCommit?: string; language?: string; expiresAt?: string; aggregate?: boolean;
+  provider?: 'cloudflare'; snapshotId?: string; sourceCommit?: string; language?: string; expiresAt?: string; aggregate?: boolean;
 }
 interface Manifest { schema: number; target: string; runners: Record<string, LiveRunner> }
 type Verdict = 'match' | 'mismatch' | 'deviation';
@@ -39,6 +40,9 @@ export async function getManifest(): Promise<Manifest> {
   } catch { return {schema:1,target:'unprepared',runners:{}}; }
 }
 export async function getSandboxManifest(): Promise<Record<string,LiveRunner>> {
+  const cf=await getCloudflareParityCatalog();
+  if(cf!==null)return cf;
+  if(process.env.NEXT_PUBLIC_DEPLOY_ENV==='cloudflare-production')return {};
   if(process.env.LIVE_PARITY_SANDBOX_ENABLED!=='1')return {};
   try {
     const data=JSON.parse(await fs.readFile(path.join(BASE,'sandbox-manifest.json'),'utf8')) as Record<string,LiveRunner>;
@@ -198,7 +202,7 @@ function takeSlot(req:Request): boolean {
  // Per-instance guard; deployments should also configure a distributed WAF
  // limit if public traffic is substantial. The bounded map never grows forever.
  for(const [id,v] of requests)if(v.until<=now)requests.delete(id);
- const key=(req.headers.get('x-vercel-forwarded-for')||'unknown').slice(0,80);
+ const key=(req.headers.get('cf-connecting-ip')||req.headers.get('x-vercel-forwarded-for')||'unknown').slice(0,80);
  const old=requests.get(key);
  if(running>=2 || (old&&old.count>=12) || (!old&&requests.size>=512))return false;
  requests.set(key,{until:old?.until??now+60_000,count:(old?.count??0)+1});running++;
@@ -224,6 +228,7 @@ export async function handleLiveRun(req:Request,group:string,runner=runPrepared)
   const runners=group==='sandbox'?await getSandboxManifest():(await getManifest()).runners;
   const r=Object.hasOwn(runners,id)?runners[id]:undefined;
   if(!r||r.group!==group)return json({error:'live runner unavailable'},404);
+  if(r.provider==='cloudflare'&&!(await allowCloudflareParity(req)))return Response.json({error:'Too many live runs; retry shortly.'},{status:429,headers:{...HEADERS,'Retry-After':'60'}});
   if(!takeSlot(req))return Response.json({error:'Too many live runs; retry shortly.'},{status:429,headers:{...HEADERS,'Retry-After':'60'}});
   const encoder=new TextEncoder(), abort=new AbortController();
   const cancel=()=>abort.abort();
