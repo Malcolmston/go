@@ -7,7 +7,7 @@ and reflection-based renderer; it does **not** wrap `text/template`.
 ## Install
 
 ```sh
-go get github.com/malcolmston/handlebars
+go get goported.com/handlebars
 ```
 
 Requires Go 1.24+. No third-party dependencies.
@@ -20,7 +20,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/malcolmston/handlebars"
+	"goported.com/handlebars"
 )
 
 func main() {
@@ -121,7 +121,7 @@ const src = `{{#each users as |user index|}}` +
 t, _ := handlebars.Compile("{{value}}", handlebars.NoEscape(), handlebars.Strict())
 ```
 
-See the package documentation (`go doc github.com/malcolmston/handlebars`) for the
+See the package documentation (`go doc goported.com/handlebars`) for the
 full reference.
 
 ## License

@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/handlebars',
+  module: 'goported.com/handlebars',
   packages: [
     {
-      importPath: 'github.com/malcolmston/handlebars',
+      importPath: 'goported.com/handlebars',
       name: 'handlebars',
       synopsis: 'Package handlebars is a dependency-free Handlebars/Mustache templating engine in pure Go.',
       doc: 'Package handlebars is a dependency-free Handlebars/Mustache templating engine in pure Go.',

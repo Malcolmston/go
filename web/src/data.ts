@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const HANDLEBARS: Lib = {
   id:"handlebars", name:"Handlebars", icon:'<i class="fa-solid fa-code"></i>', accent:"#f0772b",
-  pkg:"github.com/malcolmston/handlebars", node:"handlebars-lang/handlebars.js",
+  pkg:"goported.com/handlebars", node:"handlebars-lang/handlebars.js",
   repo:"https://github.com/malcolmston/handlebars", docs:"https://malcolmston.github.io/handlebars/",
   tagline:"Logic-less Handlebars/Mustache templating in pure Go.",
   blurb:"A dependency-free Handlebars/Mustache templating engine implemented entirely in Go's standard library. "+
@@ -39,7 +39,7 @@ const tmpl = Handlebars.compile(
 console.log(tmpl({ items: ["a", "b"] }));
 // 0:a 1:b`,
   go_code:
-`import "github.com/malcolmston/handlebars"
+`import "goported.com/handlebars"
 
 // One-shot render, or compile once with Parse/MustParse and reuse.
 t := handlebars.MustParse("{{#each items}}{{@index}}:{{this}} {{/each}}")

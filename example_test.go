@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/malcolmston/handlebars"
+	"goported.com/handlebars"
 )
 
 // Example demonstrates interpolation, escaping, blocks, each with data
