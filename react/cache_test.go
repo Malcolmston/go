@@ -6,6 +6,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 // cacheTestLoader builds a loader whose every call parks on a gate the test
@@ -64,8 +65,21 @@ func TestCacheSharesHandlesPerKey(t *testing.T) {
 }
 
 func TestCacheIsSingleFlightUnderConcurrency(t *testing.T) {
-	load, calls, release := cacheTestLoader()
-	get := Cache(load)
+	// Wait for the async loader to start, rather than assuming the scheduler
+	// runs it before every Get caller returns. Keep it blocked while checking
+	// handle identity and the number of active flights.
+	started := make(chan struct{})
+	gate := make(chan struct{})
+	var startedOnce, releaseOnce sync.Once
+	var calls atomic.Int64
+	release := func() { releaseOnce.Do(func() { close(gate) }) }
+	defer release()
+	get := Cache(func(key string) (string, error) {
+		calls.Add(1)
+		startedOnce.Do(func() { close(started) })
+		<-gate
+		return "value:" + key, nil
+	})
 
 	const goroutines = 32
 
@@ -96,6 +110,12 @@ func TestCacheIsSingleFlightUnderConcurrency(t *testing.T) {
 	}
 	if shared != goroutines {
 		t.Errorf("collected %d handles, want %d", shared, goroutines)
+	}
+
+	select {
+	case <-started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("async cache loader never started")
 	}
 
 	// The loader is still parked at this point, so the count below is the number
