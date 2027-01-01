@@ -2,7 +2,7 @@ name: Library tests
 
 # Test the exact libraries integrated into go.work, including first-party
 # modules and new submodules, without maintaining a second manual list.
-# Scheduled runs additionally check the latest upstream submodule commits.
+# Scheduled runs test the committed workspace, never unreviewed remote updates.
 on:
   push:
     branches: ["main"]
@@ -25,9 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          submodules: true
-      - name: Initialize nested React CLI
-        run: git -C react submodule update --init -- reactcli
+          submodules: false
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.work
@@ -35,7 +33,6 @@ jobs:
       - name: Build and race-test workspace libraries
         env:
           SHARD: ${{ matrix.shard }}
-          EVENT: ${{ github.event_name }}
         shell: bash
         run: |
           set -uo pipefail
@@ -49,19 +46,6 @@ jobs:
             if (( i % 8 != SHARD )); then continue; fi
             lib="${libs[$i]}"
             echo "::group::$lib"
-            if [[ "$EVENT" == schedule ]] && { [[ "$lib" == react/reactcli ]] || git ls-files --stage -- "$lib" | grep -q '^160000 '; }; then
-              if [[ "$lib" == react || "$lib" == react/reactcli ]]; then
-                update=(git submodule update --remote --checkout -- react)
-              else
-                update=(git submodule update --remote --checkout -- "$lib")
-              fi
-              if ! "${update[@]}" || { [[ "$lib" == react || "$lib" == react/reactcli ]] && ! git -C react submodule update --init -- reactcli; }; then
-                echo "::error::$lib upstream checkout failed"
-                failed=1
-                echo "::endgroup::"
-                continue
-              fi
-            fi
             if [[ ! -f "$lib/go.mod" ]] || [[ -z "$(find "$lib" -name '*.go' -print -quit)" ]]; then
               echo "::error::$lib is not a populated Go module"
               failed=1
@@ -85,9 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          submodules: true
-      - name: Initialize nested React CLI
-        run: git -C react submodule update --init -- reactcli
+          submodules: false
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.work

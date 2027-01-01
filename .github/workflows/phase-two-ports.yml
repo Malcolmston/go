@@ -123,9 +123,6 @@ jobs:
       ORACLE: ${{ matrix.oracle }}
     steps:
       - uses: actions/checkout@v7
-      - name: Check out the pinned port only
-        working-directory: .
-        run: git submodule update --init --depth 1 -- "$PORT"
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.work
