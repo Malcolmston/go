@@ -46,7 +46,10 @@ describe('next config: cache headers for generated data bundles', () => {
 
   it('wires headers() into the config and configures no static export', async () => {
     expect(typeof config.headers).toBe('function');
-    await expect(config.headers?.()).resolves.toEqual(staticDataHeaders({}));
+    await expect(config.headers?.()).resolves.toEqual([
+      { source: '/:path*', headers: [{ key: 'Document-Policy', value: 'js-profiling' }] },
+      ...staticDataHeaders({}),
+    ]);
     // A static export would break the API routes and the parity/security pages.
     expect(config.output).toBeUndefined();
     expect(config.basePath).toBeUndefined();
