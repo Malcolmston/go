@@ -361,3 +361,32 @@ test('navigation does not mount an opaque animation canvas', async ({ page }) =>
   await expect(page).toHaveURL(/\/howto$/);
   await expect(page.locator('canvas.wormhole')).toHaveCount(0);
 });
+
+test('global search opens exact symbol documentation', async ({ page }) => {
+  await gotoHome(page);
+  await page.getByRole('button', { name: 'Search documentation' }).click();
+  const modal = page.getByRole('dialog', { name: 'Search the collection' });
+  await expect(modal).toBeVisible();
+  await modal.getByRole('searchbox').fill('ReadFile');
+  const hit = modal.locator('a[href*="#doc/"]').first();
+  await expect(hit).toBeVisible();
+  await hit.click();
+  await expect(page.getByRole('tab', { name: 'API' })).toHaveAttribute('aria-selected', 'true');
+  await expect(modal).toHaveCount(0);
+});
+
+test('every library has a real example project with pinned dependencies', async ({ page }) => {
+  test.slow();
+  await gotoHome(page);
+  const hrefs = (await tabHrefs(page)).filter(href => href.startsWith('/lib/'));
+  for (const href of hrefs) {
+    await gotoTab(page, tabIdForHref(href));
+    await page.getByRole('tab', { name: 'Examples' }).click();
+    const project = page.getByRole('region', { name: 'Runnable example project' });
+    await expect(project).toBeVisible();
+    await expect(project.getByRole('button', { name: 'main.go', exact: true })).toBeVisible();
+    await project.getByRole('button', { name: 'go.mod', exact: true }).click();
+    await expect(project.locator('.portal-example-code pre').first()).toContainText('module ');
+    await expect(project.getByRole('link', { name: 'View source' })).toHaveAttribute('href', /github.com\/Malcolmston\/go\/tree\/main\/examples\//);
+  }
+});

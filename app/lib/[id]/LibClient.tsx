@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { LibView } from '../../../src/components/LibView';
 import { LIBS } from '../../../src/data';
+import type { ExampleDoc } from '../../../api/_lib/data';
 
 // Suggest libraries whose id or name overlaps the bad id, so a typo or an old
 // slug (e.g. /lib/socket.io, which is now /lib/socketio) still lands the reader
@@ -20,7 +21,7 @@ function suggestionsFor(id: string) {
 // than crashing the client render. It deliberately does NOT call notFound():
 // the GitHub Pages build is a static export where only the pre-rendered
 // /lib/<id> pages exist, so this fallback is what an unknown id has to show.
-export default function LibClient({ id }: { id: string }) {
+export default function LibClient({ id, example }: { id: string; example?: ExampleDoc | null }) {
   const lib = LIBS.find((l) => l.id === id);
 
   if (!lib) {
@@ -48,5 +49,5 @@ export default function LibClient({ id }: { id: string }) {
     );
   }
 
-  return <LibView lib={lib} key={lib.id} />;
+  return <LibView lib={lib} example={example} key={lib.id} />;
 }

@@ -1,5 +1,4 @@
-import type { CSSProperties, KeyboardEvent } from 'react';
-import { hx } from 'go-ui';
+import type { CSSProperties, MouseEvent } from 'react';
 import type { Lib } from '../data';
 import { parityFor, measuredParityFor } from '../parityLookup';
 import { Html } from './Html';
@@ -9,52 +8,43 @@ export interface LibCardProps {
   onOpen: (id: string) => void;
 }
 
-// LibCard is the glass card for a single library on the home grid.
-//
-// The whole card is the click target, so it also has to be a keyboard target:
-// it carries role="button" + tabIndex and handles Enter/Space, matching the
-// ARIA button pattern. (A real <button> can't be used — the card contains a
-// heading and other flow content, which is invalid inside <button>.)
+// A real link supports normal navigation, keyboard activation and opening in a new tab.
 export function LibCard({ lib, onOpen }: LibCardProps) {
   const parity = parityFor(lib);
   const measured = measuredParityFor(lib);
-  const open = () => onOpen(lib.id);
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
-    e.preventDefault(); // Space would otherwise scroll the page
-    open();
+  const open = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onOpen(lib.id);
   };
   return (
-    <div
-      className="card lib"
+    <a
+      className="card lib portal-library-card"
+      href={`/lib/${encodeURIComponent(lib.id)}`}
       style={{ '--glow': lib.accent } as CSSProperties}
-      role="button"
-      tabIndex={0}
       aria-label={`${lib.name} — ${lib.tagline}`}
       onClick={open}
-      onKeyDown={onKeyDown}
     >
       <div className="lib-card-top">
         <Html html={lib.icon} className="ico" />
-        <div className="lib-card-meta">{lib.inRepo ? <span className="tag">In-repo</span> : null}<span className="arrow" aria-hidden="true">↗</span></div>
+        <div className="lib-card-meta"><span className="portal-source-label">{lib.source ?? "Node.js"}</span><span className="arrow" aria-hidden="true">↗</span></div>
       </div>
-      <h3>{lib.name} <span className="tag" style={{ borderColor: hx(lib.accent, '55'), color: lib.accent, background: hx(lib.accent, '12') }}>Go</span></h3>
+      <h3>{lib.name}</h3>
       <div className="mono pkg">{lib.pkg}</div>
       <p className="muted small" style={{ margin: '.7rem 0 .5rem' }}>{lib.tagline}</p>
-      <div className="lib-tags">{lib.tags.slice(0, 4).map((t) => <span className="tag" key={t}>{t}</span>)}</div>
+      <div className="lib-tags">{lib.tags.slice(0, 3).map((t) => <span className="tag" key={t}>{t}</span>)}</div>
       {measured ? (
-        <div className="tag" title={`Measured against ${measured.upstream}: ${measured.match}/${measured.cases} matched, ${measured.deviations} declared deviations, ${measured.mismatch} unexpected mismatches`} style={{marginTop: '.6rem', borderColor: hx(lib.accent, '55'), color: lib.accent, background: hx(lib.accent, '12')}}>
+        <div className="portal-parity-label" title={`Measured against ${measured.upstream}: ${measured.match}/${measured.cases} matched, ${measured.deviations} declared deviations, ${measured.mismatch} unexpected mismatches`} >
           ● {measured.parityPercent}% compared parity · {measured.cases} cases
         </div>
       ) : parity && (
         <div
-          className="tag"
+          className="portal-parity-label"
           title={`Measured against ${parity.upstreamPkg ?? parity.upstream}: ${parity.casesSynced} cases asked of both implementations, ${parity.gapsClosed} gaps closed`}
-          style={{ marginTop: '.6rem', borderColor: hx(lib.accent, '55'), color: lib.accent, background: hx(lib.accent, '12') }}
         >
           ● {parity.after} upstream parity
         </div>
       )}
-    </div>
+    </a>
   );
 }

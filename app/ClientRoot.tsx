@@ -5,12 +5,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Layout } from 'go-ui';
 import type { Tab } from 'go-ui';
 import { pathForTab, tabForPath } from './nav';
+import SiteTopbar from './SiteTopbar';
 
 const BRAND = { title: 'malcolmston', sub: '/go', initials: 'go', href: '/' };
 
 const FOOTER: ReactNode = (
   <div>
-    <span className="grad-text" style={{ fontWeight: 700 }}>malcolmston/go</span> — the Node.js ecosystem, reimagined in Go.
+    <span className="grad-text" style={{ fontWeight: 700 }}>malcolmston/go</span> — independent Go ports and developer documentation.
     <div className="small dim" style={{ marginTop: '.4rem' }}>MIT licensed · independent re-implementations</div>
   </div>
 );
@@ -49,6 +50,7 @@ export default function ClientRoot({ children, tabs }: { children: ReactNode; ta
         github="https://github.com/malcolmston/go"
         footer={FOOTER}
       >
+        <SiteTopbar active={active} pathname={pathname} />
         <div id="main-content" ref={mainRef} tabIndex={-1} className="route-content">
           {children}
         </div>

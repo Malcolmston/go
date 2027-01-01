@@ -31,24 +31,20 @@ describe('LibCard', () => {
   it('is operable from the keyboard, not only by mouse', async () => {
     const onOpen = vi.fn();
     render(<LibCard lib={express} onOpen={onOpen} />);
-    const card = screen.getByRole('button', { name: new RegExp(express.name) });
+    const card = screen.getByRole('link', { name: new RegExp(express.name) });
 
-    // The whole card is the click target, so it must also be focusable and
-    // respond to Enter and Space like any button.
+    // Native links can be focused with Tab and activated with Enter.
     await userEvent.tab();
     expect(card).toHaveFocus();
 
     await userEvent.keyboard('{Enter}');
     expect(onOpen).toHaveBeenCalledWith('express');
 
-    onOpen.mockClear();
-    await userEvent.keyboard(' ');
-    expect(onOpen).toHaveBeenCalledWith('express');
   });
 
   it('names the card for assistive tech', () => {
     render(<LibCard lib={express} onOpen={() => {}} />);
-    expect(screen.getByRole('button')).toHaveAccessibleName(
+    expect(screen.getByRole('link')).toHaveAccessibleName(
       `${express.name} — ${express.tagline}`,
     );
   });

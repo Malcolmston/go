@@ -8,6 +8,8 @@
 import type { Metadata } from 'next';
 import { permanentRedirect, notFound } from 'next/navigation';
 import { LIBS } from '../../../src/data';
+import { getExample } from '../../../api/_lib/data';
+import { repoKey } from '../../../src/parityLookup';
 import { notFoundMetadata } from '../../notFoundMetadata';
 import { pageMetadata } from '../../seo';
 import { aliasFor } from './alias';
@@ -75,6 +77,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   // "not found" body is a soft 404: Google indexes it, and every typo'd inbound
   // link becomes a thin page. LibClient keeps its own fallback body for the
   // static export, where an unknown id can only be served by the host's 404.
-  if (!LIBS.some((l) => l.id === decoded)) notFound();
-  return <LibClient id={decoded} />;
+  const lib = LIBS.find(l => l.id === decoded);
+  if (!lib) notFound();
+  const example = getExample(lib.id) ?? getExample(repoKey(lib));
+  return <LibClient id={decoded} example={example} />;
 }

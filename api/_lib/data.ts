@@ -82,6 +82,8 @@ export interface ExampleDoc {
   codeTruncated?: boolean;
   readme: string;
   readmeTruncated?: boolean;
+  goMod?: string;
+  goSum?: string;
   [key: string]: unknown;
 }
 
@@ -493,6 +495,8 @@ function normalizeExamples(parsed: unknown): Record<string, ExampleDoc> {
       codeTruncated: v.codeTruncated === true,
       readme: typeof v.readme === 'string' ? v.readme : '',
       readmeTruncated: v.readmeTruncated === true,
+      ...(typeof v.goMod === "string" && v.goMod.length <= 64_000 ? { goMod: v.goMod } : {}),
+      ...(typeof v.goSum === "string" && v.goSum.length <= 64_000 ? { goSum: v.goSum } : {}),
     };
   }
   return out;

@@ -6,9 +6,12 @@ import type { Lib } from '../data';
 import { parityFor, repoKey, measuredParityFor } from '../parityLookup';
 import { withBase } from '../basePath';
 import { Html } from './Html';
+import type { ExampleDoc } from '../../api/_lib/data';
+import { ExampleProject } from './ExampleProject';
 
 export interface LibViewProps {
   lib: Lib;
+  example?: ExampleDoc | null;
 }
 
 // docKey derives the bundled doc-index filename for a library from its GitHub
@@ -30,7 +33,7 @@ const SUBS: { id: Sub; label: string }[] = [
 // LibView renders a single library's page. The content is split into sub-tabs
 // (Overview / Examples / API / Parity) under a persistent hero, so each concern
 // is its own view instead of one long scroll.
-export function LibView({ lib }: LibViewProps) {
+export function LibView({ lib, example }: LibViewProps) {
   const idb = lib.id;
   const source = lib.source ?? 'Node.js';
   const parity = parityFor(lib);
@@ -40,6 +43,7 @@ export function LibView({ lib }: LibViewProps) {
   useEffect(() => {
     const sync = () => {
       if (/^#(?:sym-|doc\/)/.test(window.location.hash)) setSub('api');
+      else if (window.location.hash === '#examples') setSub('examples');
     };
     sync();
     window.addEventListener('hashchange', sync);
@@ -68,11 +72,11 @@ export function LibView({ lib }: LibViewProps) {
 
   return (
     <section className="view active" id={`view-${lib.id}`}>
-      <div className="libhero" style={{ '--lib-soft': hx(lib.accent, '1f'), '--lib-accent': lib.accent } as CSSProperties}>
+      <div className="libhero portal-libhero" style={{ '--lib-soft': hx(lib.accent, '1f'), '--lib-accent': lib.accent } as CSSProperties}>
         <div className="row">
           <Html html={lib.icon} className="mono" />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h2>{lib.name} <span className="muted" style={{ fontWeight: 400, fontSize: '1rem' }}>for Go</span></h2>
+            <div className="portal-lib-source">{source} → Go</div><h2>{lib.name} <span className="muted portal-lib-suffix">for Go</span></h2>
             <div className="pkg mono">{lib.pkg}</div>
             <p className="tagline">{lib.tagline}</p>
           </div>
@@ -83,7 +87,7 @@ export function LibView({ lib }: LibViewProps) {
               API sub-tab (rendered inline) rather than sending the reader off to
               the external github.io docs site. Source ≠ docs, so the GitHub pill
               above still points at the repository. */}
-          <button type="button" className="pill b" onClick={() => setSub('api')}><i className="fa-solid fa-book" /> API docs</button>
+          <button type="button" className="pill b" onClick={() => setSub('api')}><i className="fa-solid fa-book" /> API docs</button>{example && <button type="button" className="pill b" onClick={() => setSub('examples')}><i className="fa-solid fa-code" aria-hidden="true" /> Example project</button>}
           {lib.inRepo ? <span className="pill">In-repo module</span> : <a className="pill b" href={`${lib.repo}/releases`} target="_blank" rel="noopener noreferrer"><i className="fa-solid fa-tag" aria-hidden="true" /> Releases</a>}
           <span className="pill">ports <b style={{ color: 'var(--fg)', marginLeft: '.25rem' }}>{lib.node}</b></span>
         </div>
@@ -143,6 +147,7 @@ export function LibView({ lib }: LibViewProps) {
           aria-labelledby={tabId('examples')}
           tabIndex={0}
         >
+          {example && <ExampleProject example={example} />}
           {!lib.tool && <><div className="sec-h" id={`${idb}-cmp`}><span className="bar" /><h3 style={{ margin: 0 }}>{source} → Go</h3></div>
           <p className="muted">The same program, written in {source} and in its Go port — the API is designed to read the same way.</p>
           <div className="compare">

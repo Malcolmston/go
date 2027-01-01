@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { Fragment, useEffect, useState, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -9,6 +9,7 @@ export interface Tab {
   label: string;
   dot?: string;
   href?: string;
+  section?: string; // Optional navigation grouping
   icon?: string; // Font Awesome classes, e.g. 'fa-solid fa-house'
 }
 
@@ -101,7 +102,12 @@ export function Layout({ brand, tabs, active, onNav, github, footer, children }:
             <span className="txt">{brand.title} <span className="sub">{brand.sub}</span></span>
           </a>
           <nav aria-label="Sections" className={`tabs${menuOpen ? ' open' : ''}`}>
-            {sections.map((t) => renderTab(t))}
+            {sections.map((t, index) => (
+              <Fragment key={t.id}>
+                {t.section && (index === 0 || t.section !== sections[index - 1].section) && <div className="nav-section-heading nav-group-heading">{t.section}</div>}
+                {renderTab(t)}
+              </Fragment>
+            ))}
             {libraries.length > 0 && (
               <>
                 <div className="nav-section-heading">Libraries <span>{libraries.length}</span></div>

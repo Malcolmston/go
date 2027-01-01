@@ -53,8 +53,8 @@ const OUT_DIRS = [
 // /ask tool needs no runtime fetch, but clip very large ones to keep the data
 // file — which ships in the serverless bundle — to a sane size. The chat tool
 // clips again before handing text to the model.
-const EXAMPLE_CODE_MAX = 20_000; // chars of main.go kept per library
-const EXAMPLE_README_MAX = 2_000; // chars of README kept per library
+const EXAMPLE_CODE_MAX = 64_000; // chars of main.go kept per library
+const EXAMPLE_README_MAX = 32_000; // chars of README kept per library
 
 // Library ids are generated slugs; the examples/<id>/ dir name is the id. Guard
 // the directory listing against anything that is not a plausible id.
@@ -152,6 +152,8 @@ interface ExampleOut {
   codeTruncated: boolean;
   readme: string;        // README text (clipped/summarized)
   readmeTruncated: boolean;
+  goMod?: string;
+  goSum?: string;
 }
 
 interface PkgState {
@@ -456,6 +458,14 @@ function buildExamples(knownLibraries: Set<string>): {
     } catch {
       readme = '';
     }
+    const readProjectFile = (name: string): string | undefined => {
+      try {
+        const contents = fs.readFileSync(path.join(EXAMPLES_DIR, id, name), 'utf8');
+        return contents.length <= 64_000 ? contents : undefined;
+      } catch { return undefined; }
+    };
+    const goMod = readProjectFile('go.mod');
+    const goSum = readProjectFile('go.sum');
     const clippedCode = clipText(code, EXAMPLE_CODE_MAX);
     const clippedReadme = clipText(readme, EXAMPLE_README_MAX);
     examples[id] = {
@@ -465,6 +475,8 @@ function buildExamples(knownLibraries: Set<string>): {
       codeTruncated: clippedCode.truncated,
       readme: clippedReadme.text,
       readmeTruncated: clippedReadme.truncated,
+      ...(goMod !== undefined ? { goMod } : {}),
+      ...(goSum !== undefined ? { goSum } : {}),
     };
     seen.add(id);
   }

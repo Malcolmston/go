@@ -2,8 +2,7 @@ import Link from 'next/link';
 import { LIBS } from '../data';
 import { SecH } from './SecH';
 
-// Libraries that are not dependency-free, and what they pull in. Everything not
-// listed here is standard-library only.
+// Selected known dependencies. Other modules should be checked against their manifest.
 const EXTRA_DEPS: Record<string, string> = {
   chalk: 'x/term',
   sqlite: 'database driver',
@@ -35,7 +34,7 @@ export function About() {
               <th scope="col">Ports</th>
               <th scope="col">Ecosystem</th>
               <th scope="col">Module</th>
-              <th scope="col">Deps</th>
+              <th scope="col">Dependencies</th>
             </tr>
           </thead>
           <tbody>
@@ -47,7 +46,7 @@ export function About() {
                 <td className="mono">{lib.node}</td>
                 <td>{lib.source ?? 'Node.js'}</td>
                 <td className="mono">{lib.pkg}</td>
-                <td className={EXTRA_DEPS[lib.id] ? 'mono' : undefined}>{EXTRA_DEPS[lib.id] ?? 'none'}</td>
+                <td className={EXTRA_DEPS[lib.id] ? 'mono' : undefined}>{EXTRA_DEPS[lib.id] ?? <a href={lib.repo + '/blob/main/go.mod'} target="_blank" rel="noopener noreferrer">View manifest</a>}</td>
               </tr>
             ))}
           </tbody>

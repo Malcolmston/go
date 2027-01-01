@@ -35,3 +35,14 @@ Upstash subscription in the provider dashboard if it is not used elsewhere.
 Removing source-code references alone does not terminate a subscription.
 Hosting, domain registration, bandwidth and optional server functions may
 still incur costs depending on plan and usage.
+
+## Developer portal and examples
+
+The application uses an app-specific portal stylesheet, categorized navigation,
+keyboard-accessible global search, and catalog ecosystem filters. Each library
+page includes the committed example project with complete main.go, go.mod,
+go.sum, README and local run instructions. The browser uses the built-in local
+search index. Program files are displayed as text; shortened files cannot be
+downloaded as complete files. The free default does not execute visitor code
+on cloud infrastructure. The optional AI sandbox uses the pinned Vercel
+Container Registry Go image and is separately opt-in.
