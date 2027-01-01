@@ -1,0 +1,118 @@
+{
+  "module": "github.com/malcolmston/plimit",
+  "generatedAt": "2027-01-01T04:15:11Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/plimit",
+      "name": "plimit",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Limiter",
+          "signature": "type Limiter struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "New",
+              "signature": "func New(limit int) (*Limiter, error)",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "ActiveCount",
+              "recv": "*Limiter",
+              "signature": "func (l *Limiter) ActiveCount() int",
+              "doc": ""
+            },
+            {
+              "name": "PendingCount",
+              "recv": "*Limiter",
+              "signature": "func (l *Limiter) PendingCount() int",
+              "doc": ""
+            },
+            {
+              "name": "Submit",
+              "recv": "*Limiter",
+              "signature": "func (l *Limiter) Submit(fn func() (any, error)) \u003c-chan Result",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Result",
+          "signature": "type Result struct {\n\tValue any\n\tErr   error\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/plimit/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string          `json:\"id\"`\n\tInput json.RawMessage `json:\"input\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/plimit/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/plimit/internal/paritycase",
+      "name": "paritycase",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tLimit, Count int\n\tFail         int\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Eval",
+          "signature": "func Eval(raw json.RawMessage) (any, error)",
+          "doc": ""
+        }
+      ]
+    }
+  ]
+}

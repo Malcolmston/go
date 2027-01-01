@@ -223,5 +223,157 @@ export const IN_REPO_PARITY = {
     "mismatch": 0,
     "deviations": 0,
     "parityPercent": 100
+  },
+  "json5": {
+    "upstream": "json5@2.2.3",
+    "cases": 54,
+    "match": 54,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "jsonc": {
+    "upstream": "jsonc-parser@3.3.1",
+    "cases": 44,
+    "match": 37,
+    "mismatch": 0,
+    "deviations": 7,
+    "parityPercent": 100
+  },
+  "querystring": {
+    "upstream": "query-string@10.0.1",
+    "cases": 36,
+    "match": 36,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "he": {
+    "upstream": "he@2.0.0",
+    "cases": 75,
+    "match": 75,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "camelcase": {
+    "upstream": "camelcase@10.0.1",
+    "cases": 61,
+    "match": 61,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "decamelize": {
+    "upstream": "decamelize@7.0.0",
+    "cases": 73,
+    "match": 73,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "diff": {
+    "upstream": "diff@10.0.1",
+    "cases": 33,
+    "match": 33,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "simple-statistics": {
+    "upstream": "simple-statistics@8.0.1",
+    "cases": 179,
+    "match": 179,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "mathjs": {
+    "upstream": "mathjs@15.3.0",
+    "cases": 124,
+    "match": 124,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "chroma": {
+    "upstream": "chroma-js@3.3.2",
+    "cases": 147,
+    "match": 147,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "color": {
+    "upstream": "color@5.0.3",
+    "cases": 166,
+    "match": 166,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "validator": {
+    "upstream": "validator@13.15.35",
+    "cases": 118,
+    "match": 118,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "ajv": {
+    "upstream": "ajv@8.21.0",
+    "cases": 98,
+    "match": 98,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "joi": {
+    "upstream": "joi@18.3.2",
+    "cases": 71,
+    "match": 71,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "yup": {
+    "upstream": "yup@1.7.1",
+    "cases": 71,
+    "match": 71,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "superstruct": {
+    "upstream": "superstruct@2.0.2",
+    "cases": 71,
+    "match": 71,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "quicklru": {
+    "upstream": "quick-lru@8.0.0",
+    "cases": 23,
+    "match": 23,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "minimatch": {
+    "upstream": "minimatch@11.0.33",
+    "cases": 90,
+    "match": 90,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "plimit": {
+    "upstream": "p-limit@7.3.3",
+    "cases": 33,
+    "match": 33,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
   }
 } as const;
