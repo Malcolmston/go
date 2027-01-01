@@ -1,0 +1,757 @@
+[
+  {
+    "group": "parse",
+    "name": "leaf string",
+    "op": "parse",
+    "xml": "<name>Alice</name>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "integer",
+    "op": "parse",
+    "xml": "<n>42</n>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "negative floating-point",
+    "op": "parse",
+    "xml": "<n>-3.25</n>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "exponent",
+    "op": "parse",
+    "xml": "<n>1e4</n>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "leading zero",
+    "op": "parse",
+    "xml": "<n>0012</n>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "hexadecimal",
+    "op": "parse",
+    "xml": "<n>-0xA</n>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "booleans",
+    "op": "parse",
+    "xml": "<r><a>true</a><b>false</b></r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "case sensitive boolean",
+    "op": "parse",
+    "xml": "<n>True</n>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "empty element",
+    "op": "parse",
+    "xml": "<r/>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "repeated siblings",
+    "op": "parse",
+    "xml": "<r><x>1</x><x>a</x><x/></r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "nested elements",
+    "op": "parse",
+    "xml": "<r><p><x>1</x><y>2</y></p><q>3</q></r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "ignored attributes",
+    "op": "parse",
+    "xml": "<r id=\"1\">ok</r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "included attributes",
+    "op": "parse",
+    "xml": "<r id=\"1\">ok</r>",
+    "options": {
+      "ignoreAttributes": false
+    }
+  },
+  {
+    "group": "parse",
+    "name": "parse attributes",
+    "op": "parse",
+    "xml": "<r id=\"2\" visible=\"true\"/>",
+    "options": {
+      "ignoreAttributes": false,
+      "parseAttributeValue": true
+    }
+  },
+  {
+    "group": "parse",
+    "name": "attribute group",
+    "op": "parse",
+    "xml": "<r a=\"1\" b=\"2\"><x>ok</x></r>",
+    "options": {
+      "ignoreAttributes": false,
+      "attributesGroupName": "attrs"
+    }
+  },
+  {
+    "group": "parse",
+    "name": "custom attribute prefix",
+    "op": "parse",
+    "xml": "<r a=\"1\"/>",
+    "options": {
+      "ignoreAttributes": false,
+      "attributeNamePrefix": "attr_"
+    }
+  },
+  {
+    "group": "parse",
+    "name": "custom text node",
+    "op": "parse",
+    "xml": "<r a=\"1\">ok</r>",
+    "options": {
+      "ignoreAttributes": false,
+      "textNodeName": "text"
+    }
+  },
+  {
+    "group": "parse",
+    "name": "always text node",
+    "op": "parse",
+    "xml": "<r a=\"1\"><x/><y>2</y></r>",
+    "options": {
+      "ignoreAttributes": false,
+      "alwaysCreateTextNode": true
+    }
+  },
+  {
+    "group": "parse",
+    "name": "trimmed text",
+    "op": "parse",
+    "xml": "<r>  value  </r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "untrimmed text",
+    "op": "parse",
+    "xml": "<r>  42  </r>",
+    "options": {
+      "trimValues": false
+    }
+  },
+  {
+    "group": "parse",
+    "name": "untrimmed attributes",
+    "op": "parse",
+    "xml": "<r a=\" v \"/>",
+    "options": {
+      "trimValues": false,
+      "ignoreAttributes": false
+    }
+  },
+  {
+    "group": "parse",
+    "name": "unparsed scalar",
+    "op": "parse",
+    "xml": "<r>42</r>",
+    "options": {
+      "parseTagValue": false
+    }
+  },
+  {
+    "group": "parse",
+    "name": "mixed content",
+    "op": "parse",
+    "xml": "<r> before <b>bold</b> after </r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "mixed numeric content",
+    "op": "parse",
+    "xml": "<r>1<x/>2</r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "standard entities",
+    "op": "parse",
+    "xml": "<r>1 &lt; 2 &amp; 3 &gt; 2 &quot;x&quot; &apos;y&apos;</r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "CDATA text",
+    "op": "parse",
+    "xml": "<r><![CDATA[<x> & y]]></r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "CDATA scalar",
+    "op": "parse",
+    "xml": "<r><![CDATA[42]]></r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "comments ignored",
+    "op": "parse",
+    "xml": "<r>before<!-- comment -->after</r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "declaration",
+    "op": "parse",
+    "xml": "<?xml version=\"1.0\"?><r/>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "declaration attributes",
+    "op": "parse",
+    "xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?><r/>",
+    "options": {
+      "ignoreAttributes": false
+    }
+  },
+  {
+    "group": "parse",
+    "name": "declaration ignored",
+    "op": "parse",
+    "xml": "<?xml version=\"1.0\"?><r/>",
+    "options": {
+      "ignoreDeclaration": true
+    }
+  },
+  {
+    "group": "parse",
+    "name": "processing instruction ignored",
+    "op": "parse",
+    "xml": "<?notice hello?><r/>",
+    "options": {
+      "ignorePiTags": true
+    }
+  },
+  {
+    "group": "parse",
+    "name": "processing instruction represented",
+    "op": "parse",
+    "xml": "<?notice hello?><r/>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "namespace prefixes retained",
+    "op": "parse",
+    "xml": "<r xmlns:x=\"urn:x\" x:attr=\"v\"><x:a>ok</x:a></r>",
+    "options": {
+      "ignoreAttributes": false
+    }
+  },
+  {
+    "group": "parse",
+    "name": "namespace prefix removed",
+    "op": "parse",
+    "xml": "<r xmlns:x=\"urn:x\" x:attr=\"v\"><x:a>ok</x:a></r>",
+    "options": {
+      "ignoreAttributes": false,
+      "removeNSPrefix": true
+    }
+  },
+  {
+    "group": "parse",
+    "name": "ordered sibling sequence",
+    "op": "parse",
+    "xml": "<r><x>1</x><y>2</y><x>3</x></r>",
+    "options": {
+      "preserveOrder": true
+    }
+  },
+  {
+    "group": "parse",
+    "name": "ordered mixed content",
+    "op": "parse",
+    "xml": "<r a=\"1\">before<b/>after</r>",
+    "options": {
+      "preserveOrder": true,
+      "ignoreAttributes": false
+    }
+  },
+  {
+    "group": "parse",
+    "name": "ordered declaration",
+    "op": "parse",
+    "xml": "<?xml version=\"1.0\"?><r/>",
+    "options": {
+      "preserveOrder": true,
+      "ignoreAttributes": false
+    }
+  },
+  {
+    "group": "parse",
+    "name": "ordered empty",
+    "op": "parse",
+    "xml": "<r/>",
+    "options": {
+      "preserveOrder": true
+    }
+  },
+  {
+    "group": "parse",
+    "name": "ordered CDATA and text",
+    "op": "parse",
+    "xml": "<r>1<![CDATA[2]]>3</r>",
+    "options": {
+      "preserveOrder": true
+    }
+  },
+  {
+    "group": "parse",
+    "name": "UTF-8 text",
+    "op": "parse",
+    "xml": "<r>Olá — 日本語</r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "mismatched parse failure",
+    "op": "parse",
+    "xml": "<r><a></r>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "unclosed parse failure",
+    "op": "parse",
+    "xml": "<r><a>text</a>",
+    "options": {}
+  },
+  {
+    "group": "parse",
+    "name": "duplicate attribute parse failure",
+    "op": "parse",
+    "xml": "<r x=\"1\" x=\"2\"/>",
+    "options": {}
+  },
+  {
+    "group": "build",
+    "name": "leaf element",
+    "op": "build",
+    "value": {
+      "r": "Alice"
+    },
+    "options": {}
+  },
+  {
+    "group": "build",
+    "name": "boolean and number",
+    "op": "build",
+    "value": {
+      "r": {
+        "a": true,
+        "b": 4
+      }
+    },
+    "options": {}
+  },
+  {
+    "group": "build",
+    "name": "null and empty",
+    "op": "build",
+    "value": {
+      "r": {
+        "a": null,
+        "b": "",
+        "c": {}
+      }
+    },
+    "options": {}
+  },
+  {
+    "group": "build",
+    "name": "empty suppression",
+    "op": "build",
+    "value": {
+      "r": {
+        "a": null,
+        "b": "",
+        "c": {}
+      }
+    },
+    "options": {
+      "suppressEmptyNode": true
+    }
+  },
+  {
+    "group": "build",
+    "name": "repeated elements",
+    "op": "build",
+    "value": {
+      "r": {
+        "a": [
+          1,
+          2,
+          3
+        ],
+        "b": "end"
+      }
+    },
+    "options": {}
+  },
+  {
+    "group": "build",
+    "name": "escape text",
+    "op": "build",
+    "value": {
+      "r": "<&>\"'"
+    },
+    "options": {}
+  },
+  {
+    "group": "build",
+    "name": "attribute values",
+    "op": "build",
+    "value": {
+      "r": {
+        "@_id": "\"<&>'",
+        "#text": "ok"
+      }
+    },
+    "options": {
+      "ignoreAttributes": false
+    }
+  },
+  {
+    "group": "build",
+    "name": "grouped attrs with raw names",
+    "op": "build",
+    "value": {
+      "r": {
+        "attrs": {
+          "id": 3
+        },
+        "x": "yes"
+      }
+    },
+    "options": {
+      "ignoreAttributes": false,
+      "attributesGroupName": "attrs"
+    }
+  },
+  {
+    "group": "build",
+    "name": "custom text name",
+    "op": "build",
+    "value": {
+      "r": {
+        "@_id": "1",
+        "text": "hello"
+      }
+    },
+    "options": {
+      "ignoreAttributes": false,
+      "textNodeName": "text"
+    }
+  },
+  {
+    "group": "build",
+    "name": "format nested",
+    "op": "build",
+    "value": {
+      "r": {
+        "a": {
+          "c": 1
+        },
+        "b": 2
+      }
+    },
+    "options": {
+      "format": true
+    }
+  },
+  {
+    "group": "build",
+    "name": "format array",
+    "op": "build",
+    "value": {
+      "r": {
+        "a": [
+          1,
+          2
+        ]
+      }
+    },
+    "options": {
+      "format": true
+    }
+  },
+  {
+    "group": "build",
+    "name": "custom indentation",
+    "op": "build",
+    "value": {
+      "r": {
+        "a": 1,
+        "b": 2
+      }
+    },
+    "options": {
+      "format": true,
+      "indentBy": "\t"
+    }
+  },
+  {
+    "group": "build",
+    "name": "ordered mixed",
+    "op": "build",
+    "value": [
+      {
+        "r": [
+          {
+            "#text": "one"
+          },
+          {
+            "x": [
+              {
+                "#text": 2
+              }
+            ]
+          },
+          {
+            "#text": "three"
+          }
+        ],
+        ":@": {
+          "@_id": 1
+        }
+      }
+    ],
+    "options": {
+      "preserveOrder": true,
+      "ignoreAttributes": false
+    }
+  },
+  {
+    "group": "build",
+    "name": "ordered empty",
+    "op": "build",
+    "value": [
+      {
+        "r": []
+      }
+    ],
+    "options": {
+      "preserveOrder": true,
+      "suppressEmptyNode": true
+    }
+  },
+  {
+    "group": "build",
+    "name": "ordered siblings",
+    "op": "build",
+    "value": [
+      {
+        "r": [
+          {
+            "a": [
+              {
+                "#text": 1
+              }
+            ]
+          },
+          {
+            "b": [
+              {
+                "#text": 2
+              }
+            ]
+          },
+          {
+            "a": [
+              {
+                "#text": 3
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "options": {
+      "preserveOrder": true
+    }
+  },
+  {
+    "group": "build",
+    "name": "declaration",
+    "op": "build",
+    "value": {
+      "?xml": {
+        "@_version": "1.0",
+        "@_encoding": "utf-8"
+      },
+      "r": "ok"
+    },
+    "options": {
+      "ignoreAttributes": false
+    }
+  },
+  {
+    "group": "validate",
+    "name": "well-formed",
+    "op": "validate",
+    "xml": "<r><a/></r>"
+  },
+  {
+    "group": "validate",
+    "name": "declaration valid",
+    "op": "validate",
+    "xml": "<?xml version=\"1.0\"?><r/>"
+  },
+  {
+    "group": "validate",
+    "name": "mismatched end tag",
+    "op": "validate",
+    "xml": "<r><x></r>"
+  },
+  {
+    "group": "validate",
+    "name": "unclosed element",
+    "op": "validate",
+    "xml": "<r>"
+  },
+  {
+    "group": "validate",
+    "name": "unexpected close",
+    "op": "validate",
+    "xml": "</r>"
+  },
+  {
+    "group": "validate",
+    "name": "duplicate attribute",
+    "op": "validate",
+    "xml": "<r a=\"1\" a=\"2\"/>"
+  },
+  {
+    "group": "validate",
+    "name": "unterminated attribute",
+    "op": "validate",
+    "xml": "<r a=\"1/>"
+  },
+  {
+    "group": "validate",
+    "name": "text before root",
+    "op": "validate",
+    "xml": "unwanted<r/>"
+  },
+  {
+    "group": "validate",
+    "name": "empty document",
+    "op": "validate",
+    "xml": ""
+  },
+  {
+    "group": "validate",
+    "name": "quoted entity",
+    "op": "validate",
+    "xml": "<r a=\"A &amp; B\">ok</r>"
+  },
+  {
+    "group": "validate",
+    "name": "multibyte document",
+    "op": "validate",
+    "xml": "<r>你好</r>"
+  },
+  {
+    "group": "parse",
+    "name": "numeric character references decoded",
+    "op": "parse",
+    "xml": "<r>&#65;&#x42;</r>",
+    "reason": "Go decodes XML numeric character references, unlike the pinned upstream defaults."
+  },
+  {
+    "group": "build",
+    "name": "prefixed grouped attributes normalized",
+    "op": "build",
+    "value": {
+      "r": {
+        "attrs": {
+          "@_id": 3
+        },
+        "x": "yes"
+      }
+    },
+    "options": {
+      "ignoreAttributes": false,
+      "attributesGroupName": "attrs"
+    },
+    "reason": "Go strips attribute prefixes inside groups rather than emitting invalid attribute names."
+  },
+  {
+    "group": "parse",
+    "name": "multiple roots rejected",
+    "op": "parse",
+    "xml": "<a/><b/>",
+    "reason": "Go requires a single document element."
+  },
+  {
+    "group": "parse",
+    "name": "DOCTYPE rejected",
+    "op": "parse",
+    "xml": "<!DOCTYPE root><root/>",
+    "reason": "Go rejects all DTDs and directives."
+  },
+  {
+    "group": "parse",
+    "name": "processing instructions do not retain pseudo-attributes",
+    "op": "parse",
+    "xml": "<?notice a=\"1\"?><r/>",
+    "options": {
+      "ignoreAttributes": false
+    },
+    "reason": "Only declaration attributes are supported."
+  },
+  {
+    "group": "build",
+    "name": "unordered object uses deterministic sorted keys",
+    "op": "build",
+    "value": {
+      "r": {
+        "z": 1,
+        "a": 2
+      }
+    },
+    "reason": "Go sorts map keys. Use ordered mode to preserve order."
+  },
+  {
+    "group": "build",
+    "name": "invalid names rejected",
+    "op": "build",
+    "value": {
+      "r": {
+        "@_x": "1"
+      }
+    },
+    "reason": "Go rejects invalid XML names rather than generating invalid markup."
+  }
+]

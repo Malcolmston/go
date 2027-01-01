@@ -1,0 +1,1 @@
+import p from 'pretty-bytes';export const upstream=c=>{const {n,...opts}=c.input;return p(n,opts)};

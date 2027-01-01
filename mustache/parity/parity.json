@@ -1,0 +1,274 @@
+{
+  "library": "mustache",
+  "upstream": "mustache@4.2.0",
+  "upstreamEcosystem": "node",
+  "goModule": "goported.com/mustache",
+  "mode": "live",
+  "cases": 38,
+  "match": 38,
+  "mismatch": 0,
+  "deviations": 0,
+  "parityPercent": 100,
+  "groups": {
+    "render": {
+      "cases": 30,
+      "match": 30,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "escape": {
+      "cases": 8,
+      "match": 8,
+      "mismatch": 0,
+      "deviations": 0
+    }
+  },
+  "mismatches": [],
+  "deviationCases": [],
+  "caseResults": [
+    {
+      "id": "render-001",
+      "status": "match",
+      "go": "hello World",
+      "upstream": "hello World"
+    },
+    {
+      "id": "render-002",
+      "status": "match",
+      "go": "&lt;a&gt; &amp; &quot;&#39; &#x2F;&#x3D;|",
+      "upstream": "&lt;a&gt; &amp; &quot;&#39; &#x2F;&#x3D;|"
+    },
+    {
+      "id": "render-003",
+      "status": "match",
+      "go": "<a>&|<a>&",
+      "upstream": "<a>&|<a>&"
+    },
+    {
+      "id": "render-004",
+      "status": "match",
+      "go": "x y",
+      "upstream": "x y"
+    },
+    {
+      "id": "render-005",
+      "status": "match",
+      "go": "A",
+      "upstream": "A"
+    },
+    {
+      "id": "render-006",
+      "status": "match",
+      "go": "2",
+      "upstream": "2"
+    },
+    {
+      "id": "render-007",
+      "status": "match",
+      "go": "0 false",
+      "upstream": "0 false"
+    },
+    {
+      "id": "render-008",
+      "status": "match",
+      "go": "1,x,",
+      "upstream": "1,x,"
+    },
+    {
+      "id": "render-009",
+      "status": "match",
+      "go": "yes",
+      "upstream": "yes"
+    },
+    {
+      "id": "render-010",
+      "status": "match",
+      "go": "no",
+      "upstream": "no"
+    },
+    {
+      "id": "render-011",
+      "status": "match",
+      "go": "[a][b][0]",
+      "upstream": "[a][b][0]"
+    },
+    {
+      "id": "render-012",
+      "status": "match",
+      "go": "A:R;B:R;",
+      "upstream": "A:R;B:R;"
+    },
+    {
+      "id": "render-013",
+      "status": "match",
+      "go": "empty",
+      "upstream": "empty"
+    },
+    {
+      "id": "render-014",
+      "status": "match",
+      "go": "A",
+      "upstream": "A"
+    },
+    {
+      "id": "render-015",
+      "status": "match",
+      "go": "hello",
+      "upstream": "hello"
+    },
+    {
+      "id": "render-016",
+      "status": "match",
+      "go": "7",
+      "upstream": "7"
+    },
+    {
+      "id": "render-017",
+      "status": "match",
+      "go": "none",
+      "upstream": "none"
+    },
+    {
+      "id": "render-018",
+      "status": "match",
+      "go": "A\nB\n",
+      "upstream": "A\nB\n"
+    },
+    {
+      "id": "render-019",
+      "status": "match",
+      "go": "A\nB\nC",
+      "upstream": "A\nB\nC"
+    },
+    {
+      "id": "render-020",
+      "status": "match",
+      "go": "XY",
+      "upstream": "XY"
+    },
+    {
+      "id": "render-021",
+      "status": "match",
+      "go": "V",
+      "upstream": "V"
+    },
+    {
+      "id": "render-022",
+      "status": "match",
+      "go": "no tags",
+      "upstream": "no tags"
+    },
+    {
+      "id": "render-023",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    },
+    {
+      "id": "render-024",
+      "status": "match",
+      "go": "重复 重复",
+      "upstream": "重复 重复"
+    },
+    {
+      "id": "render-025",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    },
+    {
+      "id": "render-026",
+      "status": "match",
+      "go": "yes",
+      "upstream": "yes"
+    },
+    {
+      "id": "render-027",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "render-028",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "render-029",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "render-030",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "escape-031",
+      "status": "match",
+      "go": "&amp;",
+      "upstream": "&amp;"
+    },
+    {
+      "id": "escape-032",
+      "status": "match",
+      "go": "&lt;&gt;",
+      "upstream": "&lt;&gt;"
+    },
+    {
+      "id": "escape-033",
+      "status": "match",
+      "go": "&quot;&#39;",
+      "upstream": "&quot;&#39;"
+    },
+    {
+      "id": "escape-034",
+      "status": "match",
+      "go": "&#x2F;&#x3D;&#x60;",
+      "upstream": "&#x2F;&#x3D;&#x60;"
+    },
+    {
+      "id": "escape-035",
+      "status": "match",
+      "go": "plain",
+      "upstream": "plain"
+    },
+    {
+      "id": "escape-036",
+      "status": "match",
+      "go": "雪",
+      "upstream": "雪"
+    },
+    {
+      "id": "escape-037",
+      "status": "match",
+      "go": "&amp;amp;",
+      "upstream": "&amp;amp;"
+    },
+    {
+      "id": "escape-038",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    }
+  ]
+}

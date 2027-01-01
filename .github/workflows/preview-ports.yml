@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          submodules: true
+          submodules: false
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.work
@@ -78,7 +78,7 @@ jobs:
           import { execFileSync } from 'node:child_process';
           import assert from 'node:assert/strict';
           const file = process.argv[2];
-          const previous = JSON.parse(execFileSync('git', ['show', 'HEAD:' + file], {encoding: 'utf8'}));
+          const previous = JSON.parse(execFileSync('git', ['show', 'HEAD:./' + file], {encoding: 'utf8'}));
           const measured = JSON.parse(fs.readFileSync(file, 'utf8'));
           const keys = ['library', 'upstream', 'cases', 'match', 'mismatch', 'deviations', 'parityPercent', 'groups'];
           for (const key of keys) assert.deepEqual(measured[key], previous[key], 'Stale parity report field: ' + key);

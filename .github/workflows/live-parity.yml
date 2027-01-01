@@ -11,6 +11,111 @@ on:
       - 'scripts/test-live-parity.py'
       - '.github/workflows/live-parity.yml'
       - 'go.work'
+      - 'express/**'
+      - 'passport/**'
+      - 'socket.io/**'
+      - 'chalk/**'
+      - 'morgan/**'
+      - 'fastmcp/**'
+      - 'streamlit/**'
+      - 'algebra/**'
+      - 'opencv/**'
+      - 'oban/**'
+      - 'gltf/**'
+      - 'sled/**'
+      - 'migrate/**'
+      - 'lucene/**'
+      - 'quartz/**'
+      - 'liveview/**'
+      - 'sqlite/**'
+      - 'pandas/**'
+      - 'numpy/**'
+      - 'matplotlib/**'
+      - 'pdfkit/**'
+      - 'redis/**'
+      - 'sharp/**'
+      - 'puppeteer/**'
+      - 'axios/**'
+      - 'lodash/**'
+      - 'moment/**'
+      - 'jest/**'
+      - 'prisma/**'
+      - 'jwt/**'
+      - 'nodemailer/**'
+      - 'cheerio/**'
+      - 'handlebars/**'
+      - 'markdown/**'
+      - 'yaml/**'
+      - 'jose/**'
+      - 'rrule/**'
+      - 'jq/**'
+      - 'sequelize/**'
+      - 'zod/**'
+      - 'jsonpatch/**'
+      - 'commander/**'
+      - 'xmlparser/**'
+      - 'decimal/**'
+      - 'docx/**'
+      - 'exceljs/**'
+      - 'graphql/**'
+      - 'jsonata/**'
+      - 'networkx/**'
+      - 'scipy/**'
+      - 'sklearn/**'
+      - 'toml/**'
+      - 'turf/**'
+      - 'd3/**'
+      - 'react/**'
+      - 'uuid/**'
+      - 'nanoid/**'
+      - 'lrucache/**'
+      - 'eventemitter3/**'
+      - 'mitt/**'
+      - 'prettybytes/**'
+      - 'humanize-duration/**'
+      - 'filesize/**'
+      - 'dotenv/**'
+      - 'ini/**'
+      - 'papaparse/**'
+      - 'bigjs/**'
+      - 'fractionjs/**'
+      - 'bignumber/**'
+      - 'json5/**'
+      - 'jsonc/**'
+      - 'querystring/**'
+      - 'he/**'
+      - 'camelcase/**'
+      - 'decamelize/**'
+      - 'diff/**'
+      - 'simple-statistics/**'
+      - 'mathjs/**'
+      - 'chroma/**'
+      - 'color/**'
+      - 'validator/**'
+      - 'ajv/**'
+      - 'joi/**'
+      - 'yup/**'
+      - 'superstruct/**'
+      - 'quicklru/**'
+      - 'minimatch/**'
+      - 'plimit/**'
+      - 'micromatch/**'
+      - 'glob/**'
+      - 'luxon/**'
+      - 'datefns/**'
+      - 'dayjs/**'
+      - 'cronparser/**'
+      - 'icaljs/**'
+      - 'mustache/**'
+      - 'ejs/**'
+      - 'fflate/**'
+      - 'pako/**'
+      - 'nunjucks/**'
+      - 'liquidjs/**'
+      - 'turndown/**'
+      - 'jszip/**'
+      - 'tar/**'
+      - 'csstree/**'
   schedule:
     - cron: '23 4 * * *'
   workflow_dispatch:
@@ -25,7 +130,7 @@ concurrency:
 jobs:
   compare:
     name: ${{ matrix.runtime }} parity (${{ matrix.shard }})
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     strategy:
@@ -49,10 +154,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          submodules: true
+          submodules: false
           persist-credentials: false
-      - name: Initialize nested React CLI
-        run: git -C react submodule update --init -- reactcli
       - uses: actions/setup-go@v7
         with:
           go-version: stable
@@ -116,7 +219,7 @@ jobs:
 
   core:
     name: Shared oracle protocol tests
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

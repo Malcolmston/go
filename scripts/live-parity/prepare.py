@@ -32,8 +32,12 @@ def entries():
 def pin(m):
  row=cmd(['git','ls-tree','HEAD',m],ROOT)
  mode,kind,sha,slug=row.split()
- if mode!='160000' or slug!=m:raise ValueError('not pinned gitlink '+m)
- return sha
+ if slug!=m:raise ValueError('missing source '+m)
+ if mode=='160000':return sha
+ if mode=='040000':
+  if cmd(['git','status','--porcelain','--untracked-files=no','--',m],ROOT):raise ValueError('uncommitted source '+m)
+  return cmd(['git','rev-parse','HEAD'],ROOT)
+ raise ValueError('not a pinned module '+m)
 def pack(m,entry,target,init):
  group=entry['group']; src=ROOT/m; sha=pin(m)
  if init and not (src/'go.mod').exists():

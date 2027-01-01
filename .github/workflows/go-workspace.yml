@@ -19,14 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # NOT recursive: each library vendors the shared UI as web/vendor/go,
-          # which points back at this aggregator, so the submodule graph is
-          # cyclic (go -> opencv -> go -> ...). Recursing walks that cycle until
-          # the job exhausts. Only initialize top-level library modules and
-          # React CLI explicitly. (Same reasoning as sync-submodules.yml.)
-          submodules: true
-      - name: Initialize nested React CLI
-        run: git -C react submodule update --init -- reactcli
+          # All Go modules are tracked in the monorepo; do not initialize cyclic UI links.
+          submodules: false
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.work

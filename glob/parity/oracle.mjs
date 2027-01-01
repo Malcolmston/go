@@ -1,0 +1,2 @@
+import {globSync} from 'glob';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
+export function evaluate(i){const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'glob-port-'));try{for(const f of i.Files){const name=path.join(cwd,f);fs.mkdirSync(path.dirname(name),{recursive:true});fs.writeFileSync(name,'x')}return globSync(i.Pattern,{cwd,dot:i.Dot,nodir:i.NoDir,nocase:i.NoCase,platform:'linux'}).sort()}finally{fs.rmSync(cwd,{recursive:true,force:true})}}

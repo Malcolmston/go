@@ -26,7 +26,22 @@ if not offline:
     run(['git','clone','--no-checkout','--depth','1','https://github.com/Malcolmston/go.git',str(root)])
     run(['git','fetch','--depth','1','origin',commit],cwd=root)
     run(['git','checkout','--detach',commit],cwd=root)
-    run(['git','submodule','update','--init','--depth','1','--jobs','2','--',*expected],cwd=root)
+    # The historical parent still contains the original gitlinks. Their exact
+    # source commits are now reachable from the consolidated repository history.
+    # Fetch those commits from a single trusted origin, not old package repos.
+    for id, entry in expected.items():
+        sha = entry['gitSha']
+        if not re.fullmatch(r'[0-9a-f]{40}', sha):
+            raise SystemExit('Invalid Go source pin '+id)
+        row = git('ls-tree', 'HEAD', '--', id)
+        if row != '160000 commit '+sha+'\t'+id:
+            raise SystemExit('Historical gitlink does not match manifest '+id)
+        child = root/id
+        child.mkdir(exist_ok=True)
+        run(['git','init','--quiet'],cwd=child)
+        run(['git','fetch','--depth','1','--no-tags',
+             'https://github.com/Malcolmston/go.git',sha],cwd=child)
+        run(['git','checkout','--detach',sha],cwd=child)
     # Never recursively initialize the cyclic submodule graph.
     # Tooling belongs to the image build revision; oracle and Go source remain
     # pinned to the manifest revision. Neither parity corpus nor Go code is overlaid.

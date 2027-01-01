@@ -62,9 +62,7 @@ jobs:
       E2E_FULL: ${{ needs.config.outputs.full }}
     steps:
       - uses: actions/checkout@v7
-        with: { submodules: true }
-      - name: Initialize nested React CLI
-        run: git -C react submodule update --init -- reactcli
+        with: { submodules: false }
       - uses: actions/setup-go@v7
         with: { go-version-file: go.work, cache: true }
       - uses: pnpm/action-setup@v4

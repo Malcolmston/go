@@ -1,0 +1,400 @@
+[
+  {
+    "id": "render-001",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "Hello <%= name %>!",
+      "data": {
+        "name": "Go"
+      }
+    }
+  },
+  {
+    "id": "render-002",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= a %> | <%- a %>",
+      "data": {
+        "a": "<a> & \"'"
+      }
+    }
+  },
+  {
+    "id": "render-003",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%=user.name%>",
+      "data": {
+        "user": {
+          "name": "A"
+        }
+      }
+    }
+  },
+  {
+    "id": "render-004",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= user.absent %>",
+      "data": {
+        "user": {}
+      }
+    }
+  },
+  {
+    "id": "render-005",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= age %> <%= ok %>",
+      "data": {
+        "age": 19,
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "render-006",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= val %>",
+      "data": {
+        "val": null
+      }
+    }
+  },
+  {
+    "id": "render-007",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= x %>",
+      "data": {
+        "x": [
+          1,
+          null,
+          "a"
+        ]
+      }
+    }
+  },
+  {
+    "id": "render-008",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "a<%# no %>b",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-009",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "one<%= x -%>\ntwo",
+      "data": {
+        "x": "!"
+      }
+    }
+  },
+  {
+    "id": "render-010",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "one<%= x -%>\r\ntwo",
+      "data": {
+        "x": "!"
+      }
+    }
+  },
+  {
+    "id": "render-011",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "one<%= x _%>  two",
+      "data": {
+        "x": "!"
+      }
+    }
+  },
+  {
+    "id": "render-012",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= $amount %>",
+      "data": {
+        "$amount": 9
+      }
+    }
+  },
+  {
+    "id": "render-013",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= _value %>",
+      "data": {
+        "_value": "OK"
+      }
+    }
+  },
+  {
+    "id": "render-014",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= name %><%= name %>",
+      "data": {
+        "name": "重复"
+      }
+    }
+  },
+  {
+    "id": "render-015",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "a<%- data %>z",
+      "data": {
+        "data": "<p>A</p>"
+      }
+    }
+  },
+  {
+    "id": "render-016",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "plain",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-017",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-018",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= missing %>",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-019",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= x",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-020",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= user.name %>",
+      "data": {
+        "user": null
+      }
+    }
+  },
+  {
+    "id": "render-021",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%% hello %%>",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-022",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "before\n<%# comment %>\nafter",
+      "data": {}
+    }
+  },
+  {
+    "id": "render-023",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= a %>",
+      "data": {
+        "a": {}
+      }
+    }
+  },
+  {
+    "id": "render-024",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= a %>",
+      "data": {
+        "a": 1.5
+      }
+    }
+  },
+  {
+    "id": "render-025",
+    "group": "render",
+    "fn": "render",
+    "goFn": "Render",
+    "upstreamFn": "render",
+    "input": {
+      "template": "<%= a %>",
+      "data": {
+        "a": 0
+      }
+    }
+  },
+  {
+    "id": "escape-026",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "EscapeXML",
+    "upstreamFn": "escapeXML",
+    "input": {
+      "text": "&"
+    }
+  },
+  {
+    "id": "escape-027",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "EscapeXML",
+    "upstreamFn": "escapeXML",
+    "input": {
+      "text": "<>"
+    }
+  },
+  {
+    "id": "escape-028",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "EscapeXML",
+    "upstreamFn": "escapeXML",
+    "input": {
+      "text": "\"'"
+    }
+  },
+  {
+    "id": "escape-029",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "EscapeXML",
+    "upstreamFn": "escapeXML",
+    "input": {
+      "text": "/=`"
+    }
+  },
+  {
+    "id": "escape-030",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "EscapeXML",
+    "upstreamFn": "escapeXML",
+    "input": {
+      "text": "plain"
+    }
+  },
+  {
+    "id": "escape-031",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "EscapeXML",
+    "upstreamFn": "escapeXML",
+    "input": {
+      "text": "雪"
+    }
+  },
+  {
+    "id": "escape-032",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "EscapeXML",
+    "upstreamFn": "escapeXML",
+    "input": {
+      "text": "&amp;"
+    }
+  },
+  {
+    "id": "escape-033",
+    "group": "escape",
+    "fn": "escape",
+    "goFn": "EscapeXML",
+    "upstreamFn": "escapeXML",
+    "input": {
+      "text": ""
+    }
+  }
+]

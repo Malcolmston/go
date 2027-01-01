@@ -69,8 +69,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # Libraries vendor this aggregator; nested recursion creates a cycle.
-          submodules: true
+          # All Go modules are tracked in the monorepo; do not initialize cyclic UI links.
+          submodules: false
 
       - uses: actions/setup-go@v7
         with:

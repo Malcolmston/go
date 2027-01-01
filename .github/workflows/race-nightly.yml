@@ -22,9 +22,7 @@ jobs:
           # cyclic (go -> opencv -> go -> ...). Recursing walks that cycle until
           # the job exhausts. Initialize only top-level libraries and React CLI
           # explicitly. (Same reasoning as sync-submodules.yml.)
-          submodules: true
-      - name: Initialize nested React CLI
-        run: git -C react submodule update --init -- reactcli
+          submodules: false
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.work

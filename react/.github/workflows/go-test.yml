@@ -1,0 +1,26 @@
+name: Go Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      GOWORK: "off"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go build ./...
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - name: Build and race-test the pinned CLI
+        working-directory: reactcli
+        run: |
+          go build ./...
+          go vet ./...
+          go test -race -count=1 ./...

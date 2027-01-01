@@ -1,0 +1,528 @@
+{
+  "library": "json5",
+  "upstream": "json5@2.2.3",
+  "upstreamEcosystem": "node",
+  "goModule": "goported.com/json5",
+  "mode": "live",
+  "cases": 54,
+  "match": 54,
+  "mismatch": 0,
+  "deviations": 0,
+  "parityPercent": 100,
+  "groups": {
+    "primitives": {
+      "cases": 18,
+      "match": 18,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "objects": {
+      "cases": 9,
+      "match": 9,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "arrays": {
+      "cases": 4,
+      "match": 4,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "comments": {
+      "cases": 6,
+      "match": 6,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "strings": {
+      "cases": 8,
+      "match": 8,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "invalid": {
+      "cases": 9,
+      "match": 9,
+      "mismatch": 0,
+      "deviations": 0
+    }
+  },
+  "mismatches": [],
+  "deviationCases": [],
+  "caseResults": [
+    {
+      "id": "primitives-001",
+      "status": "match",
+      "go": null,
+      "upstream": null
+    },
+    {
+      "id": "primitives-002",
+      "status": "match",
+      "go": true,
+      "upstream": true
+    },
+    {
+      "id": "primitives-003",
+      "status": "match",
+      "go": false,
+      "upstream": false
+    },
+    {
+      "id": "primitives-004",
+      "status": "match",
+      "go": "abc",
+      "upstream": "abc"
+    },
+    {
+      "id": "primitives-005",
+      "status": "match",
+      "go": "single quote",
+      "upstream": "single quote"
+    },
+    {
+      "id": "primitives-006",
+      "status": "match",
+      "go": 42,
+      "upstream": 42
+    },
+    {
+      "id": "primitives-007",
+      "status": "match",
+      "go": -4,
+      "upstream": -4
+    },
+    {
+      "id": "primitives-008",
+      "status": "match",
+      "go": 7,
+      "upstream": 7
+    },
+    {
+      "id": "primitives-009",
+      "status": "match",
+      "go": 0,
+      "upstream": 0
+    },
+    {
+      "id": "primitives-010",
+      "status": "match",
+      "go": 0.5,
+      "upstream": 0.5
+    },
+    {
+      "id": "primitives-011",
+      "status": "match",
+      "go": -0.5,
+      "upstream": -0.5
+    },
+    {
+      "id": "primitives-012",
+      "status": "match",
+      "go": 1,
+      "upstream": 1
+    },
+    {
+      "id": "primitives-013",
+      "status": "match",
+      "go": 2000,
+      "upstream": 2000
+    },
+    {
+      "id": "primitives-014",
+      "status": "match",
+      "go": -0.025,
+      "upstream": -0.025
+    },
+    {
+      "id": "primitives-015",
+      "status": "match",
+      "go": 255,
+      "upstream": 255
+    },
+    {
+      "id": "primitives-016",
+      "status": "match",
+      "go": -16,
+      "upstream": -16
+    },
+    {
+      "id": "primitives-017",
+      "status": "match",
+      "go": 16,
+      "upstream": 16
+    },
+    {
+      "id": "primitives-018",
+      "status": "match",
+      "go": 12000,
+      "upstream": 12000
+    },
+    {
+      "id": "objects-019",
+      "status": "match",
+      "go": {},
+      "upstream": {}
+    },
+    {
+      "id": "objects-020",
+      "status": "match",
+      "go": {
+        "a": 1,
+        "b": true
+      },
+      "upstream": {
+        "a": 1,
+        "b": true
+      }
+    },
+    {
+      "id": "objects-021",
+      "status": "match",
+      "go": {
+        "a": "x",
+        "b": null
+      },
+      "upstream": {
+        "a": "x",
+        "b": null
+      }
+    },
+    {
+      "id": "objects-022",
+      "status": "match",
+      "go": {
+        "a-b": 2
+      },
+      "upstream": {
+        "a-b": 2
+      }
+    },
+    {
+      "id": "objects-023",
+      "status": "match",
+      "go": {
+        "$a": 4,
+        "_private": 3
+      },
+      "upstream": {
+        "_private": 3,
+        "$a": 4
+      }
+    },
+    {
+      "id": "objects-024",
+      "status": "match",
+      "go": {
+        "café": "bon"
+      },
+      "upstream": {
+        "café": "bon"
+      }
+    },
+    {
+      "id": "objects-025",
+      "status": "match",
+      "go": {
+        "name": "😀",
+        "values": [
+          1,
+          2
+        ]
+      },
+      "upstream": {
+        "name": "😀",
+        "values": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "objects-026",
+      "status": "match",
+      "go": {
+        "a": 2
+      },
+      "upstream": {
+        "a": 2
+      }
+    },
+    {
+      "id": "objects-027",
+      "status": "match",
+      "go": {
+        "nested": {
+          "a": [
+            true,
+            false
+          ]
+        }
+      },
+      "upstream": {
+        "nested": {
+          "a": [
+            true,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "id": "arrays-028",
+      "status": "match",
+      "go": [],
+      "upstream": []
+    },
+    {
+      "id": "arrays-029",
+      "status": "match",
+      "go": [
+        1,
+        2
+      ],
+      "upstream": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "arrays-030",
+      "status": "match",
+      "go": [
+        null,
+        true,
+        false,
+        "x"
+      ],
+      "upstream": [
+        null,
+        true,
+        false,
+        "x"
+      ]
+    },
+    {
+      "id": "arrays-031",
+      "status": "match",
+      "go": [
+        {
+          "a": 1
+        },
+        2
+      ],
+      "upstream": [
+        {
+          "a": 1
+        },
+        2
+      ]
+    },
+    {
+      "id": "comments-032",
+      "status": "match",
+      "go": {
+        "a": 1
+      },
+      "upstream": {
+        "a": 1
+      }
+    },
+    {
+      "id": "comments-033",
+      "status": "match",
+      "go": [
+        1,
+        2
+      ],
+      "upstream": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "comments-034",
+      "status": "match",
+      "go": {
+        "a": 1,
+        "b": 2
+      },
+      "upstream": {
+        "a": 1,
+        "b": 2
+      }
+    },
+    {
+      "id": "comments-035",
+      "status": "match",
+      "go": {
+        "a": 1
+      },
+      "upstream": {
+        "a": 1
+      }
+    },
+    {
+      "id": "comments-036",
+      "status": "match",
+      "go": [
+        1,
+        2
+      ],
+      "upstream": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "comments-037",
+      "status": "match",
+      "go": {
+        "note": "/*literal*/",
+        "url": "https://x.test"
+      },
+      "upstream": {
+        "url": "https://x.test",
+        "note": "/*literal*/"
+      }
+    },
+    {
+      "id": "strings-038",
+      "status": "match",
+      "go": "hi\nthere",
+      "upstream": "hi\nthere"
+    },
+    {
+      "id": "strings-039",
+      "status": "match",
+      "go": "a\t\r\b\f\u000b",
+      "upstream": "a\t\r\b\f\u000b"
+    },
+    {
+      "id": "strings-040",
+      "status": "match",
+      "go": "AB",
+      "upstream": "AB"
+    },
+    {
+      "id": "strings-041",
+      "status": "match",
+      "go": "😀",
+      "upstream": "😀"
+    },
+    {
+      "id": "strings-042",
+      "status": "match",
+      "go": "linenext",
+      "upstream": "linenext"
+    },
+    {
+      "id": "strings-043",
+      "status": "match",
+      "go": "a'b",
+      "upstream": "a'b"
+    },
+    {
+      "id": "strings-044",
+      "status": "match",
+      "go": "\u0000",
+      "upstream": "\u0000"
+    },
+    {
+      "id": "strings-045",
+      "status": "match",
+      "go": "z",
+      "upstream": "z"
+    },
+    {
+      "id": "invalid-046",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "invalid-047",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "invalid-048",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "invalid-049",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "invalid-050",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "invalid-051",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "invalid-052",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "invalid-053",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "invalid-054",
+      "status": "match",
+      "go": {
+        "error": "invalid"
+      },
+      "upstream": {
+        "error": "invalid"
+      }
+    }
+  ]
+}

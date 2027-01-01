@@ -1,0 +1,1 @@
+import h from 'humanize-duration';export const upstream=c=>{const {n,...opts}=c.input;return h(n,opts)};
