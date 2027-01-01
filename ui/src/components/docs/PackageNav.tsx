@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { DocPackage, DocValue, DocFunc, DocType } from '../../docs/types';
 import { docArray } from './docArray';
 
@@ -124,98 +124,6 @@ function matchingPackages(packages: DocPackage[], query: string) {
           (p.synopsis ?? '').toLowerCase().includes(q),
       )
     : safePackages;
-}
-
-// Keep filtering available in the library tab without a second sidebar.
-export function PackagePicker({ packages, active, onSelect }: PackageNavProps) {
-  const trigger = useRef<HTMLButtonElement>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const current = packages.find(p => p.importPath === active);
-  const shown = matchingPackages(packages, query);
-
-  useEffect(() => {
-    if (!open) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', closeOutside);
-    return () => document.removeEventListener('pointerdown', closeOutside);
-  }, [open]);
-
-  function close() {
-    setOpen(false);
-    trigger.current?.focus();
-  }
-
-  function choose(path: string) {
-    close();
-    onSelect(path);
-  }
-
-  const label = <><span>{current?.isCommand ? 'Command' : 'Package'}</span> <strong>{current?.name}</strong></>;
-  if (packages.length === 1) return <div className="gd-package-name">{label}</div>;
-
-  return (
-    <div
-      className="gd-picker"
-      ref={root}
-      onBlur={event => {
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-      onKeyDown={event => {
-        if (event.key === 'Escape' && open) {
-          event.preventDefault();
-          close();
-        }
-      }}
-    >
-      <button
-        type="button"
-        ref={trigger}
-        className="gd-package-name"
-        aria-expanded={open}
-        onClick={() => { setQuery(''); setOpen(!open); }}
-      >
-        {label}
-        <span>{packages.length} packages</span>
-        <i aria-hidden="true" className="fa-solid fa-chevron-down" />
-      </button>
-      {open && (
-        <div className="gd-picker-menu">
-          <input
-            autoFocus
-            type="search"
-            aria-label="Filter packages"
-            placeholder="Filter packages"
-            value={query}
-            onChange={event => setQuery(event.target.value)}
-            onKeyDown={event => {
-              if (event.key === 'Enter' && shown.length) {
-                event.preventDefault();
-                choose(shown[0].importPath);
-              }
-            }}
-          />
-          <div className="gd-picker-list">
-            {shown.map(pkg => (
-              <button
-                type="button"
-                key={pkg.importPath}
-                aria-current={pkg.importPath === active || undefined}
-                onClick={() => choose(pkg.importPath)}
-              >
-                <strong>{pkg.name}</strong>
-                <span>{pkg.importPath}</span>
-              </button>
-            ))}
-            {!shown.length && <p role="status">No packages match this filter.</p>}
-          </div>
-        </div>
-      )}
-    </div>
-  );
 }
 
 // PackageNav is the docs sidebar: a "Packages" title, a filter box, and a

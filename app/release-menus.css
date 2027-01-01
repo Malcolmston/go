@@ -1,38 +1,7 @@
-/* The button holds focus, the floating list scrolls independently. */
-#view-releases .release-menu { min-width: 0; position: relative; }
-#view-releases .release-trigger,
 #view-releases .release-toggle {
   display: flex; align-items: center; gap: .55rem; width: 100%; min-height: 40px;
   font-size: .9rem; text-align: left; color: var(--fg); text-decoration: none;
 }
-#view-releases .release-trigger {
-  margin-top: 5px; padding: .35rem .65rem; border-radius: var(--radius-xs);
-  font-weight: 400; border: 1px solid var(--edge-2); background: var(--glass);
-}
-#view-releases .release-trigger:hover,
-#view-releases .release-trigger[aria-expanded=true] { border-color: var(--link); }
-#view-releases .release-chevron { flex: none; margin-left: auto; color: var(--link); }
-#view-releases [aria-expanded=true] > .release-chevron { transform: rotate(180deg); }
-#view-releases .release-menu ul {
-  position: absolute; top: calc(100% + 6px); left: 0; z-index: 20;
-  width: max(100%, 12rem); padding: 5px; margin: 0; list-style: none;
-  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
-  border-radius: 10px; border: 1px solid var(--edge-2);
-  background: var(--glass); box-shadow: var(--shadow);
-}
-#view-releases .release-menu:last-child ul { right: 0; left: auto; }
-#view-releases .release-menu ul[data-side=above] { bottom: calc(100% - 1.2rem); top: auto; }
-#view-releases .release-menu li {
-  display: flex; align-items: center; gap: .55rem; cursor: pointer; padding: .48rem .6rem;
-  border-radius: 6px; font-size: .875rem; color: var(--fg); min-height: 38px;
-}
-#view-releases .release-menu li span { margin-right: auto; }
-#view-releases .release-menu li small { color: var(--fg-muted); font-variant-numeric: tabular-nums; }
-#view-releases .release-menu li i { visibility: hidden; font-size: .75rem; }
-#view-releases .release-menu li[aria-selected=true] { color: var(--link); font-weight: 650; }
-#view-releases .release-menu li[aria-selected=true] i { visibility: visible; }
-#view-releases .release-menu li[data-active=true] { background: var(--portal-selected); }
-#view-releases .release-menu li:hover { outline: 1px solid var(--link); outline-offset: -1px; }
 #view-releases .release-version { border-top: 1px solid var(--edge); }
 #view-releases .release-version > div { padding: 0 0 1rem; }
 #view-releases .release-toggle { flex-wrap: wrap; padding: .65rem 0; }
@@ -42,10 +11,9 @@
 @container status (max-width: 700px) {
   #view-releases .status-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #view-releases .status-filters > label { grid-column: 1 / -1; }
-  #view-releases .release-trigger, #view-releases .release-menu li { min-height: 44px; }
-  #view-releases .release-trigger { font-size: .84rem; gap: 4px; padding-inline: .5rem; }
+  #view-releases .release-trigger { min-height: 44px; font-size: .84rem; gap: 4px; padding-inline: .5rem; }
+  #view-releases .rel-line .eco-name { justify-content: flex-end; }
 }
-@container status (max-width: 330px) {
+@container status (max-width: 345px) {
   #view-releases .status-filters { grid-template-columns: minmax(0, 1fr); }
-  #view-releases .release-menu ul { width: 100%; }
 }

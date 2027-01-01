@@ -1,3 +1,6 @@
+import snapshot from '../../../security/mycve-snapshot.json';
+import { publicAdvisories } from '../../../../api/_lib/mycve';
+
 // Keep MyCVE credentials and private project metadata on the server. The
 // public catalog sync time is independent of a project's own report.
 export const dynamic = 'force-dynamic';
@@ -30,7 +33,7 @@ async function publicCounts() {
   const token = process.env.MYCVE_TOKEN;
   const unavailable = { state: 'unavailable' as const };
   if (!workspace || !token || !/^[1-9]\d*$/.test(id) || !/^[1-9]\d*$/.test(workspace)) return unavailable;
-  const project = await read('https://api.mycve.io/v1/projects/' + id, {
+  const project = await read('https://mycve.io/api/v1/projects/' + id, {
     Authorization: 'Bearer ' + token, 'X-Mycve-Workspace': workspace,
   });
   if (String(project?.workspace_id) !== workspace || String(project?.id) !== id || !project.open) {
@@ -44,10 +47,36 @@ async function publicCounts() {
   return { state: 'published' as const, open: { critical, high, medium, low, none } };
 }
 
+async function catalogFeed() {
+  const token = process.env.MYCVE_CATALOG_TOKEN;
+  if (!token) return snapshot;
+  const cache = (globalThis.caches as (CacheStorage & { default?: Cache }) | undefined)?.default;
+  // Cache only the shared catalog. Project counts never enter this key.
+  const key = 'https://goported.com/api/security/mycve?cache=published-v1';
+  if (cache) {
+    try {
+      const hit = await cache.match(key);
+      if (hit) return await hit.json();
+    } catch { /* fall through to MyCVE */ }
+  }
+  const data = await read('https://mycve.io/api/v1/cves?limit=24', {
+    Authorization: 'Bearer ' + token,
+  });
+  const issues = publicAdvisories(data?.data);
+  if (!issues.length) return snapshot;
+  const feed = { source: 'live', fetchedAt: new Date().toISOString(), issues };
+  if (cache) {
+    try {
+      await cache.put(key, Response.json(feed, { headers: { 'Cache-Control': 'public, max-age=300' } }));
+    } catch { /* still return the fresh response */ }
+  }
+  return feed;
+}
+
 export async function GET() {
-  const [catalog, project] = await Promise.all([catalogSync(), publicCounts()]);
-  const ttl = catalog && project.state !== 'unavailable' ? 300 : 30;
-  return Response.json({ catalog, project }, {
+  const [catalog, project, feed] = await Promise.all([catalogSync(), publicCounts(), catalogFeed()]);
+  const ttl = catalog && project.state !== 'unavailable' && feed.source === 'live' ? 300 : 30;
+  return Response.json({ catalog, project, feed }, {
     headers: { 'Cache-Control': 'public, max-age=' + ttl + ', s-maxage=' + ttl },
   });
 }

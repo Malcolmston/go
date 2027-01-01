@@ -17,7 +17,7 @@
 .discovery-title { margin: 26px 0 14px; align-items: baseline; }
 .discovery-title h2 { color: var(--fg); }
 .discovery-title span { font-variant-numeric: tabular-nums; }
-.discovery-search, .about-tools select {
+.discovery-search {
   display: flex; align-items: center; gap: 11px;
   border: 1px solid var(--edge-2); border-radius: 8px;
   background: var(--glass); color: var(--fg-muted); padding: 0 14px;
@@ -39,8 +39,9 @@
 .about-index h2 { scroll-margin-top: 90px; }
 .about-tools { display: flex; gap: 10px; margin-bottom: 18px; }
 .about-tools .discovery-search { flex: 1; }
-.about-tools select { color: var(--fg); font-size: 14px; cursor: pointer; }
-.about-tools button { font-size: 13px; padding: 0 4px; }
+.about-tools > button { font-size: 13px; padding: 0 4px; min-height: 44px; }
+.about-tools .release-menu { flex: 0 0 14rem; }
+.about-tools .release-menu .release-trigger[role=combobox] { min-height: 45px; border-radius: 8px; font-size: 14px; }
 .about-modules { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; text-align: left; }
 .about-modules :is(th,td) { text-align: left; padding: 11px 9px; overflow-wrap: anywhere; }
 .about-modules :is(th,td):first-child { padding-left: 0; }
@@ -145,7 +146,7 @@
   .about-context, .xpl-stage.has-panel { grid-template-columns: minmax(0, 1fr); }
   .about-tools { flex-wrap: wrap; }
   .about-tools .discovery-search { flex: 1 0 100%; }
-  .about-tools select { flex: 1; }
+  .about-tools .release-menu { flex: 1 1 12.5rem; }
   .about-modules, .about-modules tbody { display: block; width: 100%; }
   .about-modules thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .about-modules tr { display: block; padding: 12px 0; }

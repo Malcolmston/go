@@ -10,7 +10,7 @@
 // This module is deliberately NOT 'use client': the server page calls
 // nestedSummaries() while prerendering.
 
-import type { ParityHarness } from './ParityData';
+import { caseScore, type ParityHarness } from './ParityData';
 
 /** Everything the collapsed nested row and its disclosure header show. */
 export interface ParityNestedSummary {
@@ -32,17 +32,20 @@ export interface ParityNestedSummary {
 /** Project a `nested` map down to the rows the collapsed list needs. */
 export function nestedSummaries(nested: Record<string, ParityHarness>): ParityNestedSummary[] {
   return Object.entries(nested)
-    .map(([key, n]) => ({
-      key,
-      library: n.library,
-      upstream: n.upstream.raw,
-      goModule: n.goModule,
-      total: n.total,
-      mismatch: n.mismatch,
-      deviations: n.deviations,
-      symbols: n.coverage.length,
-      parityPercent: n.parityPercent,
-      comparedTotal: n.comparedTotal,
-    }))
+    .map(([key, n]) => {
+      const score = caseScore(n);
+      return {
+        key,
+        library: n.library,
+        upstream: n.upstream.raw,
+        goModule: n.goModule,
+        total: n.total,
+        mismatch: n.mismatch,
+        deviations: n.deviations,
+        symbols: n.coverage.length,
+        parityPercent: score.value,
+        comparedTotal: score.compared,
+      };
+    })
     .sort((a, b) => a.key.localeCompare(b.key));
 }

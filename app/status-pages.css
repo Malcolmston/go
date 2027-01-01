@@ -199,23 +199,43 @@
 }
 
 #view-security .mycve {
-  padding: .95rem 0;
+  padding: 1.1rem 0 .75rem;
   border-top: 1px solid var(--edge);
   font-size: .86rem;
   color: var(--fg-muted);
 }
-.mycve-line, .mycve-counts {
+.mycve-line, .mycve-counts, .mycve-toggle {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: .45rem 1rem;
+  align-items: center;
+  gap: .35rem 1rem;
 }
-.mycve-line strong, .mycve-counts b { color: var(--fg); }
+.mycve-line h2 { margin: 0 auto 0 0; color: var(--fg); font-size: 1.05rem; letter-spacing: -.02em; }
 .mycve-line i { color: var(--link); margin-right: .25rem; }
-.mycve-line a { margin-left: auto; font-weight: 600; }
-.mycve-counts, .mycve p { margin: .6rem 0 0; }
+.mycve-line [role="status"], .mycve-ref time { font-size: .78rem; }
+.mycve-counts, .mycve p { margin: .4rem 0 0; }
+.mycve-counts b { color: var(--fg); }
 .mycve-counts span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mycve-issues { list-style: none; margin: .75rem 0 0; padding: 0; }
+.mycve-issues li {
+  display: grid;
+  grid-template-columns: minmax(10rem, 18%) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .35rem 1rem;
+  padding: .7rem 0;
+  border-top: 1px solid var(--edge);
+  line-height: 1.45;
+}
+.mycve-ref { display: flex; flex-direction: column; gap: .18rem; }
+.mycve-ref code { padding: 0; background: none; color: var(--fg); font: 600 .81rem/1.4 ui-monospace, monospace; }
+.mycve-title { color: var(--fg); }
+.mycve-issues .sec-severity { font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mycve-toggle { gap: .4rem; min-height: 40px; }
+.mycve-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 @container status (max-width: 660px) {
-  .mycve-line { flex-direction: column; }
-  .mycve-line a { margin-left: 0; }
+  .mycve-issues li { grid-template-columns: minmax(0, 1fr) auto; gap: .32rem .5rem; }
+  .mycve-ref { flex-flow: row wrap; align-items: baseline; gap: .2rem .65rem; }
+  .mycve-title { grid-row: 2; grid-column: 1 / -1; }
+  .mycve-issues .sec-severity { align-self: start; }
+  .mycve-toggle { min-height: 44px; }
 }

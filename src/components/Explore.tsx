@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { LIBS } from '../data';
+import { EcosystemIcon, ecosystemOf } from './EcosystemIcon';
 import { withBase } from '../basePath';
 import './AccentText.css';
 import NextLink from 'next/link';
@@ -76,6 +77,11 @@ const ACCENT_BY_LIB: Record<string, string> = Object.fromEntries(
 const librarySlug = (id: string) => id === 'socket.io' ? 'socketio' : id;
 const accentFor = (lib: string): string => ACCENT_BY_LIB[librarySlug(lib)] || 'var(--accent)';
 const catalog = new Map(LIBS.map(lib => [lib.id, lib]));
+
+function LibraryIcon({ library }: { library: string }) {
+  const lib = catalog.get(librarySlug(library));
+  return lib ? <EcosystemIcon name={ecosystemOf(lib)} /> : null;
+}
 
 interface XY {
   x: number;
@@ -835,7 +841,11 @@ export function Explore() {
       {libraryResults.length > 0 && (
         <div className="discovery-examples discovery-libraries">
           <span>Libraries</span>
-          {libraryResults.map(lib => <NextLink prefetch={false} key={lib.id} href={'/lib/' + lib.id}>{lib.name}</NextLink>)}
+          {libraryResults.map(lib => (
+            <NextLink prefetch={false} key={lib.id} className="eco-name" href={'/lib/' + lib.id}>
+              <EcosystemIcon name={ecosystemOf(lib)} />{lib.name}
+            </NextLink>
+          ))}
         </div>
       )}
 
@@ -884,8 +894,8 @@ export function Explore() {
                     {h.kind}
                   </span>
                   <span className="xpl-hit-pkg">{h.packageImportPath}</span>
-                  <span className="xpl-hit-lib acc-text" style={accentVar(accentFor(h.library))}>
-                    {h.library}
+                  <span className="xpl-hit-lib acc-text eco-name" style={accentVar(accentFor(h.library))}>
+                    <LibraryIcon library={h.library} />{h.library}
                   </span>
                 </button>
               </li>

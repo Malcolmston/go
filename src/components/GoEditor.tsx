@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Ace } from 'ace-builds';
 import { copyTextAsync } from 'go-ui';
+import { ReleaseMenu } from './ReleaseMenu';
 
 const modes = {
   golang: () => import('ace-builds/src-noconflict/mode-golang'),
@@ -124,11 +125,10 @@ export function GoEditor({ name, value, onEdit, download, compact }: EditorProps
       <div className="lib-code-tools">
         <span className="lib-code-label">{name} · {lines.length} {lines.length === 1 ? 'line' : 'lines'}</span>
         {functions.length > 1 && (
-          <select aria-label="Jump to function" value="" disabled={status === 'loading'}
-            onChange={event => jump(Number(event.target.value))}>
-            <option value="" disabled>Jump to function</option>
-            {functions.map(({ fn, row }) => <option key={row} value={row}>{fn} · {row + 1}</option>)}
-          </select>
+          <ReleaseMenu label="Jump to function" hideLabel placeholder="Jump to function"
+            value="" disabled={status === 'loading'}
+            options={functions.map(({ fn, row }) => ({ value: String(row), label: fn + ' · ' + (row + 1) }))}
+            onChange={line => jump(Number(line))} />
         )}
         <button type="button" aria-pressed={wrap} onClick={() => setWrap(current => !current)}>Wrap lines</button>
         {download}

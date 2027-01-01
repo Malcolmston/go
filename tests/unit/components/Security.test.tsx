@@ -62,6 +62,8 @@ describe('Security', () => {
   it('renders one card per finding with its id, range and cases', () => {
     const { container } = render(<Security data={DATA} />);
     expect(container.querySelector('#view-security')).not.toBeNull();
+    expect(container.querySelector('select')).toBeNull();
+    expect(screen.getAllByRole('combobox')).toHaveLength(4);
     expect(container.querySelectorAll('.sec-card').length).toBe(3);
     expect(screen.getByText('unfixed-one')).toBeInTheDocument();
     expect(screen.getAllByText('<= 0.4.0').length).toBe(2);
@@ -103,14 +105,16 @@ describe('Security', () => {
   it('filters by severity and by status', async () => {
     const user = userEvent.setup();
     const { container } = render(<Security data={DATA} />);
-    await user.selectOptions(screen.getByLabelText('Severity'), 'medium');
+    await user.click(screen.getByRole('combobox', { name: 'Severity' }));
+    await user.click(screen.getByRole('option', { name: /^medium$/i }));
     expect(container.querySelectorAll('.sec-card').length).toBe(1);
     expect(screen.getByText('unfixed-one')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Clear filters' }));
     expect(container.querySelectorAll('.sec-card').length).toBe(3);
 
-    await user.selectOptions(screen.getByLabelText('Status'), 'fixed');
+    await user.click(screen.getByRole('combobox', { name: 'Status' }));
+    await user.click(screen.getByRole('option', { name: /^fixed$/i }));
     expect(container.querySelectorAll('.sec-card').length).toBe(2);
     expect(screen.queryByText('unfixed-one')).toBeNull();
   });
@@ -118,7 +122,8 @@ describe('Security', () => {
   it('filters by library', async () => {
     const user = userEvent.setup();
     const { container } = render(<Security data={DATA} />);
-    await user.selectOptions(screen.getByLabelText('Library'), 'streamlit');
+    await user.click(screen.getByRole('combobox', { name: 'Library' }));
+    await user.click(screen.getByRole('option', { name: /^streamlit$/i }));
     expect(container.querySelectorAll('.sec-card').length).toBe(1);
   });
 

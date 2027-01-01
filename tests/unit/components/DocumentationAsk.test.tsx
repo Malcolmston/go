@@ -39,7 +39,7 @@ describe('DocumentationAsk', () => {
     const { container } = render(<DocumentationAsk />);
     await user.type(screen.getByRole('searchbox'), 'express{Enter}');
     await waitFor(() => expect(container.querySelector('.answer-hit .ace_keyword')).toBeInTheDocument());
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Filter results by kind' }), 'type');
+    await user.click(screen.getByRole('button', { name: 'Type (1)' }));
     expect(screen.queryByRole('link', { name: 'New' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Read more' }));
     expect(screen.getByText(/End\./)).toBeInTheDocument();

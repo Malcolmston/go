@@ -3,7 +3,9 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import '../../../src/components/Parity.css';
+import { ReleaseMenu } from '../../../src/components/ReleaseMenu';
 import './gaps.css';
+import '../../parity-score.css';
 
 type Inventory = { match: number; differs: number; missing: number; untested: number; extra: number };
 export type GapRow = {
@@ -76,22 +78,21 @@ export default function GapDashboard({ rows, baseline, generatedAt }: { rows: Ga
       <a href="https://github.com/Malcolmston/go/actions/workflows/live-parity.yml">Run differential tests</a>{' · '}
       <a href="https://github.com/Malcolmston/go/actions/workflows/original-export-discovery.yml">Discover original npm exports</a>.
     </div>
-    <div className="parity-filters">
-      <label htmlFor="gap-query">Search</label>
-      <input id="gap-query" type="search" placeholder="Library, API, or upstream" value={query} onChange={e=>setQuery(e.target.value)}/>
-      <label htmlFor="gap-priority">Priority</label>
-      <select id="gap-priority" value={priority} onChange={e=>setPriority(e.target.value)}>
-        <option value="">All priorities</option>
-        {priorityNames.map((p,i)=><option key={p} value={i}>{p}</option>)}
-      </select>
-      <label htmlFor="gap-scope">Inventory</label>
-      <select id="gap-scope" value={scope} onChange={e=>setScope(e.target.value)}>
-        <option value="all">All</option><option value="known">Classified</option><option value="unknown">Not inventoried</option>
-      </select>
-      <label htmlFor="gap-sort">Sort</label>
-      <select id="gap-sort" value={sort} onChange={e=>setSort(e.target.value)}>
-        <option value="priority">Priority</option><option value="missing">Most missing rows</option><option value="mismatch">Most mismatches</option><option value="name">Name</option>
-      </select>
+    <div className="parity-filters gap-filters">
+      <label htmlFor="gap-query">Search
+        <input id="gap-query" type="search" placeholder="Library, API, or upstream" value={query} onChange={e=>setQuery(e.target.value)}/>
+      </label>
+      <ReleaseMenu id="gap-priority" label="Priority" value={priority} onChange={setPriority}
+        options={[{ value: '', label: 'All priorities' }, ...priorityNames.map((name, i) => ({ value: String(i), label: name }))]} />
+      <ReleaseMenu id="gap-scope" label="Inventory" value={scope} onChange={setScope}
+        options={[
+          { value: 'all', label: 'All' }, { value: 'known', label: 'Classified' }, { value: 'unknown', label: 'Not inventoried' },
+        ]} />
+      <ReleaseMenu id="gap-sort" label="Sort" value={sort} onChange={setSort}
+        options={[
+          { value: 'priority', label: 'Priority' }, { value: 'missing', label: 'Most missing rows' },
+          { value: 'mismatch', label: 'Most mismatches' }, { value: 'name', label: 'Name' },
+        ]} />
       <span className="parity-count" role="status">{filtered.length} of {rows.length} libraries</span>
     </div>
     <div className="parity-table-wrap gap-table-wrap">

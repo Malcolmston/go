@@ -1,21 +1,47 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { withBase } from '../basePath';
 
 type Counts = Record<'critical' | 'high' | 'medium' | 'low' | 'none', number>;
+export type MyCveFeed = {
+  source: 'live' | 'snapshot';
+  fetchedAt: string;
+  issues: {
+    id: string;
+    title: string;
+    severity: 'critical' | 'high' | 'medium' | 'low' | 'unknown';
+    score: number | null;
+    publishedAt: string | null;
+  }[];
+};
 type Summary = {
   catalog: { syncedAt: string; stale: boolean } | null;
   project: { state: 'published'; open: Counts } | { state: 'private' | 'unavailable' };
+  feed: MyCveFeed | null;
 };
 
-const format = new Intl.DateTimeFormat('en-US', {
-  month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+const previewSize = 3;
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+});
+const syncFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short',
 });
 
-export function MyCveSummary() {
+function FeedDate({ feed, catalog }: { feed: MyCveFeed; catalog?: Summary['catalog'] }) {
+  const snapshot = feed.source === 'snapshot';
+  const date = snapshot || !catalog ? feed.fetchedAt : catalog.syncedAt;
+  const label = snapshot ? 'Snapshot from' : !catalog ? 'Fetched' : catalog.stale ? 'Catalog delayed · Last sync' : 'CVE catalog synced';
+  return <>{label} <time dateTime={date}>{syncFormat.format(new Date(date))}</time></>;
+}
+
+export function MyCveSummary({ initialFeed }: { initialFeed?: MyCveFeed | null }) {
   const [summary, setSummary] = useState<Summary | null>();
   const [attempt, setAttempt] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const listId = useId();
+
   useEffect(() => {
     const request = new AbortController();
     fetch(withBase('api/security/mycve'), { signal: request.signal })
@@ -30,24 +56,48 @@ export function MyCveSummary() {
   }, [attempt]);
 
   const { catalog, project } = summary ?? {};
-  const failed = summary !== undefined && (!catalog || project?.state === 'unavailable');
+  const feed = summary?.feed ?? initialFeed;
+  const issues = feed?.issues.slice(0, 12) ?? [];
+  const failed = summary !== undefined && (!summary?.feed || project?.state === 'unavailable');
   return (
-    <section className="mycve" aria-label="MyCVE">
+    <section className="mycve" aria-label="MyCVE advisories">
       <div className="mycve-line">
-        <strong><i aria-hidden="true" className="fa-solid fa-shield-halved" /> MyCVE</strong>
+        <h2><i aria-hidden="true" className="fa-solid fa-shield-halved" /> MyCVE advisories</h2>
         <span role="status">
-          {summary === undefined ? 'Checking catalog…' : catalog ? (
-            <>
-              {catalog.stale ? 'Catalog delayed · Last sync ' : 'CVE catalog synced '}
-              <time dateTime={catalog.syncedAt}>{format.format(new Date(catalog.syncedAt))}</time>
-            </>
-          ) : 'CVE catalog status unavailable'}
+          {feed ? <FeedDate feed={feed} catalog={catalog} /> :
+            summary === undefined ? 'Loading advisories…' : 'Advisories temporarily unavailable'}
         </span>
         {failed && <button type="button" onClick={() => { setSummary(undefined); setAttempt(n => n + 1); }}>Retry</button>}
-        <a href="https://mycve.io/app/projects" target="_blank" rel="noopener noreferrer">
-          Open MyCVE projects <span aria-hidden="true">↗</span>
-        </a>
       </div>
+      {feed && <>
+        <p>These public advisories cover all software. GoPorted’s parity test findings appear below.</p>
+        {issues.length ? (
+          <ul className="mycve-issues" id={listId}>
+            {issues.slice(0, expanded ? issues.length : previewSize).map(issue => (
+              <li key={issue.id}>
+                <span className="mycve-ref">
+                  <code>{issue.id}</code>
+                  {issue.publishedAt && <time dateTime={issue.publishedAt}>{dateFormat.format(new Date(issue.publishedAt))}</time>}
+                </span>
+                <span className="mycve-title">{issue.title}</span>
+                <span className="sec-severity" data-severity={issue.severity}>
+                  {issue.severity === 'unknown' ? 'Unrated' : issue.severity}
+                  {issue.score !== null && <b> {issue.score.toFixed(1)}</b>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : <p>No published advisories in this update.</p>}
+        {issues.length > previewSize && (
+          <button className="mycve-toggle" type="button" aria-controls={listId} aria-expanded={expanded}
+            onClick={() => setExpanded(value => !value)}>
+            {expanded ? 'Show fewer advisories' : 'Show all ' + issues.length + ' advisories'}
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+              <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
+      </>}
       {project?.state === 'published' && (
         <div className="mycve-counts">
           <strong>Open project findings</strong>

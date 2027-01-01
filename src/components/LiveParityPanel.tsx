@@ -1,5 +1,6 @@
 'use client';
 import { useEffect,useState,useRef } from 'react';
+import { caseScore } from './ParityData';
 import { withBase } from '../basePath';
 import type { LiveResult } from '../../api/_lib/live-parity';
 interface Runner {id:string;group:string;upstream:string;goModule:string;gitSha:string;cases:number}
@@ -42,8 +43,9 @@ export function LiveParityPanel({library}:{library:string}){
     }catch(e){setError(c.signal.aborted?'Run cancelled. No result recorded.':e instanceof Error?e.message:'Live run unavailable');setStatus('');}
     finally{setBusy(false);active.current=null;}
   }
+  const score = result && caseScore({ total: result.cases, match: result.match, mismatch: result.mismatch });
   return <section className="parity-live" aria-label="Live parity">
-    <div className="parity-live-heading"><div><h3>Live parity</h3><p className="muted">Run the pinned upstream and Go implementation on the server against the same case set. The recorded report below remains historical.</p></div>
+    <div className="parity-live-heading"><div><h3>Live parity</h3><p className="muted">Run the pinned upstream and Go implementation on the server against the same case set. This does not change the saved report.</p></div>
       {runner&&<button type="button" className="parity-live-button" disabled={busy} onClick={()=>void run()}>{busy?'Running…':'Run live parity'}</button>}
     </div>
     {runner===undefined&&<p className="muted">Checking live runner availability…</p>}
@@ -51,9 +53,9 @@ export function LiveParityPanel({library}:{library:string}){
     {runner&&<p className="muted">{runner.upstream} · {runner.cases > 0 ? runner.cases + " cases · " : ""}Go commit <code>{runner.gitSha.slice(0,12)}</code></p>}
     {busy&&<div role="status" aria-live="polite" className="parity-live-progress"><span>{status}</span><button type="button" onClick={()=>active.current?.abort()}>Cancel</button></div>}
     {error&&<p role="alert">{error}</p>}
-    {result&&<div aria-live="polite" className="parity-live-result">
-      <strong>Fresh run · {result.parityPercent.toFixed(2)}% measured parity</strong>
-      <div className="parity-live-stats"><span>{result.match} matched</span><span>{result.mismatch} mismatched</span><span>{result.deviations} deviations</span><span>{(result.durationMs/1000).toFixed(2)} seconds</span></div>
+    {result&&score&&<div aria-live="polite" className="parity-live-result">
+      <strong>Fresh run · Original vs Go · {score.label}</strong>
+      <div className="parity-live-stats"><span>{result.match} of {score.compared} matched</span><span>{score.unscored} unscored</span><span>{result.mismatch} mismatched</span><span>{result.deviations} deviations</span><span>{(result.durationMs/1000).toFixed(2)} seconds</span></div>
       <p className="muted">Completed {new Date(result.completedAt).toLocaleString()} · Run <code>{result.runId.slice(0,8)}</code></p>
       {result.caseResults.length > 0 ? <details><summary>Case results ({result.caseResults.length})</summary><ul className="parity-live-cases">{result.caseResults.map(c=><li key={c.id}><code>{c.id}</code><span className={`parity-status is-${c.status}`}>{c.status}</span></li>)}</ul></details> : <p className="muted">This harness publishes aggregate counts rather than individual verdicts.</p>}
     </div>}

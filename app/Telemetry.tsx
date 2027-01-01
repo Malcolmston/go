@@ -1,10 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import * as Sentry from '@sentry/nextjs';
 import { safeRoute } from '../src/telemetry';
 
-const preference = 'goported-analytics-v1';
+const sessionKey = 'goported-analytics-v1';
 let replayInstalled = false;
 let sessionId: string | undefined;
 let sessionStart = 0;
@@ -28,36 +28,24 @@ function componentName(el: Element) {
 }
 export default function Telemetry() {
   const pathname = usePathname();
-  const [allowed, setAllowed] = useState(false);
-  const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!process.env.NEXT_PUBLIC_SENTRY_DSN || privacySignal()) return;
-    setReady(true);
-    try { setAllowed(localStorage.getItem(preference) === 'yes'); } catch { /* storage optional */ }
-  }, []);
-  function toggle() {
-    const next = !allowed;
-    try { localStorage.setItem(preference, next ? 'yes' : 'no'); } catch { /* storage optional */ }
-    setAllowed(next);
-    if (!next) {
-      void Sentry.getReplay()?.stop();
-      sessionId = undefined;
-      sessionStart = 0;
-      try { sessionStorage.removeItem(preference); } catch { /* storage optional */ }
-    }
-  }
-  useEffect(() => {
-    if (!allowed || privacySignal()) return;
     if (!sessionId) {
       try {
-        const saved = JSON.parse(sessionStorage.getItem(preference) || 'null') as { id: string; started: number } | null;
+        const saved = JSON.parse(sessionStorage.getItem(sessionKey) || 'null') as { id: string; started: number } | null;
         if (saved && /^[a-f0-9-]{36}$/.test(saved.id) && Date.now() - saved.started < 3600000) {
           sessionId = saved.id; sessionStart = saved.started;
         }
       } catch { /* storage optional */ }
-      if (!sessionId) { sessionId = crypto.randomUUID(); sessionStart = Date.now(); }
-      try { sessionStorage.setItem(preference, JSON.stringify({ id: sessionId, started: sessionStart })); } catch { /* storage optional */ }
+      if (!sessionId) {
+        if (!globalThis.crypto?.randomUUID) return;
+        sessionId = crypto.randomUUID();
+        sessionStart = Date.now();
+      }
+      try { sessionStorage.setItem(sessionKey, JSON.stringify({ id: sessionId, started: sessionStart })); } catch { /* storage optional */ }
     }
+    // Enabling anonymous usage metrics does not enroll new visitors in replay.
+    try { if (localStorage.getItem(sessionKey) !== 'yes') return; } catch { return; }
     if (!replayInstalled) {
       Sentry.addIntegration(Sentry.replayIntegration({
         maskAllText: true, maskAllInputs: true, blockAllMedia: true,
@@ -71,9 +59,9 @@ export default function Telemetry() {
       // Resume error-only buffering rather than forcing a full replay.
       Sentry.getReplay()?.startBuffering();
     }
-  }, [allowed]);
+  }, []);
   useEffect(() => {
-    if (!allowed || !sessionId || privacySignal()) return;
+    if (!process.env.NEXT_PUBLIC_SENTRY_DSN || !sessionId || privacySignal()) return;
     const route = safeRoute(pathname);
     const id = sessionId;
     const started = Date.now();
@@ -94,7 +82,7 @@ export default function Telemetry() {
     });
     const click = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
-      const target = event.target.closest('button,a,[role="button"],[role="tab"],[role="menuitem"],summary,input[type="button"],input[type="submit"]');
+      const target = event.target.closest('button,a,[role="button"],[role="tab"],[role="menuitem"],[role="option"],summary,input[type="button"],input[type="submit"]');
       if (!target || target.closest('[data-private],.ace_editor')) return;
       report('goported.interaction', { control: targetKey(target), component: componentName(target), kind: target.tagName.toLowerCase() });
     };
@@ -167,13 +155,6 @@ export default function Telemetry() {
       window.removeEventListener('pagehide', heartbeat);
       window.clearInterval(timer);
     };
-  }, [allowed, pathname]);
-  // Only hide the preference row. Keep the existing consent and tracking lifecycle.
-  if (!ready || pathname === '/') return null;
-  return <div className="small dim" style={{ marginTop: '.4rem' }}>
-    <button type="button" className="btn" onClick={toggle} aria-pressed={allowed}>
-      Optional analytics: {allowed ? 'on' : 'off'}
-    </button>
-    {' · Anonymous usage and masked session replay; no typed content.'}
-  </div>;
+  }, [pathname]);
+  return null;
 }

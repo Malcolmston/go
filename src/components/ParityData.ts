@@ -411,6 +411,19 @@ export function pct(value: number, compared: number): string {
   return `${(Math.round(value * 10) / 10).toFixed(1)}%`;
 }
 
+// Count only the explicit verdicts. A deviation can already be included in
+// mismatch, so subtracting all deviations from total can double-count them.
+export function caseScore({ total, match, mismatch }: Pick<ParityGroup, 'total' | 'match' | 'mismatch'>) {
+  const valid = [total, match, mismatch].every(n => Number.isSafeInteger(n) && n >= 0) && match + mismatch <= total;
+  const compared = valid ? match + mismatch : 0;
+  const value = compared ? (100 * match) / compared : 0;
+  return {
+    compared, value,
+    unscored: Math.max(0, total - compared),
+    label: compared ? pct(value, compared) : 'Unscored',
+  };
+}
+
 /** The install command that pins the oracle, per upstream ecosystem. */
 export function installCommand(u: ParityUpstream): string {
   const { name, version, raw, ecosystem } = u;

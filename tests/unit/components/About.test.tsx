@@ -51,15 +51,44 @@ describe('About', () => {
   it('combines ecosystem and module filters and resets an empty result', async () => {
     const user = userEvent.setup();
     render(<About />);
-    await user.selectOptions(screen.getByLabelText('Filter by ecosystem'), 'Python');
+    const menu = screen.getByRole('combobox', { name: 'Filter by ecosystem' });
+    await user.click(menu);
+    await user.click(screen.getByRole('option', { name: 'Python' }));
+    expect(menu).toHaveFocus();
     const search = screen.getByRole('searchbox', { name: 'Filter modules' });
     await user.type(search, 'numpy');
     expect(screen.getByRole('rowheader', { name: 'numpy' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('1 of ' + LIBS.length);
-    await user.selectOptions(screen.getByLabelText('Filter by ecosystem'), 'Java');
+    await user.click(menu);
+    expect(screen.getByRole('option', { name: 'Python' })).toHaveTextContent('Python1');
+    const java = screen.getByRole('option', { name: 'Java' });
+    expect(java).toHaveTextContent('Java0');
+    await user.click(java);
     expect(screen.getByText(/No modules match/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reset filters' }));
     expect(screen.getByRole('status')).toHaveTextContent(LIBS.length + ' of ' + LIBS.length);
+  });
+
+  it('uses a custom ecosystem menu with typeahead, cancellation and outside dismissal', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<About />);
+    expect(container.querySelector('select, option')).toBeNull();
+    const menu = screen.getByRole('combobox', { name: 'Filter by ecosystem' });
+    menu.focus();
+    await user.keyboard('py');
+    const python = screen.getByRole('option', { name: 'Python' });
+    expect(menu).toHaveAttribute('aria-activedescendant', python.id);
+    await user.keyboard('{Enter}');
+    expect(menu).toHaveTextContent('Python');
+    expect(screen.queryByRole('rowheader', { name: 'Express' })).toBeNull();
+    await user.keyboard('{Home}{Escape}');
+    expect(menu).toHaveTextContent('Python');
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await user.click(menu);
+    await user.click(screen.getByRole('searchbox'));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Reset filters' }));
+    expect(menu).toHaveTextContent('All ecosystems');
   });
 
   it('copies the published module path', async () => {

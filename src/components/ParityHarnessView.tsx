@@ -1,7 +1,7 @@
 'use client';
 import type { ElementType } from 'react';
 import type { ParityHarness } from './ParityData';
-import { inventoryHint, pct, runnerFile, runtimeLabel, scoredDenominator } from './ParityData';
+import { caseScore, inventoryHint, pct, runnerFile, runtimeLabel } from './ParityData';
 import { PipelineFlow } from './PipelineFlow';
 import type { PipelineRun } from './PipelineFlow';
 import { CaseTable, CoverageTable, GroupTable, ScorePill, Tiles } from './ParityTables';
@@ -22,6 +22,7 @@ export interface ParityHarnessViewProps {
 }
 
 export function pipelineRunFor(h: ParityHarness, accent: string, generatedAt: string): PipelineRun {
+  const score = caseScore(h);
   return {
     accent,
     harnessPath: h.harnessPath,
@@ -30,11 +31,11 @@ export function pipelineRunFor(h: ParityHarness, accent: string, generatedAt: st
     goVersion: h.goVersion,
     caseCount: h.total,
     groupCount: h.groups.length,
-    comparedTotal: h.comparedTotal,
+    comparedTotal: score.compared,
     match: h.match,
     mismatch: h.mismatch,
     deviations: h.deviations,
-    parityPercent: h.parityPercent,
+    parityPercent: score.value,
     symbolCount: h.coverage.length,
     generatedBy: h.generatedBy,
     generatedAt,
@@ -57,6 +58,7 @@ export function ParityHarnessView({
 }: ParityHarnessViewProps) {
   const eco = harness.upstream.ecosystem || 'upstream';
   const dir = harness.harnessPath || 'parity/<lib>';
+  const score = caseScore(harness);
   const cs = harness.coverageSummary;
   const symbolsCompared = cs.match + cs.differs;
 
@@ -64,7 +66,7 @@ export function ParityHarnessView({
     <div className="parity-harness">
       <div className="parity-idgrid">
         <div className="parity-idcard">
-          <h4>Upstream oracle — the library being copied</h4>
+          <h4>Original package</h4>
           <dl className="parity-dl">
             <dt>Package</dt>
             <dd>{harness.upstream.name || 'unrecorded'}</dd>
@@ -79,7 +81,7 @@ export function ParityHarnessView({
           </dl>
         </div>
         <div className="parity-idcard">
-          <h4>Go port — the code under measurement</h4>
+          <h4>Go port</h4>
           <dl className="parity-dl">
             <dt>Module</dt>
             <dd>{harness.goModule || 'unrecorded'}</dd>
@@ -98,18 +100,22 @@ export function ParityHarnessView({
       <Tiles
         accent={accent}
         tiles={[
-          { value: <ScorePill value={harness.parityPercent} compared={scoredDenominator(harness)} accent={accent} />, label: 'measured parity' },
+          { value: <ScorePill value={score.value} compared={score.compared} accent={accent} />, label: 'measured parity' },
           {
-            value: `${harness.match.toLocaleString()} / ${scoredDenominator(harness).toLocaleString()}`,
+            value: score.compared ? `${harness.match.toLocaleString()} / ${score.compared.toLocaleString()}` : '—',
             label: 'cases in agreement',
           },
           { value: harness.mismatch.toLocaleString(), label: 'mismatches' },
           { value: harness.deviations.toLocaleString(), label: 'documented deviations' },
           { value: harness.total.toLocaleString(), label: 'cases streamed to both' },
-          { value: harness.coverage.length.toLocaleString(), label: 'upstream symbols inventoried' },
+          { value: score.unscored.toLocaleString(), label: 'unscored cases' },
         ]}
       />
 
+      <p className="parity-sec">
+        {score.compared ? 'The score uses reported matches and mismatches. A documented deviation may already count as a mismatch.' :
+          'This report has no comparable verdicts.'} API coverage is measured separately below.
+      </p>
       <SecH h={h} id={`${idPrefix}-pipeline`}>The stages this run executed</SecH>
       <p className="parity-sec">
         Not a generic diagram: every node below names an artefact of this harness — the pinned

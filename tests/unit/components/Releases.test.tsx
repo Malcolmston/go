@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { Releases } from '../../../src/components/Releases';
+import { ReleaseMenu } from '../../../src/components/ReleaseMenu';
 import { LIBS } from '../../../src/data';
 
 describe('Releases', () => {
@@ -60,6 +61,34 @@ describe('Releases', () => {
     expect(sort).toHaveTextContent('Collection order');
     expect(container.querySelectorAll('.rel-lib')).toHaveLength(LIBS.filter(l => !l.inRepo).length + 1);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('shows a distinct ecosystem mark in every option and on the selected trigger', () => {
+    render(<Releases />);
+    const eco = screen.getByRole('combobox', { name: 'Original ecosystem' });
+    fireEvent.click(eco);
+    const icons = screen.getAllByRole('option').map(row => row.querySelector('[data-ecosystem]')?.getAttribute('data-ecosystem'));
+    expect(icons).not.toContain(undefined);
+    expect(new Set(icons).size).toBe(icons.length);
+    expect(icons).toEqual(expect.arrayContaining(['node-js', 'python', 'golang', 'c', 'rust', 'ruby', 'java', 'elixir', 'collection', 'khronos']));
+    fireEvent.click(screen.getByRole('option', { name: 'Python' }));
+    expect(eco.querySelector('[data-ecosystem="python"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('heading', { name: 'numpy' })).toBeInTheDocument();
+  });
+
+  it('supports a disabled action menu with no preselected option', () => {
+    const change = vi.fn();
+    const props = { label: 'Jump', placeholder: 'Jump to function', options: [{ value: '2', label: 'main' }], value: '', onChange: change };
+    const { rerender } = render(<ReleaseMenu {...props} disabled hideLabel />);
+    const trigger = screen.getByRole('combobox', { name: 'Jump' });
+    expect(trigger).toBeDisabled();
+    expect(trigger).toHaveTextContent('Jump to function');
+    rerender(<ReleaseMenu {...props} hideLabel />);
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    expect(screen.getByRole('option')).toHaveAttribute('aria-selected', 'false');
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    expect(change).toHaveBeenCalledWith('2');
+    expect(trigger).toHaveTextContent('Jump to function');
   });
 
   it('previews a keyboard choice, commits on Enter, and cancels on Escape or Tab', () => {

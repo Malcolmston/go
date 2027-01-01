@@ -407,7 +407,9 @@ test('individual library sections share the page and preserve highlighted, copya
   const project = panel.locator('.portal-example-code');
   await expect(project.locator('.ace_keyword, .ace_storage').first()).toBeAttached();
   const jump = project.getByRole('combobox', { name: 'Jump to function' });
-  await jump.selectOption({ index: 2 });
+  await expect(project.locator('select')).toHaveCount(0);
+  await jump.click();
+  await page.getByRole('listbox', { name: 'Jump to function' }).getByRole('option').nth(1).click();
   await expect.poll(() => project.locator('.ace_scrollbar-v').first().evaluate(el => el.scrollTop)).toBeGreaterThan(0);
   await project.getByRole('button', { name: 'Wrap lines' }).click();
   await panel.getByRole('button', { name: 'go.mod', exact: true }).click();
@@ -415,7 +417,7 @@ test('individual library sections share the page and preserve highlighted, copya
   await expect(project.getByText('Copied', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'API', exact: true }).click();
   await expect(panel.locator('.gd-embedded .gd-search-input')).toBeVisible();
-  await expect(panel.locator('.gd-topbar, .gd-sidebar')).toHaveCount(0);
+  await expect(panel.locator('.gd-topbar, .gd-sidebar, .gd-picker, .gd-package-name')).toHaveCount(0);
   await panel.locator('.gd-example-fold summary').first().click();
   await expect(panel.locator('.gd-example-fold[open] .lib-code .ace_string').first()).toBeAttached();
   await page.getByRole('tab', { name: 'Parity' }).click();

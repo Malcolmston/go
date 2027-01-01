@@ -6,7 +6,9 @@ import { docArray } from './docArray';
 
 export interface SymbolSearchProps {
   packages: DocPackage[];
-  // Called when a symbol is chosen. anchorId is the `sym-…` id per the contract.
+  // Embedded references use a single search field for packages and exports.
+  includePackages?: boolean;
+  // A package hit uses an empty anchorId. Symbols keep their `sym-…` ids.
   onPick: (importPath: string, anchorId: string) => void;
   // Optional local symbol search endpoint (the aggregator's /api/search).
   // When set, typing queries it (scoped to `library`) for typo-tolerant,
@@ -63,7 +65,9 @@ function hitToEntry(h: SearchHit): IndexEntry | null {
 type SymbolKind = 'type' | 'interface' | 'func' | 'method' | 'const' | 'var';
 
 // Single-letter glyph shown in the kind chip, and a human label for a11y/title.
-const KIND_LETTER: Record<SymbolKind, string> = {
+type SearchEntry = Omit<IndexEntry, 'kind'> & { kind: SymbolKind | 'package' };
+const KIND_LETTER: Record<SearchEntry['kind'], string> = {
+  package: 'P',
   type: 'T',
   interface: 'I',
   func: 'F',
@@ -71,7 +75,8 @@ const KIND_LETTER: Record<SymbolKind, string> = {
   const: 'C',
   var: 'V',
 };
-const KIND_LABEL: Record<SymbolKind, string> = {
+const KIND_LABEL: Record<SearchEntry['kind'], string> = {
+  package: 'package',
   type: 'type',
   interface: 'interface',
   func: 'function',
@@ -246,7 +251,7 @@ function rank(entry: IndexEntry, q: string): number {
 // SymbolSearch is the header search box. It builds a memoized flat index of every
 // exported symbol and, as the user types, shows a ranked dropdown of matches.
 // Choosing one (click, or keyboard Enter) calls onPick(importPath, anchorId).
-export function SymbolSearch({ packages, onPick, searchEndpoint, library }: SymbolSearchProps) {
+export function SymbolSearch({ packages, onPick, searchEndpoint, library, includePackages = false }: SymbolSearchProps) {
   const index = useMemo(() => buildIndex(packages), [packages]);
 
   const [query, setQuery] = useState('');
@@ -323,7 +328,26 @@ export function SymbolSearch({ packages, onPick, searchEndpoint, library }: Symb
   }, [q, query, searchEndpoint, library, kindParam]);
 
   // Prefer backend hits when present; otherwise the instant local matches.
-  const results = remote && remote.entries.length > 0 ? remote.entries : localResults;
+  const symbols = remote && remote.entries.length > 0 ? remote.entries : localResults;
+  // Include packages from the current index even when they have no exports or
+  // the remote search only returns symbols. A full import path wins ties.
+  const results = useMemo<SearchEntry[]>(() => {
+    if (!includePackages || !q || kindParam) return symbols;
+    const packageName = (pkg: DocPackage) => pkg.name || pkg.importPath.split('/').pop() || pkg.importPath;
+    const matches = packages.filter(pkg =>
+      packageName(pkg).toLowerCase().includes(q) || pkg.importPath.toLowerCase().includes(q));
+    if (!matches.length) return symbols;
+    const priority = (pkg: DocPackage) =>
+      pkg.importPath.toLowerCase() === q ? 0 : packageName(pkg).toLowerCase() === q ? 1 : 2;
+    const paths = matches.sort((a, b) => priority(a) - priority(b) || a.importPath.length - b.importPath.length)
+      .slice(0, 3).map((pkg): SearchEntry => ({
+        label: packageName(pkg), kind: 'package', importPath: pkg.importPath, pkgName: packageName(pkg), anchorId: '',
+      }));
+    const first = symbols.findIndex(symbol => !symbol.label.toLowerCase().startsWith(q));
+    const insertAt = Math.min(first < 0 ? symbols.length : first, MAX_RESULTS - paths.length);
+    return [...symbols.slice(0, insertAt), ...paths, ...symbols.slice(insertAt)].slice(0, MAX_RESULTS);
+  }, [includePackages, q, kindParam, packages, symbols]);
+  const searchLabel = includePackages ? 'Search symbols and packages' : 'Search symbols';
   const activeIndex = Math.min(active, Math.max(0, results.length - 1));
   // Terms to highlight: the backend's matched tokens when backend hits are shown,
   // else the local query tokens so highlighting works offline / on static sites.
@@ -384,7 +408,7 @@ export function SymbolSearch({ packages, onPick, searchEndpoint, library }: Symb
   }, []);
 
   const pick = useCallback(
-    (entry: IndexEntry) => {
+    (entry: SearchEntry) => {
       onPick(entry.importPath, entry.anchorId);
       setQuery('');
       setOpen(false);
@@ -453,14 +477,14 @@ export function SymbolSearch({ packages, onPick, searchEndpoint, library }: Symb
         ref={inputRef}
         type="search"
         className="gd-search-input"
-        placeholder="Search symbols"
+        placeholder={searchLabel}
         value={query}
         role="combobox"
         aria-expanded={showMenu}
         aria-autocomplete="list"
         aria-controls={showMenu ? "gd-search-listbox" : undefined}
         aria-activedescendant={showMenu && results.length > 0 ? "gd-search-opt-" + activeIndex : undefined}
-        aria-label="Search symbols"
+        aria-label={searchLabel}
         autoComplete="off"
         spellCheck={false}
         onChange={(e) => {
@@ -503,7 +527,7 @@ export function SymbolSearch({ packages, onPick, searchEndpoint, library }: Symb
               );
             })}
           </div>
-          <div id="gd-search-listbox" role="listbox" aria-label="Symbol matches">
+          <div id="gd-search-listbox" role="listbox" aria-label={includePackages ? 'Symbol and package matches' : 'Symbol matches'}>
             {results.length > 0 ? (
               results.map((entry, i) => {
                 const isActive = i === activeIndex;
@@ -536,7 +560,7 @@ export function SymbolSearch({ packages, onPick, searchEndpoint, library }: Symb
                 );
               })
             ) : (
-              <div className="gd-search-empty" role="status">No symbols match “{query.trim()}”.</div>
+              <div className="gd-search-empty" role="status">No matches for “{query.trim()}”.</div>
             )}
           </div>
         </div>

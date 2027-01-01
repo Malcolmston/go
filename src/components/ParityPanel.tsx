@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ParityCase, ParityLibrary } from '../../api/_lib/data';
 import type { Lib } from '../data';
 import { repoKey } from '../parityLookup';
-import { pct, scoredDenominator } from './ParityData';
+import { caseScore } from './ParityData';
 import { SecH } from './SecH';
 import { LiveParityPanel } from './LiveParityPanel';
 
@@ -51,28 +51,27 @@ export function ParityPanel({ lib, report }: { lib: Lib; report?: ParityPanelDat
 
   const slug = encodeURIComponent(repoKey(lib));
   const path = `/parity/${slug}`;
-  const { upstream, match, total, mismatch, deviations, parityPercent, comparedTotal, example } = report;
-  const scored = scoredDenominator({ match, total, parityPercent, comparedTotal: comparedTotal ?? total - deviations });
+  const { upstream, match, total, mismatch, deviations, example } = report;
+  const score = caseScore(report);
   return (
     <div className="lib-parity">
       {heading}
-      <LiveParityPanel library={repoKey(lib)} />
       <p>
-        The recorded report shows that the Go port matched {upstream.raw ? <code>{upstream.raw}</code> : 'the original package'} in{' '}
-        <strong>{count(match)} of {count(scored)}</strong> scored cases.
+        <strong>Original vs Go</strong> · {upstream.raw ? <code>{upstream.raw}</code> : 'Original package'} and the {lib.name} Go port
+        {score.compared > 0 ? <> matched on <strong>{count(match)} of {count(score.compared)}</strong> comparable cases.</> :
+          ' have no comparable verdicts in this report.'}
         {' '}The score covers only the behavior these cases exercise.
       </p>
       <dl className="lib-parity-metrics">
-        <div><dt>measured parity</dt><dd>{pct(parityPercent, scored)}</dd></div>
+        <div><dt>measured parity</dt><dd>{score.label}</dd></div>
         <div><dt>cases asked of both</dt><dd>{count(total)}</dd></div>
         <div><dt>mismatches</dt><dd>{count(mismatch)}</dd></div>
-        <div><dt>documented deviations</dt><dd>{count(deviations)}</dd></div>
+        <div><dt>unscored cases</dt><dd>{count(score.unscored)}</dd></div>
       </dl>
       {deviations > 0 && (
         <p>
-          {scored === total
-            ? 'This run counts intentional differences as mismatches when calculating the score.'
-            : 'This run leaves intentional differences out of the score.'}
+          {count(deviations)} documented {deviations === 1 ? 'deviation' : 'deviations'}.
+          {' '}Only cases the report counts as matches or mismatches enter this score.
         </p>
       )}
       {example && (
@@ -89,6 +88,7 @@ export function ParityPanel({ lib, report }: { lib: Lib; report?: ParityPanelDat
         <a href={`https://github.com/malcolmston/go/blob/main/parity/${slug}/parity.json`}
           target="_blank" rel="noopener noreferrer">Raw report ↗</a>
       </div>
+      <LiveParityPanel library={repoKey(lib)} />
     </div>
   );
 }

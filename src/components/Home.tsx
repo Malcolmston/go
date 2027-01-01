@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CodeBlock, hi } from 'go-ui';
 import { LIBS } from '../data';
+import { EcosystemIcon, ecosystemOf } from './EcosystemIcon';
 import { LibCard } from './LibCard';
 
 export interface HomeStats {
@@ -16,7 +17,7 @@ export interface HomeProps {
   stats?: HomeStats;
 }
 
-const ecosystems = ['Node.js', ...Array.from(new Set(LIBS.map(l => l.source).filter((source): source is string => !!source && source !== 'Node.js'))).sort()];
+const ecosystems = ['Node.js', ...Array.from(new Set(LIBS.map(ecosystemOf).filter(source => source !== 'Node.js'))).sort()];
 const format = (n?: number) => n?.toLocaleString('en-US') ?? '—';
 
 export function Home({ go, stats }: HomeProps) {
@@ -24,7 +25,7 @@ export function Home({ go, stats }: HomeProps) {
   const [ecosystem, setEcosystem] = useState('All');
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const libraries = LIBS.filter((lib) => {
-    const source = lib.source ?? 'Node.js';
+    const source = ecosystemOf(lib);
     const haystack = [lib.name, lib.id, lib.pkg, lib.node, source, lib.tagline, ...lib.tags].join(' ').toLowerCase();
     return (ecosystem === 'All' || source === ecosystem) && terms.every(term => haystack.includes(term));
   });
@@ -77,7 +78,11 @@ export function Home({ go, stats }: HomeProps) {
             <input id="library-search" type="search" placeholder="Search library, package or feature…" value={query} onChange={event => setQuery(event.target.value)} />
           </div>
           <div className="portal-filters" role="group" aria-label="Filter by ecosystem">
-            {['All', ...ecosystems].map(source => <button type="button" key={source} aria-pressed={source === ecosystem} onClick={() => setEcosystem(source)}>{source === 'All' ? 'All ecosystems' : source}</button>)}
+            {['All', ...ecosystems].map(source => (
+              <button type="button" key={source} aria-pressed={source === ecosystem} onClick={() => setEcosystem(source)}>
+                <EcosystemIcon name={source} />{source === 'All' ? 'All ecosystems' : source}
+              </button>
+            ))}
           </div>
         </div>
         {libraries.length ? <div className="grid g3 portal-library-grid">{libraries.map(lib => <LibCard key={lib.id} lib={lib} onOpen={go}/>)}</div> :
