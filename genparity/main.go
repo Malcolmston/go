@@ -90,7 +90,7 @@ func main() {
 	// React CLI has its own report, nested under React; preserve the old
 	// location as a fallback when generating from a historical checkout.
 	cli := filepath.Join("react", "reactcli")
-	if _, err := os.Stat(filepath.Join(root, cli, "parity.json")); err != nil {
+	if _, err := os.Stat(filepath.Join(root, cli, "go.mod")); err != nil {
 		cli = "reactcli"
 	}
 	dirs = append(dirs, cli)

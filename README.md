@@ -614,6 +614,9 @@ at once.
 > `git -C react submodule update --init -- reactcli` before using the
 > workspace. **Do not use recursive checkout**: some library web folders
 > vendor this collection, creating a cycle.
+> If upgrading an older clone, the old top-level `reactcli/` checkout is no
+> longer a workspace member. Preserve or archive any local changes there; use
+> `react/reactcli/` for future development.
 
 The repo root is intentionally **not** itself a Go module, so build with explicit
 paths rather than a bare `go build ./...`:
