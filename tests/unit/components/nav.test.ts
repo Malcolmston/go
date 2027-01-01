@@ -11,7 +11,7 @@ describe('nav', () => {
     });
 
     it('maps each fixed section to its own top-level path', () => {
-      for (const id of ['parity', 'explore', 'releases', 'howto', 'faq', 'ai', 'ask', 'about']) {
+      for (const id of ['parity', 'explore', 'releases', 'howto', 'faq', 'ai', 'ask', 'about', 'developers']) {
         expect(pathForTab(id)).toBe(`/${id}`);
       }
     });

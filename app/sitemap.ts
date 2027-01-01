@@ -47,6 +47,7 @@ const STATIC_PATHS: { path: string; priority: number; changeFrequency: Freq }[] 
   { path: '/ai', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/ask', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/about', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/developers', priority: 0.5, changeFrequency: 'monthly' },
 ];
 
 /**

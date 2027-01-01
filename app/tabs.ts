@@ -13,6 +13,7 @@ export const SITE_TABS: Tab[] = [
   { id: 'releases', label: 'Releases', icon: 'fa-solid fa-tag', section: 'Quality' },
   { id: 'faq', label: 'FAQ', icon: 'fa-solid fa-circle-question', section: 'Resources' },
   { id: 'ai', label: 'AI', icon: 'fa-solid fa-robot', section: 'Resources' },
+  { id: 'developers', label: 'Developers', icon: 'fa-solid fa-code', section: 'Resources' },
   { id: 'about', label: 'About', icon: 'fa-solid fa-circle-info', section: 'Resources' },
   ...groupByOrigin(LIBS, ecosystemOf).flatMap(([origin, libs]) =>
     libs.slice().sort((a, b) => a.name.localeCompare(b.name, 'en')).map(lib => ({
