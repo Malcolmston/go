@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	lib "github.com/malcolmston/filesize"
+	lib "goported.com/filesize"
 	"os"
 )
 

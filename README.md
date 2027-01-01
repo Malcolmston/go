@@ -3,7 +3,7 @@
 Compact file-size formatting. Independent Go implementation of a scoped subset of [filesize](https://github.com/avoidwork/filesize.js), compared against the published upstream release 11.0.45.
 
 ```sh
-go get github.com/malcolmston/filesize@v0.1.0
+go get goported.com/filesize@v0.2.0
 go run ./examples
 ```
 
