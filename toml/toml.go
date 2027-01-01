@@ -14,6 +14,7 @@ import (
 // MaxDocumentBytes limits parser resource use.
 const MaxDocumentBytes = 1 << 20
 const maxDepth = 64
+const maxTableNodes = 100_000
 
 // ParseError identifies a malformed or unsupported construct.
 type ParseError struct {
@@ -30,9 +31,10 @@ func Parse(input string) (map[string]any, error) {
 	}
 	root := map[string]any{}
 	current := root
-	explicit := map[string]bool{}
-	sealed := map[string]bool{}
-	base := []string{}
+	rootState := &tableState{}
+	currentState := rootState
+	baseDepth := 0
+	remainingNodes := maxTableNodes
 	for i, raw := range strings.Split(strings.ReplaceAll(input, "\r\n", "\n"), "\n") {
 		line := strings.Trim(stripComment(raw), " \t")
 		if line == "" {
@@ -47,20 +49,20 @@ func Parse(input string) (map[string]any, error) {
 			if err != nil {
 				return fail(err)
 			}
-			name := keyID(ks)
-			if explicit[name] || sealed[name] {
-				return fail(fmt.Errorf("duplicate or sealed table"))
-			}
-			cur, err := table(root, ks, sealed, nil)
+			cur, state, err := table(root, rootState, ks, false, 0, &remainingNodes)
 			if err != nil {
 				return fail(err)
 			}
-			current = cur
-			base = ks
-			explicit[name] = true
+			if state.explicit || state.sealed {
+				return fail(fmt.Errorf("duplicate or sealed table"))
+			}
+			current, currentState = cur, state
+			baseDepth = len(ks)
+			state.explicit = true
 			continue
 		}
 		p := newParser(line)
+		p.tableBudget = &remainingNodes
 		ks, err := p.keyPath('=')
 		if err != nil {
 			return fail(err)
@@ -76,7 +78,10 @@ func Parse(input string) (map[string]any, error) {
 		if p.i != len(p.s) {
 			return fail(fmt.Errorf("trailing characters"))
 		}
-		parent, err := table(current, ks[:len(ks)-1], sealed, base)
+		if baseDepth+len(ks) > maxDepth {
+			return fail(fmt.Errorf("table depth exceeded"))
+		}
+		parent, state, err := table(current, currentState, ks[:len(ks)-1], true, baseDepth, &remainingNodes)
 		if err != nil {
 			return fail(err)
 		}
@@ -85,47 +90,70 @@ func Parse(input string) (map[string]any, error) {
 			return fail(fmt.Errorf("duplicate key %q", k))
 		}
 		parent[k] = val
-		full := append(append([]string{}, base...), ks...)
 		if _, isMap := val.(map[string]any); isMap {
-			sealed[keyID(full)] = true
-		}
-		// Tables introduced by dotted keys cannot subsequently be redefined.
-		for j := 1; j < len(ks); j++ {
-			explicit[keyID(append(append([]string{}, base...), ks[:j]...))] = true
+			child, err := state.child(k, &remainingNodes)
+			if err != nil {
+				return fail(err)
+			}
+			child.sealed = true
 		}
 	}
 	return root, nil
 }
-func keyID(parts []string) string {
-	var b strings.Builder
-	for _, p := range parts {
-		fmt.Fprintf(&b, "%d:%s", len(p), p)
-	}
-	return b.String()
+
+// Keep table metadata by component instead of copying full path prefixes.
+// Each unique segment is stored only once, including quoted keys with dots.
+type tableState struct {
+	explicit, sealed bool
+	children         map[string]*tableState
 }
-func table(root map[string]any, parts []string, sealed map[string]bool, base []string) (map[string]any, error) {
-	if len(parts)+len(base) > maxDepth {
-		return nil, fmt.Errorf("table depth exceeded")
+
+func (s *tableState) child(key string, remaining *int) (*tableState, error) {
+	if existing := s.children[key]; existing != nil {
+		return existing, nil
+	}
+	if *remaining <= 0 {
+		return nil, fmt.Errorf("table node limit exceeded")
+	}
+	*remaining--
+	if s.children == nil {
+		s.children = make(map[string]*tableState)
+	}
+	child := &tableState{}
+	s.children[key] = child
+	return child, nil
+}
+
+func table(root map[string]any, state *tableState, parts []string, markExplicit bool, baseDepth int, remaining *int) (map[string]any, *tableState, error) {
+	if len(parts)+baseDepth > maxDepth {
+		return nil, nil, fmt.Errorf("table depth exceeded")
 	}
 	cur := root
-	for j, k := range parts {
-		if sealed[keyID(append(append([]string{}, base...), parts[:j+1]...))] {
-			return nil, fmt.Errorf("inline table is sealed")
+	for _, key := range parts {
+		child, err := state.child(key, remaining)
+		if err != nil {
+			return nil, nil, err
 		}
-		old, ok := cur[k]
-		if !ok {
+		if child.sealed {
+			return nil, nil, fmt.Errorf("inline table is sealed")
+		}
+		if markExplicit {
+			child.explicit = true
+		}
+		old, exists := cur[key]
+		if !exists {
 			next := map[string]any{}
-			cur[k] = next
-			cur = next
+			cur[key] = next
+			cur, state = next, child
 			continue
 		}
 		next, ok := old.(map[string]any)
 		if !ok {
-			return nil, fmt.Errorf("key %q is not a table", k)
+			return nil, nil, fmt.Errorf("key %q is not a table", key)
 		}
-		cur = next
+		cur, state = next, child
 	}
-	return cur, nil
+	return cur, state, nil
 }
 func stripComment(s string) string {
 	var q byte
@@ -168,11 +196,15 @@ func keys(s string) ([]string, error) {
 }
 
 type parser struct {
-	s string
-	i int
+	s           string
+	i           int
+	tableBudget *int
 }
 
-func newParser(s string) *parser { return &parser{s: s} }
+func newParser(s string) *parser {
+	remaining := maxTableNodes
+	return &parser{s: s, tableBudget: &remaining}
+}
 func (p *parser) space() {
 	for p.i < len(p.s) && (p.s[p.i] == ' ' || p.s[p.i] == '\t') {
 		p.i++
@@ -323,7 +355,7 @@ func (p *parser) value(depth int) (any, error) {
 	case '{':
 		p.i++
 		m := map[string]any{}
-		sealed := map[string]bool{}
+		state := &tableState{}
 		if p.eat('}') {
 			return m, nil
 		}
@@ -337,7 +369,7 @@ func (p *parser) value(depth int) (any, error) {
 			if e != nil {
 				return nil, e
 			}
-			parent, e := table(m, k[:len(k)-1], sealed, nil)
+			parent, parentState, e := table(m, state, k[:len(k)-1], false, 0, p.tableBudget)
 			if e != nil {
 				return nil, e
 			}
@@ -347,7 +379,11 @@ func (p *parser) value(depth int) (any, error) {
 			}
 			parent[last] = v
 			if _, ok := v.(map[string]any); ok {
-				sealed[keyID(k)] = true
+				child, e := parentState.child(last, p.tableBudget)
+				if e != nil {
+					return nil, e
+				}
+				child.sealed = true
 			}
 			if p.eat('}') {
 				return m, nil

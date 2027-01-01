@@ -182,3 +182,22 @@ func TestLogicalCellTextAccounting(t *testing.T) {
 		t.Fatal("expected exhausted logical text budget")
 	}
 }
+
+func TestWorksheetNameFoldAndLimit(t *testing.T) {
+	for _, names := range [][2]string{{"Data", "data"}, {"K", "K"}, {"Σ", "ς"}} {
+		if foldName(names[0]) != foldName(names[1]) {
+			t.Fatalf("different folded keys: %q and %q", names[0], names[1])
+		}
+		w := NewWorkbook()
+		if _, err := w.AddWorksheet(names[0]); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := w.AddWorksheet(names[1]); err == nil {
+			t.Fatal("expected duplicate worksheet error")
+		}
+	}
+	w := &Workbook{sheets: make([]*Worksheet, maxWorksheets)}
+	if _, err := w.AddWorksheet("New"); err == nil {
+		t.Fatal("expected worksheet count limit")
+	}
+}

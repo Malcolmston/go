@@ -15,6 +15,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -24,6 +25,7 @@ const maxArchiveBytes = 64 << 20
 const maxXMLPart = 32 << 20
 const maxExtractedXML = 128 << 20
 const maxLogicalCellText = 128 << 20
+const maxWorksheets = 4096
 
 type Formula struct {
 	Formula string `json:"formula"`
@@ -57,7 +59,32 @@ func validName(name string) bool {
 	return name != "" && utf8.RuneCountInString(name) <= 31 && validXML(name) && !strings.ContainsAny(name, "[]:*?/\\") && !strings.HasPrefix(name, "'") && !strings.HasSuffix(name, "'")
 }
 
+// foldName produces one canonical key for each Unicode simple-fold class,
+// matching strings.EqualFold even for non-ASCII sheet names.
+func foldName(name string) string {
+	var b strings.Builder
+	for _, r := range name {
+		canonical := r
+		for next := unicode.SimpleFold(r); next != r; next = unicode.SimpleFold(next) {
+			if next < canonical {
+				canonical = next
+			}
+		}
+		b.WriteRune(canonical)
+	}
+	return b.String()
+}
+
+func (w *Workbook) appendWorksheet(name string) *Worksheet {
+	s := &Worksheet{Name: name, cells: make(map[string]*Cell)}
+	w.sheets = append(w.sheets, s)
+	return s
+}
+
 func (w *Workbook) AddWorksheet(name string) (*Worksheet, error) {
+	if len(w.sheets) >= maxWorksheets {
+		return nil, fmt.Errorf("worksheet count exceeds limit")
+	}
 	if !validName(name) {
 		return nil, fmt.Errorf("invalid worksheet name %q", name)
 	}
@@ -66,9 +93,7 @@ func (w *Workbook) AddWorksheet(name string) (*Worksheet, error) {
 			return nil, fmt.Errorf("duplicate worksheet name %q", name)
 		}
 	}
-	s := &Worksheet{Name: name, cells: make(map[string]*Cell)}
-	w.sheets = append(w.sheets, s)
-	return s, nil
+	return w.appendWorksheet(name), nil
 }
 func (w *Workbook) GetWorksheet(name string) *Worksheet {
 	for _, s := range w.sheets {
@@ -304,10 +329,10 @@ func (w *Workbook) Write(writer io.Writer) error {
 		return index
 	}
 	for i, s := range w.sheets {
-		if !validName(s.Name) || seen[strings.ToLower(s.Name)] {
+		if !validName(s.Name) || seen[foldName(s.Name)] {
 			return fmt.Errorf("invalid or duplicate worksheet name")
 		}
-		seen[strings.ToLower(s.Name)] = true
+		seen[foldName(s.Name)] = true
 		id := strconv.Itoa(i + 1)
 		workbook.WriteString(`<sheet name="` + esc(s.Name) + `" sheetId="` + id + `" r:id="rId` + id + `"/>`)
 		rels.WriteString(`<Relationship Id="rId` + id + `" Type="` + relNS + `/worksheet" Target="worksheets/sheet` + id + `.xml"/>`)
@@ -587,13 +612,24 @@ func Read(reader io.Reader) (*Workbook, error) {
 			}
 		}
 	}
+	if len(book.Sheets) > maxWorksheets {
+		return nil, fmt.Errorf("worksheet count exceeds limit")
+	}
 	w := NewWorkbook()
 	textBudget := maxLogicalCellText
+	seenNames := make(map[string]bool, len(book.Sheets))
 	for _, s := range book.Sheets {
-		ws, err := w.AddWorksheet(s.Name)
-		if err != nil {
-			return nil, err
+		if !validName(s.Name) {
+			return nil, fmt.Errorf("invalid worksheet name")
 		}
+		key := foldName(s.Name)
+		if seenNames[key] {
+			return nil, fmt.Errorf("duplicate worksheet name")
+		}
+		seenNames[key] = true
+		// All names are checked in a single pass; avoid calling the public
+		// AddWorksheet method, which must account for mutable worksheet names.
+		ws := w.appendWorksheet(s.Name)
 		target := targets[s.ID]
 		if target == "" {
 			return nil, fmt.Errorf("missing worksheet relationship")

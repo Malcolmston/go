@@ -28,3 +28,36 @@ func FuzzParse(f *testing.F) {
 	f.Add("a = { x=2 }")
 	f.Fuzz(func(t *testing.T, s string) { _, _ = Parse(s) })
 }
+
+func TestTableMetadataUsesComponents(t *testing.T) {
+	parsed, err := Parse("[root]\nchild.name = 'Ada'\n\"child.name\" = 'literal'\n[outer.inner]\nfirst = 1\n[outer]\nsecond = 2\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := parsed["root"].(map[string]any)
+	if root["child"].(map[string]any)["name"] != "Ada" || root["child.name"] != "literal" {
+		t.Fatalf("quoted and nested keys were not distinguished: %#v", root)
+	}
+	if _, err := Parse("[root]\nchild.name = 'Ada'\n[root.child]\nvalue = 1"); err == nil {
+		t.Fatal("accepted redefinition of dotted-key table")
+	}
+	if _, err := Parse("x = { item = { name = 'Ada' }, item.age = 1 }"); err == nil {
+		t.Fatal("accepted modification of sealed inline table")
+	}
+}
+
+func TestTableMetadataReusesNodesAndHonorsLimit(t *testing.T) {
+	state := &tableState{}
+	remaining := 1
+	first, err := state.child("table", &remaining)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := state.child("table", &remaining)
+	if err != nil || first != second || remaining != 0 {
+		t.Fatal("existing table did not reuse its metadata")
+	}
+	if _, err := state.child("other", &remaining); err == nil {
+		t.Fatal("expected exhausted metadata budget")
+	}
+}

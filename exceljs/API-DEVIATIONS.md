@@ -18,7 +18,9 @@ to 0.12.5 for its security fix; the ExcelJS reference stays at 4.4.0.
   lossless. Workbook input is bounded to 64 MiB compressed, 32 MiB per XML
   part and 128 MiB total extracted XML. Decoded shared strings are validated
   once, and logical cell/formula text is capped at 128 MiB across a read.
-  Invalid coordinates and names are rejected.
+  Worksheets are limited to 4,096 per workbook; reading checks names with
+  a single Unicode case-folded identity index. Invalid coordinates and names
+  are rejected.
 - Output ZIP layout, styles, internal XML IDs, and metadata are not expected to
   be byte-identical to upstream. The intended compatibility contract is the
   supported worksheet/cell model. No independent Microsoft Excel application
