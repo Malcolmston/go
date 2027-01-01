@@ -1,0 +1,348 @@
+{
+  "library": "turndown",
+  "upstream": "turndown@7.2.5",
+  "upstreamEcosystem": "node",
+  "goModule": "goported.com/turndown",
+  "mode": "live",
+  "cases": 53,
+  "match": 53,
+  "mismatch": 0,
+  "deviations": 0,
+  "parityPercent": 100,
+  "groups": {
+    "convert": {
+      "cases": 47,
+      "match": 47,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "options": {
+      "cases": 6,
+      "match": 6,
+      "mismatch": 0,
+      "deviations": 0
+    }
+  },
+  "mismatches": [],
+  "deviationCases": [],
+  "caseResults": [
+    {
+      "id": "convert-001",
+      "status": "match",
+      "go": "A\n\nB",
+      "upstream": "A\n\nB"
+    },
+    {
+      "id": "convert-002",
+      "status": "match",
+      "go": "Hi\n==\n\nHey\n---\n\n### Third",
+      "upstream": "Hi\n==\n\nHey\n---\n\n### Third"
+    },
+    {
+      "id": "convert-003",
+      "status": "match",
+      "go": "> Quote\n> \n> Next",
+      "upstream": "> Quote\n> \n> Next"
+    },
+    {
+      "id": "convert-004",
+      "status": "match",
+      "go": "*   a\n*   b",
+      "upstream": "*   a\n*   b"
+    },
+    {
+      "id": "convert-005",
+      "status": "match",
+      "go": "3.  A\n4.  B",
+      "upstream": "3.  A\n4.  B"
+    },
+    {
+      "id": "convert-006",
+      "status": "match",
+      "go": "    one\n    two",
+      "upstream": "    one\n    two"
+    },
+    {
+      "id": "convert-007",
+      "status": "match",
+      "go": "    a\n    b",
+      "upstream": "    a\n    b"
+    },
+    {
+      "id": "convert-008",
+      "status": "match",
+      "go": "[click](/link \"My title\")",
+      "upstream": "[click](/link \"My title\")"
+    },
+    {
+      "id": "convert-009",
+      "status": "match",
+      "go": "![A](a.png \"Title\")",
+      "upstream": "![A](a.png \"Title\")"
+    },
+    {
+      "id": "convert-010",
+      "status": "match",
+      "go": "a  \nb",
+      "upstream": "a  \nb"
+    },
+    {
+      "id": "convert-011",
+      "status": "match",
+      "go": "foo \\* bar \\[hey\\] # tagged\\_",
+      "upstream": "foo \\* bar \\[hey\\] # tagged\\_"
+    },
+    {
+      "id": "convert-012",
+      "status": "match",
+      "go": "foo **bar** baz",
+      "upstream": "foo **bar** baz"
+    },
+    {
+      "id": "convert-013",
+      "status": "match",
+      "go": "``a`b``",
+      "upstream": "``a`b``"
+    },
+    {
+      "id": "convert-014",
+      "status": "match",
+      "go": "* * *",
+      "upstream": "* * *"
+    },
+    {
+      "id": "convert-015",
+      "status": "match",
+      "go": "line 1 line 2",
+      "upstream": "line 1 line 2"
+    },
+    {
+      "id": "convert-016",
+      "status": "match",
+      "go": "First  \n  \nsecond",
+      "upstream": "First  \n  \nsecond"
+    },
+    {
+      "id": "convert-017",
+      "status": "match",
+      "go": "nothing",
+      "upstream": "nothing"
+    },
+    {
+      "id": "convert-018",
+      "status": "match",
+      "go": "text",
+      "upstream": "text"
+    },
+    {
+      "id": "convert-019",
+      "status": "match",
+      "go": "*   one\n    *   inner\n*   two",
+      "upstream": "*   one\n    *   inner\n*   two"
+    },
+    {
+      "id": "convert-020",
+      "status": "match",
+      "go": " hi & bye",
+      "upstream": " hi & bye"
+    },
+    {
+      "id": "convert-021",
+      "status": "match",
+      "go": "**_both_**",
+      "upstream": "**_both_**"
+    },
+    {
+      "id": "convert-022",
+      "status": "match",
+      "go": "1\\. item",
+      "upstream": "1\\. item"
+    },
+    {
+      "id": "convert-023",
+      "status": "match",
+      "go": "a `x` c",
+      "upstream": "a `x` c"
+    },
+    {
+      "id": "convert-024",
+      "status": "match",
+      "go": "Snow 雪\n======",
+      "upstream": "Snow 雪\n======"
+    },
+    {
+      "id": "convert-025",
+      "status": "match",
+      "go": "\\# heading",
+      "upstream": "\\# heading"
+    },
+    {
+      "id": "convert-026",
+      "status": "match",
+      "go": "\\- item",
+      "upstream": "\\- item"
+    },
+    {
+      "id": "convert-027",
+      "status": "match",
+      "go": "\\+ item",
+      "upstream": "\\+ item"
+    },
+    {
+      "id": "convert-028",
+      "status": "match",
+      "go": "! bang !\\[image\\]",
+      "upstream": "! bang !\\[image\\]"
+    },
+    {
+      "id": "convert-029",
+      "status": "match",
+      "go": "hi - dash + plus. > quote",
+      "upstream": "hi - dash + plus. > quote"
+    },
+    {
+      "id": "convert-030",
+      "status": "match",
+      "go": "\\\\ hello ~ tilde \\`code\\`",
+      "upstream": "\\\\ hello ~ tilde \\`code\\`"
+    },
+    {
+      "id": "convert-031",
+      "status": "match",
+      "go": "a\\_b \\*\\*x\\*\\*",
+      "upstream": "a\\_b \\*\\*x\\*\\*"
+    },
+    {
+      "id": "convert-032",
+      "status": "match",
+      "go": "hello",
+      "upstream": "hello"
+    },
+    {
+      "id": "convert-033",
+      "status": "match",
+      "go": "hi",
+      "upstream": "hi"
+    },
+    {
+      "id": "convert-034",
+      "status": "match",
+      "go": "`` ` ``",
+      "upstream": "`` ` ``"
+    },
+    {
+      "id": "convert-035",
+      "status": "match",
+      "go": "`a b`",
+      "upstream": "`a b`"
+    },
+    {
+      "id": "convert-036",
+      "status": "match",
+      "go": "    a\n    \n    b",
+      "upstream": "    a\n    \n    b"
+    },
+    {
+      "id": "convert-037",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    },
+    {
+      "id": "convert-038",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    },
+    {
+      "id": "convert-039",
+      "status": "match",
+      "go": "[x](https://x.test/a\\(b\\))",
+      "upstream": "[x](https://x.test/a\\(b\\))"
+    },
+    {
+      "id": "convert-040",
+      "status": "match",
+      "go": "_A_\n---",
+      "upstream": "_A_\n---"
+    },
+    {
+      "id": "convert-041",
+      "status": "match",
+      "go": "Hello world",
+      "upstream": "Hello world"
+    },
+    {
+      "id": "convert-042",
+      "status": "match",
+      "go": "<hi> \"ok\"",
+      "upstream": "<hi> \"ok\""
+    },
+    {
+      "id": "convert-043",
+      "status": "match",
+      "go": "_italics_ **bold**",
+      "upstream": "_italics_ **bold**"
+    },
+    {
+      "id": "convert-044",
+      "status": "match",
+      "go": "visible",
+      "upstream": "visible"
+    },
+    {
+      "id": "convert-045",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    },
+    {
+      "id": "convert-046",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    },
+    {
+      "id": "convert-047",
+      "status": "match",
+      "go": "#### Heading",
+      "upstream": "#### Heading"
+    },
+    {
+      "id": "options-048",
+      "status": "match",
+      "go": "# Hi\n\n## Hey",
+      "upstream": "# Hi\n\n## Hey"
+    },
+    {
+      "id": "options-049",
+      "status": "match",
+      "go": "-   a\n-   b",
+      "upstream": "-   a\n-   b"
+    },
+    {
+      "id": "options-050",
+      "status": "match",
+      "go": "~~~go\nfmt.Println()\n~~~",
+      "upstream": "~~~go\nfmt.Println()\n~~~"
+    },
+    {
+      "id": "options-051",
+      "status": "match",
+      "go": "*e*__s__",
+      "upstream": "*e*__s__"
+    },
+    {
+      "id": "options-052",
+      "status": "match",
+      "go": "***",
+      "upstream": "***"
+    },
+    {
+      "id": "options-053",
+      "status": "match",
+      "go": "```\nx\n```",
+      "upstream": "```\nx\n```"
+    }
+  ]
+}
