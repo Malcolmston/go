@@ -1,0 +1,69 @@
+{
+  "module": "github.com/malcolmston/papaparse",
+  "generatedAt": "2027-01-01T04:08:58Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/papaparse",
+      "name": "papaparse",
+      "synopsis": "Package papaparse implements a bounded CSV row parser and serializer.",
+      "doc": "Package papaparse implements a bounded CSV row parser and serializer.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Options",
+          "signature": "type Options struct {\n\tDelimiter      byte\n\tSkipEmptyLines bool\n\tNewline        string\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Parse",
+          "signature": "func Parse(input string, o Options) ([][]string, error)",
+          "doc": "Parse reads CSV data. A final terminator produces a final empty record unless SkipEmptyLines is set.\n"
+        },
+        {
+          "name": "Unparse",
+          "signature": "func Unparse(rows [][]string, o Options) (string, error)",
+          "doc": "Unparse escapes rows using conventional doubled-quote CSV syntax.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/papaparse/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string\n\tFn    string\n\tInput json.RawMessage\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/papaparse/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

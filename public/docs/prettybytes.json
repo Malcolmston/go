@@ -1,0 +1,53 @@
+{
+  "module": "github.com/malcolmston/prettybytes",
+  "generatedAt": "2027-01-01T04:08:58Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/prettybytes",
+      "name": "prettybytes",
+      "synopsis": "Package prettybytes formats finite byte quantities using compact SI or IEC units.",
+      "doc": "Package prettybytes formats finite byte quantities using compact SI or IEC units.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Options",
+          "signature": "type Options struct{ Binary, Bits, Signed bool }",
+          "doc": "Options controls the unit family and formatting. Bits selects bit labels; values are already in bits.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Format",
+          "signature": "func Format(value float64, opt Options) (string, error)",
+          "doc": "Format formats a finite quantity using three significant digits. It returns an error for non-finite values.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/prettybytes/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tInput struct {\n\t\tN                    float64\n\t\tBinary, Bits, Signed bool\n\t}\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    }
+  ]
+}

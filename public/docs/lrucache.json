@@ -1,0 +1,163 @@
+{
+  "module": "github.com/malcolmston/lrucache",
+  "generatedAt": "2027-01-01T04:08:58Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/lrucache",
+      "name": "lrucache",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Cache",
+          "signature": "type Cache[K comparable, V any] struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "New",
+              "signature": "func New[K comparable, V any](max int) (*Cache[K, V], error)",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "Clear",
+              "recv": "*Cache[K, V]",
+              "signature": "func (c *Cache[K, V]) Clear()",
+              "doc": ""
+            },
+            {
+              "name": "Delete",
+              "recv": "*Cache[K, V]",
+              "signature": "func (c *Cache[K, V]) Delete(k K) bool",
+              "doc": ""
+            },
+            {
+              "name": "Entries",
+              "recv": "*Cache[K, V]",
+              "signature": "func (c *Cache[K, V]) Entries() []Pair[K, V]",
+              "doc": ""
+            },
+            {
+              "name": "Get",
+              "recv": "*Cache[K, V]",
+              "signature": "func (c *Cache[K, V]) Get(k K) (V, bool)",
+              "doc": ""
+            },
+            {
+              "name": "Has",
+              "recv": "*Cache[K, V]",
+              "signature": "func (c *Cache[K, V]) Has(k K) bool",
+              "doc": ""
+            },
+            {
+              "name": "Keys",
+              "recv": "*Cache[K, V]",
+              "signature": "func (c *Cache[K, V]) Keys() []K",
+              "doc": ""
+            },
+            {
+              "name": "Len",
+              "recv": "*Cache[K, V]",
+              "signature": "func (c *Cache[K, V]) Len() int",
+              "doc": ""
+            },
+            {
+              "name": "Peek",
+              "recv": "*Cache[K, V]",
+              "signature": "func (c *Cache[K, V]) Peek(k K) (V, bool)",
+              "doc": ""
+            },
+            {
+              "name": "Set",
+              "recv": "*Cache[K, V]",
+              "signature": "func (c *Cache[K, V]) Set(k K, v V)",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Pair",
+          "signature": "type Pair[K comparable, V any] struct {\n\tKey   K\n\tValue V\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/lrucache/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string          `json:\"id\"`\n\tInput json.RawMessage `json:\"input\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/lrucache/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/lrucache/internal/paritycase",
+      "name": "paritycase",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tMax   int\n\tSteps []Step\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Step",
+          "signature": "type Step struct {\n\tOp, K string\n\tV     any\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Eval",
+          "signature": "func Eval(raw json.RawMessage) (any, error)",
+          "doc": ""
+        }
+      ]
+    }
+  ]
+}
