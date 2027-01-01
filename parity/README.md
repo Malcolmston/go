@@ -126,8 +126,21 @@ jobs:
 | variable | effect |
 | --- | --- |
 | `PARITY_RECORD=1` | record upstream's answers into the golden files |
+| `PARITY_REQUIRE_LIVE=1` | fail when the real upstream cannot answer; never count recorded or declared answers as live |
 | `PARITY_GOLDEN=1` | replay goldens even when upstream could run |
 | `PARITY_OFFLINE=1` | never install upstream packages |
 | `PARITY_CROSS=0` | skip the cross-compile check |
 | `PARITY_<RUNTIME>_DIR` | use a preinstalled upstream tree instead of installing |
 | `PARITY_DIR` / `PARITY_OUT` | suite fragment directory / report path |
+
+## Live verification of the aggregator
+
+[Live parity](https://github.com/Malcolmston/go/actions/workflows/live-parity.yml) runs the committed top-level and nested harnesses on main, nightly, and on demand. Every run installs the pinned upstream, uses a local Go module replacement (the checkout/submodule SHA under test), removes any old score before comparing, rejects a skipped or incomplete suite, and attaches fresh `parity.json`, `verification.json`, and logs as workflow artifacts. Known deviations remain separate from matches; real mismatches fail the job. The website displays committed report snapshots, not a claim that a new run has just completed. Authorized maintainers can select **Run workflow** from Actions to start a fresh verification.
+
+To run one harness in a disposable checkout (after one-level submodule initialization):
+
+```sh
+python3 scripts/run-live-parity.py --runtime node --only chalk --output /tmp/go-parity-results
+```
+
+The output includes the run ID, source commit, exact upstream identity, counts, and logs. A report with unavailable runners, stale scores, or inconsistent totals is marked incomplete, never a successful match.

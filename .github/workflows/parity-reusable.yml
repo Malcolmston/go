@@ -33,7 +33,7 @@ on:
         description: >-
           Space-separated upstream runtimes to install so the original library
           can actually run: any of "node", "python", "ruby". Empty installs
-          none, and the suite falls back to its recorded upstream answers.
+          none. Live verification fails if the suite cannot run its oracle.
         required: false
         type: string
         default: node
@@ -111,8 +111,11 @@ jobs:
       - name: Run parity against the original library
         env:
           PARITY_CROSS: "1"
+          PARITY_REQUIRE_LIVE: "1"
         shell: bash
-        run: go test ./... -count=1 -run '${{ inputs.run }}' -v ${{ inputs.test-args }} 2>&1 | tee parity.txt
+        run: |
+          set -o pipefail
+          go test ./... -count=1 -run '${{ inputs.run }}' -v ${{ inputs.test-args }} 2>&1 | tee parity.txt
 
       # Assemble the report even when cases failed: a run that found gaps is
       # exactly the run whose numbers are worth publishing. -check fails the job

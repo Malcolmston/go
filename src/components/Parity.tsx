@@ -125,11 +125,10 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
       <SecH h="h2">How every parity score is calculated</SecH>
       <p className="muted parity-lede">
         A port is only worth its claim if it does what the original does, so every score here is{' '}
-        <b>measured by running the original library</b>. For each port a harness installs the real
+        <b>a saved measurement against the original library</b>. For each port a harness installs the real
         published package at a pinned version, starts it as a subprocess in its own runtime, asks it
         and the Go port the identical questions, and records every disagreement by name. Upstream is
-        the oracle: there are no hand-written expectations to drift, and a new upstream release
-        re-scores the port on its own.
+        the oracle: the live workflow runs both libraries rather than replaying saved answers.
       </p>
       <p className="muted parity-lede">
         Pick a library below to see its complete record — the exact upstream package and version it
@@ -137,6 +136,15 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
         upstream symbol compared side by side with its Go counterpart, and every individual case with
         its result.
       </p>
+
+      <div className="note">
+        <b>Live verification.</b> The scores below are committed report snapshots, not an execution
+        triggered by opening this page. The nightly and on-demand workflow compares the pinned
+        upstream against the current Go checkout and publishes fresh reports and test logs.{' '}
+        <a href="https://github.com/Malcolmston/go/actions/workflows/live-parity.yml" target="_blank" rel="noopener noreferrer">
+          View or run live parity checks on GitHub
+        </a>.
+      </div>
 
       <Tiles
         tiles={[
@@ -175,7 +183,7 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
         separately, and a symbol with no case counts as untested rather than as a pass — so the score
         cannot be improved by dropping a case or by leaving an API uncovered. Multi-package repos are
         audited <b>per nested package</b>, each against that package&apos;s own upstream.
-        {generatedAt && <> Generated {generatedAt.slice(0, 10)}.</>}
+        {generatedAt && <> Dataset built {generatedAt.slice(0, 10)}.</>}
       </div>
 
       <SecH id="libraries">Every measured library</SecH>

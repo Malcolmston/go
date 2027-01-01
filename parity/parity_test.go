@@ -249,3 +249,19 @@ func TestCrossCompile(t *testing.T) {
 		}
 	}
 }
+
+func TestRequireLiveRejectsRecordedOrDeclaredAnswer(t *testing.T) {
+	s := New(t, Config{})
+	g := goldenFile{Cases: map[string]Result{"case": {ID: "case", OK: true, Value: json.RawMessage(`1`)}}}
+	t.Setenv("PARITY_REQUIRE_LIVE", "1")
+	if _, _, err := s.upstreamAnswer("case", Case{Want: 1}, nil, g, nil); err == nil {
+		t.Fatal("strict live validation accepted a recorded answer")
+	}
+	if _, _, err := s.upstreamAnswer("declared", Case{Want: 1}, nil, g, nil); err == nil {
+		t.Fatal("strict live validation accepted a hand-written answer")
+	}
+	t.Setenv("PARITY_REQUIRE_LIVE", "0")
+	if _, source, err := s.upstreamAnswer("case", Case{}, nil, g, nil); err != nil || source != "recorded" {
+		t.Fatalf("offline golden replay stopped working: source=%q err=%v", source, err)
+	}
+}

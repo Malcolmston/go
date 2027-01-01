@@ -1,0 +1,138 @@
+name: Live parity
+
+# The job executes the pinned upstream package and the exact Go checkout over
+# the same cases. No write token is available to either implementation.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'parity/**'
+      - 'scripts/run-live-parity.py'
+      - 'scripts/test-live-parity.py'
+      - '.github/workflows/live-parity.yml'
+      - 'go.work'
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-parity-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    name: ${{ matrix.runtime }} parity (${{ matrix.shard }})
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {runtime: node, shard: 0, shards: 6}
+          - {runtime: node, shard: 1, shards: 6}
+          - {runtime: node, shard: 2, shards: 6}
+          - {runtime: node, shard: 3, shards: 6}
+          - {runtime: node, shard: 4, shards: 6}
+          - {runtime: node, shard: 5, shards: 6}
+          - {runtime: python, shard: 0, shards: 2}
+          - {runtime: python, shard: 1, shards: 2}
+          - {runtime: java, shard: 0, shards: 1}
+          - {runtime: ruby, shard: 0, shards: 1}
+          - {runtime: elixir, shard: 0, shards: 1}
+          - {runtime: rust, shard: 0, shards: 1}
+          - {runtime: c, shard: 0, shards: 1}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        if: matrix.runtime == 'node'
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-java@v4
+        if: matrix.runtime == 'java'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: ruby/setup-ruby@v1
+        if: matrix.runtime == 'ruby'
+        with:
+          ruby-version: '3.3'
+      - uses: erlef/setup-beam@v1
+        if: matrix.runtime == 'elixir'
+        with:
+          otp-version: '27'
+          elixir-version: '1.18'
+      - name: Install pinned C oracles
+        if: matrix.runtime == 'c'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y jq build-essential tcl
+          test "$(jq --version)" = "jq-1.7.1"
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 https://sqlite.org/2024/sqlite-autoconf-3450300.tar.gz -o sqlite.tar.gz
+          echo "b2809ca53124c19c60f42bf627736eae011afdcc205bb48270a5ee9a38191531  sqlite.tar.gz" | sha256sum -c -
+          tar -xzf sqlite.tar.gz
+          (cd sqlite-autoconf-3450300 && ./configure --prefix="$RUNNER_TEMP/sqlite" && make -j2 && make install)
+          echo "$RUNNER_TEMP/sqlite/bin" >> "$GITHUB_PATH"
+          curl --fail --silent --show-error --location --retry 3 https://download.redis.io/releases/redis-8.2.2.tar.gz -o redis.tar.gz
+          echo "4e340e8e822a82114b6fb0f7ca581b749fa876e31e36e9fbcb75416bec9d0608  redis.tar.gz" | sha256sum -c -
+          tar -xzf redis.tar.gz
+          (cd redis-8.2.2 && make -j2 MALLOC=libc BUILD_TLS=no redis-server)
+          echo "$RUNNER_TEMP/redis-8.2.2/src" >> "$GITHUB_PATH"
+      - name: Test the live comparison orchestrator
+        run: python3 scripts/test-live-parity.py
+      - name: Run both implementations
+        run: |
+          python3 scripts/run-live-parity.py \
+            --runtime "${{ matrix.runtime }}" --shard "${{ matrix.shard }}" \
+            --shards "${{ matrix.shards }}" --output "$RUNNER_TEMP/live-parity"
+      - name: Upload fresh reports and test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-parity-${{ matrix.runtime }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/live-parity/
+          if-no-files-found: warn
+          retention-days: 30
+
+  core:
+    name: Shared oracle protocol tests
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Exercise a real upstream interpreter
+        working-directory: parity
+        env:
+          GOWORK: 'off'
+          PARITY_REQUIRE_LIVE: '1'
+          PARITY_CROSS: '0'
+        run: go test -count=1 -short ./...

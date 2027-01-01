@@ -317,6 +317,9 @@ func (s *procSession) Eval(req Request) (Result, error) {
 	if err := json.Unmarshal(raw, &res); err != nil {
 		return Result{}, s.die(fmt.Errorf("undecodable driver reply %q: %w", firstLine(string(raw)), err))
 	}
+	if res.ID != req.ID {
+		return Result{}, s.die(fmt.Errorf("out-of-order driver reply: got %q, want %q", res.ID, req.ID))
+	}
 	return res, nil
 }
 

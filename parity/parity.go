@@ -32,6 +32,7 @@
 // Environment:
 //
 //	PARITY_RECORD=1     record upstream's answers into the golden files
+//	PARITY_REQUIRE_LIVE=1  reject fallback, unavailable upstream, or transport errors
 //	PARITY_GOLDEN=1     replay goldens even if upstream could run
 //	PARITY_OFFLINE=1    never install upstream packages
 //	PARITY_CROSS=0      skip the cross-compile check
@@ -156,6 +157,9 @@ func (s *Suite) Run() {
 	start := time.Now()
 
 	sess, mode, why := s.openUpstream()
+	if requireLive() && mode != ModeLive {
+		t.Errorf("parity: live upstream required: %s", why)
+	}
 	if sess != nil {
 		defer sess.Close()
 	}
@@ -248,6 +252,11 @@ func (s *Suite) measure(t *testing.T, nc namedCase, sess Session, goldens golden
 
 	want, source, err := s.upstreamAnswer(name, c, sess, goldens, recording)
 	if err != nil {
+		if requireLive() {
+			s.note(name, outcomeErrored)
+			t.Errorf("parity: live upstream answer required: %v", err)
+			return
+		}
 		s.note(name, outcomeSkipped)
 		t.Skipf("parity: no upstream answer available: %v", err)
 	}
@@ -305,6 +314,9 @@ func (s *Suite) upstreamAnswer(name string, c Case, sess Session, goldens golden
 		}
 		recording[name] = res
 		return res, "live", nil
+	}
+	if requireLive() {
+		return Result{}, "", fmt.Errorf("live upstream answer required for %q", name)
 	}
 	if res, ok := goldens.Cases[name]; ok {
 		return res, "recorded", nil
@@ -369,6 +381,7 @@ func decode(raw json.RawMessage) any {
 
 func recordingEnabled() bool { return truthy(os.Getenv("PARITY_RECORD")) }
 func goldenOnly() bool       { return truthy(os.Getenv("PARITY_GOLDEN")) }
+func requireLive() bool      { return truthy(os.Getenv("PARITY_REQUIRE_LIVE")) }
 
 func truthy(v string) bool {
 	switch strings.ToLower(v) {
