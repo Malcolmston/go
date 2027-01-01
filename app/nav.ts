@@ -24,6 +24,7 @@ const TOP_LEVEL_LABELS: Record<string, string> = {
   ai: 'AI',
   ask: 'Ask',
   about: 'About',
+  developers: 'Developers',
 };
 
 const TOP_LEVEL = new Set(Object.keys(TOP_LEVEL_LABELS));

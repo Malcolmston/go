@@ -1,0 +1,17 @@
+services:
+  git:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8093:8080"
+    volumes:
+      - git-data:/var/lib/goported-git
+      - ./registry.local.json:/etc/goported-git/registry.json:ro
+    environment:
+      GIT_REGISTRY_FILE: /etc/goported-git/registry.json
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  git-data:

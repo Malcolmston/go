@@ -1,0 +1,23 @@
+name = "goported-mcp"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = false
+
+[[routes]]
+pattern = "mcp.goported.com"
+custom_domain = true
+
+[[services]]
+binding = "API"
+service = "goported-api"
+
+[vars]
+MCP_REQUIRE_RATE_LIMIT = "1"
+
+[[ratelimits]]
+name = "MCP_RATE_LIMIT"
+namespace_id = "1093017502"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
