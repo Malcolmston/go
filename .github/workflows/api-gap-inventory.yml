@@ -1,0 +1,24 @@
+name: API gap inventory
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 7 * * 1'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - run: git submodule update --init --depth 1 react
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/test-api-gap-audit.py
+      - run: python3 scripts/api-gap-audit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: port-gap-current
+          path: data/port-gap-current.json
