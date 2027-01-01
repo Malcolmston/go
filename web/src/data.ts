@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const LIVEVIEW: Lib = {
   id:"liveview", name:"LiveView", icon:'<i class="fa-solid fa-bolt"></i>', accent:"#fd4f00",
-  pkg:"github.com/malcolmston/liveview", node:"phoenixframework/phoenix_live_view",
+  pkg:"goported.com/liveview", node:"phoenixframework/phoenix_live_view",
   repo:"https://github.com/malcolmston/liveview", docs:"https://malcolmston.github.io/liveview/",
   tagline:"Phoenix LiveView-style reactive server-rendered UI for Go.",
   blurb:"A from-scratch, standard-library-only Go take on Phoenix LiveView: server-held state drives the "+
@@ -53,7 +53,7 @@ export const LIVEVIEW: Lib = {
   end
 end`,
   go_code:
-`import "github.com/malcolmston/liveview"
+`import "goported.com/liveview"
 
 var tmpl = liveview.MustParse(
 	` + "`<div><h1>{{ label }}</h1><span class=\"value\">{{ count }}</span></div>`" + `)

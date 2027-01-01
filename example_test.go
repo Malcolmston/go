@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/malcolmston/liveview"
+	"goported.com/liveview"
 )
 
 // Example walks the full lifecycle: mount a counter, render it, dispatch an

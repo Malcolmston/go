@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/liveview',
+  module: 'goported.com/liveview',
   packages: [
     {
-      importPath: 'github.com/malcolmston/liveview',
+      importPath: 'goported.com/liveview',
       name: 'liveview',
       synopsis: 'Package liveview is a standard-library-only reactive server-rendered UI framework.',
       doc: 'Package liveview is a standard-library-only reactive server-rendered UI framework.',

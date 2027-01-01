@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0
+
+- Move the Go module and imports to `goported.com/liveview`. Existing GitHub-path releases remain unchanged.
+
 All notable changes to this project are documented here.
 
 ## 0.3.0

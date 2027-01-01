@@ -11,7 +11,7 @@ values (dynamics), so unchanged HTML never travels twice.
 ## Install
 
 ```sh
-go get github.com/malcolmston/liveview
+go get goported.com/liveview
 ```
 
 Requires Go 1.24+.
@@ -27,7 +27,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/liveview"
+	"goported.com/liveview"
 )
 
 var tmpl = liveview.MustParse(
@@ -110,7 +110,7 @@ Values are HTML-escaped by default; wrap trusted markup in `liveview.Safe`.
 | `Handler`, `NewHandler` | `http.Handler` transport (HTML page + JSON events) |
 | `Counter` | example view used in tests and docs |
 
-See `go doc github.com/malcolmston/liveview` for the full godoc.
+See `go doc goported.com/liveview` for the full godoc.
 
 ## License
 
