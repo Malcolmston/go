@@ -18,7 +18,7 @@ import (
 const ManifestName = "react.json"
 
 // ErrNotFound is returned by [Find] when no manifest exists in the current
-// directory or any parent. Commands match on it to print a "run react new
+// directory or any parent. Commands match on it to print a "run reactcli new
 // first" hint instead of a bare path error.
 var ErrNotFound = errors.New("no react.json found in this directory or any parent")
 
@@ -61,7 +61,7 @@ type Manifest struct {
 
 	// Integrations records the ecosystem tools wired into this project, keyed
 	// by integration name. Committing this is what makes a clone reproducible:
-	// `react install` reads it and restores the same tool versions.
+	// `reactcli install` reads it and restores the same tool versions.
 	Integrations map[string]Integration `json:"integrations,omitempty"`
 
 	// root is the absolute directory containing the manifest. It is not

@@ -131,8 +131,8 @@ func (p *Printer) NextSteps(steps ...string) {
 	fmt.Fprintln(p.Err)
 }
 
-// Table renders aligned two-column output — the shape `react add --list` and
-// `react doctor` summaries need. Widths are measured with chalk's
+// Table renders aligned two-column output — the shape `reactcli add --list` and
+// `reactcli doctor` summaries need. Widths are measured with chalk's
 // [chalk.VisibleWidth] rather than len, so styled cells and CJK or emoji
 // content still line up: a coloured cell carries invisible escape bytes, and a
 // wide rune occupies two terminal cells while counting as one rune.

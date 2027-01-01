@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"runtime/debug"
 
 	"github.com/spf13/cobra"
 
@@ -15,6 +16,25 @@ import (
 
 // version is stamped at build time with -ldflags "-X ...cli.version=...".
 var version = "dev"
+
+// resolveVersion prefers a release build's explicit stamp. go install embeds
+// the module tag in build info even when no ldflags were supplied.
+func resolveVersion(stamped, moduleVersion string) string {
+	if stamped != "" && stamped != "dev" {
+		return stamped
+	}
+	if moduleVersion != "" && moduleVersion != "(devel)" {
+		return moduleVersion
+	}
+	return "dev"
+}
+
+func displayVersion() string {
+	if info, ok := debug.ReadBuildInfo(); ok {
+		return resolveVersion(version, info.Main.Version)
+	}
+	return resolveVersion(version, "")
+}
 
 // printer is the process-wide output sink. Commands take it from here rather
 // than constructing their own so that a global flag such as --quiet applies
@@ -30,7 +50,7 @@ func Execute(ctx context.Context, args []string) int {
 	root.SetArgs(args)
 
 	if err := root.ExecuteContext(ctx); err != nil {
-		// Some commands are their own report: `react doctor` has already
+		// Some commands are their own report: `reactcli doctor` has already
 		// printed every finding, and appending "doctor found problems" under it
 		// would just be a second, less useful summary. They signal a non-zero
 		// exit with ErrReported and print nothing more.
@@ -45,7 +65,7 @@ func Execute(ctx context.Context, args []string) int {
 
 		if errors.Is(err, project.ErrNotFound) {
 			printer.Note("run %s to create one, or cd into an existing project",
-				ui.Command("react new <name>"))
+				ui.Command("reactcli new <name>"))
 		}
 		printer.Blank()
 		return 1
@@ -57,7 +77,7 @@ func newRootCommand() *cobra.Command {
 	var quiet bool
 
 	cmd := &cobra.Command{
-		Use:   "react",
+		Use:   "reactcli",
 		Short: "Build sites with React's programming model, in Go",
 		Long: fmt.Sprintf(`%s
 
@@ -68,12 +88,12 @@ in as pinned standalone binaries.
 
 The CLI orchestrates your program rather than owning it: a project is an
 ordinary Go main package, so %s does everything %s does.`,
-			ui.Accent("react"),
+			ui.Accent("reactcli"),
 			ui.Command("go run ."),
-			ui.Command("react build")),
+			ui.Command("reactcli build")),
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		Version:       version,
+		Version:       displayVersion(),
 	}
 
 	cmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", false,
@@ -95,7 +115,7 @@ ordinary Go main package, so %s does everything %s does.`,
 }
 
 // requireProject loads the manifest for the working directory, or fails with an
-// error the root handler turns into a "run react new" hint.
+// error the root handler turns into a "run reactcli new" hint.
 func requireProject() (*project.Manifest, error) {
 	wd, err := os.Getwd()
 	if err != nil {

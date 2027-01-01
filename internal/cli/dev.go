@@ -33,7 +33,7 @@ func newDevCommand() *cobra.Command {
 Watches the project for changes, re-runs the build, and serves the output. Open
 pages reload themselves when a build finishes, using a server-sent events stream
 injected into each HTML response — nothing is added to your source, and the
-build output on disk stays exactly what react build would produce.`,
+build output on disk stays exactly what reactcli build would produce.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			m, err := requireProject()

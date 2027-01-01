@@ -1,4 +1,4 @@
-// Package analyze implements `react doctor`: static checks for the mistakes
+// Package analyze implements `reactcli doctor`: static checks for the mistakes
 // this port makes easy to write and hard to notice.
 //
 // The checks are deliberately specific to the react library rather than being
@@ -14,7 +14,7 @@
 //     positions instead of list items.
 //
 // Analysis is syntactic. It parses with go/parser and never type-checks, which
-// keeps `react doctor` instant and dependency-free at the cost of reasoning
+// keeps `reactcli doctor` instant and dependency-free at the cost of reasoning
 // about names rather than types — the trade-off is called out on each check
 // where it can produce a false positive.
 package analyze

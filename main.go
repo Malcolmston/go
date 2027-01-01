@@ -4,14 +4,14 @@
 // binaries, rebuilds and serves on save, generates components, and checks for
 // the react-specific mistakes the Go compiler cannot catch.
 //
-//	react new blog
-//	react add tailwind
-//	react dev
-//	react doctor
+//	reactcli new blog
+//	reactcli add tailwind
+//	reactcli dev
+//	reactcli doctor
 //
 // A project is an ordinary Go module with a main package, so the CLI is a
 // convenience rather than a dependency: go run . produces the same output that
-// react build does.
+// reactcli build does.
 package main
 
 import (
