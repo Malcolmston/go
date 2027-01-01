@@ -1,6 +1,6 @@
 # NetworkX for Go
 
-Install: `go get github.com/malcolmston/networkx@v0.1.0`.
+Install: `go get goported.com/networkx@v0.2.0`.
 
 A standard-library-only implementation of a bounded subset of
 [NetworkX](https://networkx.org/): insertion-ordered graph data structures,
@@ -12,7 +12,7 @@ unweighted paths, reachability and undirected connected components.
 package main
 import (
     "fmt"
-    "github.com/malcolmston/networkx"
+    "goported.com/networkx"
 )
 
 func main() {
