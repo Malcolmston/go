@@ -111,5 +111,117 @@ export const IN_REPO_PARITY = {
     "mismatch": 0,
     "deviations": 5,
     "parityPercent": 100
+  },
+  "uuid": {
+    "upstream": "uuid@14.0.3",
+    "cases": 50,
+    "match": 50,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "nanoid": {
+    "upstream": "nanoid@6.0.2",
+    "cases": 32,
+    "match": 32,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "lrucache": {
+    "upstream": "lru-cache@11.6.9",
+    "cases": 22,
+    "match": 22,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "eventemitter3": {
+    "upstream": "eventemitter3@5.0.4",
+    "cases": 17,
+    "match": 17,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "mitt": {
+    "upstream": "mitt@3.0.1",
+    "cases": 20,
+    "match": 20,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "prettybytes": {
+    "upstream": "pretty-bytes@7.2.0",
+    "cases": 68,
+    "match": 68,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "humanize-duration": {
+    "upstream": "humanize-duration@3.36.1",
+    "cases": 55,
+    "match": 55,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "filesize": {
+    "upstream": "filesize@11.0.45",
+    "cases": 57,
+    "match": 57,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "dotenv": {
+    "upstream": "dotenv@18.0.10",
+    "cases": 37,
+    "match": 37,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "ini": {
+    "upstream": "ini@7.0.0",
+    "cases": 45,
+    "match": 45,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "papaparse": {
+    "upstream": "papaparse@5.7.2",
+    "cases": 41,
+    "match": 41,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "bigjs": {
+    "upstream": "big.js@7.0.1",
+    "cases": 236,
+    "match": 236,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "fractionjs": {
+    "upstream": "fraction.js@5.3.4",
+    "cases": 75,
+    "match": 75,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "bignumber": {
+    "upstream": "bignumber.js@11.2.0",
+    "cases": 245,
+    "match": 245,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
   }
 } as const;

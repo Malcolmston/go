@@ -1,0 +1,493 @@
+{
+  "cases": [
+    {
+      "id": "assign-001",
+      "group": "assign",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=b"
+      }
+    },
+    {
+      "id": "assign-002",
+      "group": "assign",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=hello world"
+      }
+    },
+    {
+      "id": "assign-003",
+      "group": "assign",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": " a = b "
+      }
+    },
+    {
+      "id": "assign-004",
+      "group": "assign",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=x\nb=y"
+      }
+    },
+    {
+      "id": "assign-005",
+      "group": "assign",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=1\na=2"
+      }
+    },
+    {
+      "id": "assign-006",
+      "group": "assign",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=10"
+      }
+    },
+    {
+      "id": "assign-007",
+      "group": "assign",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=false\nb=true\nc=null"
+      }
+    },
+    {
+      "id": "assign-008",
+      "group": "assign",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "flag\nother"
+      }
+    },
+    {
+      "id": "assign-009",
+      "group": "assign",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "empty="
+      }
+    },
+    {
+      "id": "assign-010",
+      "group": "assign",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=\"hello world\""
+      }
+    },
+    {
+      "id": "assign-011",
+      "group": "assign",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a='quoted'"
+      }
+    },
+    {
+      "id": "comments-012",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "; note\na=b"
+      }
+    },
+    {
+      "id": "comments-013",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "# note\na=b"
+      }
+    },
+    {
+      "id": "comments-014",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=x ; tail\nb=y"
+      }
+    },
+    {
+      "id": "comments-015",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=x # tail"
+      }
+    },
+    {
+      "id": "comments-016",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=hello\\#world"
+      }
+    },
+    {
+      "id": "comments-017",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=hello\\;world"
+      }
+    },
+    {
+      "id": "comments-018",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=\"hello ; world\""
+      }
+    },
+    {
+      "id": "comments-019",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=\"escaped\\nnewline\""
+      }
+    },
+    {
+      "id": "sections-020",
+      "group": "sections",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[a]\nx=y"
+      }
+    },
+    {
+      "id": "sections-021",
+      "group": "sections",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[a]\nx=y\n[b]\ny=z"
+      }
+    },
+    {
+      "id": "sections-022",
+      "group": "sections",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[a.b]\nx=y"
+      }
+    },
+    {
+      "id": "sections-023",
+      "group": "sections",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "root=hi\n[a.b.c]\nx=y"
+      }
+    },
+    {
+      "id": "sections-024",
+      "group": "sections",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[a] \nx=y\n[a]\nz=w"
+      }
+    },
+    {
+      "id": "sections-025",
+      "group": "sections",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[a\\.b]\nx=y"
+      }
+    },
+    {
+      "id": "sections-026",
+      "group": "sections",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[a]\nx=y\n[a.b]\nz=w"
+      }
+    },
+    {
+      "id": "arrays-027",
+      "group": "arrays",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a[]=x\na[]=y"
+      }
+    },
+    {
+      "id": "arrays-028",
+      "group": "arrays",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a[]=x\na[]=y\na[]=z"
+      }
+    },
+    {
+      "id": "arrays-029",
+      "group": "arrays",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[a]\nx[]=one\nx[]=two"
+      }
+    },
+    {
+      "id": "arrays-030",
+      "group": "arrays",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=x\na[]=y"
+      }
+    },
+    {
+      "id": "arrays-031",
+      "group": "arrays",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a[]=true\na[]=null"
+      }
+    },
+    {
+      "id": "line-endings-032",
+      "group": "line-endings",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=x\r\nb=y"
+      }
+    },
+    {
+      "id": "line-endings-033",
+      "group": "line-endings",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "\n\n# comment"
+      }
+    },
+    {
+      "id": "line-endings-034",
+      "group": "line-endings",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=日本語\nemoji=😀"
+      }
+    },
+    {
+      "id": "stringify-035",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {}
+      }
+    },
+    {
+      "id": "stringify-036",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "a": "b"
+        }
+      }
+    },
+    {
+      "id": "stringify-037",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "b": "2",
+          "a": "1"
+        }
+      }
+    },
+    {
+      "id": "stringify-038",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "a": true,
+          "b": null,
+          "c": false
+        }
+      }
+    },
+    {
+      "id": "stringify-039",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "a": [
+            "x",
+            "y"
+          ]
+        }
+      }
+    },
+    {
+      "id": "stringify-040",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "root": "yes",
+          "section": {
+            "a": "b"
+          }
+        }
+      }
+    },
+    {
+      "id": "stringify-041",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "a": {
+            "b": {
+              "x": "y"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stringify-042",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "a": "x # y"
+        }
+      }
+    },
+    {
+      "id": "stringify-043",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "k": " space "
+        }
+      }
+    },
+    {
+      "id": "stringify-044",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "a": "true"
+        }
+      }
+    },
+    {
+      "id": "stringify-045",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "section": {
+            "flag": true,
+            "items": [
+              "one",
+              "two"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

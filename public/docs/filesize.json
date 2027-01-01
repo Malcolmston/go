@@ -1,0 +1,53 @@
+{
+  "module": "github.com/malcolmston/filesize",
+  "generatedAt": "2027-01-01T04:08:58Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/filesize",
+      "name": "filesize",
+      "synopsis": "Package filesize formats finite file sizes using SI or IEC units.",
+      "doc": "Package filesize formats finite file sizes using SI or IEC units.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Options",
+          "signature": "type Options struct {\n\tBase2, IEC, Bits bool\n\tRound            *int\n\tSpacer           *string\n}",
+          "doc": "Options controls file-size conversion. Round is decimal places; a nil pointer uses two.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Format",
+          "signature": "func Format(value float64, opt Options) (string, error)",
+          "doc": "Format converts bytes to a compact human-readable quantity.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/filesize/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tInput struct {\n\t\tN                float64\n\t\tBase2, IEC, Bits bool\n\t\tRound            *int\n\t\tSpacer           *string\n\t}\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    }
+  ]
+}

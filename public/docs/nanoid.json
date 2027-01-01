@@ -1,0 +1,105 @@
+{
+  "module": "github.com/malcolmston/nanoid",
+  "generatedAt": "2027-01-01T04:08:58Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/nanoid",
+      "name": "nanoid",
+      "synopsis": "",
+      "doc": "",
+      "consts": [
+        {
+          "names": [
+            "Alphabet"
+          ],
+          "signature": "const Alphabet = \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz-\"",
+          "doc": ""
+        },
+        {
+          "names": [
+            "DefaultSize"
+          ],
+          "signature": "const DefaultSize = 21",
+          "doc": ""
+        }
+      ],
+      "vars": [],
+      "types": [],
+      "funcs": [
+        {
+          "name": "Custom",
+          "signature": "func Custom(alphabet string, size int) (string, error)",
+          "doc": ""
+        },
+        {
+          "name": "Default",
+          "signature": "func Default() (string, error)",
+          "doc": ""
+        },
+        {
+          "name": "New",
+          "signature": "func New(size int) (string, error)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/nanoid/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string          `json:\"id\"`\n\tInput json.RawMessage `json:\"input\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/nanoid/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/nanoid/internal/paritycase",
+      "name": "paritycase",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tAlphabet string\n\tSize     int\n\tDefault  bool\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Eval",
+          "signature": "func Eval(raw json.RawMessage) (any, error)",
+          "doc": ""
+        }
+      ]
+    }
+  ]
+}

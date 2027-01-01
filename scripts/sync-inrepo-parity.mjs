@@ -89,7 +89,8 @@ for (const port of projectionOnly ? [] : (requested.length ? requested : ports))
 // The browser and Node-based test loaders share this lightweight projection.
 // Importing raw JSON directly in TypeScript requires loader-specific attributes.
 const phaseTwoPorts = ["decimal", "exceljs", "networkx", "graphql", "docx", "scipy", "sklearn", "turf", "jsonata", "toml"];
-const projection = Object.fromEntries([...ports, ...phaseTwoPorts].map(port => {
+const expansionPorts = read("data/port-expansion.json").integrated.map(p => p.id);
+const projection = Object.fromEntries([...ports, ...phaseTwoPorts, ...expansionPorts].map(port => {
   const {upstream,cases,match,mismatch,deviations,parityPercent} = read('parity/'+port+'/parity.json');
   return [port,{upstream,cases,match,mismatch,deviations,parityPercent}];
 }));

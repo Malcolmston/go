@@ -1,0 +1,166 @@
+{
+  "module": "github.com/malcolmston/eventemitter3",
+  "generatedAt": "2027-01-01T04:08:58Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/eventemitter3",
+      "name": "eventemitter3",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Emitter",
+          "signature": "type Emitter struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "New",
+              "signature": "func New() *Emitter",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "Clear",
+              "recv": "*Emitter",
+              "signature": "func (e *Emitter) Clear()",
+              "doc": ""
+            },
+            {
+              "name": "Emit",
+              "recv": "*Emitter",
+              "signature": "func (e *Emitter) Emit(event string, args ...any) bool",
+              "doc": ""
+            },
+            {
+              "name": "EventNames",
+              "recv": "*Emitter",
+              "signature": "func (e *Emitter) EventNames() []string",
+              "doc": ""
+            },
+            {
+              "name": "ListenerCount",
+              "recv": "*Emitter",
+              "signature": "func (e *Emitter) ListenerCount(event string) int",
+              "doc": ""
+            },
+            {
+              "name": "Off",
+              "recv": "*Emitter",
+              "signature": "func (e *Emitter) Off(event string, id ID) bool",
+              "doc": ""
+            },
+            {
+              "name": "On",
+              "recv": "*Emitter",
+              "signature": "func (e *Emitter) On(event string, fn Listener) ID",
+              "doc": ""
+            },
+            {
+              "name": "Once",
+              "recv": "*Emitter",
+              "signature": "func (e *Emitter) Once(event string, fn Listener) ID",
+              "doc": ""
+            },
+            {
+              "name": "RemoveAll",
+              "recv": "*Emitter",
+              "signature": "func (e *Emitter) RemoveAll(event string)",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ID",
+          "signature": "type ID uint64",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Listener",
+          "signature": "type Listener func(...any)",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/eventemitter3/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string          `json:\"id\"`\n\tInput json.RawMessage `json:\"input\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/eventemitter3/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/eventemitter3/internal/paritycase",
+      "name": "paritycase",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Input",
+          "signature": "type Input struct{ Steps []Step }",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Step",
+          "signature": "type Step struct {\n\tOp, Event, Label string\n\tArgs             []any\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Eval",
+          "signature": "func Eval(raw json.RawMessage) (any, error)",
+          "doc": ""
+        }
+      ]
+    }
+  ]
+}
