@@ -40,10 +40,7 @@ adds no layer of its own between you and the error.`,
 			started := time.Now()
 
 			if clean {
-				if err := os.RemoveAll(m.OutDir()); err != nil {
-					return err
-				}
-				printer.Success("cleaned %s", ui.File(m.Out))
+				printer.Note("building fresh output; previous output is retained until success")
 			}
 
 			if err := runBuild(cmd.Context(), m); err != nil {
@@ -58,19 +55,18 @@ adds no layer of its own between you and the error.`,
 		},
 	}
 
-	cmd.Flags().BoolVar(&clean, "clean", false, "remove the output directory first")
+	cmd.Flags().BoolVar(&clean, "clean", false, "build fresh output while preserving the last good build until success")
 	return cmd
 }
 
-// runBuild is the whole build, shared by `reactcli build` and every rebuild the
-// dev server triggers.
+// runBuildInto populates a private staging output for a full build.
 //
 // The order matters. Static assets are copied first so a generated stylesheet
 // cannot be clobbered by a stale copy of itself. The Go render runs next
 // because it is where real mistakes live and failing fast on it keeps the
 // feedback loop short. Integrations run last: Tailwind scans Go source, so its
 // output depends on code that has just been proven to compile.
-func runBuild(ctx context.Context, m *project.Manifest) error {
+func runBuildInto(ctx context.Context, m *project.Manifest) error {
 	if err := os.MkdirAll(m.OutDir(), 0o755); err != nil {
 		return err
 	}
@@ -82,6 +78,8 @@ func runBuild(ctx context.Context, m *project.Manifest) error {
 				return fmt.Errorf("copying %s: %w", m.Static, err)
 			}
 			printer.Success("copied %s", ui.File(m.Static))
+		} else if !os.IsNotExist(err) {
+			return err
 		}
 	}
 
@@ -97,7 +95,7 @@ func runBuild(ctx context.Context, m *project.Manifest) error {
 	if err := runRender(ctx, m); err != nil {
 		return err
 	}
-	printer.Success("rendered %s", ui.File(filepath.Join(m.Out, "index.html")))
+	printer.Success("rendered %s", ui.File("index.html"))
 
 	names := make([]string, 0, len(m.Integrations))
 	for name := range m.Integrations {
@@ -115,7 +113,8 @@ func runBuild(ctx context.Context, m *project.Manifest) error {
 		if err := target.Build(ctx, integration.Env{Manifest: m, Printer: printer}, entry); err != nil {
 			return err
 		}
-		printer.Success("%s → %s", ui.Accent(name), ui.File(entry.Output))
+		relative, _ := filepath.Rel(m.OutDir(), m.Path(entry.Output))
+		printer.Success("%s → %s", ui.Accent(name), ui.File(relative))
 	}
 
 	return nil
@@ -172,6 +171,13 @@ func copyTree(src, dst string) error {
 		}
 		if d.Name() == ".gitkeep" {
 			return nil
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("refusing nonregular static asset %s", path)
 		}
 
 		in, err := os.Open(path)

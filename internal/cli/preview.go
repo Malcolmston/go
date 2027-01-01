@@ -7,12 +7,14 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
+	"strings"
 	"time"
 
+	"github.com/spf13/cobra"
 	"goported.com/reactcli/internal/project"
 	"goported.com/reactcli/internal/ui"
-	"github.com/spf13/cobra"
 )
 
 func newPreviewCommand() *cobra.Command {
@@ -43,7 +45,23 @@ func previewHandler(m *project.Manifest) (http.Handler, error) {
 	if err != nil || !info.Mode().IsRegular() {
 		return nil, fmt.Errorf("no built index.html in %s; run reactcli build first", m.Out)
 	}
-	return http.FileServer(http.Dir(m.OutDir())), nil
+	return staticFiles(m), nil
+}
+
+// staticFiles serves the exact configured Flight payload as text/x-component
+// when it is a regular file. Ordinary static responses retain Go's MIME types.
+func staticFiles(m *project.Manifest) http.Handler {
+	files := http.FileServer(http.Dir(m.OutDir()))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if m.Client != "" && m.RSCPath != "" && r.URL.Path == m.RSCPath &&
+			path.Clean(r.URL.Path) == r.URL.Path && strings.HasPrefix(r.URL.Path, "/") {
+			f := filepath.Join(m.OutDir(), filepath.FromSlash(strings.TrimPrefix(r.URL.Path, "/")))
+			if info, err := os.Lstat(f); err == nil && info.Mode().IsRegular() {
+				w.Header().Set("Content-Type", "text/x-component")
+			}
+		}
+		files.ServeHTTP(w, r)
+	})
 }
 
 func runPreview(ctx context.Context, m *project.Manifest, host string, port int) error {

@@ -164,3 +164,20 @@ code, and the file's contents are always exactly a function of `react.json`.
 - The download path has not been exercised against the live GitHub API in
   automated tests; the checksum and pinning logic is unit-reviewed, not
   integration-tested.
+
+## Transactional builds and project paths
+
+Builds render, copy static assets and run integrations in a private staging
+folder before publishing the complete output. A failed or cancelled build
+leaves the previous successful output untouched; stale generated files disappear
+after successful builds. The `-out` path received by a site's Go renderer may
+therefore be a temporary directory. `--clean` also keeps the last good build until
+the new one succeeds. Previously unmarked output directories are retained in
+`.react/previous-build-*/output` rather than silently deleted (inspect and remove
+old backups when no longer needed); unmarked source trees are refused.
+
+Manifest filesystem paths must stay within the project, avoid symlinks and
+keep source and static/client directories separate from output. Integration
+outputs must be under the output directory. Static assets must be regular files.
+Two builds cannot publish concurrently. The preview server serves configured
+regular Flight payload files as `text/x-component`.

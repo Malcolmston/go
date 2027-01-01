@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -132,6 +133,9 @@ func Load(path string) (*Manifest, error) {
 		return nil, err
 	}
 
+	if strings.TrimSpace(string(data)) == "null" {
+		return nil, fmt.Errorf("%s: expected a JSON object", path)
+	}
 	var m Manifest
 	dec := json.NewDecoder(strings.NewReader(string(data)))
 	// Unknown fields are an error rather than a silent no-op: a typo in a
@@ -141,6 +145,10 @@ func Load(path string) (*Manifest, error) {
 	if err := dec.Decode(&m); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
+	var extra any
+	if err := dec.Decode(&extra); err != io.EOF {
+		return nil, fmt.Errorf("%s: expected exactly one JSON object", path)
+	}
 
 	dir, err := filepath.Abs(filepath.Dir(path))
 	if err != nil {
@@ -148,6 +156,9 @@ func Load(path string) (*Manifest, error) {
 	}
 	m.root = dir
 	m.applyDefaults()
+	if err := m.Validate(); err != nil {
+		return nil, err
+	}
 	return &m, nil
 }
 
@@ -179,6 +190,9 @@ func (m *Manifest) applyDefaults() {
 // this file is meant to be read, diffed and hand-edited, so it gets indentation
 // and a trailing newline.
 func (m *Manifest) Save() error {
+	if err := m.Validate(); err != nil {
+		return err
+	}
 	data, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
 		return err
