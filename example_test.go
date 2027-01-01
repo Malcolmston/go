@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	_ "github.com/malcolmston/sqlite"
+	_ "goported.com/sqlite"
 )
 
 // Example demonstrates opening an in-memory database through database/sql,

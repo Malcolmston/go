@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/sqlite',
+  module: 'goported.com/sqlite',
   packages: [
     {
-      importPath: 'github.com/malcolmston/sqlite',
+      importPath: 'goported.com/sqlite',
       name: 'sqlite',
       synopsis: 'Package sqlite is a pure-Go embedded SQL engine with a database/sql driver.',
       doc: 'Package sqlite is a pure-Go embedded SQL engine with a database/sql driver.',

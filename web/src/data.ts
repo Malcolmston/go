@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const SQLITE: Lib = {
   id:"sqlite", name:"SQLite", icon:'<i class="fa-solid fa-database"></i>', accent:"#f5a623",
-  pkg:"github.com/malcolmston/sqlite", node:"sqlite/sqlite",
+  pkg:"goported.com/sqlite", node:"sqlite/sqlite",
   repo:"https://github.com/malcolmston/sqlite", docs:"https://malcolmston.github.io/sqlite/",
   tagline:"A pure-Go embedded SQL engine with a database/sql driver.",
   blurb:"A small, dependency-free SQL database engine written in pure Go (standard library only, no cgo). It ships a "+
@@ -18,7 +18,7 @@ export const SQLITE: Lib = {
     "and plugs into the standard database/sql package through a registered driver named \"mstsqlite\". The engine "+
     "implements a genuinely useful subset of SQL — CREATE TABLE / INSERT / SELECT (WHERE, GROUP BY, HAVING, "+
     "ORDER BY, LIMIT, a two-table INNER JOIN and aggregates), UPDATE, DELETE and transactions — with SQLite-style "+
-    "dynamic typing and three-valued NULL logic. Import path github.com/malcolmston/sqlite; package sqlite.",
+    "dynamic typing and three-valued NULL logic. Import path goported.com/sqlite; package sqlite.",
   tags:["database/sql driver","pure Go","no cgo","in-memory","SQL parser","tree-walking executor","transactions","dynamic typing"],
   features:[
     "Registers the <code>&quot;mstsqlite&quot;</code> <code>database/sql</code> driver (see <code>DriverName</code>) — open with <code>sql.Open(&quot;mstsqlite&quot;, &quot;:memory:&quot;)</code>",
@@ -56,7 +56,7 @@ int main(void) {
     "database/sql"
     "fmt"
 
-    _ "github.com/malcolmston/sqlite" // registers the "mstsqlite" driver
+    _ "goported.com/sqlite" // registers the "mstsqlite" driver
 )
 
 db, _ := sql.Open("mstsqlite", ":memory:")

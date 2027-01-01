@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.0
+
+- Move the Go module and imports to `goported.com/sqlite`. Existing GitHub-path releases remain unchanged.
+
 ## 0.2.0
 
 ### Added

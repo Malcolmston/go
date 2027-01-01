@@ -6,12 +6,12 @@ tokenizer, parser and tree-walking executor over an in-memory store, and plugs
 into the standard `database/sql` package through a registered driver named
 **`mstsqlite`**.
 
-> Module path: `github.com/malcolmston/sqlite` · Version: `0.1.0`
+> Module path: `goported.com/sqlite` · Version: `0.1.0`
 
 ## Install
 
 ```sh
-go get github.com/malcolmston/sqlite
+go get goported.com/sqlite
 ```
 
 Requires Go 1.24+. There are **no third-party dependencies**.
@@ -26,7 +26,7 @@ import (
 	"fmt"
 	"log"
 
-	_ "github.com/malcolmston/sqlite" // registers the "mstsqlite" driver
+	_ "goported.com/sqlite" // registers the "mstsqlite" driver
 )
 
 func main() {
