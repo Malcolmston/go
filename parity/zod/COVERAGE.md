@@ -1,7 +1,7 @@
 # zod — parity coverage
 
 - **Upstream oracle:** `zod@4.6.7` (pinned npm release).
-- **Go port under test:** `github.com/malcolmston/go/zod` (repository working tree).
+- **Go port under test:** `github.com/malcolmston/zod` (repository working tree).
 - **Reproduce:** follow the [module README](../../zod/README.md), then run `node scripts/sync-inrepo-parity.mjs zod`.
 
 ## What is compared

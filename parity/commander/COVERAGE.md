@@ -1,7 +1,7 @@
 # commander — parity coverage
 
 - **Upstream oracle:** `commander@14.0.3` (pinned npm release).
-- **Go port under test:** `github.com/malcolmston/go/commander` (repository working tree).
+- **Go port under test:** `github.com/malcolmston/commander` (repository working tree).
 - **Reproduce:** follow the [module README](../../commander/README.md), then run `node scripts/sync-inrepo-parity.mjs commander`.
 
 ## What is compared

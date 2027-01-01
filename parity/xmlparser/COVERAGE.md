@@ -1,7 +1,7 @@
 # xmlparser — parity coverage
 
 - **Upstream oracle:** `fast-xml-parser@5.12.2` (pinned npm release).
-- **Go port under test:** `github.com/malcolmston/go/xmlparser` (repository working tree).
+- **Go port under test:** `github.com/malcolmston/xmlparser` (repository working tree).
 - **Reproduce:** follow the [module README](../../xmlparser/README.md), then run `node scripts/sync-inrepo-parity.mjs xmlparser`.
 
 ## What is compared

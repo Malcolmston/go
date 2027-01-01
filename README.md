@@ -46,7 +46,7 @@ here is hand-asserted.
 
 | | |
 | --- | --- |
-| **Libraries** | 46 Go modules — 39 git submodules plus 7 that live here as directories |
+| **Libraries** | 46 Go modules — 43 git submodules plus 3 that live here as directories |
 | **Top-level parity harnesses** | 44, each pinned to a named upstream release |
 | **Nested parity harnesses** | 36, measuring subpackages that port a *different* upstream |
 | **Cases compared, last run** | 17,449 of 17,848 checked-in cases, across all 80 harnesses (includes the four initial live reports) |
@@ -88,7 +88,7 @@ git submodule update --init
 ```
 
 > **Naming.** Standalone libraries generally use `github.com/malcolmston/<name>`.
-> The new in-repo modules use `github.com/malcolmston/go/<name>` (install with `@main` until tagged). For standalone libraries, the `socket.io/` directory is
+> The four initial ports have moved from `github.com/malcolmston/go/<name>` to standalone module paths (tagged `v0.1.0`); update imports and install the new paths. For standalone libraries, the `socket.io/` directory is
 > **`github.com/malcolmston/socketio`**, because a module path cannot carry the
 > dot. `go.mod` is always the authority.
 
@@ -130,10 +130,10 @@ status and its license.
 | [`d3`](d3) | **d3/d3** — the computational modules only | ![in-repo](https://img.shields.io/badge/v0.1.0-in--repo-lightgrey) |
 | [`reactcli`](reactcli) | *(first-party tool)* — the `react` toolchain: scaffold, dev server, doctor | ![in-repo](https://img.shields.io/badge/v0.1.0-in--repo-lightgrey) |
 
-| [`zod`](zod) | **colinhacks/zod** — Runtime validation for JSON-compatible Go values. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
-| [`jsonpatch`](jsonpatch) | **Starcounter-Jack/JSON-Patch** — Apply, compare and validate JSON document updates. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
-| [`commander`](commander) | **tj/commander.js** — Build command-line interfaces with fluent Go commands. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
-| [`xmlparser`](xmlparser) | **NaturalIntelligence/fast-xml-parser** — Parse, build and validate XML documents in Go. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
+| [`zod`](zod) | **colinhacks/zod** — Runtime validation for JSON-compatible Go values. | [![release](https://img.shields.io/github/v/tag/malcolmston/zod?sort=semver&label=)](https://github.com/malcolmston/zod/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/zod.svg)](https://pkg.go.dev/github.com/malcolmston/zod) |
+| [`jsonpatch`](jsonpatch) | **Starcounter-Jack/JSON-Patch** — Apply, compare and validate JSON document updates. | [![release](https://img.shields.io/github/v/tag/malcolmston/jsonpatch?sort=semver&label=)](https://github.com/malcolmston/jsonpatch/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/jsonpatch.svg)](https://pkg.go.dev/github.com/malcolmston/jsonpatch) |
+| [`commander`](commander) | **tj/commander.js** — Build command-line interfaces with fluent Go commands. | [![release](https://img.shields.io/github/v/tag/malcolmston/commander?sort=semver&label=)](https://github.com/malcolmston/commander/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/commander.svg)](https://pkg.go.dev/github.com/malcolmston/commander) |
+| [`xmlparser`](xmlparser) | **NaturalIntelligence/fast-xml-parser** — Parse, build and validate XML documents in Go. | [![release](https://img.shields.io/github/v/tag/malcolmston/xmlparser?sort=semver&label=)](https://github.com/malcolmston/xmlparser/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/xmlparser.svg)](https://pkg.go.dev/github.com/malcolmston/xmlparser) |
 
 ### Python (8)
 
@@ -187,7 +187,7 @@ require github.com/malcolmston/react v0.0.0
 replace github.com/malcolmston/react => ../go/react
 ```
 
-The other 39 are ordinary published modules and `go get` works normally.
+The other 43 are ordinary published modules and `go get` works normally.
 
 **d3** ports the computational half of d3 — `array`, `scale`, `shape`, `path`,
 `color`, `interpolate`, `format`, `timefmt`, `hierarchy`, `ease`, `random`,
@@ -270,7 +270,7 @@ symbol — derived mechanically by reflection, `javap`, `jq -n builtins`,
   target, so part of the gap is upstream drift rather than port defect. Each
   `COVERAGE.md` says which is which.
 
-### All 40 top-level harnesses
+### All 44 top-level harnesses
 
 Regenerate a standalone harness with `go test ./parity/<lib>/`. For Zod, JSON Patch, Commander and XML Parser, run the pinned npm oracle documented in the module README, then `node scripts/sync-inrepo-parity.mjs <lib>`. The shared reports are in `parity/<lib>/parity.json`.
 
@@ -430,7 +430,7 @@ Three places, in increasing depth:
 The site renders each library's Go API reference **inline** — package-by-package
 types, functions, methods, constants and runnable examples — generated from
 source by a stdlib-only `go/doc` tool ([`gendocs`](gendocs)) into
-`public/docs/<lib>.json`. Coverage there includes **all 46 libraries**, including the four initial in-repo ports.
+`public/docs/<lib>.json`. Coverage there includes **all 46 libraries**, including the four new standalone ports.
 
 ---
 

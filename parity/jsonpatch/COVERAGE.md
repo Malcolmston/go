@@ -1,7 +1,7 @@
 # jsonpatch — parity coverage
 
 - **Upstream oracle:** `fast-json-patch@3.1.1` (pinned npm release).
-- **Go port under test:** `github.com/malcolmston/go/jsonpatch` (repository working tree).
+- **Go port under test:** `github.com/malcolmston/jsonpatch` (repository working tree).
 - **Reproduce:** follow the [module README](../../jsonpatch/README.md), then run `node scripts/sync-inrepo-parity.mjs jsonpatch`.
 
 ## What is compared
