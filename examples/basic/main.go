@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/malcolmston/docx"
+	"goported.com/docx"
 	"log"
 )
 

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/docx"
+	"goported.com/docx"
 )
 
 type testCase struct {

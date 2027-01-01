@@ -1,6 +1,6 @@
 # docx
 
-Install: `go get github.com/malcolmston/docx@v0.1.0`.
+Install: `go get goported.com/docx@v0.2.0`.
 
 An original, dependency-free Go implementation of a scoped
 [docx.js](https://docx.js.org/)-inspired document writer. It produces real,
@@ -8,7 +8,7 @@ editable WordprocessingML .docx ZIP packages with paragraphs and styled text
 runs, rather than images of documents.
 
 ```go
-import "github.com/malcolmston/docx"
+import "goported.com/docx"
 
 doc := docx.NewDocument(
     docx.Paragraph{Text:"Project report", Heading:docx.Heading1},
