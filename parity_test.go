@@ -2,7 +2,7 @@ package uuid_test
 
 import (
 	"encoding/json"
-	"github.com/malcolmston/uuid/internal/paritycase"
+	"goported.com/uuid/internal/paritycase"
 	"os"
 	"reflect"
 	"testing"

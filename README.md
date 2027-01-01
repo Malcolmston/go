@@ -5,7 +5,7 @@ Scoped, independent Go port of [`uuid@14.0.3`](https://www.npmjs.com/package/uui
 ## Install
 
 ```sh
-go get github.com/malcolmston/uuid@v0.1.0
+go get goported.com/uuid@v0.2.0
 ```
 
 ## Features
