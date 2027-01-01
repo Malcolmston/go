@@ -7,7 +7,7 @@ A deliberate, scoped, independently implemented Go API inspired by the documente
 ## Install
 
 ```sh
-go get github.com/malcolmston/querystring@v0.1.0
+go get goported.com/querystring@v0.2.0
 ```
 
 ## Example

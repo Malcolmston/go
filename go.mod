@@ -1,3 +1,3 @@
-module github.com/malcolmston/querystring
+module goported.com/querystring
 
 go 1.24.7
