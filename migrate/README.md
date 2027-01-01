@@ -1,0 +1,280 @@
+# migrate
+
+ActiveRecord-style schema migrations for Go — small, idiomatic, and built
+entirely on the standard library (`database/sql`). No third-party dependencies,
+no cgo.
+
+```go
+import "goported.com/migrate"
+```
+
+## Features
+
+- **Versioned, reversible migrations** identified by a `uint64` version, applied
+  in ascending order and rolled back in descending order.
+- **Go or SQL directions** — a migration's up/down can be a Go function
+  `func(ctx, *sql.Tx) error` or raw SQL text (multiple `;`-separated statements).
+- **Transaction per migration** — each migration runs in its own transaction. A
+  failure rolls that transaction back, does not record the version, and halts
+  the run. Re-running `Migrate` is idempotent.
+- **Full command set**: `Migrate`, `Up(n)`, `Down(n)`, `Rollback(steps)`,
+  `MigrateTo(version)`, `Redo`, and `Status`.
+- **Directory / `io/fs` loading** of `<version>_<name>.up.sql` /
+  `.down.sql` files, plus programmatic `Register` for Go migrations.
+- **ActiveRecord-flavoured schema DSL** with the full column vocabulary
+  (`String`, `Text`, `Integer`, `BigInteger`, `Float`, `Decimal(p,s)`,
+  `Boolean`, `Date`, `Time`, `Timestamp` with precision/time-zone, `Binary`,
+  `JSON`, `JSONB`, `UUID`, `Enum`, arrays, and `References`), plus
+  `ChangeTable` bulk alters, `AddReference`, `RenameColumn`, and `ChangeColumn`.
+- **Per-dialect SQL** — `ANSI`, `Postgres`, `MySQL`, and `SQLite` dialects
+  handle identifier quoting, bind-parameter style, auto-increment keys, and
+  abstract → concrete column-type mapping.
+- **Foreign keys** with `ON DELETE` / `ON UPDATE` referential actions, plus
+  `AddForeignKey` / `RemoveForeignKey`.
+- **Advanced indexes** — unique, partial (`WHERE`), expression/functional, and
+  `USING <method>`.
+- **Reversible `Change`** migrations with automatic inverse generation and
+  irreversible-operation detection.
+- **Idempotent seeds** (`Seeder`) that track each named seed, plus `Execute`
+  raw-SQL helpers, and version-stamped schema dumps (`SchemaDump`).
+
+## Quick start
+
+```go
+db, _ := sql.Open("sqlite", "app.db") // any database/sql driver
+
+mg := migrate.New(db)
+mg.Register(
+    migrate.Migration{
+        Version: 20240101,
+        Name:    "create_users",
+        UpSQL: migrate.CreateTable("users", func(t *migrate.Table) {
+            t.String("email", migrate.NotNull(), migrate.Unique())
+            t.Timestamps()
+        }),
+        DownSQL: migrate.DropTable("users"),
+    },
+    migrate.Migration{
+        Version: 20240102,
+        Name:    "add_users_name",
+        Up: func(ctx context.Context, tx *sql.Tx) error {
+            _, err := tx.ExecContext(ctx,
+                migrate.AddColumn("users", "name", "VARCHAR", migrate.Limit(100)))
+            return err
+        },
+        Down: func(ctx context.Context, tx *sql.Tx) error {
+            _, err := tx.ExecContext(ctx, migrate.DropColumn("users", "name"))
+            return err
+        },
+    },
+)
+
+if err := mg.Migrate(context.Background()); err != nil {
+    log.Fatal(err)
+}
+```
+
+### Loading migrations from files
+
+Files are named `<version>_<name>.up.sql` and `<version>_<name>.down.sql`
+(the down file is optional):
+
+```
+migrations/
+  20240101_create_users.up.sql
+  20240101_create_users.down.sql
+  20240102_add_users_name.up.sql
+  20240102_add_users_name.down.sql
+```
+
+```go
+migs, err := migrate.LoadDir("migrations")
+if err != nil { log.Fatal(err) }
+mg := migrate.New(db)
+mg.Register(migs...)
+mg.Migrate(ctx)
+```
+
+`LoadFS` accepts any `io/fs.FS`, so an embedded filesystem works too:
+
+```go
+//go:embed migrations/*.sql
+var migrationsFS embed.FS
+sub, _ := fs.Sub(migrationsFS, "migrations")
+migs, _ := migrate.LoadFS(sub)
+```
+
+### Commands
+
+| Method                    | Effect                                                        |
+| ------------------------- | ------------------------------------------------------------- |
+| `Migrate(ctx)`            | Apply all pending migrations, ascending.                      |
+| `Up(ctx, n)`              | Apply the next `n` pending (`n <= 0` = all).                  |
+| `Down(ctx, n)`            | Roll back the `n` most recent applied, descending.            |
+| `Rollback(ctx, steps)`    | Convenience alias for `Down`; `steps <= 0` rolls back one.    |
+| `MigrateTo(ctx, version)` | Move to exactly `version` (up or down). `0` rolls back all.   |
+| `Redo(ctx)`               | Roll back the latest applied migration and re-apply it.       |
+| `Status(ctx)`             | Report every migration and whether it has been applied.       |
+
+### Schema DSL
+
+```go
+migrate.CreateTable("posts", func(t *migrate.Table) {
+    t.String("title", migrate.NotNull())
+    t.Text("body")
+    t.Boolean("published", migrate.NotNull(), migrate.Default(false))
+    t.References("author", migrate.WithForeignKey(), migrate.ReferenceNotNull())
+    t.Timestamps()
+})
+```
+
+produces:
+
+```sql
+CREATE TABLE posts (
+	id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+	title VARCHAR(255) NOT NULL,
+	body TEXT,
+	published BOOLEAN NOT NULL DEFAULT FALSE,
+	author_id BIGINT NOT NULL,
+	created_at TIMESTAMP NOT NULL,
+	updated_at TIMESTAMP NOT NULL,
+	FOREIGN KEY (author_id) REFERENCES authors (id)
+)
+```
+
+The full column vocabulary is available on `*Table`: `String`, `Text`,
+`Integer`, `BigInteger`, `Float`, `Decimal(p, s)`, `Boolean`, `Date`, `Time`,
+`Timestamp` (with `Precision(n)` / `WithTimezone()`), `Binary`, `JSON`, `JSONB`,
+`UUID`, `Enum`, and `Array()` columns. Other helpers: `AddColumn`, `DropColumn`,
+`RenameColumn`, `RenameTable`, `DropTable`, `DropTableIfExists`, `AddIndex`,
+`DropIndex`, `ChangeColumn`, `AddReference`, `AddTimestamps`.
+
+### Dialects
+
+Bind a dialect with `NewSchema` to render for a specific backend. `ANSI` is the
+default used by the package-level helpers:
+
+```go
+pg := migrate.NewSchema(migrate.Postgres)
+pg.CreateTable("users", func(t *migrate.Table) {
+    t.String("email", migrate.NotNull())
+    t.JSONB("prefs")
+    t.String("tags", migrate.Array())
+})
+// => CREATE TABLE "users" (
+//      "id" BIGSERIAL PRIMARY KEY,
+//      "email" VARCHAR(255) NOT NULL,
+//      "prefs" JSONB,
+//      "tags" VARCHAR(255)[]
+//    )
+```
+
+`Postgres` uses double-quoted identifiers, `$n` placeholders, `BIGSERIAL` keys,
+and native `jsonb`/array/`uuid`. `MySQL` uses backticks, `AUTO_INCREMENT`, and
+inline `ENUM`. `SQLite` uses `INTEGER PRIMARY KEY AUTOINCREMENT`.
+
+### Foreign keys and references
+
+```go
+migrate.AddForeignKey("comments", "posts",
+    migrate.OnDelete(migrate.Cascade), migrate.OnUpdate(migrate.Restrict))
+// => ALTER TABLE comments ADD CONSTRAINT fk_comments_post_id
+//    FOREIGN KEY (post_id) REFERENCES posts (id) ON DELETE CASCADE ON UPDATE RESTRICT
+
+migrate.AddReference("comments", "author",
+    migrate.ReferenceIndex(), migrate.WithForeignKey(), migrate.ReferenceTable("users"))
+```
+
+### Advanced indexes
+
+```go
+migrate.AddIndex("users", []string{"email"}, migrate.UniqueIndex(),
+    migrate.Where("deleted_at IS NULL"))        // partial
+migrate.NewSchema(migrate.Postgres).
+    AddIndex("docs", []string{"body"}, migrate.Using("gin")) // method
+migrate.AddIndex("users", []string{"lower(email)"})          // functional
+```
+
+### Reversible changes
+
+```go
+mg.Register(migrate.Change(20240101, "create_users", func(r *migrate.ChangeRecorder) {
+    r.CreateTable("users", func(t *migrate.Table) { t.String("email", migrate.NotNull()) })
+    r.AddIndex("users", []string{"email"}, migrate.UniqueIndex())
+}))
+// Down is derived automatically: DROP INDEX ...; DROP TABLE users.
+```
+
+Irreversible operations (`Execute`, `ChangeColumn`, `RemoveColumn` without a
+type, `DropTable` without a rebuild block) cause rollback to fail with
+`ErrIrreversibleMigration`.
+
+### Seeds
+
+```go
+seeder := migrate.NewSeeder(db)
+seeder.Run(ctx, "countries", func(ctx context.Context, tx *sql.Tx) error {
+    return migrate.Execute(ctx, tx, "INSERT INTO countries (name) VALUES (?)", "Norway")
+})
+// Runs at most once; subsequent calls are no-ops.
+```
+
+### Schema dump
+
+```go
+dump := migrate.NewSchemaDump(migrate.Postgres, 20240102).
+    CreateTable("users", func(t *migrate.Table) { t.String("email") }).
+    AddIndex("users", []string{"email"}, migrate.UniqueIndex())
+fmt.Println(dump.String()) // version-stamped, reconstructable DDL
+```
+
+## SQL dialect assumptions
+
+The migrator's own bookkeeping targets a conservative ANSI subset regardless of
+the schema dialect. Choices are deliberately explicit and documented so the
+output is predictable:
+
+- **Bookkeeping bind parameters** use the `?` placeholder style (MySQL / SQLite /
+  the in-memory test driver). Use `Dialect.Placeholder(n)` to render
+  backend-appropriate markers in your own statements.
+- **The bookkeeping auto-increment key** is emitted as
+  `BIGINT GENERATED BY DEFAULT AS IDENTITY` (SQL:2003 identity columns). Suppress
+  a table's key with `WithoutID()`.
+- **Abstract column types** map to concrete spellings per dialect (e.g. `jsonb`
+  is native on Postgres, folds to `JSON` on MySQL/SQLite; booleans become
+  `TINYINT(1)` on MySQL).
+- **References** follow the Rails convention: a `<singular>_id` column and naive
+  `+s` pluralisation of the referenced table (override with `ReferenceTable`).
+- The bookkeeping table (default `schema_migrations`) is
+  `(version BIGINT NOT NULL PRIMARY KEY, applied_at TIMESTAMP NOT NULL)`.
+
+## The in-memory test driver
+
+The test suite ships a real but minimal `database/sql/driver` registered as
+`memdb` (see `memdb_test.go`). It implements the actual
+`driver.Driver`/`Conn`/`Stmt`/`Tx`/`Rows`/`Result` interfaces so the migrator
+exercises genuine `database/sql` code paths — connection pooling, transactions,
+prepared statements, and row scanning. It understands the migrator's bookkeeping
+SQL (create table, insert/delete/select versions), stages transactional
+mutations so a rollback truly discards them, and records every committed
+mutating statement in an ordered log the tests assert against. It is compiled
+only for tests and is not part of the importable library.
+
+## Development
+
+```sh
+go build ./...
+go vet ./...
+go test ./...      # includes a runnable Example with verified output
+gofmt -l .         # should print nothing
+golangci-lint run
+```
+
+## Versioning
+
+See the `VERSION` file. This is **v0.2.0**.
+
+## License
+
+See repository.
