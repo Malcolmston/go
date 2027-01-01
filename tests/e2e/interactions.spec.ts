@@ -314,6 +314,9 @@ test('in-page jump links scroll to an existing target', async ({ page }) => {
 
 test('documentation search navigates to the API tab and exact symbol', async ({ page }) => {
   await gotoTab(page, 'ask');
+  // The search form hydrates separately from the persistent navigation.
+  await page.waitForFunction(() => Object.keys(document.querySelector('#ask-doc-query') ?? {})
+    .some(key => key.startsWith('__reactProps$')));
   await page.getByRole('searchbox', { name: 'Search documentation' }).fill('Listen');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   const hit = page.locator('.doc-hit-title a[href*="/sym-"]').first();

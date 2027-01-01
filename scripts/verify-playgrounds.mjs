@@ -21,7 +21,9 @@ async function check(page, id, variant) {
   if (variant === 'project') await page.locator('#' + id + '-tab-examples:enabled').click();
   const box = page.locator(variant === 'quick' ? '.gp-quick' : '.portal-example-code');
   await box.locator('.gp-editor[data-state="ready"] .ace_editor').waitFor();
-  await box.locator('.ace_keyword, .ace_storage').first().waitFor({ state: 'attached' });
+  // Ace renders only the visible rows. On phones a project introduction
+  // can fill the entire editor before the package declaration.
+  await box.locator('.ace_keyword, .ace_storage, .ace_comment, .ace_string').first().waitFor({ state: 'attached' });
   const field = box.locator('textarea.ace_text-input');
   const marker = 'verified-' + id + '-' + variant;
   await field.focus();
