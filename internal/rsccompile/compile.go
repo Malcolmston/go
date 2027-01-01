@@ -155,6 +155,9 @@ func transformClient(root, path, rel string) ([]byte, []string, error) {
 				if a.Kind == api.ResolveEntryPoint {
 					return api.OnResolveResult{}, nil
 				}
+				if a.Kind == api.ResolveJSRequireCall || a.Kind == api.ResolveJSRequireResolve {
+					return api.OnResolveResult{}, fmt.Errorf("CommonJS require of %q is unsupported in browser ESM; use import", a.Path)
+				}
 				if !strings.HasPrefix(a.Path, "./") && !strings.HasPrefix(a.Path, "../") {
 					// Bare specifiers and absolute browser URLs resolve in
 					// the import map/browser; esbuild must not bundle React.
@@ -228,6 +231,20 @@ func resolveClientSource(root, from, spec string) (string, error) {
 	}
 	for _, candidate := range candidates {
 		if !clientSource(candidate) {
+			continue
+		}
+		rel, err := filepath.Rel(root, candidate)
+		if err != nil {
+			continue
+		}
+		skipped := false
+		for _, segment := range strings.Split(rel, string(filepath.Separator)) {
+			switch segment {
+			case "node_modules", ".git", "dist", ".react":
+				skipped = true
+			}
+		}
+		if skipped {
 			continue
 		}
 		info, err := os.Lstat(candidate)

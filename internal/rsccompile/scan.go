@@ -75,10 +75,8 @@ type Export struct {
 // out rather than captured and matched.
 var clientDirective = regexp.MustCompile(`^\s*(?:'use client'|"use client")\s*;?\s*$`)
 
-// The export forms recognised. This is a lexical scan rather than a parse: a
-// full JavaScript parser would be a large dependency for a job that in practice
-// reads a handful of declaration lines, and every form it misses fails loudly
-// at generation time rather than silently.
+// Scan provides a lexical preview of named exports. Compile replaces these
+// provisional names with esbuild's runtime export metadata.
 var (
 	exportDecl        = regexp.MustCompile(`^\s*export\s+(?:async\s+)?(?:function\s*\*?|class|const|let|var)\s+([A-Za-z_$][\w$]*)`)
 	exportDefaultFunc = regexp.MustCompile(`^\s*export\s+default\s+(?:async\s+)?(?:function\s*\*?|class)\s*([A-Za-z_$][\w$]*)?`)
@@ -113,7 +111,7 @@ type Result struct {
 	Modules []Module
 
 	// Warnings describe things worth telling the user that did not stop the
-	// scan: a module needing a transform, an export form not understood.
+	// scan: for example, exports that cannot be statically named.
 	Warnings []string
 }
 

@@ -88,6 +88,8 @@ func TestCompileFailsActionablyBeforeWrite(t *testing.T) {
 		{"syntax", map[string]string{"A.tsx": "'use client';\nexport function A(){return <b>"}, "A.js"},
 		{"missing import", map[string]string{"A.ts": "import {a} from './missing'; export {a}"}, "cannot resolve relative client module"},
 		{"outside import", map[string]string{"A.ts": "import {a} from '../outside'; export {a}"}, "leaves the client directory"},
+		{"ignored import", map[string]string{"A.ts": "import {a} from './node_modules/a.js'; export {a}", "node_modules/a.js": "export const a=1"}, "cannot resolve relative client module"},
+		{"commonjs require", map[string]string{"A.js": "export const a=require('pkg')"}, "CommonJS require"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
