@@ -12,7 +12,7 @@
 // "directory ... does not contain modules".
 //
 // Populate the submodule checkouts first:
-//   git submodule update --init --recursive
+//   git submodule update --init # top level only; nested vendor links are cyclic
 // then build with explicit paths — the repo root is deliberately NOT a Go
 // module, so a bare `go build ./...` at the root reports "directory prefix .
 // does not contain modules listed in go.work":
@@ -27,14 +27,14 @@
 go 1.24.7
 
 use (
-	// ---- shipped library submodules (14) ----
+	// ---- shipped library submodules ----
 	./algebra
 	./axios
 	./chalk
 	./cheerio
 	./d3
 
-	// ---- first-party tooling that lives in this repo ----
+	// ---- remaining libraries and collection tooling ----
 	./express
 	./fastmcp
 	./gendocs

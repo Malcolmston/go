@@ -56,6 +56,9 @@ on:
       - "parity/**"
       # Module pointer and canonical oracle updates also trigger a deployment.
       - ".gitmodules"
+      - "d3"
+      - "react"
+      - "reactcli"
       - "zod"
       - "jsonpatch"
       - "commander"
@@ -151,24 +154,12 @@ jobs:
           team: team_w5zqdF7z4dnSpJHQYs0og31S
           policy: pol_18842d98-9cf3-4ff6-99c7-83965e0a55f2
 
-      - name: Pull production configuration and build
-        run: |
-          set -euo pipefail
-          vercel pull --yes --environment=production
-          vercel build --prod
-
-      # Refresh authentication before uploading, even when a build exceeds
-      # the short-lived token's lifetime.
-      - name: Authenticate Vercel CLI for deploy
-        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
-        with:
-          team: team_w5zqdF7z4dnSpJHQYs0og31S
-          policy: pol_18842d98-9cf3-4ff6-99c7-83965e0a55f2
-
+      # Upload the source-free collection tree for a remote Vercel build.
+      # No private registry credential or local environment file is needed.
       - name: Deploy to Vercel (production)
         id: deploy
         run: |
           set -euo pipefail
-          url=$(vercel deploy --prebuilt --prod)
+          url=$(vercel deploy --prod --yes)
           echo "Deployed: $url"
           echo "url=$url" >> "$GITHUB_OUTPUT"

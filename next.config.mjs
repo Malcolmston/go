@@ -5,6 +5,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Vercel refuses prebuilt function references to VCS metadata. None of
 // these files is required by the app; keep them out of every route trace.
+const privateBuildTraceExcludes = ['./.vercel/**', '**/.vercel/**', './.env*', '**/.env*'];
 const vcsTraceExcludes = ['.git', '.git/**', '**/.git', '**/.git/**', '.gitmodules', '**/.gitmodules', '.hg', '.hg/**', '**/.hg', '**/.hg/**', '.svn', '.svn/**', '**/.svn', '**/.svn/**', 'CVS', 'CVS/**', '**/CVS', '**/CVS/**'];
 
 // public/ holds generated, browser-fetched data bundles (public/docs/<lib>.json,
@@ -57,8 +58,8 @@ const nextConfig = {
   // the tracer can't infer).
   outputFileTracingRoot: __dirname,
   outputFileTracingExcludes: {
-    '/*': vcsTraceExcludes,
-    'next-server': vcsTraceExcludes,
+    '/*': [...vcsTraceExcludes, ...privateBuildTraceExcludes],
+    'next-server': [...vcsTraceExcludes, ...privateBuildTraceExcludes],
   },
   outputFileTracingIncludes: {
     '/api/**': ['api/_data/**', 'api/_lib/**'],
