@@ -1,12 +1,12 @@
 {
   "module": "github.com/malcolmston/reactcli",
-  "generatedAt": "2027-01-01T02:14:28Z",
+  "generatedAt": "2027-01-01T04:08:58Z",
   "packages": [
     {
       "importPath": "github.com/malcolmston/reactcli",
       "name": "main",
       "synopsis": "Command react is the toolchain for the Go port of React 19.",
-      "doc": "Command react is the toolchain for the Go port of React 19.\n\nIt scaffolds projects, wires in ecosystem tooling as pinned standalone\nbinaries, rebuilds and serves on save, generates components, and checks for\nthe react-specific mistakes the Go compiler cannot catch.\n\n\treact new blog\n\treact add tailwind\n\treact dev\n\treact doctor\n\nA project is an ordinary Go module with a main package, so the CLI is a\nconvenience rather than a dependency: go run . produces the same output that\nreact build does.\n",
+      "doc": "Command react is the toolchain for the Go port of React 19.\n\nIt scaffolds projects, wires in ecosystem tooling as pinned standalone\nbinaries, rebuilds and serves on save, generates components, and checks for\nthe react-specific mistakes the Go compiler cannot catch.\n\n\treactcli new blog\n\treactcli add tailwind\n\treactcli dev\n\treactcli doctor\n\nA project is an ordinary Go module with a main package, so the CLI is a\nconvenience rather than a dependency: go run . produces the same output that\nreactcli build does.\n",
       "isCommand": true,
       "consts": [],
       "vars": [],
@@ -16,8 +16,8 @@
     {
       "importPath": "github.com/malcolmston/reactcli/internal/analyze",
       "name": "analyze",
-      "synopsis": "Package analyze implements `react doctor`: static checks for the mistakes this port makes easy to write and hard to notice.",
-      "doc": "Package analyze implements `react doctor`: static checks for the mistakes\nthis port makes easy to write and hard to notice.\n\nThe checks are deliberately specific to the react library rather than being\ngeneral Go lint. Everything here is something `go vet` will never flag, that\ncompiles cleanly, and that fails at run time — or worse, produces a subtly\nwrong tree — with a message far from the cause:\n\n  - a hook called conditionally, which hands the next hook another hook's\n    state, because a hook slot is identified by call index and nothing else;\n  - a component written as a bare func(Props) Node, which the runtime\n    dispatches past because it matches on the named Component type;\n  - a keyless element built in a loop, which makes state follow list\n    positions instead of list items.\n\nAnalysis is syntactic. It parses with go/parser and never type-checks, which\nkeeps `react doctor` instant and dependency-free at the cost of reasoning\nabout names rather than types — the trade-off is called out on each check\nwhere it can produce a false positive.\n",
+      "synopsis": "Package analyze implements `reactcli doctor`: static checks for the mistakes this port makes easy to write and hard to notice.",
+      "doc": "Package analyze implements `reactcli doctor`: static checks for the mistakes\nthis port makes easy to write and hard to notice.\n\nThe checks are deliberately specific to the react library rather than being\ngeneral Go lint. Everything here is something `go vet` will never flag, that\ncompiles cleanly, and that fails at run time — or worse, produces a subtly\nwrong tree — with a message far from the cause:\n\n  - a hook called conditionally, which hands the next hook another hook's\n    state, because a hook slot is identified by call index and nothing else;\n  - a component written as a bare func(Props) Node, which the runtime\n    dispatches past because it matches on the named Component type;\n  - a keyless element built in a loop, which makes state follow list\n    positions instead of list items.\n\nAnalysis is syntactic. It parses with go/parser and never type-checks, which\nkeeps `reactcli doctor` instant and dependency-free at the cost of reasoning\nabout names rather than types — the trade-off is called out on each check\nwhere it can produce a false positive.\n",
       "consts": [],
       "vars": [],
       "types": [
@@ -140,7 +140,7 @@
         },
         {
           "name": "Integration",
-          "signature": "type Integration interface {\n\t// Name is the identifier used on the command line.\n\tName() string\n\n\t// Summary is the one-line description shown by `react add --list`.\n\tSummary() string\n\n\t// Install fetches whatever tooling is needed, writes any source files the\n\t// tool expects, and returns the manifest entry recording what was done.\n\t// It must be safe to run twice.\n\tInstall(ctx context.Context, env Env) (Entry, error)\n\n\t// Head returns Go expressions — each a react.Node — that this integration\n\t// contributes to the document head. They are written into the generated\n\t// app/integrations.go, so they must be valid Go referencing only the react\n\t// package.\n\tHead(entry Entry) []string\n\n\t// Build runs the tool as part of `react build` and `react dev`.\n\tBuild(ctx context.Context, env Env, entry Entry) error\n}",
+          "signature": "type Integration interface {\n\t// Name is the identifier used on the command line.\n\tName() string\n\n\t// Summary is the one-line description shown by `reactcli add --list`.\n\tSummary() string\n\n\t// Install fetches whatever tooling is needed, writes any source files the\n\t// tool expects, and returns the manifest entry recording what was done.\n\t// It must be safe to run twice.\n\tInstall(ctx context.Context, env Env) (Entry, error)\n\n\t// Head returns Go expressions — each a react.Node — that this integration\n\t// contributes to the document head. They are written into the generated\n\t// app/integrations.go, so they must be valid Go referencing only the react\n\t// package.\n\tHead(entry Entry) []string\n\n\t// Build runs the tool as part of `reactcli build` and `reactcli dev`.\n\tBuild(ctx context.Context, env Env, entry Entry) error\n}",
           "doc": "Integration is one wireable ecosystem tool.\n",
           "consts": [],
           "vars": [],
@@ -187,7 +187,7 @@
             "ErrNotFound"
           ],
           "signature": "var ErrNotFound = errors.New(\"no react.json found in this directory or any parent\")",
-          "doc": "ErrNotFound is returned by [Find] when no manifest exists in the current\ndirectory or any parent. Commands match on it to print a \"run react new\nfirst\" hint instead of a bare path error.\n"
+          "doc": "ErrNotFound is returned by [Find] when no manifest exists in the current\ndirectory or any parent. Commands match on it to print a \"run reactcli new\nfirst\" hint instead of a bare path error.\n"
         }
       ],
       "types": [
@@ -202,7 +202,7 @@
         },
         {
           "name": "Manifest",
-          "signature": "type Manifest struct {\n\t// Name is the human-readable project name. It defaults to the directory\n\t// name and is used only in output.\n\tName string `json:\"name\"`\n\n\t// Entry is the Go package, relative to the project root, whose main\n\t// function renders the site. The CLI runs it with `go run`, so a project is\n\t// an ordinary Go program that the CLI orchestrates rather than a plugin\n\t// loaded into the CLI's own process.\n\tEntry string `json:\"entry\"`\n\n\t// Out is the directory build output is written to, relative to the root.\n\tOut string `json:\"out\"`\n\n\t// Static, when set, is a directory whose contents are copied verbatim into\n\t// Out before the render runs.\n\tStatic string `json:\"static,omitempty\"`\n\n\t// Client is the directory holding JavaScript client components — modules\n\t// marked \"use client\". Empty means the project has no interactive half.\n\tClient string `json:\"client,omitempty\"`\n\n\t// RSCPath is the URL the browser fetches the Flight payload from, and\n\t// MountID the element it renders into. Both are recorded rather than\n\t// assumed because the generated Go and the generated browser entry must\n\t// agree on them, and a project may serve the payload anywhere.\n\tRSCPath string `json:\"rscPath,omitempty\"`\n\tMountID string `json:\"mountId,omitempty\"`\n\n\t// Integrations records the ecosystem tools wired into this project, keyed\n\t// by integration name. Committing this is what makes a clone reproducible:\n\t// `react install` reads it and restores the same tool versions.\n\tIntegrations map[string]Integration `json:\"integrations,omitempty\"`\n\t// contains filtered or unexported fields\n}",
+          "signature": "type Manifest struct {\n\t// Name is the human-readable project name. It defaults to the directory\n\t// name and is used only in output.\n\tName string `json:\"name\"`\n\n\t// Entry is the Go package, relative to the project root, whose main\n\t// function renders the site. The CLI runs it with `go run`, so a project is\n\t// an ordinary Go program that the CLI orchestrates rather than a plugin\n\t// loaded into the CLI's own process.\n\tEntry string `json:\"entry\"`\n\n\t// Out is the directory build output is written to, relative to the root.\n\tOut string `json:\"out\"`\n\n\t// Static, when set, is a directory whose contents are copied verbatim into\n\t// Out before the render runs.\n\tStatic string `json:\"static,omitempty\"`\n\n\t// Client is the directory holding JavaScript client components — modules\n\t// marked \"use client\". Empty means the project has no interactive half.\n\tClient string `json:\"client,omitempty\"`\n\n\t// RSCPath is the URL the browser fetches the Flight payload from, and\n\t// MountID the element it renders into. Both are recorded rather than\n\t// assumed because the generated Go and the generated browser entry must\n\t// agree on them, and a project may serve the payload anywhere.\n\tRSCPath string `json:\"rscPath,omitempty\"`\n\tMountID string `json:\"mountId,omitempty\"`\n\n\t// Integrations records the ecosystem tools wired into this project, keyed\n\t// by integration name. Committing this is what makes a clone reproducible:\n\t// `reactcli install` reads it and restores the same tool versions.\n\tIntegrations map[string]Integration `json:\"integrations,omitempty\"`\n\t// contains filtered or unexported fields\n}",
           "doc": "Manifest is the project configuration. It is deliberately small: everything\nin it is either something the CLI cannot infer (which page renders where) or\nsomething that must survive across machines (which integrations are wired\nup, and at which versions).\n\nAnything derivable from the Go toolchain — the module path, the dependency\nset, the Go version — is deliberately absent, because duplicating go.mod into\na second file is how the two drift apart.\n",
           "consts": [],
           "vars": [],
@@ -341,14 +341,14 @@
       "importPath": "github.com/malcolmston/reactcli/internal/scaffold",
       "name": "scaffold",
       "synopsis": "Package scaffold holds the file templates the CLI writes: new projects, generated components, and the one file the CLI owns inside a user's project.",
-      "doc": "Package scaffold holds the file templates the CLI writes: new projects,\ngenerated components, and the one file the CLI owns inside a user's project.\n\nEverything here is plain text/template over small parameter structs. There is\nno embedded binary asset and no network fetch, so `react new` works offline\nand the generated code is reviewable in this file rather than downloaded from\nsomewhere.\n",
+      "doc": "Package scaffold holds the file templates the CLI writes: new projects,\ngenerated components, and the one file the CLI owns inside a user's project.\n\nEverything here is plain text/template over small parameter structs. There is\nno embedded binary asset and no network fetch, so `reactcli new` works offline\nand the generated code is reviewable in this file rather than downloaded from\nsomewhere.\n",
       "consts": [
         {
           "names": [
             "SampleClientComponent"
           ],
           "signature": "const SampleClientComponent = `'use client';\n\n// The \"use client\" directive above is what makes this a client component. The\n// Go server never runs this file; it sends a reference to it, and the browser\n// loads and renders it. That is why the state below actually works: this code\n// runs in the browser, with a real React runtime.\n\nimport React, { useState } from 'react';\n\nexport function Counter({ start = 0, children }) {\n  const [count, setCount] = useState(start);\n\n  return React.createElement(\n    'div',\n    { className: 'counter' },\n    children,\n    React.createElement(\n      'button',\n      { type: 'button', onClick: () =\u003e setCount((n) =\u003e n + 1) },\n      'clicked ', count, ' times'\n    )\n  );\n}\n`",
-          "doc": "SampleClientComponent is the component `react init` writes to show what a\nclient component looks like.\n\nIt is deliberately plain ES-module JavaScript rather than JSX: a browser can\nload it with no transform, which is what keeps a react project free of a\nJavaScript build step. The trade-off is React.createElement instead of JSX —\nthe same trade-off the Go side makes, for the same reason.\n"
+          "doc": "SampleClientComponent is the component `reactcli init` writes to show what a\nclient component looks like.\n\nIt is deliberately plain ES-module JavaScript rather than JSX: a browser can\nload it with no transform, which is what keeps a react project free of a\nJavaScript build step. The trade-off is React.createElement instead of JSX —\nthe same trade-off the Go side makes, for the same reason.\n"
         }
       ],
       "vars": [],
@@ -405,12 +405,12 @@
         {
           "name": "Integrations",
           "signature": "func Integrations(heads []string) (string, error)",
-          "doc": "Integrations renders the CLI-owned file that injects installed integrations'\nelements into the document head.\n\nIt is a whole generated file rather than a patch applied to the user's\napp.go, which is the important design choice here: `react add` and `react\nremove` rewrite it wholesale and can never mangle hand-written code, and a\nuser who wants to see what an integration did can read one short file.\n"
+          "doc": "Integrations renders the CLI-owned file that injects installed integrations'\nelements into the document head.\n\nIt is a whole generated file rather than a patch applied to the user's\napp.go, which is the important design choice here: `reactcli add` and `reactcli\nremove` rewrite it wholesale and can never mangle hand-written code, and a\nuser who wants to see what an integration did can read one short file.\n"
         },
         {
           "name": "Write",
           "signature": "func Write(dir string, files []File) error",
-          "doc": "Write creates files under dir. It refuses to overwrite an existing file\nunless that file is one the CLI generated, which is what keeps `react add`\nsafe to re-run while `react new` still declines to clobber a real project.\n"
+          "doc": "Write creates files under dir. It refuses to overwrite an existing file\nunless that file is one the CLI generated, which is what keeps `reactcli add`\nsafe to re-run while `reactcli new` still declines to clobber a real project.\n"
         }
       ]
     },
@@ -494,7 +494,7 @@
               "name": "Table",
               "recv": "*Printer",
               "signature": "func (p *Printer) Table(rows [][2]string)",
-              "doc": "Table renders aligned two-column output — the shape `react add --list` and\n`react doctor` summaries need. Widths are measured with chalk's\n[chalk.VisibleWidth] rather than len, so styled cells and CJK or emoji\ncontent still line up: a coloured cell carries invisible escape bytes, and a\nwide rune occupies two terminal cells while counting as one rune.\n"
+              "doc": "Table renders aligned two-column output — the shape `reactcli add --list` and\n`reactcli doctor` summaries need. Widths are measured with chalk's\n[chalk.VisibleWidth] rather than len, so styled cells and CJK or emoji\ncontent still line up: a coloured cell carries invisible escape bytes, and a\nwide rune occupies two terminal cells while counting as one rune.\n"
             },
             {
               "name": "Warn",

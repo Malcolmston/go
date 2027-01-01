@@ -2762,8 +2762,8 @@ err = q.RunFunc(payload, func(v any) error {
     tags:["CLI","scaffold","dev server","build","diagnostics"],
     features:["Create Go React projects", "Build static HTML and reload on save", "Inspect component and hook mistakes with doctor", "Tailwind standalone integration"],
     node_code:'',
-    go_code:'react new blog\ncd blog\nreact dev',
-    integrate:'react doctor\nreact build'
+    go_code:'reactcli new blog\ncd blog\nreactcli dev',
+    integrate:'reactcli doctor\nreactcli build'
   },
   {
     id: "zod",
@@ -3006,6 +3006,356 @@ err = q.RunFunc(payload, func(v any) error {
     go_code: "cfg, err := toml.Parse(`title = \"Example\"`)",
     integrate: "if err == nil { fmt.Println(cfg[\"title\"]) }",
     source: "Python"
+  },
+  {
+    "id": "uuid",
+    "name": "UUID",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/uuid",
+    "node": "uuidjs/uuid",
+    "repo": "https://github.com/malcolmston/uuid",
+    "docs": "https://github.com/malcolmston/uuid",
+    "tagline": "Canonical UUID parsing, validation and creation.",
+    "blurb": "Canonical UUID parsing, validation and creation. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "UUIDs",
+      "validation",
+      "v3/v4/v5"
+    ],
+    "features": [
+      "Canonical UUID parsing, validation and creation.",
+      "Pinned upstream comparison against uuid@14.0.3",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import { v5 } from \"uuid\";\nconsole.log(v5(\"example.com\", v5.DNS));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/uuid\"\n)\n\nfunc main() {\n\tu, e := uuid.V5(\"example.com\", uuid.DNS)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(u.String())\n}\n",
+    "integrate": "go get github.com/malcolmston/uuid@v0.1.0"
+  },
+  {
+    "id": "nanoid",
+    "name": "Nano ID",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/nanoid",
+    "node": "ai/nanoid",
+    "repo": "https://github.com/malcolmston/nanoid",
+    "docs": "https://github.com/malcolmston/nanoid",
+    "tagline": "Cryptographically secure compact identifier generation.",
+    "blurb": "Cryptographically secure compact identifier generation. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "identifiers",
+      "random",
+      "custom alphabet"
+    ],
+    "features": [
+      "Cryptographically secure compact identifier generation.",
+      "Pinned upstream comparison against nanoid@6.0.2",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import { customAlphabet } from \"nanoid\";\nconsole.log(customAlphabet(\"0123456789\",12)());",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/nanoid\"\n)\n\nfunc main() {\n\tid, e := nanoid.Custom(\"0123456789\", 12)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(\"Generated numeric ID of length\", len(id))\n}\n",
+    "integrate": "go get github.com/malcolmston/nanoid@v0.1.0"
+  },
+  {
+    "id": "lrucache",
+    "name": "LRU Cache",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/lrucache",
+    "node": "isaacs/node-lru-cache",
+    "repo": "https://github.com/malcolmston/lrucache",
+    "docs": "https://github.com/malcolmston/lrucache",
+    "tagline": "Bounded generic cache with least-recently-used eviction.",
+    "blurb": "Bounded generic cache with least-recently-used eviction. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "cache",
+      "LRU",
+      "generics"
+    ],
+    "features": [
+      "Bounded generic cache with least-recently-used eviction.",
+      "Pinned upstream comparison against lru-cache@11.6.9",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import { LRUCache } from \"lru-cache\";\nconst c = new LRUCache({max:2}); c.set(\"a\",1); c.set(\"b\",2); c.get(\"a\"); c.set(\"c\",3); console.log([...c.keys()]);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/lrucache\"\n)\n\nfunc main() {\n\tc, e := lrucache.New[string, int](2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tc.Set(\"a\", 1)\n\tc.Set(\"b\", 2)\n\tc.Get(\"a\")\n\tc.Set(\"c\", 3)\n\tfmt.Println(c.Keys())\n}\n",
+    "integrate": "go get github.com/malcolmston/lrucache@v0.1.0"
+  },
+  {
+    "id": "eventemitter3",
+    "name": "EventEmitter3",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/eventemitter3",
+    "node": "primus/eventemitter3",
+    "repo": "https://github.com/malcolmston/eventemitter3",
+    "docs": "https://github.com/malcolmston/eventemitter3",
+    "tagline": "Synchronous event emission and ordered subscriptions.",
+    "blurb": "Synchronous event emission and ordered subscriptions. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "events",
+      "once",
+      "subscriptions"
+    ],
+    "features": [
+      "Synchronous event emission and ordered subscriptions.",
+      "Pinned upstream comparison against eventemitter3@5.0.4",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import Emitter from \"eventemitter3\";\nconst e = new Emitter(); e.once(\"ready\",console.log); e.emit(\"ready\",\"started\");",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/eventemitter3\"\n)\n\nfunc main() {\n\te := eventemitter3.New()\n\te.Once(\"ready\", func(a ...any) { fmt.Println(a...) })\n\te.Emit(\"ready\", \"started\")\n\te.Emit(\"ready\", \"ignored\")\n}\n",
+    "integrate": "go get github.com/malcolmston/eventemitter3@v0.1.0"
+  },
+  {
+    "id": "mitt",
+    "name": "Mitt",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/mitt",
+    "node": "developit/mitt",
+    "repo": "https://github.com/malcolmston/mitt",
+    "docs": "https://github.com/malcolmston/mitt",
+    "tagline": "Small synchronous event bus with wildcard listeners.",
+    "blurb": "Small synchronous event bus with wildcard listeners. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "events",
+      "wildcard",
+      "listener tokens"
+    ],
+    "features": [
+      "Small synchronous event bus with wildcard listeners.",
+      "Pinned upstream comparison against mitt@3.0.1",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import mitt from \"mitt\";\nconst b=mitt(); b.on(\"*\",console.log); b.emit(\"ready\",true);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/mitt\"\n)\n\nfunc main() {\n\tb := mitt.New()\n\tb.On(\"*\", func(e string, v any) { fmt.Println(e, v) })\n\tb.Emit(\"ready\", true)\n}\n",
+    "integrate": "go get github.com/malcolmston/mitt@v0.1.0"
+  },
+  {
+    "id": "prettybytes",
+    "name": "Pretty Bytes",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/prettybytes",
+    "node": "sindresorhus/pretty-bytes",
+    "repo": "https://github.com/malcolmston/prettybytes",
+    "docs": "https://github.com/malcolmston/prettybytes",
+    "tagline": "Human-readable byte count formatting.",
+    "blurb": "Human-readable byte count formatting. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "units",
+      "formatting",
+      "byte sizes"
+    ],
+    "features": [
+      "Human-readable byte count formatting.",
+      "Pinned upstream comparison against pretty-bytes@7.2.0",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import prettyBytes from \"pretty-bytes\";\nconsole.log(prettyBytes(1234567));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/prettybytes\"\n)\n\nfunc main() {\n\ts, err := prettybytes.Format(1234567, prettybytes.Options{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get github.com/malcolmston/prettybytes@v0.1.0"
+  },
+  {
+    "id": "humanize-duration",
+    "name": "Humanize Duration",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/humanize-duration",
+    "node": "EvanHahn/HumanizeDuration.js",
+    "repo": "https://github.com/malcolmston/humanize-duration",
+    "docs": "https://github.com/malcolmston/humanize-duration",
+    "tagline": "Readable formatting for durations in milliseconds.",
+    "blurb": "Readable formatting for durations in milliseconds. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "time",
+      "durations",
+      "formatting"
+    ],
+    "features": [
+      "Readable formatting for durations in milliseconds.",
+      "Pinned upstream comparison against humanize-duration@3.36.1",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import humanizeDuration from \"humanize-duration\";\nconsole.log(humanizeDuration(3661000));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/humanize-duration\"\n)\n\nfunc main() {\n\ts, err := humanizeduration.Humanize(3661000, humanizeduration.Options{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get github.com/malcolmston/humanize-duration@v0.1.0"
+  },
+  {
+    "id": "filesize",
+    "name": "Filesize",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/filesize",
+    "node": "avoidwork/filesize.js",
+    "repo": "https://github.com/malcolmston/filesize",
+    "docs": "https://github.com/malcolmston/filesize",
+    "tagline": "Configurable human-readable file-size formatting.",
+    "blurb": "Configurable human-readable file-size formatting. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "sizes",
+      "SI",
+      "IEC"
+    ],
+    "features": [
+      "Configurable human-readable file-size formatting.",
+      "Pinned upstream comparison against filesize@11.0.45",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import { filesize } from \"filesize\";\nconsole.log(filesize(1048576,{base:2,standard:\"iec\"}));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/filesize\"\n)\n\nfunc main() {\n\ts, err := filesize.Format(1048576, filesize.Options{Base2: true, IEC: true})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get github.com/malcolmston/filesize@v0.1.0"
+  },
+  {
+    "id": "dotenv",
+    "name": "Dotenv",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/dotenv",
+    "node": "motdotla/dotenv",
+    "repo": "https://github.com/malcolmston/dotenv",
+    "docs": "https://github.com/malcolmston/dotenv",
+    "tagline": "Parse local environment-file text without mutating process state.",
+    "blurb": "Parse local environment-file text without mutating process state. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "configuration",
+      "dotenv",
+      "parsing"
+    ],
+    "features": [
+      "Parse local environment-file text without mutating process state.",
+      "Pinned upstream comparison against dotenv@18.0.10",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import dotenv from \"dotenv\";\nconsole.log(dotenv.parse(Buffer.from(\"MODE=development\")).MODE);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/dotenv\"\n)\n\nfunc main() { fmt.Println(dotenv.Parse(\"MODE=development\")[\"MODE\"]) }\n",
+    "integrate": "go get github.com/malcolmston/dotenv@v0.1.0"
+  },
+  {
+    "id": "ini",
+    "name": "INI",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/ini",
+    "node": "npm/ini",
+    "repo": "https://github.com/malcolmston/ini",
+    "docs": "https://github.com/malcolmston/ini",
+    "tagline": "Read and write INI configuration as nested Go values.",
+    "blurb": "Read and write INI configuration as nested Go values. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "configuration",
+      "INI",
+      "parsing"
+    ],
+    "features": [
+      "Read and write INI configuration as nested Go values.",
+      "Pinned upstream comparison against ini@7.0.0",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import ini from \"ini\";\nconsole.log(ini.parse(\"[server]\\nport=8080\").server.port);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/ini\"\n)\n\nfunc main() {\n\tconfig := ini.Parse(\"[server]\\nport=8080\")\n\tfmt.Println(config[\"server\"].(map[string]any)[\"port\"])\n}\n",
+    "integrate": "go get github.com/malcolmston/ini@v0.1.0"
+  },
+  {
+    "id": "papaparse",
+    "name": "Papa Parse",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/papaparse",
+    "node": "mholt/PapaParse",
+    "repo": "https://github.com/malcolmston/papaparse",
+    "docs": "https://github.com/malcolmston/papaparse",
+    "tagline": "Parse and serialize CSV rows using an explicit dialect.",
+    "blurb": "Parse and serialize CSV rows using an explicit dialect. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "CSV",
+      "serialization",
+      "quoted fields"
+    ],
+    "features": [
+      "Parse and serialize CSV rows using an explicit dialect.",
+      "Pinned upstream comparison against papaparse@5.7.2",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import Papa from \"papaparse\";\nconsole.log(Papa.parse(\"name,score\\nAda,42\",{delimiter:\",\"}).data[1]);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/papaparse\"\n)\n\nfunc main() {\n\trows, e := papaparse.Parse(\"name,score\\nAda,42\", papaparse.Options{})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(rows[1][0], rows[1][1])\n}\n",
+    "integrate": "go get github.com/malcolmston/papaparse@v0.1.0"
+  },
+  {
+    "id": "bigjs",
+    "name": "Big.js",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/bigjs",
+    "node": "MikeMcl/big.js",
+    "repo": "https://github.com/malcolmston/bigjs",
+    "docs": "https://github.com/malcolmston/bigjs",
+    "tagline": "Finite decimal arithmetic with explicit precision and rounding.",
+    "blurb": "Finite decimal arithmetic with explicit precision and rounding. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "decimal",
+      "precision",
+      "arithmetic"
+    ],
+    "features": [
+      "Finite decimal arithmetic with explicit precision and rounding.",
+      "Pinned upstream comparison against big.js@7.0.1",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import Big from \"big.js\";\nconsole.log(new Big(\"0.1\").plus(\"0.2\").toString());",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/bigjs\"\n)\n\nfunc main() { a, _ := bigjs.New(\"0.1\"); b, _ := bigjs.New(\"0.2\"); fmt.Println(a.Plus(b)) }\n",
+    "integrate": "go get github.com/malcolmston/bigjs@v0.1.0"
+  },
+  {
+    "id": "fractionjs",
+    "name": "Fraction.js",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/fractionjs",
+    "node": "rawify/Fraction.js",
+    "repo": "https://github.com/malcolmston/fractionjs",
+    "docs": "https://github.com/malcolmston/fractionjs",
+    "tagline": "Exact rational fraction arithmetic.",
+    "blurb": "Exact rational fraction arithmetic. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "fraction",
+      "rational",
+      "arithmetic"
+    ],
+    "features": [
+      "Exact rational fraction arithmetic.",
+      "Pinned upstream comparison against fraction.js@5.3.4",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import Fraction from \"fraction.js\";\nconsole.log(new Fraction(\"1/3\").add(\"2/5\").toFraction());",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/fractionjs\"\n)\n\nfunc main() { a, _ := fractionjs.New(\"1/3\"); b, _ := fractionjs.New(\"2/5\"); fmt.Println(a.Add(b)) }\n",
+    "integrate": "go get github.com/malcolmston/fractionjs@v0.1.0"
+  },
+  {
+    "id": "bignumber",
+    "name": "BigNumber.js",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/bignumber",
+    "node": "MikeMcl/bignumber.js",
+    "repo": "https://github.com/malcolmston/bignumber",
+    "docs": "https://github.com/malcolmston/bignumber",
+    "tagline": "Finite arbitrary precision decimal arithmetic.",
+    "blurb": "Finite arbitrary precision decimal arithmetic. Initial scoped implementation; consult the API deviations and live measured coverage.",
+    "tags": [
+      "decimal",
+      "math",
+      "precision"
+    ],
+    "features": [
+      "Finite arbitrary precision decimal arithmetic.",
+      "Pinned upstream comparison against bignumber.js@11.2.0",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import BigNumber from \"bignumber.js\";\nconsole.log(new BigNumber(\"0.1\").plus(\"0.2\").toString());",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/bignumber\"\n)\n\nfunc main() { a, _ := bignumber.New(\"0.1\"); b, _ := bignumber.New(\"0.2\"); fmt.Println(a.Plus(b)) }\n",
+    "integrate": "go get github.com/malcolmston/bignumber@v0.1.0"
   }
 ];
 
@@ -3023,7 +3373,7 @@ export const FAQS: [string, string][] = [
   ["Is it production-ready?",
    "Treat them like any dependency: read the docs, run the tests, and pin your versions. Every package ships tests and CI enforces build + vet + test. The libraries prioritise faithful behaviour and a small, auditable codebase."],
   ["Where are the full API docs?",
-   "Each repository publishes a generated API reference on GitHub Pages (linked in every library tab here). The generator is a dependency-free go/doc tool committed in each repo under docs/gen."],
+   "The full API references are generated from Go source and published on this website, with upstream comparison links and runnable examples."],
   ["How do I install a specific version?",
    "Every library publishes semver releases automatically — the live version badge on each tab (and the home cards) reads the latest tag straight from GitHub. Pin to one with a version suffix, e.g. go get github.com/malcolmston/express@v0.1.0, or track the moving stable tag with @stable. Plain @latest always resolves to the newest release."]
 ];

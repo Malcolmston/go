@@ -1,0 +1,167 @@
+{
+  "module": "github.com/malcolmston/bignumber",
+  "generatedAt": "2027-01-01T04:08:58Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/bignumber",
+      "name": "bignumber",
+      "synopsis": "Package bignumber implements immutable finite decimal arithmetic.",
+      "doc": "Package bignumber implements immutable finite decimal arithmetic.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Decimal",
+          "signature": "type Decimal struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "Decimal is an immutable finite decimal with a useful zero value.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "New",
+              "signature": "func New(s string) (Decimal, error)",
+              "doc": "New accepts signed decimal and scientific notation strings.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Abs",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Abs() Decimal",
+              "doc": ""
+            },
+            {
+              "name": "Cmp",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Cmp(x Decimal) int",
+              "doc": ""
+            },
+            {
+              "name": "Div",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Div(x Decimal, dp int, mode Rounding) (Decimal, error)",
+              "doc": "Div divides and rounds to the given decimal places.\n"
+            },
+            {
+              "name": "Equal",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Equal(x Decimal) bool",
+              "doc": ""
+            },
+            {
+              "name": "Minus",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Minus(x Decimal) Decimal",
+              "doc": ""
+            },
+            {
+              "name": "Modulo",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Modulo(x Decimal) (Decimal, error)",
+              "doc": ""
+            },
+            {
+              "name": "Neg",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Neg() Decimal",
+              "doc": ""
+            },
+            {
+              "name": "Plus",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Plus(x Decimal) Decimal",
+              "doc": ""
+            },
+            {
+              "name": "Pow",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Pow(n int) (Decimal, error)",
+              "doc": ""
+            },
+            {
+              "name": "Round",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Round(dp int, mode Rounding) (Decimal, error)",
+              "doc": "Round rounds to the requested number of decimal places.\n"
+            },
+            {
+              "name": "Shift",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Shift(n int) (Decimal, error)",
+              "doc": ""
+            },
+            {
+              "name": "String",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) String() string",
+              "doc": "String returns exact decimal text, with scientific notation for exponents \u003c= -7 or \u003e= 21.\n"
+            },
+            {
+              "name": "Times",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Times(x Decimal) Decimal",
+              "doc": ""
+            },
+            {
+              "name": "ToFixed",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) ToFixed(dp int, mode Rounding) (string, error)",
+              "doc": "ToFixed returns fixed decimal places, including trailing zeroes.\n"
+            }
+          ]
+        },
+        {
+          "name": "Rounding",
+          "signature": "type Rounding int",
+          "doc": "Rounding supports the four finite decimal rounding modes shared by these APIs.\n",
+          "consts": [
+            {
+              "names": [
+                "Down",
+                "HalfUp",
+                "HalfEven",
+                "Up"
+              ],
+              "signature": "const (\n\tDown Rounding = iota\n\tHalfUp\n\tHalfEven\n\tUp\n)",
+              "doc": ""
+            }
+          ],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/bignumber/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tFn    string\n\tInput Input\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tA, B        string\n\tDP, Mode, N int\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    }
+  ]
+}

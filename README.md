@@ -4,8 +4,8 @@
 
 **The Node.js — and Python, Java, Ruby, Rust, Elixir and C — ecosystems, rebuilt in Go.**
 
-56 standalone Go libraries and tools that recreate building blocks of other
-ecosystems, with **54 top-level and 36 nested parity harnesses** measuring
+70 standalone Go libraries and tools that recreate building blocks of other
+ecosystems, with **68 top-level and 36 nested parity harnesses** measuring
 implemented behavior against real upstream releases.
 
 [![Library Tests](https://github.com/malcolmston/go/actions/workflows/library-tests.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/library-tests.yml)
@@ -18,9 +18,9 @@ implemented behavior against real upstream releases.
 [![Playground image](https://github.com/malcolmston/go/actions/workflows/playground-image.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/playground-image.yml)
 
 [![Release](https://img.shields.io/github/v/tag/malcolmston/go?sort=semver&label=release)](https://github.com/malcolmston/go/releases)
-[![Libraries](https://img.shields.io/badge/libraries-56-blue)](#the-libraries)
-[![Runnable examples](https://img.shields.io/badge/runnable%20examples-56-blue)](#examples)
-[![Parity harnesses](https://img.shields.io/badge/parity%20harnesses-90-blue)](#measured-parity)
+[![Libraries](https://img.shields.io/badge/libraries-70-blue)](#the-libraries)
+[![Runnable examples](https://img.shields.io/badge/runnable%20examples-70-blue)](#examples)
+[![Parity harnesses](https://img.shields.io/badge/parity%20harnesses-104-blue)](#measured-parity)
 [![License: MIT](https://img.shields.io/github/license/malcolmston/go)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Docs](https://img.shields.io/badge/docs-vercel-2f9bff)](https://go-malcolms-projects-18e573c3.vercel.app)
@@ -37,7 +37,7 @@ Each library here is an independent, from-scratch Go module that reproduces the
 API of a well-known library from another language: `express` for
 `expressjs/express`, `algebra` for `sympy`, `jq` for `jqlang/jq`, and many more.
 They are ordinary Go modules — `go get` one and use it; you do not need this
-repo. The collection stores only pinned Git links to the 56 standalone
+repo. The collection stores only pinned Git links to the 70 standalone
 repositories through [`.gitmodules`](.gitmodules), not duplicate library source
 directories. Its own code is the documentation site, examples, parity harnesses,
 and shared tooling.
@@ -52,11 +52,12 @@ here is hand-asserted.
 
 | | |
 | --- | --- |
-| **Libraries** | 56 standalone Go modules — 56 Git submodules, no embedded library source trees |
-| **Documentation & examples** | 56 library pages, 56 API references, 56 independently runnable examples |
-| **Top-level parity harnesses** | 54, each pinned to a named upstream release |
+| **Libraries** | 70 standalone Go modules — 70 Git submodules, no embedded library source trees |
+| **Documentation & examples** | 70 library pages, 70 API references, 70 independently runnable examples |
+| **Top-level parity harnesses** | 68, each pinned to a named upstream release |
 | **Nested parity harnesses** | 36, measuring subpackages that port a *different* upstream |
-| **Cases compared, recorded reports** | 18,250 of 18,663 checked-in cases across 90 harnesses |
+| **Cases compared, recorded reports** | 19,250 of 19,663 checked-in cases across 104 harnesses |
+| **Next 50 expansion** | 14 published and integrated; 1,000 scoped live comparisons matched in the first batch |
 | **Recent ten ports** | 801 matching comparisons, 14 documented deviations, 0 observed mismatches across 815 cases |
 | **Dependencies** | standard library only, with three recorded exceptions |
 
@@ -110,10 +111,24 @@ Grouped by the ecosystem they port from. Each row links to the library, names
 its upstream, and carries its released tag, its pkg.go.dev reference, its CI
 status and its license.
 
-### Node.js & npm (35)
+### Node.js & npm (49)
 
 | Library | Ports | |
 | --- | --- | --- |
+| [`uuid`](uuid) | **uuidjs/uuid** — Canonical UUID parsing, validation and creation. | [![release](https://img.shields.io/github/v/tag/malcolmston/uuid?sort=semver&label=)](https://github.com/malcolmston/uuid/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/uuid.svg)](https://pkg.go.dev/github.com/malcolmston/uuid) [![ci](https://github.com/malcolmston/uuid/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/uuid/actions/workflows/parity.yml) |
+| [`nanoid`](nanoid) | **ai/nanoid** — Cryptographically secure compact identifier generation. | [![release](https://img.shields.io/github/v/tag/malcolmston/nanoid?sort=semver&label=)](https://github.com/malcolmston/nanoid/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/nanoid.svg)](https://pkg.go.dev/github.com/malcolmston/nanoid) [![ci](https://github.com/malcolmston/nanoid/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/nanoid/actions/workflows/parity.yml) |
+| [`lrucache`](lrucache) | **isaacs/node-lru-cache** — Bounded generic cache with least-recently-used eviction. | [![release](https://img.shields.io/github/v/tag/malcolmston/lrucache?sort=semver&label=)](https://github.com/malcolmston/lrucache/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/lrucache.svg)](https://pkg.go.dev/github.com/malcolmston/lrucache) [![ci](https://github.com/malcolmston/lrucache/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/lrucache/actions/workflows/parity.yml) |
+| [`eventemitter3`](eventemitter3) | **primus/eventemitter3** — Synchronous event emission and ordered subscriptions. | [![release](https://img.shields.io/github/v/tag/malcolmston/eventemitter3?sort=semver&label=)](https://github.com/malcolmston/eventemitter3/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/eventemitter3.svg)](https://pkg.go.dev/github.com/malcolmston/eventemitter3) [![ci](https://github.com/malcolmston/eventemitter3/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/eventemitter3/actions/workflows/parity.yml) |
+| [`mitt`](mitt) | **developit/mitt** — Small synchronous event bus with wildcard listeners. | [![release](https://img.shields.io/github/v/tag/malcolmston/mitt?sort=semver&label=)](https://github.com/malcolmston/mitt/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/mitt.svg)](https://pkg.go.dev/github.com/malcolmston/mitt) [![ci](https://github.com/malcolmston/mitt/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/mitt/actions/workflows/parity.yml) |
+| [`prettybytes`](prettybytes) | **sindresorhus/pretty-bytes** — Human-readable byte count formatting. | [![release](https://img.shields.io/github/v/tag/malcolmston/prettybytes?sort=semver&label=)](https://github.com/malcolmston/prettybytes/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/prettybytes.svg)](https://pkg.go.dev/github.com/malcolmston/prettybytes) [![ci](https://github.com/malcolmston/prettybytes/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/prettybytes/actions/workflows/parity.yml) |
+| [`humanize-duration`](humanize-duration) | **EvanHahn/HumanizeDuration.js** — Readable formatting for durations in milliseconds. | [![release](https://img.shields.io/github/v/tag/malcolmston/humanize-duration?sort=semver&label=)](https://github.com/malcolmston/humanize-duration/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/humanize-duration.svg)](https://pkg.go.dev/github.com/malcolmston/humanize-duration) [![ci](https://github.com/malcolmston/humanize-duration/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/humanize-duration/actions/workflows/parity.yml) |
+| [`filesize`](filesize) | **avoidwork/filesize.js** — Configurable human-readable file-size formatting. | [![release](https://img.shields.io/github/v/tag/malcolmston/filesize?sort=semver&label=)](https://github.com/malcolmston/filesize/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/filesize.svg)](https://pkg.go.dev/github.com/malcolmston/filesize) [![ci](https://github.com/malcolmston/filesize/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/filesize/actions/workflows/parity.yml) |
+| [`dotenv`](dotenv) | **motdotla/dotenv** — Parse local environment-file text without mutating process state. | [![release](https://img.shields.io/github/v/tag/malcolmston/dotenv?sort=semver&label=)](https://github.com/malcolmston/dotenv/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/dotenv.svg)](https://pkg.go.dev/github.com/malcolmston/dotenv) [![ci](https://github.com/malcolmston/dotenv/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/dotenv/actions/workflows/parity.yml) |
+| [`ini`](ini) | **npm/ini** — Read and write INI configuration as nested Go values. | [![release](https://img.shields.io/github/v/tag/malcolmston/ini?sort=semver&label=)](https://github.com/malcolmston/ini/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/ini.svg)](https://pkg.go.dev/github.com/malcolmston/ini) [![ci](https://github.com/malcolmston/ini/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/ini/actions/workflows/parity.yml) |
+| [`papaparse`](papaparse) | **mholt/PapaParse** — Parse and serialize CSV rows using an explicit dialect. | [![release](https://img.shields.io/github/v/tag/malcolmston/papaparse?sort=semver&label=)](https://github.com/malcolmston/papaparse/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/papaparse.svg)](https://pkg.go.dev/github.com/malcolmston/papaparse) [![ci](https://github.com/malcolmston/papaparse/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/papaparse/actions/workflows/parity.yml) |
+| [`bigjs`](bigjs) | **MikeMcl/big.js** — Finite decimal arithmetic with explicit precision and rounding. | [![release](https://img.shields.io/github/v/tag/malcolmston/bigjs?sort=semver&label=)](https://github.com/malcolmston/bigjs/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/bigjs.svg)](https://pkg.go.dev/github.com/malcolmston/bigjs) [![ci](https://github.com/malcolmston/bigjs/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/bigjs/actions/workflows/parity.yml) |
+| [`fractionjs`](fractionjs) | **rawify/Fraction.js** — Exact rational fraction arithmetic. | [![release](https://img.shields.io/github/v/tag/malcolmston/fractionjs?sort=semver&label=)](https://github.com/malcolmston/fractionjs/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/fractionjs.svg)](https://pkg.go.dev/github.com/malcolmston/fractionjs) [![ci](https://github.com/malcolmston/fractionjs/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/fractionjs/actions/workflows/parity.yml) |
+| [`bignumber`](bignumber) | **MikeMcl/bignumber.js** — Finite arbitrary precision decimal arithmetic. | [![release](https://img.shields.io/github/v/tag/malcolmston/bignumber?sort=semver&label=)](https://github.com/malcolmston/bignumber/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/bignumber.svg)](https://pkg.go.dev/github.com/malcolmston/bignumber) [![ci](https://github.com/malcolmston/bignumber/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/bignumber/actions/workflows/parity.yml) |
 | [`express`](express) | **expressjs/express** — the framework, plus ~95 npm utility ports | [![release](https://img.shields.io/github/v/tag/malcolmston/express?sort=semver&label=)](https://github.com/malcolmston/express/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/express.svg)](https://pkg.go.dev/github.com/malcolmston/express) [![ci](https://github.com/malcolmston/express/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/express/actions/workflows/go-test.yml) [![license](https://img.shields.io/github/license/malcolmston/express)](express/LICENSE) |
 | [`socket.io`](socket.io) | **socketio/socket.io** — server, client and the engine.io transport | [![release](https://img.shields.io/github/v/tag/malcolmston/socketio?sort=semver&label=)](https://github.com/malcolmston/socketio/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/socketio.svg)](https://pkg.go.dev/github.com/malcolmston/socketio) [![ci](https://github.com/malcolmston/socketio/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/socketio/actions/workflows/go-test.yml) [![license](https://img.shields.io/github/license/malcolmston/socketio)](socket.io/LICENSE) |
 | [`passport`](passport) | **jaredhanson/passport** — plus 154 strategies | [![release](https://img.shields.io/github/v/tag/malcolmston/passport?sort=semver&label=)](https://github.com/malcolmston/passport/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/passport.svg)](https://pkg.go.dev/github.com/malcolmston/passport) [![ci](https://github.com/malcolmston/passport/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/passport/actions/workflows/go-test.yml) [![license](https://img.shields.io/github/license/malcolmston/passport)](passport/LICENSE) |
@@ -193,7 +208,7 @@ status and its license.
 
 ### Standalone modules
 
-All 56 libraries are published standalone Git repositories and pinned as
+All 70 libraries are published standalone Git repositories and pinned as
 submodules. The 17 recently published or migrated modules include:
 
 - Zod, JSON Patch, Commander and XML Parser.
@@ -201,18 +216,18 @@ submodules. The 17 recently published or migrated modules include:
   TOML and Turf.
 - D3, React and React CLI.
 
-Each has a published `v0.1.0` release. Install the individual Go module, for
+Each has a published standalone release (`v0.1.0` or later). Install the individual Go module, for
 example:
 
 ```sh
 go get github.com/malcolmston/decimal@v0.1.0
 go get github.com/malcolmston/d3/scale@v0.1.0
 go get github.com/malcolmston/react@v0.1.0
-go install github.com/malcolmston/reactcli@v0.1.0
+go install github.com/malcolmston/reactcli@v0.1.1
 reactcli --help
 ```
 
-The ten recent bounded ports are scoped to their documented APIs and measured
+The recent bounded ports are scoped to their documented APIs and measured
 cases.
 
 Use the committed workspace for local multi-module development.
@@ -299,12 +314,26 @@ bounded measured symbol coverage instead of claiming a full upstream inventory.
   target, so part of the gap is upstream drift rather than port defect. Each
   `COVERAGE.md` says which is which.
 
-### All 54 top-level harnesses
+### All 68 top-level harnesses
 
 Regenerate a standalone harness with `go test ./parity/<lib>/`. For Zod, JSON Patch, Commander and XML Parser, run the pinned npm oracle documented in the module README, then `node scripts/sync-inrepo-parity.mjs <lib>`. For the next ten standalone ports, run the pinned oracle documented in each module README, then `node scripts/sync-phase-two-parity.mjs <lib>` and `node scripts/sync-inrepo-parity.mjs --projection-only`. The shared reports are in `parity/<lib>/parity.json`. These ten contain 815 cases, 801 compared, 14 declared deviations, and zero observed mismatches; that is not whole-library equivalence.
 
 | Library | Measured against | Parity | Compared | Case files | Declared deviations |
 | --- | --- | ---: | ---: | ---: | ---: |
+| [uuid](uuid) | `uuid@14.0.3` | **100%** | 50 | 50 | — |
+| [nanoid](nanoid) | `nanoid@6.0.2` | **100%** | 32 | 32 | — |
+| [lrucache](lrucache) | `lru-cache@11.6.9` | **100%** | 22 | 22 | — |
+| [eventemitter3](eventemitter3) | `eventemitter3@5.0.4` | **100%** | 17 | 17 | — |
+| [mitt](mitt) | `mitt@3.0.1` | **100%** | 20 | 20 | — |
+| [prettybytes](prettybytes) | `pretty-bytes@7.2.0` | **100%** | 68 | 68 | — |
+| [humanize-duration](humanize-duration) | `humanize-duration@3.36.1` | **100%** | 55 | 55 | — |
+| [filesize](filesize) | `filesize@11.0.45` | **100%** | 57 | 57 | — |
+| [dotenv](dotenv) | `dotenv@18.0.10` | **100%** | 37 | 37 | — |
+| [ini](ini) | `ini@7.0.0` | **100%** | 45 | 45 | — |
+| [papaparse](papaparse) | `papaparse@5.7.2` | **100%** | 41 | 41 | — |
+| [bigjs](bigjs) | `big.js@7.0.1` | **100%** | 236 | 236 | — |
+| [fractionjs](fractionjs) | `fraction.js@5.3.4` | **100%** | 75 | 75 | — |
+| [bignumber](bignumber) | `bignumber.js@11.2.0` | **100%** | 245 | 245 | — |
 | [zod](zod) | `zod@4.6.7` | **100%** | 147 | 147 | — |
 | [jsonpatch](jsonpatch) | `fast-json-patch@3.1.1` | **100%** | 124 | 146 | 22 |
 | [commander](commander) | `commander@14.0.3` | **100%** | 78 | 78 | — |
@@ -471,13 +500,13 @@ Three places, in increasing depth:
 The site renders each library's Go API reference **inline** — package-by-package
 types, functions, methods, constants and runnable examples — generated from
 source by a stdlib-only `go/doc` tool ([`gendocs`](gendocs)) into
-`public/docs/<lib>.json`. All 56 library API references are published on the production site.
+`public/docs/<lib>.json`. All 70 library API references are published on the production site.
 
 ---
 
 ## Examples
 
-[`examples/`](examples) holds **56 standalone, runnable programs — one per
+[`examples/`](examples) holds **70 standalone, runnable programs — one per
 library** — and each is a module of its own that consumes the library **from the
 proxy, with no `replace` directive**, exactly as an outside user would. That is
 the point: they prove the *published* module works, not just the working tree.
@@ -569,7 +598,7 @@ corpus: [`/api/health`](https://go-malcolms-projects-18e573c3.vercel.app/api/hea
 
 The shared [Go playground image](docker/playground-go/Dockerfile) uses Go
 1.25.2 (Linux amd64) and is published to Vercel Container Registry by the
-[playground workflow](.github/workflows/playground-image.yml). All ten recent
+[playground workflow](.github/workflows/playground-image.yml). All ten previous
 ports have passed real Vercel Sandbox execution, with module dependencies
 resolved before switching off the sandbox network. D3 and React passed the
 same runtime check. React CLI installs and runs locally, but its cold build

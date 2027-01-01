@@ -1,0 +1,162 @@
+{
+  "module": "github.com/malcolmston/uuid",
+  "generatedAt": "2027-01-01T04:08:58Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/uuid",
+      "name": "uuid",
+      "synopsis": "",
+      "doc": "",
+      "consts": [
+        {
+          "names": [
+            "DNS"
+          ],
+          "signature": "const DNS = \"6ba7b810-9dad-11d1-80b4-00c04fd430c8\"",
+          "doc": ""
+        },
+        {
+          "names": [
+            "Max"
+          ],
+          "signature": "const Max = \"ffffffff-ffff-ffff-ffff-ffffffffffff\"",
+          "doc": ""
+        },
+        {
+          "names": [
+            "Nil"
+          ],
+          "signature": "const Nil = \"00000000-0000-0000-0000-000000000000\"",
+          "doc": ""
+        },
+        {
+          "names": [
+            "URL"
+          ],
+          "signature": "const URL = \"6ba7b811-9dad-11d1-80b4-00c04fd430c8\"",
+          "doc": ""
+        }
+      ],
+      "vars": [],
+      "types": [
+        {
+          "name": "UUID",
+          "signature": "type UUID [16]byte",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Parse",
+              "signature": "func Parse(s string) (UUID, error)",
+              "doc": ""
+            },
+            {
+              "name": "V3",
+              "signature": "func V3(name, namespace string) (UUID, error)",
+              "doc": ""
+            },
+            {
+              "name": "V4",
+              "signature": "func V4() (UUID, error)",
+              "doc": ""
+            },
+            {
+              "name": "V4FromBytes",
+              "signature": "func V4FromBytes(b [16]byte) UUID",
+              "doc": ""
+            },
+            {
+              "name": "V5",
+              "signature": "func V5(name, namespace string) (UUID, error)",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "String",
+              "recv": "UUID",
+              "signature": "func (u UUID) String() string",
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Stringify",
+          "signature": "func Stringify(b []byte) (string, error)",
+          "doc": ""
+        },
+        {
+          "name": "Validate",
+          "signature": "func Validate(s string) bool",
+          "doc": ""
+        },
+        {
+          "name": "Version",
+          "signature": "func Version(s string) (int, error)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/uuid/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string          `json:\"id\"`\n\tInput json.RawMessage `json:\"input\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/uuid/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/uuid/internal/paritycase",
+      "name": "paritycase",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tOp, S, Name, Namespace string\n\tBytes                  []int\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Eval",
+          "signature": "func Eval(raw json.RawMessage) (any, error)",
+          "doc": ""
+        }
+      ]
+    }
+  ]
+}

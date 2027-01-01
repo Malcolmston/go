@@ -1,0 +1,53 @@
+{
+  "module": "github.com/malcolmston/humanize-duration",
+  "generatedAt": "2027-01-01T04:08:58Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/humanize-duration",
+      "name": "humanizeduration",
+      "synopsis": "Package humanizeduration expresses finite millisecond durations in English.",
+      "doc": "Package humanizeduration expresses finite millisecond durations in English.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Options",
+          "signature": "type Options struct {\n\tUnits     []string\n\tLargest   int\n\tRound     bool\n\tDelimiter *string\n}",
+          "doc": "Options determines the ordered units, limits the number of components, and enables rounding.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Humanize",
+          "signature": "func Humanize(value float64, opt Options) (string, error)",
+          "doc": "Humanize decomposes the absolute millisecond duration. Units must descend in size.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/humanize-duration/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tInput struct {\n\t\tN         float64\n\t\tUnits     []string\n\t\tLargest   int\n\t\tRound     bool\n\t\tDelimiter *string\n\t}\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    }
+  ]
+}

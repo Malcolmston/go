@@ -1,0 +1,154 @@
+{
+  "module": "github.com/malcolmston/mitt",
+  "generatedAt": "2027-01-01T04:08:58Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/mitt",
+      "name": "mitt",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Bus",
+          "signature": "type Bus struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "New",
+              "signature": "func New() *Bus",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "Clear",
+              "recv": "*Bus",
+              "signature": "func (b *Bus) Clear()",
+              "doc": ""
+            },
+            {
+              "name": "Count",
+              "recv": "*Bus",
+              "signature": "func (b *Bus) Count(event string) int",
+              "doc": ""
+            },
+            {
+              "name": "Emit",
+              "recv": "*Bus",
+              "signature": "func (b *Bus) Emit(event string, value any)",
+              "doc": ""
+            },
+            {
+              "name": "Off",
+              "recv": "*Bus",
+              "signature": "func (b *Bus) Off(event string, id ID) bool",
+              "doc": ""
+            },
+            {
+              "name": "On",
+              "recv": "*Bus",
+              "signature": "func (b *Bus) On(event string, fn Handler) ID",
+              "doc": ""
+            },
+            {
+              "name": "RemoveAll",
+              "recv": "*Bus",
+              "signature": "func (b *Bus) RemoveAll(event string)",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Handler",
+          "signature": "type Handler func(event string, value any)",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "ID",
+          "signature": "type ID uint64",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/mitt/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string          `json:\"id\"`\n\tInput json.RawMessage `json:\"input\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/mitt/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/mitt/internal/paritycase",
+      "name": "paritycase",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Input",
+          "signature": "type Input struct{ Steps []Step }",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Step",
+          "signature": "type Step struct {\n\tOp, Event, Label string\n\tValue            any\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Eval",
+          "signature": "func Eval(raw json.RawMessage) (any, error)",
+          "doc": ""
+        }
+      ]
+    }
+  ]
+}
