@@ -312,6 +312,7 @@ model in Go, rendered to static HTML.
 ` + "```sh" + `
 reactcli dev       # rebuild and reload on save
 reactcli build     # write the site to dist/
+reactcli preview   # inspect an existing build
 reactcli doctor    # check for hook-order and component-type mistakes
 ` + "```" + `
 
@@ -385,7 +386,7 @@ const SampleClientComponent = `'use client';
 
 import React, { useState } from 'react';
 
-export function Counter({ start = 0, children }) {
+export function ClientCounter({ start = 0, children }) {
   const [count, setCount] = useState(start);
 
   return React.createElement(

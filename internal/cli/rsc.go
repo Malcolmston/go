@@ -3,8 +3,13 @@ package cli
 import (
 	"bytes"
 	"fmt"
+	"go/ast"
+	"go/build"
+	"go/parser"
+	"go/token"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -47,6 +52,77 @@ This runs automatically as part of ` + "`reactcli build`" + ` and ` + "`reactcli
 	}
 }
 
+// checkRSCNameCollisions catches generated bridge names that would collide
+// with existing package-level declarations before it overwrites rsc_gen.go.
+func checkRSCNameCollisions(dir, generated string, exports []rsccompile.Export) error {
+	names := map[string]string{
+		"ClientHead": "RSC bridge", "RSCPath": "RSC bridge", "MountID": "RSC bridge",
+	}
+	for _, e := range exports {
+		source := e.Module.Rel + ":" + e.Name
+		if other, ok := names[e.GoName]; ok {
+			return fmt.Errorf("RSC name %q from %s conflicts with %s; rename the client export", e.GoName, source, other)
+		}
+		names[e.GoName] = source
+	}
+	entries, err := os.ReadDir(dir)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	check := func(name, filename string) error {
+		if source, ok := names[name]; ok {
+			return fmt.Errorf("RSC name %q from %s conflicts with %s; rename the client export or Go declaration", name, source, filename)
+		}
+		return nil
+	}
+	for _, entry := range entries {
+		filename := entry.Name()
+		if entry.IsDir() || filename == generated || !strings.HasSuffix(filename, ".go") || strings.HasSuffix(filename, "_test.go") {
+			continue
+		}
+		match, err := build.Default.MatchFile(dir, filename)
+		if err != nil {
+			return err
+		}
+		if !match {
+			continue
+		}
+		f, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, filename), nil, parser.SkipObjectResolution)
+		if err != nil {
+			return err
+		}
+		for _, decl := range f.Decls {
+			switch d := decl.(type) {
+			case *ast.FuncDecl:
+				if d.Recv == nil {
+					if err := check(d.Name.Name, filename); err != nil {
+						return err
+					}
+				}
+			case *ast.GenDecl:
+				for _, spec := range d.Specs {
+					switch v := spec.(type) {
+					case *ast.ValueSpec:
+						for _, name := range v.Names {
+							if err := check(name.Name, filename); err != nil {
+								return err
+							}
+						}
+					case *ast.TypeSpec:
+						if err := check(v.Name.Name, filename); err != nil {
+							return err
+						}
+					}
+				}
+			}
+		}
+	}
+	return nil
+}
+
 // compileRSC scans for client components and regenerates the bridge.
 //
 // verbose distinguishes an explicit `reactcli rsc` from the silent pass that a
@@ -85,6 +161,9 @@ func compileRSC(m *project.Manifest, verbose bool) error {
 	goPath := m.Path(filepath.Join("app", "rsc_gen.go"))
 	opts.Package = "app"
 
+	if err := checkRSCNameCollisions(filepath.Dir(goPath), filepath.Base(goPath), exports); err != nil {
+		return err
+	}
 	source, err := rsccompile.GenerateGo(exports, opts)
 	if err != nil {
 		return err
@@ -171,7 +250,7 @@ React is loaded from an ES module host.`,
 			}
 			printer.Success("recorded RSC settings in %s", ui.File(project.ManifestName))
 
-			sample := m.Path(filepath.Join(m.Client, "Counter.js"))
+			sample := m.Path(filepath.Join(m.Client, "ClientCounter.js"))
 			if _, err := os.Stat(sample); os.IsNotExist(err) || force {
 				if err := os.MkdirAll(filepath.Dir(sample), 0o755); err != nil {
 					return err
@@ -179,10 +258,10 @@ React is loaded from an ES module host.`,
 				if err := os.WriteFile(sample, []byte(scaffold.SampleClientComponent), 0o644); err != nil {
 					return err
 				}
-				printer.Success("created %s", ui.File(filepath.Join(m.Client, "Counter.js")))
+				printer.Success("created %s", ui.File(filepath.Join(m.Client, "ClientCounter.js")))
 			} else {
 				printer.Note("%s already exists; leaving it alone",
-					ui.File(filepath.Join(m.Client, "Counter.js")))
+					ui.File(filepath.Join(m.Client, "ClientCounter.js")))
 			}
 
 			if err := compileRSC(m, true); err != nil {
@@ -194,7 +273,7 @@ React is loaded from an ES module host.`,
 			printer.Note("1. serve the payload:  rsc.Render(w, tree)  with Content-Type: text/x-component")
 			printer.Note("2. add to <head>:      react.Frag(app.ClientHead()...)")
 			printer.Note("3. add to <body>:      react.H(\"div\", react.Props{\"id\": app.MountID})")
-			printer.Note("4. render a component: app.Counter.El(react.Props{\"start\": 0})")
+			printer.Note("4. render a component: app.ClientCounter.El(react.Props{\"start\": 0})")
 			printer.NextSteps("reactcli dev")
 			return nil
 		},
