@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	lib "github.com/malcolmston/fractionjs"
+	lib "goported.com/fractionjs"
 	"os"
 )
 

@@ -3,7 +3,7 @@
 Exact rational fractions. Independent Go implementation of a scoped subset of [fraction.js](https://github.com/rawify/Fraction.js), compared against the published upstream release 5.3.4.
 
 ```sh
-go get github.com/malcolmston/fractionjs@v0.1.0
+go get goported.com/fractionjs@v0.2.0
 go run ./examples
 ```
 
