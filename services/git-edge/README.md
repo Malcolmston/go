@@ -1,15 +1,23 @@
 # GoPorted Git & Go Registry edge
 
-The Cloudflare Worker `goported-git-edge` serves a real, read-only Git repository origin at `git.goported.com` and a standard Go module proxy at `registry.goported.com`. It uses a **private** R2 bucket (`goported-git-registry`), with no public bucket access and no API for arbitrary uploads.
+The Cloudflare Worker `goported-git-edge` serves a writable authenticated Git repository origin at `git.goported.com` and a standard Go module proxy at `repository.goported.com` (aliases: `registry.goported.com` and `repositry.goported.com`). It uses a **private** R2 bucket (`goported-git-registry`), with no public bucket access and no API for arbitrary uploads.
 
-The initial repository is the original, dependency-free demonstration module `goported.com/registry-demo@v0.1.0`. Existing GoPorted GitHub repositories and import mappings remain untouched. The native writable origin in `../git` is a separate service for future durable POSIX storage. This edge version deliberately supports **read-only Git dumb HTTP** (real clone, fetch, ls-remote) rather than claiming to implement smart HTTP receive-pack or writable Git storage over R2.
+The initial repository is the original, dependency-free demonstration module `goported.com/registry-demo@v0.1.0`. Existing GoPorted GitHub repositories and import mappings remain untouched. For modules listed by the website's checked-in module-discovery mapping, the registry now streams versions from the fixed public Go module proxy when no first-party R2 publication exists. This is a read-through service, not a claim that those repositories or artifacts are independently stored in R2. The allowlist prevents arbitrary module paths, query strings, destinations and uploads; Go checksum verification remains enabled. Published R2 modules always take precedence and never fall back to an unapproved version.
+
+Use the standard proxy with the public Go proxy as a fallback for dependencies outside GoPorted:
+
+```sh
+GOPROXY=https://repository.goported.com,https://proxy.golang.org,direct go get goported.com/react@latest
+```
+
+`GET /v1/modules` lists first-party R2 publications and the currently supported public module paths with their respective sources. On the Git hostname, `/v1/repositories` includes hosted repositories and R2 snapshots; on registry hostnames it lists the R2 publications. The native writable origin in `../git` is a separate service for future durable POSIX storage. The 106 migrated library repositories are hosted in the Cloudflare Artifacts namespace `goported`, exposed by smart Git HTTP on `git.goported.com`. Anonymous clone/fetch requests mint short-lived repository-scoped read tokens; push requires the caller’s write token. The existing R2 demo remains a separate read-only snapshot.
 
 ## Routes
 
 - Both hostnames: `GET /health` (reports R2 catalog readiness and explicitly reports an empty/uninitialized catalog), `GET /v1/repositories`, `GET /v1/repositories/<name>`.
 - Git: native clone through `https://git.goported.com/<name>.git`, with Git object/ref files exclusively selected from a published snapshot manifest; `GET /<name>?go-get=1` returns canonical module metadata.
 - Registry: standard `GET /goported.com/<name>/@v/list`, `GET /goported.com/<name>/@latest`, `GET /goported.com/<name>/@v/<version>.info|.mod|.zip`. The Git host also exposes an equivalent `/go/` prefix.
-- Unsupported or unpublished modules/repositories and unlisted Git files return 404. HEAD is supported; non-GET/HEAD methods are rejected.
+- Unsupported or unpublished modules/repositories and unlisted Git files return 404. HEAD is supported for registry and snapshot routes; POST is allowed only for approved native Git smart HTTP endpoints.
 
 Git itself tries smart HTTP discovery first; approved `info/refs` responses intentionally use the standard dumb HTTP format so native Git falls back to reading packed objects. The snapshot includes actual repository history and objects created by native Git. No sensitive configuration or Git hooks are served.
 

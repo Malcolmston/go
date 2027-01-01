@@ -165,3 +165,46 @@ test('rate limit is fail-closed and health checks the catalog',async()=>{
   assert.equal(health.repositories,0)
   assert.equal((await worker.fetch(request,{ARTIFACTS:{get:async()=>{throw Error('Unavailable')}},RATE_LIMITER})).status,503)
 })
+
+test('repository host aliases serve approved modules without becoming an open proxy', async t => {
+  const {req}=await fixture(t)
+  const calls=[]
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    calls.push({url,options})
+    assert.match(url,/^https:\/\/proxy\.golang\.org\/goported\.com\/react\//)
+    assert.deepEqual(options.headers,{'accept-encoding':'identity'})
+    return new Response(url.endsWith('/list')?'v0.2.0\n':url.endsWith('.mod')?'module goported.com/react\n':'{"Version":"v0.2.0"}',{status:200})
+  })
+  for(const host of ['repository.goported.com','repositry.goported.com',REG]){
+    const inventory=await (await req(host,'/v1/modules')).json()
+    assert.equal(inventory.modules.find(m=>m.path==='goported.com/react').source,'public-go-proxy')
+    assert.equal(inventory.modules.find(m=>m.path==='goported.com/registry-demo').source,'published-r2')
+    assert.equal(inventory.modules.length,107)
+    assert.equal(await (await req(host,'/goported.com/react/@v/list')).text(),'v0.2.0\n')
+    assert.equal((await req(host,'/goported.com/react/@latest')).headers.get('x-goported-source'),'public-go-proxy')
+    assert.match(await (await req(host,'/goported.com/react/@v/v0.2.0.mod')).text(),/^module goported.com\/react/)
+    assert.equal(await (await req(host,'/goported.com/react/@v/v0.2.0.mod',{method:'HEAD'})).text(),'')
+    assert.equal((await req(host,'/goported.com/registry-demo/@v/v0.1.0.zip')).status,200)
+  }
+  const n=calls.length
+  for(const path of ['/github.com/other/repo/@v/list','/goported.com/unknown/@v/list','/goported.com/react/@v/v2.0.0.mod','/goported.com/react/@v/not-a-version.zip','/goported.com/react/@v/v0.2.0.zip?url=https://example.org','/goported.com/registry-demo/@v/v9.0.0.zip']){
+    assert.equal((await req('repository.goported.com',path)).status,404)
+  }
+  assert.equal(calls.length,n)
+  assert.equal((await req('repository.goported.com','/goported.com/react/@v/list',{method:'POST'})).status,405)
+  assert.equal(calls.length,n)
+})
+
+test('proxy upstream failures preserve status and do not claim a successful download', async t => {
+  const {req}=await fixture(t)
+  let status=410
+  t.mock.method(globalThis,'fetch',async()=>new Response('upstream error',{status,headers:{'retry-after':'20'}}))
+  const path='/goported.com/axios/@v/v0.1.0.zip'
+  assert.equal((await req('repository.goported.com',path)).status,404)
+  status=429
+  const limited=await req('repository.goported.com',path)
+  assert.equal(limited.status,429)
+  assert.equal(limited.headers.get('retry-after'),'20')
+  status=500
+  assert.equal((await req('repository.goported.com',path)).status,502)
+})
