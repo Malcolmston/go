@@ -11,7 +11,7 @@ export function esc(s: unknown): string {
 
 // The first alternative recognizes only the exact, intentionally pre-baked
 // comment marker. Its content is always escaped; stray tags remain text.
-const TOKENS = /<span class="tok-c">([\s\S]*?)<\/span>|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|"(?:\\[^\r\n]|[^"\\\r\n])*"|'(?:\\[^\r\n]|[^'\\\r\n])*'|`[^`]*`|\b(?:func|package|import|return|const|var|if|else|for|range|type|struct|interface|map|chan|go|defer|nil|any|require|new|string)\b|\b(?:0[xX][\da-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/g;
+const TOKENS = /<span class="tok-c">([\s\S]*?)<\/span>|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|"(?:\\[^\r\n]|[^"\\\r\n])*"|'(?:\\[^\r\n]|[^'\\\r\n])*'|`[^`]*`|\b(?:func|package|import|return|const|var|if|else|for|range|type|struct|interface|map|chan|go|defer|nil|any|require|new|string|break|case|continue|default|fallthrough|goto|select|switch|true|false|bool|byte|rune|u?int(?:8|16|32|64)?|float(?:32|64)|complex(?:64|128)|error|uintptr)\b|\b(?:0[xX][\da-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/g;
 
 export function hi(src: unknown): string {
   const text = String(src ?? '');

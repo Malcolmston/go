@@ -3,7 +3,9 @@ export const quickStarts: Record<string, string> = {
   express: String.raw`package main
 
 import (
-	"log"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 
 	"goported.com/express"
 )
@@ -14,8 +16,10 @@ func main() {
 		res.JSON(map[string]string{"id": req.Params("id")})
 	})
 
-	log.Println("Open http://127.0.0.1:3000/users/42")
-	log.Fatal(app.Listen("127.0.0.1:3000"))
+	req := httptest.NewRequest(http.MethodGet, "/users/42", nil)
+	res := httptest.NewRecorder()
+	app.ServeHTTP(res, req)
+	fmt.Println(res.Code, res.Body.String())
 }`,
 
   passport: String.raw`package main
@@ -60,25 +64,22 @@ func main() {
   socketio: String.raw`package main
 
 import (
-	"log"
-	"net/http"
+	"fmt"
 
 	"goported.com/socketio"
 )
 
 func main() {
-	io := socketio.New()
-	io.OnConnection(func(s *socketio.Socket) {
-		s.Join("general")
-		s.On("chat", func(args []any) []any {
-			io.To("general").Emit("chat", args...)
-			return nil
-		})
+	server := socketio.New()
+	defer server.Close()
+
+	server.OnServerEvent("chat", func(args []any) {
+		if len(args) == 2 {
+			fmt.Println(args[0], "says", args[1])
+		}
 	})
 
-	mux := http.NewServeMux()
-	mux.Handle(socketio.DefaultPath, io)
-	log.Fatal(http.ListenAndServe("127.0.0.1:3000", mux))
+	server.ServerSideEmit("chat", "Ada", "hello")
 }`,
 
   chalk: String.raw`package main
@@ -99,20 +100,22 @@ func main() {
 
 import (
 	"fmt"
-	"log"
 	"net/http"
+	"net/http/httptest"
 
 	"goported.com/morgan"
 )
 
 func main() {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+	hello := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "Hello!")
 	})
+	handler := morgan.New(hello, morgan.Dev, morgan.Config{})
 
-	handler := morgan.New(mux, morgan.Dev, morgan.Config{})
-	log.Fatal(http.ListenAndServe("127.0.0.1:8080", handler))
+	req := httptest.NewRequest(http.MethodGet, "/hello", nil)
+	res := httptest.NewRecorder()
+	handler.ServeHTTP(res, req)
+	fmt.Print(res.Body.String())
 }`,
 
   fastmcp: `package main
@@ -120,6 +123,8 @@ func main() {
 import (
 	"context"
 	"log"
+	"os"
+	"strings"
 
 	"goported.com/fastmcp"
 )
@@ -130,36 +135,48 @@ type AddArgs struct {
 }
 
 func main() {
-	server := fastmcp.New("demo", fastmcp.WithVersion("1.0.0"))
+	server := fastmcp.New("demo")
 	server.Tool("add", "Add two integers",
 		func(_ context.Context, args AddArgs) (any, error) {
 			return args.A + args.B, nil
 		})
 
-	if err := server.Run(context.Background()); err != nil {
+	// Serve one JSON-RPC request, then stop at the end of the input.
+	request := \`{"jsonrpc":"2.0","id":1,"method":"tools/call",\` +
+		\`"params":{"name":"add","arguments":{"a":2,"b":3}}}\`
+	input := strings.NewReader(request)
+	if err := server.ServeStdio(context.Background(), input, os.Stdout); err != nil {
 		log.Fatal(err)
 	}
 }`,
 
-  streamlit: String.raw`package main
+  streamlit: `package main
 
 import (
-	"log"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 
 	"goported.com/streamlit/st"
 )
 
 func app(s *st.Session) {
-	s.Title("Hello, Streamlit")
-	n := s.Slider("Number", 0, 100, 50, 1)
-	s.Write(n)
-	if s.Button("Go") {
-		s.Write("Clicked!")
-	}
+	s.Title("Order calculator")
+	quantity := s.Slider("Quantity", 1, 10, 1, 1, "quantity")
+	total := fmt.Sprintf("Total: %.0f", quantity*2)
+	s.Text(total)
+	fmt.Println(total)
 }
 
 func main() {
-	log.Fatal(st.Run(app, "127.0.0.1:8501"))
+	// Simulate a slider change using the same endpoint as the browser.
+	event := strings.NewReader(\`{"event":{"key":"quantity","value":4}}\`)
+	req := httptest.NewRequest(http.MethodPost, "/api/run", event)
+	req.Header.Set("Content-Type", "application/json")
+	res := httptest.NewRecorder()
+	st.Handler(app).ServeHTTP(res, req)
+	fmt.Println("Page status:", res.Code)
 }`,
 
   algebra: String.raw`package main
@@ -181,23 +198,20 @@ func main() {
   opencv: String.raw`package main
 
 import (
-	"log"
+	"fmt"
 
 	cv "goported.com/opencv"
 )
 
 func main() {
-	img, err := cv.ImRead("in.png")
-	if err != nil {
-		log.Fatal(err)
-	}
+	img := cv.NewMat(128, 128, 1)
+	topLeft := cv.Point{X: 32, Y: 32}
+	bottomRight := cv.Point{X: 96, Y: 96}
+	cv.Rectangle(img, topLeft, bottomRight, cv.NewScalar(255), cv.Filled)
 
-	gray := cv.CvtColor(img, cv.ColorRGB2Gray)
-	blurred := cv.GaussianBlur(gray, 5, 1.4)
+	blurred := cv.GaussianBlur(img, 5, 1.4)
 	edges := cv.Canny(blurred, 50, 150)
-	if err := cv.ImWrite("edges.png", edges); err != nil {
-		log.Fatal(err)
-	}
+	fmt.Println("Edge pixels:", cv.CountNonZero(edges))
 }`,
 
   oban: String.raw`package main
@@ -264,28 +278,20 @@ import (
 )
 
 func main() {
-	doc, err := gltf.OpenGLB("model.glb")
-	if err != nil {
+	doc, data := gltf.Triangle()
+	if err := doc.ResolveBuffers("", data); err != nil {
 		log.Fatal(err)
-	}
-	if len(doc.Meshes) == 0 || len(doc.Meshes[0].Primitives) == 0 {
-		log.Fatal("No mesh primitive found")
 	}
 
 	primitive := doc.Meshes[0].Primitives[0]
-	position, ok := primitive.Attributes["POSITION"]
-	if !ok {
-		log.Fatal("Missing POSITION attribute")
-	}
-	vertices, err := doc.DecodeAccessorVec3(position)
+	vertices, err := doc.DecodeAccessorVec3(primitive.Attributes["POSITION"])
 	if err != nil {
 		log.Fatal(err)
 	}
-	indices, err := doc.DecodeIndices(&primitive)
-	if err != nil {
-		log.Fatal(err)
+
+	for i, vertex := range vertices {
+		fmt.Printf("Vertex %d: %v\n", i, vertex)
 	}
-	fmt.Println(len(vertices), "vertices,", len(indices), "indices")
 }`,
 
   sled: String.raw`package main

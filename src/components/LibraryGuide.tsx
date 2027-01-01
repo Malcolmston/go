@@ -4,6 +4,8 @@ import type { Lib } from '../data';
 import { AceCode, type Language } from './AceCode';
 import { ExampleProject } from './ExampleProject';
 import { Html } from './Html';
+import { GoPlayground } from './GoPlayground';
+import { repoKey } from '../parityLookup';
 import { SecH } from './SecH';
 
 export interface Guide {
@@ -90,11 +92,22 @@ export function LibraryOverview({ lib, guide, showApi, showExample }: OverviewPr
           <Install lib={lib} guide={guide} />
           <section className="lib-section">
             <SecH id={lib.id + '-quick'}>Quick start</SecH>
-            {guide?.quickStart && <p>{guide.quickStart}</p>}
-            <AceCode label={lib.tool ? 'Terminal' : complete ? 'main.go' : 'Go snippet'}
-              language={lib.tool ? 'sh' : 'golang'} text={code} />
-            {complete && <p>Save the code as <code>main.go</code> and run <code>go run .</code> in the module directory.</p>}
-            {!complete && !lib.tool && <p>This snippet shows the relevant calls. The example project includes imports, setup and dependencies.</p>}
+            {lib.tool && complete
+              ? <p>Run the pinned CLI to see its commands. Try changing <code>--help</code> to <code>new</code>, <code>--help</code> as two arguments for project creation options.</p>
+              : guide?.quickStart && <p>{guide.quickStart}</p>}
+            {complete ? (
+              <GoPlayground library={repoKey(lib)} variant="quick" source={code} />
+            ) : (
+              <AceCode label={lib.tool ? 'Terminal' : 'Go snippet'}
+                language={lib.tool ? 'sh' : 'golang'} text={code} />
+            )}
+            {lib.tool && complete && (
+              <>
+                <h4>Start a project locally</h4>
+                <p>{guide?.quickStart}</p>
+                <AceCode label="Terminal" language="sh" text={lib.go_code} />
+              </>
+            )}
             {showExample && <button type="button" className="lib-action" onClick={showExample}>
               Open example project <i className="fa-solid fa-arrow-right" aria-hidden="true" />
             </button>}

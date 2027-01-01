@@ -12,6 +12,7 @@ import { libraryGuides } from '../../../src/libraryGuides';
 import { libraryFeatures } from '../../../src/libraryFeatures';
 import { quickStarts } from '../../../src/quickStarts';
 import '../../library.css';
+import '../../playground.css';
 import '../../embedded-api.css';
 import '../../embedded-parity.css';
 
@@ -87,7 +88,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const guide = {
     ...libraryGuides[lib.id],
     features: libraryFeatures[lib.id],
-    quickCode: quickStarts[lib.id],
+    quickCode: lib.tool ? example?.code : quickStarts[lib.id],
     version: moduleLines?.find(([pkg]) => pkg === lib.pkg)?.[1],
     goVersion: moduleLines?.find(([pkg]) => pkg === 'go')?.[1],
   };

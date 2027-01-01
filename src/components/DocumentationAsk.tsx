@@ -3,26 +3,80 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { search, type SearchHit } from '../api/graph';
-import { SecH } from './SecH';
+import { AceCode } from './AceCode';
 
-const suggestions = ['Parse URL', 'WebSocket', 'JWT sign', 'HTML parser'];
+const suggestions = [
+  ['Parse URL', 'URL helpers'],
+  ['WebSocket', 'Real-time connections'],
+  ['JWT sign', 'Token signing'],
+  ['HTML parser', 'Document parsing'],
+];
+const examples = [
+  ['express', 'Express', 'Routing and middleware'],
+  ['d3', 'D3', 'Scales and data'],
+  ['decimal', 'Decimal', 'Exact arithmetic'],
+  ['networkx', 'NetworkX', 'Graphs and paths'],
+];
+
+const kinds = {
+  package: 'Package', type: 'Type', interface: 'Interface', func: 'Function',
+  method: 'Method', const: 'Constant', var: 'Variable',
+};
+
+function Result({ hit }: { hit: SearchHit }) {
+  const [expanded, setExpanded] = useState(false);
+  const path = '/lib/' + encodeURIComponent(hit.library) + '#doc/' + encodeURIComponent(hit.packageImportPath);
+  const href = hit.anchor ? path + '/' + encodeURIComponent(hit.anchor) : path;
+  const long = hit.doc?.length > 280;
+  return (
+    <article className="answer-hit">
+      <h3 className="doc-hit-title">
+        <Link href={href}>{hit.name}</Link>
+        <span>{kinds[hit.kind] ?? hit.kind}</span>
+      </h3>
+      <p className="answer-path">{hit.packageImportPath}</p>
+      {hit.doc && <p>
+        {long && !expanded ? hit.doc.slice(0, 280).trimEnd() + '…' : hit.doc}
+        {long && <> <button type="button" className="answer-action" aria-expanded={expanded}
+          onClick={() => setExpanded(open => !open)}>{expanded ? 'Show less' : 'Read more'}</button></>}
+      </p>}
+      {hit.signature && <AceCode language="golang" text={hit.signature} label="Go signature" />}
+    </article>
+  );
+}
 
 export function DocumentationAsk() {
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [hits, setHits] = useState<SearchHit[]>([]);
+  const [kind, setKind] = useState('');
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const request = useRef(0);
+  const field = useRef<HTMLInputElement>(null);
+
+  function clear() {
+    request.current++;
+    setQuery('');
+    setSubmitted('');
+    setFailed(false);
+    setPending(false);
+    setHits([]);
+    setKind('');
+    field.current?.focus();
+  }
 
   async function run(value: string) {
     const q = value.trim();
     if (!q) return;
     const id = ++request.current;
+    field.current?.focus({ preventScroll: true });
+    setQuery(q);
     setSubmitted(q);
     setPending(true);
     setFailed(false);
     setHits([]);
+    setKind('');
     try {
       const res = await search(q, 12);
       if (id === request.current) setHits(res.hits);
@@ -33,33 +87,84 @@ export function DocumentationAsk() {
     }
   }
 
+  const availableKinds = [...new Set(hits.map(hit => hit.kind))];
+  const shown = kind ? hits.filter(hit => hit.kind === kind) : hits;
+
   return (
-    <section className="view active" id="view-ask">
-      <header className="hero compact-hero">
+    <section className="view active answers-view" id="view-ask">
+      <header className="portal-page-head">
         <h1>Search the documentation</h1>
-        <p className="lead">Find relevant Go functions, types and package signatures directly in the indexed documentation.</p>
+        <p className="lead">Look up a Go package, function or type. Open a result to jump straight to its API reference.</p>
       </header>
-      <form className="ask-form card doc-search-form" onSubmit={e => { e.preventDefault(); void run(query); }}>
+      <form role="search" className="answer-form" onSubmit={e => { e.preventDefault(); void run(query); }}>
+        <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
         <label className="sr-only" htmlFor="ask-doc-query">Search documentation</label>
-        <input id="ask-doc-query" className="ask-input" type="search" value={query}
-          maxLength={256} onChange={e => setQuery(e.target.value)} placeholder="Search functions, types or packages…" />
-        <button className="btn primary" type="submit" disabled={!query.trim()}>Search</button>
+        <input id="ask-doc-query" ref={field} type="search" value={query} maxLength={256}
+          onChange={e => e.target.value ? setQuery(e.target.value) : clear()}
+          onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); clear(); } }}
+          placeholder="Try Listen, ReadFile or parse URL" />
+        {(query || submitted) && <button className="answer-clear" type="button" aria-label="Clear search" onClick={clear}>
+          <i className="fa-solid fa-xmark" aria-hidden="true" />
+        </button>}
+        <button className="btn primary" type="submit" disabled={!query.trim() || (pending && query.trim() === submitted)}>
+          Search
+        </button>
       </form>
-      <div className="ask-suggest">{suggestions.map(q => <button type="button" className="pill b" key={q} onClick={() => { setQuery(q); void run(q); }}>{q}</button>)}</div>
-      <p className="small muted">Search uses the bundled symbol index, not a language model. For examples, open a library or <Link href="/explore">Explore the ecosystem</Link>.</p>
-      <div aria-live="polite" aria-busy={pending}>
-        {submitted && <SecH>Results for “{submitted}”</SecH>}
-        {pending ? <p className="card muted">Searching documentation…</p> : failed ? <p role="alert" className="card muted">Search is temporarily unavailable. Please try again.</p> :
-          submitted && !hits.length ? <div className="card"><h3>No matching symbols</h3><p>Try a shorter search or a specific library name.</p></div> : null}
-        <div className="doc-hit-list">{hits.map(hit => (
-          <article className="card doc-hit" key={hit.id}>
-            <div className="doc-hit-title"><Link href={`/lib/${encodeURIComponent(hit.library)}${'#doc/' + encodeURIComponent(hit.packageImportPath) + '/' + encodeURIComponent(hit.anchor || '')}`}>{hit.name}</Link><span className="tag">{hit.kind}</span></div>
-            <p className="mono small">{hit.packageImportPath}</p>
-            {hit.signature && <pre><code>{hit.signature}</code></pre>}
-            {hit.doc && <p>{hit.doc.length > 280 ? hit.doc.slice(0, 280) + '…' : hit.doc}</p>}
-          </article>
-        ))}</div>
+      <p className="answer-context">Search uses the project’s symbol index. <Link href="/explore">Browse all libraries</Link></p>
+
+      <div role="status" className="sr-only">
+        {pending ? 'Searching documentation…' : submitted && !failed && shown.length
+          ? shown.length + ' results for ' + submitted : ''}
       </div>
+      {submitted && (
+        <section className="answer-results" aria-label="Search results" aria-busy={pending}>
+          <div className="answer-result-head">
+            <h2>Results for “{submitted}”</h2>
+            {availableKinds.length > 1 && (
+              <select aria-label="Filter results by kind" value={kind} onChange={event => setKind(event.target.value)}>
+                <option value="">All kinds ({hits.length})</option>
+                {availableKinds.map(k => (
+                  <option key={k} value={k}>{kinds[k]} ({hits.filter(hit => hit.kind === k).length})</option>
+                ))}
+              </select>
+            )}
+          </div>
+          {pending ? <p>Searching documentation…</p> : failed ? (
+            <div role="alert">
+              <p>Search is temporarily unavailable.</p>
+              <button className="answer-action" type="button" onClick={() => void run(submitted)}>Try again</button>
+            </div>
+          ) : !hits.length ? (
+            <div role="status">
+              <h3>No matching symbols</h3>
+              <p>Try a shorter name or a package path, such as <code>goported.com/express</code>.</p>
+            </div>
+          ) : shown.map(hit => <Result key={hit.id} hit={hit} />)}
+        </section>
+      )}
+
+      {!pending && !hits.length && (
+        <div className="answer-starters">
+          <section>
+            <h2>Try a search</h2>
+            {suggestions.map(([q, hint]) => (
+              <button type="button" key={q} aria-label={q} onClick={() => void run(q)}>
+                <span>{q}</span><small>{hint}</small>
+                <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+              </button>
+            ))}
+          </section>
+          <section>
+            <h2>Example projects</h2>
+            {examples.map(([id, title, hint]) => (
+              <Link key={id} href={'/lib/' + id + '#examples'}>
+                <span>{title}</span><small>{hint}</small>
+                <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+              </Link>
+            ))}
+          </section>
+        </div>
+      )}
     </section>
   );
 }
