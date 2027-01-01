@@ -312,19 +312,20 @@ test('in-page jump links scroll to an existing target', async ({ page }) => {
   }
 });
 
-test('documentation search navigates to the API tab and exact symbol', async ({ page }) => {
+test('unified Ask composer links to the exact API symbol', async ({ page }) => {
+  // Never use a paid model in the E2E suite. AI-enabled builds offer an inline
+  // direct-index fallback on failure, while local builds use the same composer.
+  await page.route('**/api/chat', route => route.fulfill({ status: 503, json: { error: 'assistant_not_configured' } }));
   await gotoTab(page, 'ask');
-  // AI-enabled deployments start in chat. Both builds have the same docs tool.
-  const docs = page.getByRole('button', { name: 'Search docs', exact: true });
-  await expect(docs).toBeVisible();
-  await page.waitForFunction(() => Object.keys(document.querySelector('.ask-modes button') ?? {})
+  await expect(page.locator('.ask-modes')).toHaveCount(0);
+  const composer = page.getByRole('textbox', { name: 'Ask the go assistant' });
+  await expect(composer).toBeVisible();
+  await page.waitForFunction(() => Object.keys(document.querySelector('.ask-compose textarea') ?? {})
     .some(key => key.startsWith('__reactProps$')));
-  await docs.click();
-  // The search form hydrates separately from the persistent navigation.
-  await page.waitForFunction(() => Object.keys(document.querySelector('#ask-doc-query') ?? {})
-    .some(key => key.startsWith('__reactProps$')));
-  await page.getByRole('searchbox', { name: 'Search documentation' }).fill('Listen');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  const aiEnabled = await page.locator('.ask-model').textContent() === 'Claude Sonnet 5.6';
+  await composer.fill('Listen');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  if (aiEnabled) await page.getByRole('button', { name: 'Look up documentation' }).click();
   const hit = page.locator('.doc-hit-title a[href*="/sym-"]').first();
   await expect(hit).toBeVisible({ timeout: 20000 });
   const anchor = decodeURIComponent((await hit.getAttribute('href'))!.split('/').pop()!);
