@@ -1,6 +1,6 @@
 # GraphQL for Go
 
-Install: `go get github.com/malcolmston/graphql@v0.1.0`.
+Install: `go get goported.com/graphql@v0.2.0`.
 
 A standard-library-only, local query engine inspired by
 [GraphQL.js](https://github.com/graphql/graphql-js). Its initial scope covers
@@ -15,7 +15,7 @@ package main
 import (
     "encoding/json"
     "fmt"
-    "github.com/malcolmston/graphql"
+    "goported.com/graphql"
 )
 
 func main() {
