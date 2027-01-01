@@ -1,6 +1,6 @@
 # exceljs
 
-Install: `go get github.com/malcolmston/exceljs@v0.1.0`.
+Install: `go get goported.com/exceljs@v0.2.0`.
 
 A dependency-free, original Go implementation of a bounded
 [ExcelJS](https://github.com/exceljs/exceljs)-inspired XLSX API. Build workbooks,
@@ -8,7 +8,7 @@ add worksheets and rows, manipulate A1-addressed cells, and read/write editable
 Excel-compatible .xlsx ZIP packages.
 
 ```go
-import "github.com/malcolmston/exceljs"
+import "goported.com/exceljs"
 
 book := exceljs.NewWorkbook()
 sheet, err := book.AddWorksheet("Sales")

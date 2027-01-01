@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/malcolmston/exceljs"
+	"goported.com/exceljs"
 	"log"
 )
 

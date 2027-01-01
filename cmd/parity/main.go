@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/exceljs"
+	"goported.com/exceljs"
 )
 
 type CellInput struct {
