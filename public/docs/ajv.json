@@ -1,0 +1,86 @@
+{
+  "module": "github.com/malcolmston/ajv",
+  "generatedAt": "2027-01-01T04:15:11Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/ajv",
+      "name": "ajv",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Schema",
+          "signature": "type Schema map[string]any",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Validator",
+          "signature": "type Validator struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Compile",
+              "signature": "func Compile(schema any) (*Validator, error)",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "Validate",
+              "recv": "*Validator",
+              "signature": "func (v *Validator) Validate(value any) bool",
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Validate",
+          "signature": "func Validate(schema, value any) (bool, error)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/ajv/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string\n\tFn    string\n\tInput json.RawMessage\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/ajv/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

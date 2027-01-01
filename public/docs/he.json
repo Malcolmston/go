@@ -1,0 +1,79 @@
+{
+  "module": "github.com/malcolmston/he",
+  "generatedAt": "2027-01-01T04:15:11Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/he",
+      "name": "he",
+      "synopsis": "Package he implements HTML entity encoding, text-context decoding and escaping.",
+      "doc": "Package he implements HTML entity encoding, text-context decoding and escaping.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Options",
+          "signature": "type Options struct {\n\tDecimal            bool\n\tEncodeEverything   bool\n\tAllowUnsafeSymbols bool\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Decode",
+          "signature": "func Decode(s string) string",
+          "doc": "Decode interprets HTML5 entities in text context, delegating the named entity table to the Go standard library.\n"
+        },
+        {
+          "name": "Encode",
+          "signature": "func Encode(s string, o Options) string",
+          "doc": "Encode represents non-ASCII characters and unsafe symbols using numeric entities.\n"
+        },
+        {
+          "name": "Escape",
+          "signature": "func Escape(s string) string",
+          "doc": "Escape escapes the six unsafe HTML symbols without encoding other characters.\n"
+        },
+        {
+          "name": "Unescape",
+          "signature": "func Unescape(s string) string",
+          "doc": "Unescape interprets HTML entities, like Decode.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/he/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string\n\tFn    string\n\tInput json.RawMessage\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/he/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

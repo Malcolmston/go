@@ -1,0 +1,74 @@
+{
+  "module": "github.com/malcolmston/jsonc",
+  "generatedAt": "2027-01-01T04:15:11Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/jsonc",
+      "name": "jsonc",
+      "synopsis": "Package jsonc handles JSON documents with JavaScript-style comments.",
+      "doc": "Package jsonc handles JSON documents with JavaScript-style comments.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Options",
+          "signature": "type Options struct{ AllowTrailingComma bool }",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Parse",
+          "signature": "func Parse(s string, o Options) (any, error)",
+          "doc": "Parse removes comments and parses strict JSON with optional trailing commas.\n"
+        },
+        {
+          "name": "StripComments",
+          "signature": "func StripComments(s, replacement string) (string, error)",
+          "doc": "StripComments removes comments; if replacement is non-empty it is emitted once per comment byte.\n"
+        },
+        {
+          "name": "Unmarshal",
+          "signature": "func Unmarshal(s string, o Options, dst any) error",
+          "doc": "Unmarshal parses JSONC into a standard JSON-compatible Go destination.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/jsonc/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string\n\tFn    string\n\tInput json.RawMessage\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/jsonc/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "module": "github.com/malcolmston/querystring",
+  "generatedAt": "2027-01-01T04:15:11Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/querystring",
+      "name": "querystring",
+      "synopsis": "Package querystring parses and serializes query-string's default and bracket forms.",
+      "doc": "Package querystring parses and serializes query-string's default and bracket forms.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Options",
+          "signature": "type Options struct {\n\tBrackets        bool\n\tSkipNull        bool\n\tSkipEmptyString bool\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Parse",
+          "signature": "func Parse(s string, o Options) (map[string]any, error)",
+          "doc": "Parse accepts bare keys (nil), repeated keys (arrays) and bracket-array keys.\n"
+        },
+        {
+          "name": "Stringify",
+          "signature": "func Stringify(m map[string]any, o Options) (string, error)",
+          "doc": "Stringify serializes a JSON-shaped scalar/array map in lexical key order.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/querystring/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string\n\tFn    string\n\tInput json.RawMessage\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/querystring/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "module": "github.com/malcolmston/diff",
+  "generatedAt": "2027-01-01T04:15:11Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/diff",
+      "name": "diff",
+      "synopsis": "Package diff computes bounded text edit differences.",
+      "doc": "Package diff computes bounded text edit differences.\n",
+      "consts": [
+        {
+          "names": [
+            "MaxCells"
+          ],
+          "signature": "const MaxCells = 4_000_000",
+          "doc": ""
+        }
+      ],
+      "vars": [],
+      "types": [
+        {
+          "name": "Change",
+          "signature": "type Change struct {\n\tAdded   bool   `json:\"added\"`\n\tRemoved bool   `json:\"removed\"`\n\tCount   int    `json:\"count\"`\n\tValue   string `json:\"value\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "DiffChars",
+              "signature": "func DiffChars(before, after string) ([]Change, error)",
+              "doc": "DiffChars computes a minimal edit by Unicode code points.\n"
+            },
+            {
+              "name": "DiffLines",
+              "signature": "func DiffLines(before, after string) ([]Change, error)",
+              "doc": "DiffLines computes a minimal edit by newline-terminated records.\n"
+            }
+          ],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/diff/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string\n\tFn    string\n\tInput json.RawMessage\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/diff/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

@@ -3356,6 +3356,481 @@ err = q.RunFunc(payload, func(v any) error {
     "node_code": "import BigNumber from \"bignumber.js\";\nconsole.log(new BigNumber(\"0.1\").plus(\"0.2\").toString());",
     "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/bignumber\"\n)\n\nfunc main() { a, _ := bignumber.New(\"0.1\"); b, _ := bignumber.New(\"0.2\"); fmt.Println(a.Plus(b)) }\n",
     "integrate": "go get github.com/malcolmston/bignumber@v0.1.0"
+  },
+  {
+    "id": "json5",
+    "name": "JSON5",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/json5",
+    "node": "json5/json5",
+    "repo": "https://github.com/malcolmston/json5",
+    "docs": "https://github.com/malcolmston/json5",
+    "tagline": "Parse JSON5 configuration values.",
+    "blurb": "Parse JSON5 configuration values. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "json5",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Parse JSON5 configuration values.",
+      "Pinned upstream comparison against json5@2.2.3",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import JSON5 from \"json5\";\nconsole.log(JSON5.parse(\"{answer:0x2a, ready:true,}\").answer);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/json5\"\n)\n\nfunc main() {\n\tv, e := json5.Parse(\"{answer:0x2a, /* config */ ready:true,}\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.(map[string]any)[\"answer\"])\n}\n",
+    "integrate": "go get github.com/malcolmston/json5@v0.1.0"
+  },
+  {
+    "id": "jsonc",
+    "name": "JSONC",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/jsonc",
+    "node": "microsoft/node-jsonc-parser",
+    "repo": "https://github.com/malcolmston/jsonc",
+    "docs": "https://github.com/malcolmston/jsonc",
+    "tagline": "Read JSON with comments and optional trailing commas.",
+    "blurb": "Read JSON with comments and optional trailing commas. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "jsonc-parser",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Read JSON with comments and optional trailing commas.",
+      "Pinned upstream comparison against jsonc-parser@3.3.1",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import {parse} from \"jsonc-parser\";\nconsole.log(parse('{// config\\n\"retries\":3,}', [], {allowTrailingComma:true}).retries);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/jsonc\"\n)\n\nfunc main() {\n\tv, e := jsonc.Parse(\"{ // comment\\n\\\"retries\\\": 3,\\n}\", jsonc.Options{AllowTrailingComma: true})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.(map[string]any)[\"retries\"])\n}\n",
+    "integrate": "go get github.com/malcolmston/jsonc@v0.1.0"
+  },
+  {
+    "id": "querystring",
+    "name": "Query String",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/querystring",
+    "node": "sindresorhus/query-string",
+    "repo": "https://github.com/malcolmston/querystring",
+    "docs": "https://github.com/malcolmston/querystring",
+    "tagline": "Parse and encode URL queries with repeated keys.",
+    "blurb": "Parse and encode URL queries with repeated keys. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "query-string",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Parse and encode URL queries with repeated keys.",
+      "Pinned upstream comparison against query-string@10.0.1",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import queryString from \"query-string\";\nconsole.log(queryString.stringify({search:\"Go libraries\",page:2}));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/querystring\"\n)\n\nfunc main() {\n\tv, e := querystring.Stringify(map[string]any{\"search\": \"Go libraries\", \"page\": 2}, querystring.Options{})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v)\n}\n",
+    "integrate": "go get github.com/malcolmston/querystring@v0.1.0"
+  },
+  {
+    "id": "he",
+    "name": "he",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/he",
+    "node": "mathiasbynens/he",
+    "repo": "https://github.com/malcolmston/he",
+    "docs": "https://github.com/malcolmston/he",
+    "tagline": "Encode, decode and escape HTML entities.",
+    "blurb": "Encode, decode and escape HTML entities. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "he",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Encode, decode and escape HTML entities.",
+      "Pinned upstream comparison against he@2.0.0",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import he from \"he\";\nconsole.log(he.escape(\"<hello>&\")); console.log(he.decode(\"&copy;\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/he\"\n)\n\nfunc main() { fmt.Println(he.Escape(\"<hello>&\")); fmt.Println(he.Decode(\"&copy;\")) }\n",
+    "integrate": "go get github.com/malcolmston/he@v0.1.0"
+  },
+  {
+    "id": "camelcase",
+    "name": "Camelcase",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/camelcase",
+    "node": "sindresorhus/camelcase",
+    "repo": "https://github.com/malcolmston/camelcase",
+    "docs": "https://github.com/malcolmston/camelcase",
+    "tagline": "Convert words to camel case or Pascal case.",
+    "blurb": "Convert words to camel case or Pascal case. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "camelcase",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Convert words to camel case or Pascal case.",
+      "Pinned upstream comparison against camelcase@10.0.1",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import camelCase from \"camelcase\";\nconsole.log(camelCase(\"my favorite library\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/camelcase\"\n)\n\nfunc main() { fmt.Println(camelcase.Convert(\"my favorite library\", camelcase.Options{})) }\n",
+    "integrate": "go get github.com/malcolmston/camelcase@v0.1.0"
+  },
+  {
+    "id": "decamelize",
+    "name": "Decamelize",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/decamelize",
+    "node": "sindresorhus/decamelize",
+    "repo": "https://github.com/malcolmston/decamelize",
+    "docs": "https://github.com/malcolmston/decamelize",
+    "tagline": "Convert camel-cased names into delimited words.",
+    "blurb": "Convert camel-cased names into delimited words. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "decamelize",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Convert camel-cased names into delimited words.",
+      "Pinned upstream comparison against decamelize@7.0.0",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import decamelize from \"decamelize\";\nconsole.log(decamelize(\"someURLThing\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/decamelize\"\n)\n\nfunc main() { fmt.Println(decamelize.Convert(\"someURLThing\", decamelize.Options{})) }\n",
+    "integrate": "go get github.com/malcolmston/decamelize@v0.1.0"
+  },
+  {
+    "id": "diff",
+    "name": "Diff",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/diff",
+    "node": "kpdecker/jsdiff",
+    "repo": "https://github.com/malcolmston/diff",
+    "docs": "https://github.com/malcolmston/diff",
+    "tagline": "Compute grouped character and line edit differences.",
+    "blurb": "Compute grouped character and line edit differences. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "diff",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Compute grouped character and line edit differences.",
+      "Pinned upstream comparison against diff@10.0.1",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import {diffChars} from \"diff\";\nconsole.log(diffChars(\"hello\",\"hello!\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/diff\"\n)\n\nfunc main() {\n\tc, e := diff.DiffChars(\"hello\", \"hello!\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfor _, part := range c {\n\t\tfmt.Println(part.Added, part.Removed, part.Value)\n\t}\n}\n",
+    "integrate": "go get github.com/malcolmston/diff@v0.1.0"
+  },
+  {
+    "id": "simple-statistics",
+    "name": "Simple Statistics",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/simple-statistics",
+    "node": "simple-statistics/simple-statistics",
+    "repo": "https://github.com/malcolmston/simple-statistics",
+    "docs": "https://github.com/malcolmston/simple-statistics",
+    "tagline": "Finite-sample descriptive statistics and regression.",
+    "blurb": "Finite-sample descriptive statistics and regression. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "simple-statistics",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Finite-sample descriptive statistics and regression.",
+      "Pinned upstream comparison against simple-statistics@8.0.1",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import {mean, median} from \"simple-statistics\";\nconsole.log(mean([1,2,3]),median([1,2,3]));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/simple-statistics\"\n)\n\nfunc main() {\n\tm, e := simplestatistics.Mean([]float64{1, 2, 3, 4, 5})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(m)\n}\n",
+    "integrate": "go get github.com/malcolmston/simple-statistics@v0.1.0"
+  },
+  {
+    "id": "mathjs",
+    "name": "Math.js",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/mathjs",
+    "node": "josdejong/mathjs",
+    "repo": "https://github.com/malcolmston/mathjs",
+    "docs": "https://github.com/malcolmston/mathjs",
+    "tagline": "Selected scalar, vector and matrix mathematics.",
+    "blurb": "Selected scalar, vector and matrix mathematics. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "mathjs",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Selected scalar, vector and matrix mathematics.",
+      "Pinned upstream comparison against mathjs@15.3.0",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import {add, multiply} from \"mathjs\";\nconsole.log(add(2,3),multiply([1,2],2));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/mathjs\"\n)\n\nfunc main() {\n\tm, e := mathjs.MatrixMultiply([][]float64{{1, 2}, {3, 4}}, [][]float64{{2, 0}, {0, 2}})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(m)\n}\n",
+    "integrate": "go get github.com/malcolmston/mathjs@v0.1.0"
+  },
+  {
+    "id": "chroma",
+    "name": "Chroma.js",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/chroma",
+    "node": "gka/chroma.js",
+    "repo": "https://github.com/malcolmston/chroma",
+    "docs": "https://github.com/malcolmston/chroma",
+    "tagline": "RGB/HSL colors, luminance, mixing and scales.",
+    "blurb": "RGB/HSL colors, luminance, mixing and scales. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "chroma-js",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "RGB/HSL colors, luminance, mixing and scales.",
+      "Pinned upstream comparison against chroma-js@3.3.2",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import chroma from \"chroma-js\";\nconsole.log(chroma.mix(\"red\",\"blue\",0.5,\"rgb\").hex());",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/chroma\"\n)\n\nfunc main() {\n\ta, e := chroma.New(\"#336699\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(a.Hex(), a.Luminance())\n}\n",
+    "integrate": "go get github.com/malcolmston/chroma@v0.1.0"
+  },
+  {
+    "id": "color",
+    "name": "Color",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/color",
+    "node": "Qix-/color",
+    "repo": "https://github.com/malcolmston/color",
+    "docs": "https://github.com/malcolmston/color",
+    "tagline": "RGB/HSL color transformation and mixing.",
+    "blurb": "RGB/HSL color transformation and mixing. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "color",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "RGB/HSL color transformation and mixing.",
+      "Pinned upstream comparison against color@5.0.3",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import Color from \"color\";\nconsole.log(Color(\"#336699\").lighten(0.2).hex());",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/color\"\n)\n\nfunc main() {\n\ta, e := color.New(\"#336699\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(a.Hex(), a.Luminance())\n}\n",
+    "integrate": "go get github.com/malcolmston/color@v0.1.0"
+  },
+  {
+    "id": "validator",
+    "name": "Validator",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/validator",
+    "node": "validatorjs/validator.js",
+    "repo": "https://github.com/malcolmston/validator",
+    "docs": "https://github.com/malcolmston/validator",
+    "tagline": "Validate common string formats and predicates.",
+    "blurb": "Validate common string formats and predicates. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "validator",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Validate common string formats and predicates.",
+      "Pinned upstream comparison against validator@13.15.35",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import validator from \"validator\";\nconsole.log(validator.isEmail(\"name@example.com\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/validator\"\n)\n\nfunc main() {\n\tfmt.Println(validator.IsEmail(\"alice@example.com\"), validator.IsInt(\"15\"), validator.IsIP(\"127.0.0.1\"))\n}\n",
+    "integrate": "go get github.com/malcolmston/validator@v0.1.0"
+  },
+  {
+    "id": "ajv",
+    "name": "Ajv",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/ajv",
+    "node": "ajv-validator/ajv",
+    "repo": "https://github.com/malcolmston/ajv",
+    "docs": "https://github.com/malcolmston/ajv",
+    "tagline": "JSON Schema validation for core draft-07 constraints.",
+    "blurb": "JSON Schema validation for core draft-07 constraints. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "ajv",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "JSON Schema validation for core draft-07 constraints.",
+      "Pinned upstream comparison against ajv@8.21.0",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import Ajv from \"ajv\";\nconsole.log(new Ajv().compile({type:\"integer\",minimum:1})(3));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/ajv\"\n)\n\nfunc main() {\n\tv, err := ajv.Compile(ajv.Schema{\"type\": \"object\", \"required\": []string{\"name\"}})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(v.Validate(map[string]any{\"name\": \"Ada\"}))\n}\n",
+    "integrate": "go get github.com/malcolmston/ajv@v0.1.0"
+  },
+  {
+    "id": "joi",
+    "name": "Joi",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/joi",
+    "node": "hapijs/joi",
+    "repo": "https://github.com/malcolmston/joi",
+    "docs": "https://github.com/malcolmston/joi",
+    "tagline": "Composable strict data validation.",
+    "blurb": "Composable strict data validation. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "joi",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Composable strict data validation.",
+      "Pinned upstream comparison against joi@18.3.2",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import Joi from \"joi\";\nconsole.log(Joi.string().min(3).validate(\"hello\",{convert:false}));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/joi\"\n)\n\nfunc main() {\n\ts := joi.Object(map[string]joi.Schema{\"name\": joi.String().Required().Min(2), \"active\": joi.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
+    "integrate": "go get github.com/malcolmston/joi@v0.1.0"
+  },
+  {
+    "id": "yup",
+    "name": "Yup",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/yup",
+    "node": "jquense/yup",
+    "repo": "https://github.com/malcolmston/yup",
+    "docs": "https://github.com/malcolmston/yup",
+    "tagline": "Composable strict typed data validation.",
+    "blurb": "Composable strict typed data validation. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "yup",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Composable strict typed data validation.",
+      "Pinned upstream comparison against yup@1.7.1",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import * as yup from \"yup\";\nconsole.log(yup.string().min(3).isValidSync(\"hello\",{strict:true}));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/yup\"\n)\n\nfunc main() {\n\ts := yup.Object(map[string]yup.Schema{\"name\": yup.String().Required().Min(2), \"active\": yup.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
+    "integrate": "go get github.com/malcolmston/yup@v0.1.0"
+  },
+  {
+    "id": "superstruct",
+    "name": "Superstruct",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/superstruct",
+    "node": "ianstormtaylor/superstruct",
+    "repo": "https://github.com/malcolmston/superstruct",
+    "docs": "https://github.com/malcolmston/superstruct",
+    "tagline": "Composable strict data validation.",
+    "blurb": "Composable strict data validation. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "superstruct",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Composable strict data validation.",
+      "Pinned upstream comparison against superstruct@2.0.2",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import {is,string,size} from \"superstruct\";\nconsole.log(is(\"hello\",size(string(),3,10)));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/superstruct\"\n)\n\nfunc main() {\n\ts := superstruct.Object(map[string]superstruct.Schema{\"name\": superstruct.String().Required().Min(2), \"active\": superstruct.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
+    "integrate": "go get github.com/malcolmston/superstruct@v0.1.0"
+  },
+  {
+    "id": "quicklru",
+    "name": "Quick LRU",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/quicklru",
+    "node": "sindresorhus/quick-lru",
+    "repo": "https://github.com/malcolmston/quicklru",
+    "docs": "https://github.com/malcolmston/quicklru",
+    "tagline": "Bounded two-generation generic cache.",
+    "blurb": "Bounded two-generation generic cache. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "quick-lru",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Bounded two-generation generic cache.",
+      "Pinned upstream comparison against quick-lru@8.0.0",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import QuickLRU from \"quick-lru\";\nconst c=new QuickLRU({maxSize:2}); c.set(\"a\",1); console.log(c.get(\"a\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/quicklru\"\n)\n\nfunc main() {\n\tc, e := quicklru.New[string, int](2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tc.Set(\"x\", 42)\n\tv, _ := c.Get(\"x\")\n\tfmt.Println(v, c.Len())\n}\n",
+    "integrate": "go get github.com/malcolmston/quicklru@v0.1.0"
+  },
+  {
+    "id": "minimatch",
+    "name": "Minimatch",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/minimatch",
+    "node": "isaacs/minimatch",
+    "repo": "https://github.com/malcolmston/minimatch",
+    "docs": "https://github.com/malcolmston/minimatch",
+    "tagline": "Glob matching for path strings.",
+    "blurb": "Glob matching for path strings. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "minimatch",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Glob matching for path strings.",
+      "Pinned upstream comparison against minimatch@11.0.33",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import {minimatch} from \"minimatch\";\nconsole.log(minimatch(\"src/main.go\",\"src/*.go\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/minimatch\"\n)\n\nfunc main() { fmt.Println(minimatch.Match(\"src/lib/main.go\", \"**/*.go\", minimatch.Options{})) }\n",
+    "integrate": "go get github.com/malcolmston/minimatch@v0.1.0"
+  },
+  {
+    "id": "plimit",
+    "name": "p-limit",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/plimit",
+    "node": "sindresorhus/p-limit",
+    "repo": "https://github.com/malcolmston/plimit",
+    "docs": "https://github.com/malcolmston/plimit",
+    "tagline": "Bound concurrent task execution.",
+    "blurb": "Bound concurrent task execution. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "p-limit",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Bound concurrent task execution.",
+      "Pinned upstream comparison against p-limit@7.3.3",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import pLimit from \"p-limit\";\nconst limit=pLimit(2); console.log(await Promise.all([1,2,3].map(x=>limit(()=>x*2))));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/plimit\"\n)\n\nfunc main() {\n\tl, e := plimit.New(2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tr := <-l.Submit(func() (any, error) { return \"done\", nil })\n\tif r.Err != nil {\n\t\tpanic(r.Err)\n\t}\n\tfmt.Println(r.Value)\n}\n",
+    "integrate": "go get github.com/malcolmston/plimit@v0.1.0"
   }
 ];
 

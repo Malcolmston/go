@@ -1,0 +1,429 @@
+{
+  "cases": [
+    {
+      "id": "scalars-001",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": ""
+      }
+    },
+    {
+      "id": "scalars-002",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "?a=b"
+      }
+    },
+    {
+      "id": "scalars-003",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=1&b=true"
+      }
+    },
+    {
+      "id": "scalars-004",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "bare"
+      }
+    },
+    {
+      "id": "scalars-005",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "empty="
+      }
+    },
+    {
+      "id": "scalars-006",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=b=c"
+      }
+    },
+    {
+      "id": "scalars-007",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a&&b=1"
+      }
+    },
+    {
+      "id": "scalars-008",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "foo=hello+world"
+      }
+    },
+    {
+      "id": "scalars-009",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "foo=a%20b"
+      }
+    },
+    {
+      "id": "scalars-010",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "q=%E6%97%A5%E6%9C%AC"
+      }
+    },
+    {
+      "id": "scalars-011",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a%20b=c"
+      }
+    },
+    {
+      "id": "scalars-012",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "foo=%2B%26%3D"
+      }
+    },
+    {
+      "id": "scalars-013",
+      "group": "scalars",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "  ?a=b  "
+      }
+    },
+    {
+      "id": "arrays-014",
+      "group": "arrays",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=x&a=y"
+      }
+    },
+    {
+      "id": "arrays-015",
+      "group": "arrays",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a&a=x&a="
+      }
+    },
+    {
+      "id": "arrays-016",
+      "group": "arrays",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "x=1&x=2&x=3&y=4"
+      }
+    },
+    {
+      "id": "arrays-017",
+      "group": "arrays",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a[]=x&a[]=y",
+        "brackets": true
+      }
+    },
+    {
+      "id": "arrays-018",
+      "group": "arrays",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a%5B%5D=1&a[]=2",
+        "brackets": true
+      }
+    },
+    {
+      "id": "arrays-019",
+      "group": "arrays",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a[]&a[]=x",
+        "brackets": true
+      }
+    },
+    {
+      "id": "arrays-020",
+      "group": "arrays",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "a=1&a=2",
+        "brackets": true
+      }
+    },
+    {
+      "id": "stringify-021",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {}
+      }
+    },
+    {
+      "id": "stringify-022",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "a": "x"
+        }
+      }
+    },
+    {
+      "id": "stringify-023",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "b": "2",
+          "a": "1"
+        }
+      }
+    },
+    {
+      "id": "stringify-024",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "q": "a b+c&d"
+        }
+      }
+    },
+    {
+      "id": "stringify-025",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "emoji": "😀",
+          "z": "日本"
+        }
+      }
+    },
+    {
+      "id": "stringify-026",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "x": "!'()*~"
+        }
+      }
+    },
+    {
+      "id": "stringify-027",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "x": null,
+          "y": ""
+        }
+      }
+    },
+    {
+      "id": "stringify-028",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "x": true,
+          "y": 12.5
+        }
+      }
+    },
+    {
+      "id": "stringify-029",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "x": [
+            "a",
+            "b"
+          ]
+        }
+      }
+    },
+    {
+      "id": "stringify-030",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "x": [
+            null,
+            "",
+            "a"
+          ]
+        }
+      }
+    },
+    {
+      "id": "stringify-031",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "x": []
+        }
+      }
+    },
+    {
+      "id": "stringify-032",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "x": [
+            "a",
+            "b"
+          ]
+        },
+        "brackets": true
+      }
+    },
+    {
+      "id": "stringify-033",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "x": [
+            null,
+            "",
+            "a"
+          ]
+        },
+        "brackets": true
+      }
+    },
+    {
+      "id": "stringify-034",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "x": null,
+          "y": "",
+          "z": "hi"
+        },
+        "skipNull": true
+      }
+    },
+    {
+      "id": "stringify-035",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "x": "",
+          "y": "ok"
+        },
+        "skipEmptyString": true
+      }
+    },
+    {
+      "id": "stringify-036",
+      "group": "stringify",
+      "fn": "stringify",
+      "goFn": "Stringify",
+      "upstreamFn": "stringify",
+      "input": {
+        "object": {
+          "x": [
+            null,
+            "",
+            "a"
+          ]
+        },
+        "skipNull": true,
+        "skipEmptyString": true
+      }
+    }
+  ]
+}

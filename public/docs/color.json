@@ -1,0 +1,151 @@
+{
+  "module": "github.com/malcolmston/color",
+  "generatedAt": "2027-01-01T04:15:11Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/color",
+      "name": "color",
+      "synopsis": "Package color implements finite RGB/HSL color operations.",
+      "doc": "Package color implements finite RGB/HSL color operations.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Color",
+          "signature": "type Color struct{ R, G, B, A float64 }",
+          "doc": "Color represents sRGB channels in [0,255] and alpha in [0,1].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "HSL",
+              "signature": "func HSL(h, s, l, a float64) (Color, error)",
+              "doc": ""
+            },
+            {
+              "name": "New",
+              "signature": "func New(s string) (Color, error)",
+              "doc": "New parses short or long hexadecimal colors, optionally including alpha, and basic named colors.\n"
+            },
+            {
+              "name": "RGB",
+              "signature": "func RGB(r, g, b, a float64) (Color, error)",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "Alpha",
+              "recv": "Color",
+              "signature": "func (c Color) Alpha(a float64) (Color, error)",
+              "doc": ""
+            },
+            {
+              "name": "Darken",
+              "recv": "Color",
+              "signature": "func (c Color) Darken(f float64) (Color, error)",
+              "doc": ""
+            },
+            {
+              "name": "Desaturate",
+              "recv": "Color",
+              "signature": "func (c Color) Desaturate(f float64) (Color, error)",
+              "doc": ""
+            },
+            {
+              "name": "HSL",
+              "recv": "Color",
+              "signature": "func (c Color) HSL() []float64",
+              "doc": ""
+            },
+            {
+              "name": "Hex",
+              "recv": "Color",
+              "signature": "func (c Color) Hex() string",
+              "doc": ""
+            },
+            {
+              "name": "Lighten",
+              "recv": "Color",
+              "signature": "func (c Color) Lighten(f float64) (Color, error)",
+              "doc": ""
+            },
+            {
+              "name": "Luminance",
+              "recv": "Color",
+              "signature": "func (c Color) Luminance() float64",
+              "doc": ""
+            },
+            {
+              "name": "Mix",
+              "recv": "Color",
+              "signature": "func (c Color) Mix(other Color, weight float64) (Color, error)",
+              "doc": "Mix implements Sass-style alpha-weighted mixing with a ratio for the other color.\n"
+            },
+            {
+              "name": "Negate",
+              "recv": "Color",
+              "signature": "func (c Color) Negate() Color",
+              "doc": ""
+            },
+            {
+              "name": "RGB",
+              "recv": "Color",
+              "signature": "func (c Color) RGB() []float64",
+              "doc": ""
+            },
+            {
+              "name": "Rotate",
+              "recv": "Color",
+              "signature": "func (c Color) Rotate(degrees float64) (Color, error)",
+              "doc": ""
+            },
+            {
+              "name": "Saturate",
+              "recv": "Color",
+              "signature": "func (c Color) Saturate(f float64) (Color, error)",
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Contrast",
+          "signature": "func Contrast(a, b Color) float64",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/color/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tFn    string\n\tInput Input\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tA, B, Mode string\n\tN          float64\n\tRGB, HSL   []float64\n\tStops      []string\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    }
+  ]
+}
