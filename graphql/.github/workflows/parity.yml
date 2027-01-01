@@ -1,0 +1,29 @@
+name: Go and live upstream parity
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      GOWORK: "off"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Build, vet and race tests
+        run: |
+          go build ./...
+          go vet ./...
+          go test -race -count=1 ./...
+      - name: Live upstream parity
+        run: |
+          set -euo pipefail
+          (cd parity && npm ci --ignore-scripts --no-audit --no-fund)
+          PARITY_LIVE=1 PARITY_REPORT=1 go test -run '^TestParityLive$' -count=1 .
