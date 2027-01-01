@@ -41,6 +41,20 @@ describe('Home', () => {
     expect(container.querySelectorAll('.card.lib').length).toBe(LIBS.length);
   });
 
+  it('includes the four previously missing modules', () => {
+    expect(LIBS.map((lib) => lib.id)).toEqual(expect.arrayContaining(['sequelize', 'd3', 'react', 'reactcli']));
+  });
+
+  it('filters the catalog by library name and resets when cleared', async () => {
+    const { container } = render(<Home go={() => {}} />);
+    const search = screen.getByRole('searchbox', { name: 'Search libraries' });
+    await userEvent.type(search, 'Sequelize');
+    expect(container.querySelectorAll('.card.lib')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /Sequelize/ })).toBeInTheDocument();
+    await userEvent.clear(search);
+    expect(container.querySelectorAll('.card.lib')).toHaveLength(LIBS.length);
+  });
+
   it('makes every library card keyboard-reachable', () => {
     render(<Home go={() => {}} />);
     // Every card is a click target, so every card must be a focusable button.

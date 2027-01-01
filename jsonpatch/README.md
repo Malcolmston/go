@@ -11,14 +11,14 @@ JavaScript proxy/observer API or a claim of full RFC conformance.
 
 ## Use
 
-Once a version of this module is published:
+Install from the Go collection main branch (initial release; no version tag yet):
 
 ```sh
-go get github.com/malcolmston/jsonpatch
+go get github.com/malcolmston/go/jsonpatch@main
 ```
 
 ```go
-import "github.com/malcolmston/jsonpatch"
+import "github.com/malcolmston/go/jsonpatch"
 
 document := map[string]any{
     "todos": []any{"write docs"},

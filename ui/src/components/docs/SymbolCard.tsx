@@ -7,6 +7,8 @@ export interface SymbolCardProps {
   id: string;
   // Display name / kind label shown in the card header, e.g. "func New".
   heading: string;
+  // Nested type members use h4 beneath their containing h3 type card.
+  headingLevel?: 3 | 4;
   // Go source signature; highlighted via hi() and shown in a CodeBlock.
   signature: string;
   // Doc-comment text for the symbol (rendered by DocText).
@@ -21,17 +23,18 @@ export interface SymbolCardProps {
 // heading, its highlighted signature (plain, no left accent), the symbol's
 // documentation, and any nested members/examples. Reused for consts, vars,
 // funcs, types, and methods.
-export function SymbolCard({ id, heading, signature, doc, deprecated, children }: SymbolCardProps) {
+export function SymbolCard({ id, heading, signature, doc, deprecated, children, headingLevel = 3 }: SymbolCardProps) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h4';
   return (
     <section className="gd-detail">
-      <h3 className="gd-detail-name" id={id}>
+      <Heading className="gd-detail-name" id={id}>
         {heading}
         {deprecated ? <span className="gd-dep-badge">Deprecated</span> : null}
-      </h3>
+      </Heading>
       <div className="gd-sig-plain">
         <CodeBlock lang="go" html={hi(signature)} />
       </div>
-      {doc ? <DocText text={doc} /> : null}
+      {doc ? <DocText text={doc} headingLevel={headingLevel === 3 ? 4 : 5} /> : null}
       {children}
     </section>
   );

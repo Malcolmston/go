@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { DocPackage, DocValue, DocFunc, DocType } from '../../docs/types';
+import { docArray } from './docArray';
 
 export interface SymbolSearchProps {
   packages: DocPackage[];
@@ -162,11 +163,11 @@ function isInterface(t: DocType): boolean {
 function buildIndex(packages: DocPackage[]): IndexEntry[] {
   const out: IndexEntry[] = [];
 
-  for (const pkg of packages) {
+  for (const pkg of docArray(packages)) {
     const importPath = pkg.importPath;
     const pkgName = pkg.name;
 
-    for (const c of pkg.consts) {
+    for (const c of docArray(pkg.consts)) {
       out.push({
         label: c.names.join(', '),
         kind: 'const',
@@ -175,7 +176,7 @@ function buildIndex(packages: DocPackage[]): IndexEntry[] {
         pkgName,
       });
     }
-    for (const v of pkg.vars) {
+    for (const v of docArray(pkg.vars)) {
       out.push({
         label: v.names.join(', '),
         kind: 'var',
@@ -184,7 +185,7 @@ function buildIndex(packages: DocPackage[]): IndexEntry[] {
         pkgName,
       });
     }
-    for (const t of pkg.types) {
+    for (const t of docArray(pkg.types)) {
       out.push({
         label: t.name,
         kind: isInterface(t) ? 'interface' : 'type',
@@ -193,7 +194,7 @@ function buildIndex(packages: DocPackage[]): IndexEntry[] {
         pkgName,
       });
       // Type-scoped constructors return the type; index them as funcs.
-      for (const fn of t.funcs) {
+      for (const fn of docArray(t.funcs)) {
         out.push({
           label: fn.name,
           kind: 'func',
@@ -203,7 +204,7 @@ function buildIndex(packages: DocPackage[]): IndexEntry[] {
         });
       }
       // Methods are named "<Type>.<Method>" and anchor to sym-<recvBase>.<name>.
-      for (const m of t.methods) {
+      for (const m of docArray(t.methods)) {
         out.push({
           label: `${recvBase(m.recv ?? t.name)}.${m.name}`,
           kind: 'method',
@@ -213,7 +214,7 @@ function buildIndex(packages: DocPackage[]): IndexEntry[] {
         });
       }
     }
-    for (const fn of pkg.funcs) {
+    for (const fn of docArray(pkg.funcs)) {
       out.push({
         label: fn.name,
         kind: 'func',
@@ -323,6 +324,7 @@ export function SymbolSearch({ packages, onPick, searchEndpoint, library }: Symb
 
   // Prefer backend hits when present; otherwise the instant local matches.
   const results = remote && remote.entries.length > 0 ? remote.entries : localResults;
+  const activeIndex = Math.min(active, Math.max(0, results.length - 1));
   // Terms to highlight: the backend's matched tokens when backend hits are shown,
   // else the local query tokens so highlighting works offline / on static sites.
   const highlightTerms = remote && remote.entries.length > 0 ? remote.matchedTerms : tokenizeQuery(q);
@@ -338,8 +340,8 @@ export function SymbolSearch({ packages, onPick, searchEndpoint, library }: Symb
     const menu = menuRef.current;
     if (!menu) return;
     const row = menu.querySelector<HTMLElement>('.gd-search-item.active');
-    if (row) row.scrollIntoView({ block: 'nearest' });
-  }, [active, open]);
+    if (row) row.scrollIntoView?.({ block: 'nearest' });
+  }, [activeIndex, open]);
 
   useEffect(() => {
     return () => {
@@ -407,25 +409,25 @@ export function SymbolSearch({ packages, onPick, searchEndpoint, library }: Symb
         if (results.length === 0) return;
         e.preventDefault();
         setOpen(true);
-        setActive((i) => (i + 1) % results.length);
+        setActive((i) => (Math.min(i, results.length - 1) + 1) % results.length);
         return;
       }
       if (e.key === 'ArrowUp') {
         if (results.length === 0) return;
         e.preventDefault();
         setOpen(true);
-        setActive((i) => (i - 1 + results.length) % results.length);
+        setActive((i) => (Math.min(i, results.length - 1) - 1 + results.length) % results.length);
         return;
       }
       if (e.key === 'Enter') {
         if (open && results.length > 0) {
           e.preventDefault();
-          const chosen = results[active] ?? results[0];
+          const chosen = results[activeIndex] ?? results[0];
           if (chosen) pick(chosen);
         }
       }
     },
-    [open, results, active, pick],
+    [open, results, activeIndex, pick],
   );
 
   const onFocus = useCallback(() => {
@@ -456,7 +458,8 @@ export function SymbolSearch({ packages, onPick, searchEndpoint, library }: Symb
         role="combobox"
         aria-expanded={showMenu}
         aria-autocomplete="list"
-        aria-controls="gd-search-menu"
+        aria-controls={showMenu ? "gd-search-listbox" : undefined}
+        aria-activedescendant={showMenu && results.length > 0 ? "gd-search-opt-" + activeIndex : undefined}
         aria-label="Search symbols"
         autoComplete="off"
         spellCheck={false}
@@ -473,7 +476,6 @@ export function SymbolSearch({ packages, onPick, searchEndpoint, library }: Symb
         <div
           className="gd-search-menu"
           id="gd-search-menu"
-          role="listbox"
           ref={menuRef}
           style={anchor ? { position: 'fixed', left: anchor.left, top: anchor.top, width: anchor.width, minWidth: anchor.width, right: 'auto' } : undefined}
         >
@@ -501,39 +503,42 @@ export function SymbolSearch({ packages, onPick, searchEndpoint, library }: Symb
               );
             })}
           </div>
-          {results.length > 0 ? (
-            results.map((entry, i) => {
-              const isActive = i === active;
-              return (
-                <div
-                  key={`${entry.importPath}#${entry.anchorId}`}
-                  className={`gd-search-item${isActive ? ' active' : ''}`}
-                  role="option"
-                  aria-selected={isActive}
-                  // mouseDown fires before the input's blur, so the pick lands
-                  // even though blur would otherwise close the menu first.
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    pick(entry);
-                  }}
-                  onMouseEnter={() => setActive(i)}
-                >
-                  <span
-                    className="gd-search-item-kind"
-                    data-kind={entry.kind}
-                    title={KIND_LABEL[entry.kind]}
-                    aria-label={KIND_LABEL[entry.kind]}
+          <div id="gd-search-listbox" role="listbox" aria-label="Symbol matches">
+            {results.length > 0 ? (
+              results.map((entry, i) => {
+                const isActive = i === activeIndex;
+                return (
+                  <div
+                    key={`${entry.importPath}#${entry.anchorId}`}
+                    className={`gd-search-item${isActive ? ' active' : ''}`}
+                    role="option"
+                    id={"gd-search-opt-" + i}
+                    aria-selected={isActive}
+                    // mouseDown fires before the input's blur, so the pick lands
+                    // even though blur would otherwise close the menu first.
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      pick(entry);
+                    }}
+                    onMouseEnter={() => setActive(i)}
                   >
-                    {KIND_LETTER[entry.kind]}
-                  </span>
-                  <span className="gd-search-item-label">{highlight(entry.label, highlightTerms)}</span>
-                  <span className="gd-search-item-path">{highlight(entry.importPath, highlightTerms)}</span>
-                </div>
-              );
-            })
-          ) : (
-            <div className="gd-search-empty">No symbols match “{query.trim()}”.</div>
-          )}
+                    <span
+                      className="gd-search-item-kind"
+                      data-kind={entry.kind}
+                      title={KIND_LABEL[entry.kind]}
+                      aria-label={KIND_LABEL[entry.kind]}
+                    >
+                      {KIND_LETTER[entry.kind]}
+                    </span>
+                    <span className="gd-search-item-label">{highlight(entry.label, highlightTerms)}</span>
+                    <span className="gd-search-item-path">{highlight(entry.importPath, highlightTerms)}</span>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="gd-search-empty" role="status">No symbols match “{query.trim()}”.</div>
+            )}
+          </div>
         </div>
       ) : null}
     </div>

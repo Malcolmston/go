@@ -7,7 +7,7 @@
   --glass:rgba(255,255,255,.055); --glass-2:rgba(255,255,255,.09); --glass-hi:rgba(255,255,255,.14);
   --edge:rgba(255,255,255,.10); --edge-2:rgba(255,255,255,.18);
   --code-bg:rgba(10,12,18,.7);
-  --fg:#f5f6f8; --fg-muted:#a6adba; --fg-dim:#727a88;
+  --fg:#f5f6f8; --fg-muted:#a6adba; --fg-dim:#9ca4b2;
   --accent:#2f9bff; --link:#4aa8ff;
   --a-cyan:#22d3ff; --a-blue:#5b8cff; --a-purple:#b57bff;
   --grad:linear-gradient(120deg,#6ea8ff 0%,#a58bff 100%);
@@ -22,15 +22,16 @@
 :root[data-theme="light"]{
   --bg:#f5f5f7; --bg-2:#ececf0;
   --glass:rgba(255,255,255,.55); --glass-2:rgba(255,255,255,.72); --glass-hi:rgba(255,255,255,.9);
-  --edge:rgba(255,255,255,.7); --edge-2:rgba(0,0,0,.08);
+  --edge:rgba(0,0,0,.24); --edge-2:rgba(0,0,0,.46);
   --code-bg:rgba(255,255,255,.7);
-  --fg:#1d1d1f; --fg-muted:#4b4f57; --fg-dim:#86868b;
+  --fg:#1d1d1f; --fg-muted:#4b4f57; --fg-dim:#62626a;
   --accent:#0071e3; --link:#0066cc;
-  --tok-c:#8a94a4; --tok-k:#8250df; --tok-s:#0a7d43; --tok-f:#0060df; --tok-n:#b6480a; --tok-t:#0a7ea4;
+  --tok-c:#596574; --tok-k:#8250df; --tok-s:#0a7d43; --tok-f:#0060df; --tok-n:#b6480a; --tok-t:#0a7ea4;
   --shadow:0 24px 60px -26px rgba(20,30,60,.28);
   --shadow-sm:0 10px 30px -16px rgba(20,30,60,.22);
   --hi:inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(255,255,255,.4);
 }
+:root[data-theme="light"] :is(input,select,textarea,button):not(:focus){border-color:var(--edge-2)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--fg);

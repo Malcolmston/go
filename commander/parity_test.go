@@ -149,7 +149,7 @@ func compareParity(t *testing.T, upstream []byte, report bool) {
 		t.Fatalf("upstream returned %d observations for %d cases", len(reference), len(suite.Cases))
 	}
 	summary := paritySummary{
-		Library: "commander", Upstream: "commander@14.0.3", GoModule: "github.com/malcolmston/commander",
+		Library: "commander", Upstream: "commander@14.0.3", GoModule: "github.com/malcolmston/go/commander",
 		Cases: len(suite.Cases), Groups: map[string]*parityGroup{},
 	}
 	for i, fixture := range suite.Cases {

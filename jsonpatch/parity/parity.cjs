@@ -240,7 +240,7 @@ try {
 
   const report = {
     library:"jsonpatch",upstream:`fast-json-patch@${upstreamVersion}`,upstreamEcosystem:"node",
-    upstreamTool:`node ${process.version}`,goModule:"github.com/malcolmston/jsonpatch (working tree)",
+    upstreamTool:`node ${process.version}`,goModule:"github.com/malcolmston/go/jsonpatch (working tree)",
     cases:cases.length,match:0,mismatch:0,deviations:0,parityPercent:0,
     groups:{},mismatches:[],deviationCases:[]
   };
@@ -259,6 +259,7 @@ try {
     }
   });
   report.parityPercent=100*report.match/(report.match+report.mismatch);
+  fs.writeFileSync(path.join(__dirname,"cases.json"),JSON.stringify(cases,null,2)+"\n");
   fs.writeFileSync(path.join(__dirname,"parity.json"),JSON.stringify(report,null,2)+"\n");
   console.log(`${report.match}/${report.match+report.mismatch} compared cases matched; ${report.deviations} declared deviations; ${report.parityPercent.toFixed(2)}%`);
   if (report.mismatch) process.exitCode=1;

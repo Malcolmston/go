@@ -117,13 +117,13 @@ describe('GET /api/versions?repo=', () => {
 });
 
 describe('GET /api/versions', () => {
-  it('returns one small entry per repo — every library plus the meta repo', async () => {
+  it('returns one small entry per repo — every separately released library plus the meta repo', async () => {
     fetchMock.mockResolvedValue(ok([release()]));
     const res = await get('http://localhost/api/versions');
     expect(res.status).toBe(200);
     const body = await res.json();
     const repos = Object.keys(body.repos);
-    expect(repos).toHaveLength(LIBS.length + 1);
+    expect(repos).toHaveLength(LIBS.filter((l) => !l.inRepo).length + 1);
     expect(repos).toContain('express');
     expect(repos).toContain('go');
     // Tags only: the summary must not carry release notes (the landing page
@@ -134,7 +134,7 @@ describe('GET /api/versions', () => {
       url: 'https://github.com/malcolmston/express/releases/tag/v1.2.3',
     });
     // One upstream call per repo per revalidation — not per visitor.
-    expect(fetchMock).toHaveBeenCalledTimes(LIBS.length + 1);
+    expect(fetchMock).toHaveBeenCalledTimes(LIBS.filter((l) => !l.inRepo).length + 1);
   });
 
   it('omits repos GitHub could not answer for instead of failing the response', async () => {

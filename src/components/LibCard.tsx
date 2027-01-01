@@ -1,7 +1,7 @@
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { VersionBadge, hx, ghrepo } from 'go-ui';
 import type { Lib } from '../data';
-import { parityFor } from '../parityLookup';
+import { parityFor, measuredParityFor } from '../parityLookup';
 import { Html } from './Html';
 
 export interface LibCardProps {
@@ -17,6 +17,7 @@ export interface LibCardProps {
 // heading and other flow content, which is invalid inside <button>.)
 export function LibCard({ lib, onOpen }: LibCardProps) {
   const parity = parityFor(lib);
+  const measured = measuredParityFor(lib);
   const open = () => onOpen(lib.id);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
@@ -34,13 +35,17 @@ export function LibCard({ lib, onOpen }: LibCardProps) {
       onKeyDown={onKeyDown}
     >
       <span className="arrow" aria-hidden="true">↗</span>
-      <VersionBadge repo={ghrepo(lib)} />
+      {lib.inRepo ? <span className="tag">In-repo</span> : <VersionBadge repo={ghrepo(lib)} />}
       <Html html={lib.icon} className="ico" />
       <h3>{lib.name} <span className="tag" style={{ borderColor: hx(lib.accent, '55'), color: lib.accent, background: hx(lib.accent, '12') }}>Go</span></h3>
       <div className="mono pkg">{lib.pkg}</div>
       <p className="muted small" style={{ margin: '.7rem 0 .5rem' }}>{lib.tagline}</p>
       <div>{lib.tags.slice(0, 4).map((t) => <span className="tag" key={t}>{t}</span>)}</div>
-      {parity && (
+      {measured ? (
+        <div className="tag" title={`Measured against ${measured.upstream}: ${measured.match}/${measured.cases} matched, ${measured.deviations} declared deviations, ${measured.mismatch} unexpected mismatches`} style={{marginTop: '.6rem', borderColor: hx(lib.accent, '55'), color: lib.accent, background: hx(lib.accent, '12')}}>
+          ● {measured.parityPercent}% compared parity · {measured.cases} cases
+        </div>
+      ) : parity && (
         <div
           className="tag"
           title={`Measured against ${parity.upstreamPkg ?? parity.upstream}: ${parity.casesSynced} cases asked of both implementations, ${parity.gapsClosed} gaps closed`}

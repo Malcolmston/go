@@ -15,3 +15,16 @@ export function parityFor(lib: Lib): Parity | undefined {
 export function repoKey(lib: Lib): string {
   return lib.repo.replace(/\/+$/, '').split('/').pop() ?? lib.id;
 }
+
+import zodReport from '../parity/zod/parity.json';
+import jsonpatchReport from '../parity/jsonpatch/parity.json';
+import commanderReport from '../parity/commander/parity.json';
+import xmlparserReport from '../parity/xmlparser/parity.json';
+
+interface MeasuredParity {
+  upstream: string; cases: number; match: number; mismatch: number; deviations: number; parityPercent: number;
+}
+const measuredReports: Record<string, MeasuredParity> = {zod:zodReport, jsonpatch:jsonpatchReport, commander:commanderReport, xmlparser:xmlparserReport};
+export function measuredParityFor(lib: Lib): MeasuredParity | undefined {
+  return measuredReports[lib.id];
+}

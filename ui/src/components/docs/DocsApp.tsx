@@ -6,6 +6,7 @@ import type { DocIndex } from '../../docs/types';
 import { PackageNav } from './PackageNav';
 import { PackageView } from './PackageView';
 import { SymbolSearch } from './SymbolSearch';
+import { docArray } from './docArray';
 import './godoc.css';
 
 export interface DocsAppProps {
@@ -34,13 +35,18 @@ const PKG_PREFIX = 'pkg/';
 function readHashPkg(): string | null {
   if (typeof location === 'undefined') return null;
   const h = location.hash.replace(/^#/, '');
-  return h.startsWith(PKG_PREFIX) ? decodeURIComponent(h.slice(PKG_PREFIX.length)) : null;
+  if (!h.startsWith(PKG_PREFIX)) return null;
+  try {
+    return decodeURIComponent(h.slice(PKG_PREFIX.length));
+  } catch {
+    return null;
+  }
 }
 
 // The header brand shows the module's short name (its final path segment), e.g.
 // "github.com/acme/cache" -> "cache". Falls back to the whole string if unsplit.
 function shortModule(m: string): string {
-  if (!m) return 'docs';
+  if (typeof m !== 'string' || !m) return 'docs';
   const parts = m.split('/').filter(Boolean);
   return parts[parts.length - 1] || m;
 }
@@ -70,9 +76,14 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
   useEffect(() => {
     if (index) {
       setData(index);
+      setError(null);
       return;
     }
-    if (!url) return;
+    if (!url) {
+      setData(null);
+      setError(null);
+      return;
+    }
     let cancelled = false;
     setData(null);
     setError(null);
@@ -82,6 +93,9 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
         return r.json();
       })
       .then((json: DocIndex) => {
+        if (!json || typeof json !== 'object' || Array.isArray(json) || typeof json.module !== 'string') {
+          throw new Error('malformed documentation index');
+        }
         if (!cancelled) setData(json);
       })
       .catch((e) => {
@@ -92,7 +106,7 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
     };
   }, [index, url]);
 
-  const packages = data?.packages ?? [];
+  const packages = useMemo(() => docArray(data?.packages), [data]);
 
   // Keep the active package in sync. When hashRouting is on, the location hash
   // (#pkg/<importPath>) is the source of truth; otherwise selection lives purely
@@ -133,7 +147,7 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
     const raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
         const el = document.getElementById(pendingScroll);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (el) el.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
         setPendingScroll(null);
       });
     });
@@ -202,7 +216,7 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
   if (!data) {
     return (
       <div className="gd-root docs-shell">
-        <p className="docs-loading">Loading documentation…</p>
+        <p className="docs-loading">{url ? 'Loading documentation…' : 'No documentation available.'}</p>
       </div>
     );
   }
@@ -266,6 +280,7 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
             className={`gd-header-link${indexOpen ? ' active' : ''}`}
             href="#index"
             aria-expanded={indexOpen}
+            aria-controls="gd-index-panel"
             onClick={onIndex}
           >
             Index
@@ -274,6 +289,7 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
             className={`gd-header-link${helpOpen ? ' active' : ''}`}
             href="#help"
             aria-expanded={helpOpen}
+            aria-controls="gd-help-panel"
             onClick={onHelp}
           >
             Help
@@ -283,7 +299,7 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
       </header>
 
       {indexOpen ? (
-        <div className="gd-index-panel">
+        <div className="gd-index-panel" id="gd-index-panel">
           <ul className="gd-index-list">
             {packages.map((p) => (
               <li key={p.importPath}>
@@ -308,7 +324,7 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
       ) : null}
 
       {helpOpen ? (
-        <div className="gd-help-panel">
+        <div className="gd-help-panel" id="gd-help-panel">
           <p>
             Browse packages in the left sidebar; open one to reveal its exported
             symbols. Use <b>Search symbols</b> in the header to jump straight to a
@@ -320,7 +336,7 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
         </div>
       ) : null}
 
-      <div className="gd-breadcrumb">
+      <nav className="gd-breadcrumb" aria-label="Breadcrumb">
         <span className="gd-crumb">{data.module}</span>
         {current ? (
           <>
@@ -334,11 +350,10 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
             <span className="gd-crumb-cur">{symLabel}</span>
           </>
         ) : null}
-      </div>
+      </nav>
 
       <div className="gd-body">
         <aside className="gd-sidebar">
-          <div className="gd-sidebar-title">Packages</div>
           <PackageNav packages={packages} active={current?.importPath ?? ''} onSelect={selectPkg} />
         </aside>
         <main className="gd-main">

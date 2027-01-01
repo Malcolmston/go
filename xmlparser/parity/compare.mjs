@@ -121,7 +121,7 @@ try {
   if (processResult.error || processResult.status !== 0) throw new Error(processResult.stderr || String(processResult.error));
   const outputs=processResult.stdout.trim().split('\n').map(line=>JSON.parse(line));
   assert.equal(outputs.length,cases.length);
-  const summary={library:'xmlparser',upstream:'fast-xml-parser@5.12.2',goModule:'github.com/malcolmston/xmlparser',cases:cases.length,match:0,mismatch:0,deviations:0,parityPercent:0,groups:{}};
+  const summary={library:'xmlparser',upstream:'fast-xml-parser@5.12.2',goModule:'github.com/malcolmston/go/xmlparser',cases:cases.length,match:0,mismatch:0,deviations:0,parityPercent:0,groups:{}};
   const report=[];
   cases.forEach((c,i)=>{
     const original=upstream(c), port=outputs[i];
@@ -138,6 +138,7 @@ try {
   const compared=summary.match+summary.mismatch;
   summary.parityPercent=compared?Math.round(summary.match/compared*10000)/100:0;
   writeFileSync(join(root,'parity.json'),JSON.stringify(summary,null,2)+'\n');
+  writeFileSync(join(root,'parity','cases.json'),JSON.stringify(cases,null,2)+'\n');
   writeFileSync(join(root,'parity','results.json'),JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(summary,null,2));
   if(summary.mismatch)process.exitCode=1;

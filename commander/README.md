@@ -11,10 +11,10 @@ definitions and reproducible behavioral comparisons against
 
 ## Installation
 
-The module is currently staged in the Go collection. Once it is published at its standalone path:
+Install from the Go collection main branch (initial release; no version tag yet):
 
 ```sh
-go get github.com/malcolmston/commander
+go get github.com/malcolmston/go/commander@main
 ```
 
 Requires Go 1.24.7 or newer. No third-party Go modules are required.
@@ -29,7 +29,7 @@ import (
     "fmt"
     "os"
 
-    "github.com/malcolmston/commander"
+    "github.com/malcolmston/go/commander"
 )
 
 func main() {

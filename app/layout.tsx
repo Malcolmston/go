@@ -4,6 +4,7 @@ import ClientRoot from './ClientRoot';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './seo';
 import '@awesome.me/kit-61a008692d/icons/css/all.min.css';
 import '../ui/src/styles.css';
+import { THEME_BOOTSTRAP } from '../ui/src/theme';
 
 // Page metadata is declared through the App Router's metadata export rather
 // than hand-written <title>/<meta> tags so Next owns de-duplication and each
@@ -44,11 +45,6 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
 };
-
-// Pre-hydration theme script: apply the stored light/dark choice to <html>
-// before first paint so server-rendered markup doesn't flash the wrong theme.
-// Kept inline (and tiny) so it runs ahead of hydration; mirrors applyStoredTheme.
-const THEME_BOOTSTRAP = `try{var t=localStorage.getItem('mgo-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

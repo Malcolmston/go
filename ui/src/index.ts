@@ -21,7 +21,9 @@ export { ThemeToggle } from './components/ThemeToggle';
 export { Wormhole } from './components/Wormhole';
 export type { WormholeHandle } from './components/Wormhole';
 export { useHashTab } from './hooks/useHashTab';
-export { applyStoredTheme } from './theme';
+export { THEME_KEY, THEME_BOOTSTRAP, applyStoredTheme, getStoredTheme, resolveTheme, setStoredTheme, systemTheme } from './theme';
+export type { Theme } from './theme';
+export { copyText, copyTextAsync } from './clipboard';
 export { esc, hi, hx, ghrepo } from './highlight';
 
 // --- API-documentation renderer (docs) ---
@@ -33,6 +35,8 @@ export { PackageView } from './components/docs/PackageView';
 export type { PackageViewProps } from './components/docs/PackageView';
 export { SymbolCard } from './components/docs/SymbolCard';
 export type { SymbolCardProps } from './components/docs/SymbolCard';
+export { SummaryTable, isDeprecated, firstSentence } from './components/docs/SummaryTable';
+export type { SummaryRow, SummaryTableProps } from './components/docs/SummaryTable';
 export { DocText, parseDoc } from './components/docs/DocText';
 export type { DocTextProps } from './components/docs/DocText';
 export type {

@@ -4,7 +4,7 @@
 
 **The Node.js — and Python, Java, Ruby, Rust, Elixir and C — ecosystems, rebuilt in Go.**
 
-42 Go libraries that recreate the most-loved building blocks of other
+46 Go libraries that recreate the most-loved building blocks of other
 ecosystems, each one **scored against the real original** rather than against
 someone's memory of it.
 
@@ -16,8 +16,8 @@ someone's memory of it.
 [![Pages](https://github.com/malcolmston/go/actions/workflows/pages.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/pages.yml)
 
 [![Release](https://img.shields.io/github/v/tag/malcolmston/go?sort=semver&label=release)](https://github.com/malcolmston/go/releases)
-[![Libraries](https://img.shields.io/badge/libraries-42-blue)](#the-libraries)
-[![Parity harnesses](https://img.shields.io/badge/parity%20harnesses-76-blue)](#measured-parity)
+[![Libraries](https://img.shields.io/badge/libraries-46-blue)](#the-libraries)
+[![Parity harnesses](https://img.shields.io/badge/parity%20harnesses-80-blue)](#measured-parity)
 [![License: MIT](https://img.shields.io/github/license/malcolmston/go)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Docs](https://img.shields.io/badge/docs-vercel-2f9bff)](https://go-malcolms-projects-18e573c3.vercel.app)
@@ -46,10 +46,10 @@ here is hand-asserted.
 
 | | |
 | --- | --- |
-| **Libraries** | 42 Go modules — 39 git submodules plus 3 that live here as directories |
-| **Top-level parity harnesses** | 40, each pinned to a named upstream release |
+| **Libraries** | 46 Go modules — 39 git submodules plus 7 that live here as directories |
+| **Top-level parity harnesses** | 44, each pinned to a named upstream release |
 | **Nested parity harnesses** | 36, measuring subpackages that port a *different* upstream |
-| **Cases compared, last run** | 17,029 of 17,399 checked-in cases, across all 76 harnesses |
+| **Cases compared, last run** | 17,449 of 17,848 checked-in cases, across all 80 harnesses (includes the four initial live reports) |
 | **Dependencies** | standard library only, with three recorded exceptions |
 
 ---
@@ -87,41 +87,10 @@ cd go
 git submodule update --init
 ```
 
-> **Naming.** Every module path is `github.com/malcolmston/<name>`, matching the
-> directory — with one exception: the `socket.io/` directory is
+> **Naming.** Standalone libraries generally use `github.com/malcolmston/<name>`.
+> The new in-repo modules use `github.com/malcolmston/go/<name>` (install with `@main` until tagged). For standalone libraries, the `socket.io/` directory is
 > **`github.com/malcolmston/socketio`**, because a module path cannot carry the
 > dot. `go.mod` is always the authority.
-
----
-
-## Incubating ports
-
-Four new Node.js-inspired, standard-library-first modules are available for
-review in this repository. Their standalone repositories and releases are not
-published yet; run and test them from a checkout (`GOWORK=off` runs a module
-without needing all existing submodules). These previews are **not** included
-in the established 42-library release metrics above.
-
-| Preview | Pinned upstream | First scope | Live cases |
-| --- | --- | --- | ---: |
-| [Zod](zod) | zod@4.6.7 | JSON validation, schemas, error paths | [report](zod/parity.json) |
-| [JSON Patch](jsonpatch) | fast-json-patch@3.1.1 | RFC 6902 operations, comparison, validation | [report](jsonpatch/parity/parity.json) |
-| [Commander](commander) | commander@14.0.3 | CLI commands, flags, arguments, help | [report](commander/parity.json) |
-| [XML Parser](xmlparser) | fast-xml-parser@5.12.2 | XML parsing, building, validation | [report](xmlparser/parity.json) |
-
-Each module contains its own README, Go tests, pinned upstream parity harness,
-and API-DEVIATIONS.md. A score is a measurement of the checked-in **scope**,
-not a percentage of the entire upstream API.
-
-```sh
-(cd zod && GOWORK=off go test -race ./...)
-(cd jsonpatch && GOWORK=off go test -race ./...)
-(cd commander && GOWORK=off go test -race ./...)
-(cd xmlparser && GOWORK=off go test -race ./...)
-```
-
-The [preview ports CI](.github/workflows/preview-ports.yml) runs tests, vet
-and live upstream comparisons in parallel.
 
 ---
 
@@ -131,7 +100,7 @@ Grouped by the ecosystem they port from. Each row links to the library, names
 its upstream, and carries its released tag, its pkg.go.dev reference, its CI
 status and its license.
 
-### Node.js & npm (25)
+### Node.js & npm (29)
 
 | Library | Ports | |
 | --- | --- | --- |
@@ -160,6 +129,11 @@ status and its license.
 | [`react`](react) | **facebook/react** — React 19, plus an RSC Flight encoder | ![in-repo](https://img.shields.io/badge/v0.1.0-in--repo-lightgrey) |
 | [`d3`](d3) | **d3/d3** — the computational modules only | ![in-repo](https://img.shields.io/badge/v0.1.0-in--repo-lightgrey) |
 | [`reactcli`](reactcli) | *(first-party tool)* — the `react` toolchain: scaffold, dev server, doctor | ![in-repo](https://img.shields.io/badge/v0.1.0-in--repo-lightgrey) |
+
+| [`zod`](zod) | **colinhacks/zod** — Runtime validation for JSON-compatible Go values. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
+| [`jsonpatch`](jsonpatch) | **Starcounter-Jack/JSON-Patch** — Apply, compare and validate JSON document updates. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
+| [`commander`](commander) | **tj/commander.js** — Build command-line interfaces with fluent Go commands. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
+| [`xmlparser`](xmlparser) | **NaturalIntelligence/fast-xml-parser** — Parse, build and validate XML documents in Go. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
 
 ### Python (8)
 
@@ -298,11 +272,14 @@ symbol — derived mechanically by reflection, `javap`, `jq -n builtins`,
 
 ### All 40 top-level harnesses
 
-Regenerate any row with `go test ./parity/<lib>/`; the harness rewrites
-`parity/<lib>/parity.json`, which is what this table is built from.
+Regenerate a standalone harness with `go test ./parity/<lib>/`. For Zod, JSON Patch, Commander and XML Parser, run the pinned npm oracle documented in the module README, then `node scripts/sync-inrepo-parity.mjs <lib>`. The shared reports are in `parity/<lib>/parity.json`.
 
 | Library | Measured against | Parity | Compared | Case files | Declared deviations |
 | --- | --- | ---: | ---: | ---: | ---: |
+| [zod](zod) | `zod@4.6.7` | **100%** | 147 | 147 | — |
+| [jsonpatch](jsonpatch) | `fast-json-patch@3.1.1` | **100%** | 124 | 146 | 22 |
+| [commander](commander) | `commander@14.0.3` | **100%** | 78 | 78 | — |
+| [xmlparser](xmlparser) | `fast-xml-parser@5.12.2` | **100%** | 71 | 78 | 7 |
 | [axios](axios) | `axios@1.7.9` | **100%** | 149 | 151 | 2 |
 | [passport](passport) | `passport@0.7.0+passport-local@1.0.0+p…` | **100%** | 72 | 74 | 2 |
 | [sequelize](sequelize) | `sequelize@6.37.8` | **100%** | 58 | 61 | 3 |
@@ -453,10 +430,7 @@ Three places, in increasing depth:
 The site renders each library's Go API reference **inline** — package-by-package
 types, functions, methods, constants and runnable examples — generated from
 source by a stdlib-only `go/doc` tool ([`gendocs`](gendocs)) into
-`public/docs/<lib>.json`. Coverage there is currently **38 of the 42
-libraries**; `sequelize`, `react`, `reactcli` and `d3` were added after the last
-docs generation, and re-running the Pages workflow's `gendocs` step picks them
-up.
+`public/docs/<lib>.json`. Coverage there includes **all 46 libraries**, including the four initial in-repo ports.
 
 ---
 

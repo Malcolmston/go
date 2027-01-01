@@ -3,7 +3,7 @@ package zod_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/zod"
+	"github.com/malcolmston/go/zod"
 )
 
 func ExampleObject() {

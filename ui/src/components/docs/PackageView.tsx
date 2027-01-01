@@ -4,6 +4,7 @@ import { DocText } from './DocText';
 import { SymbolCard } from './SymbolCard';
 import { SummaryTable, isDeprecated } from './SummaryTable';
 import type { SummaryRow } from './SummaryTable';
+import { docArray } from './docArray';
 
 export interface PackageViewProps {
   pkg: DocPackage;
@@ -34,11 +35,11 @@ function firstLine(sig: string): string {
   return line;
 }
 
-function Example({ ex }: { ex: DocExample }) {
+function Example({ ex, headingLevel = 3 }: { ex: DocExample; headingLevel?: 3 | 4 }) {
   return (
     <div className="gd-detail-example">
       <div className="gd-detail-label">Example{ex.name ? ` (${ex.name})` : ''}</div>
-      {ex.doc ? <DocText text={ex.doc} /> : null}
+      {ex.doc ? <DocText text={ex.doc} headingLevel={headingLevel} /> : null}
       <pre className="gd-example">
         <code dangerouslySetInnerHTML={{ __html: hi(ex.code) }} />
       </pre>
@@ -84,13 +85,17 @@ function typeRows(types: DocType[]): SummaryRow[] {
 // method summaries), and finally a Detail area of deep-linkable SymbolCards for
 // every symbol. Every symbol is anchored via #sym-<...> per the shared scheme.
 export function PackageView({ pkg }: PackageViewProps) {
+  const consts = docArray(pkg.consts);
+  const vars = docArray(pkg.vars);
+  const types = docArray(pkg.types);
+  const funcs = docArray(pkg.funcs);
   const hasSummary =
-    pkg.consts.length > 0 ||
-    pkg.vars.length > 0 ||
-    pkg.types.length > 0 ||
-    pkg.funcs.length > 0;
-  const typesWithFuncs = pkg.types.filter((t) => t.funcs.length > 0 || t.methods.length > 0);
-  const pkgExamples = pkg.examples ?? [];
+    consts.length > 0 ||
+    vars.length > 0 ||
+    types.length > 0 ||
+    funcs.length > 0;
+  const typesWithFuncs = types.filter((t) => docArray(t.funcs).length > 0 || docArray(t.methods).length > 0);
+  const pkgExamples = docArray(pkg.examples);
 
   return (
     <article className="gd-pkg-view">
@@ -110,7 +115,7 @@ export function PackageView({ pkg }: PackageViewProps) {
         ) : null}
       </div>
 
-      <DocText text={pkg.doc || pkg.synopsis} />
+      <DocText text={pkg.doc || pkg.synopsis} headingLevel={2} />
 
       {pkgExamples.length > 0 ? (
         <section className="gd-summary">
@@ -126,23 +131,23 @@ export function PackageView({ pkg }: PackageViewProps) {
 
       {hasSummary ? (
         <>
-          <SummaryTable title="Constant Summary" rows={valueRows(pkg.consts)} />
-          <SummaryTable title="Variable Summary" rows={valueRows(pkg.vars)} />
-          <SummaryTable title="Type Summary" rows={typeRows(pkg.types)} />
-          <SummaryTable title="Function Summary" rows={funcRows(pkg.funcs)} />
+          <SummaryTable title="Constant Summary" rows={valueRows(consts)} />
+          <SummaryTable title="Variable Summary" rows={valueRows(vars)} />
+          <SummaryTable title="Type Summary" rows={typeRows(types)} />
+          <SummaryTable title="Function Summary" rows={funcRows(funcs)} />
           {typesWithFuncs.map((t) => (
             <SummaryTable
               key={`sum-${t.name}`}
               title={`type ${t.name} — Methods`}
-              rows={[...funcRows(t.funcs), ...funcRows(t.methods)]}
+              rows={[...funcRows(docArray(t.funcs)), ...funcRows(docArray(t.methods))]}
             />
           ))}
         </>
       ) : null}
 
-      <h2 className="gd-section-h gd-detail-h">Detail</h2>
+      {hasSummary ? <h2 className="gd-section-h gd-detail-h">Detail</h2> : null}
 
-      {pkg.funcs.map((fn) => (
+      {funcs.map((fn) => (
         <SymbolCard
           key={funcId(fn)}
           id={funcId(fn)}
@@ -153,11 +158,11 @@ export function PackageView({ pkg }: PackageViewProps) {
         />
       ))}
 
-      {pkg.types.map((t) => (
+      {types.map((t) => (
         <TypeCard key={t.name} type={t} />
       ))}
 
-      {pkg.consts.map((c) => (
+      {consts.map((c) => (
         <SymbolCard
           key={valueId(c)}
           id={valueId(c)}
@@ -168,7 +173,7 @@ export function PackageView({ pkg }: PackageViewProps) {
         />
       ))}
 
-      {pkg.vars.map((v) => (
+      {vars.map((v) => (
         <SymbolCard
           key={valueId(v)}
           id={valueId(v)}
@@ -186,12 +191,16 @@ export function PackageView({ pkg }: PackageViewProps) {
 // cards for its constructors, methods, and type-scoped consts/vars, followed by
 // the type's runnable examples.
 function TypeCard({ type }: { type: DocType }) {
+  const consts = docArray(type.consts);
+  const vars = docArray(type.vars);
+  const funcs = docArray(type.funcs);
+  const methods = docArray(type.methods);
   const hasMembers =
-    type.funcs.length > 0 ||
-    type.methods.length > 0 ||
-    type.consts.length > 0 ||
-    type.vars.length > 0;
-  const examples = type.examples ?? [];
+    funcs.length > 0 ||
+    methods.length > 0 ||
+    consts.length > 0 ||
+    vars.length > 0;
+  const examples = docArray(type.examples);
 
   return (
     <SymbolCard
@@ -203,50 +212,54 @@ function TypeCard({ type }: { type: DocType }) {
     >
       {hasMembers ? (
         <div className="gd-members">
-          {type.funcs.map((fn) => (
+          {funcs.map((fn) => (
             <SymbolCard
               key={funcId(fn)}
               id={funcId(fn)}
               heading={`func ${fn.name}`}
               signature={fn.signature}
               doc={fn.doc}
+              headingLevel={4}
               deprecated={isDeprecated(fn.doc)}
             />
           ))}
-          {type.methods.map((m) => (
+          {methods.map((m) => (
             <SymbolCard
               key={funcId(m)}
               id={funcId(m)}
               heading={`func (${m.recv}) ${m.name}`}
               signature={m.signature}
               doc={m.doc}
+              headingLevel={4}
               deprecated={isDeprecated(m.doc)}
             />
           ))}
-          {type.consts.map((c) => (
+          {consts.map((c) => (
             <SymbolCard
               key={valueId(c)}
               id={valueId(c)}
               heading={c.names.join(', ')}
               signature={c.signature}
               doc={c.doc}
+              headingLevel={4}
               deprecated={isDeprecated(c.doc)}
             />
           ))}
-          {type.vars.map((v) => (
+          {vars.map((v) => (
             <SymbolCard
               key={valueId(v)}
               id={valueId(v)}
               heading={v.names.join(', ')}
               signature={v.signature}
               doc={v.doc}
+              headingLevel={4}
               deprecated={isDeprecated(v.doc)}
             />
           ))}
         </div>
       ) : null}
       {examples.map((ex, i) => (
-        <Example key={i} ex={ex} />
+        <Example key={i} ex={ex} headingLevel={4} />
       ))}
     </SymbolCard>
   );

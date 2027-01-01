@@ -1,0 +1,678 @@
+{
+  "library": "jsonpatch",
+  "upstream": "fast-json-patch@3.1.1",
+  "upstreamEcosystem": "node",
+  "goModule": "github.com/malcolmston/go/jsonpatch",
+  "cases": 146,
+  "match": 124,
+  "mismatch": 0,
+  "deviations": 22,
+  "parityPercent": 100,
+  "groups": {
+    "object": {
+      "cases": 16,
+      "match": 16,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "array": {
+      "cases": 12,
+      "match": 12,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "root": {
+      "cases": 7,
+      "match": 7,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "pointer": {
+      "cases": 9,
+      "match": 8,
+      "mismatch": 0,
+      "deviations": 1
+    },
+    "sequence": {
+      "cases": 6,
+      "match": 6,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "errors": {
+      "cases": 18,
+      "match": 18,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "validate": {
+      "cases": 6,
+      "match": 6,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "compare": {
+      "cases": 32,
+      "match": 31,
+      "mismatch": 0,
+      "deviations": 1
+    },
+    "generated": {
+      "cases": 40,
+      "match": 20,
+      "mismatch": 0,
+      "deviations": 20
+    }
+  },
+  "mismatches": [],
+  "deviationCases": [
+    "compare-key-order-deviation",
+    "strict-escape-deviation",
+    "generated-error-0",
+    "generated-error-1",
+    "generated-error-2",
+    "generated-error-3",
+    "generated-error-4",
+    "generated-error-5",
+    "generated-error-6",
+    "generated-error-7",
+    "generated-error-8",
+    "generated-error-9",
+    "generated-error-10",
+    "generated-error-11",
+    "generated-error-12",
+    "generated-error-13",
+    "generated-error-14",
+    "generated-error-15",
+    "generated-error-16",
+    "generated-error-17",
+    "generated-error-18",
+    "generated-error-19"
+  ],
+  "caseResults": [
+    {
+      "id": "add-object",
+      "status": "match"
+    },
+    {
+      "id": "add-overwrites",
+      "status": "match"
+    },
+    {
+      "id": "add-null",
+      "status": "match"
+    },
+    {
+      "id": "remove-null",
+      "status": "match"
+    },
+    {
+      "id": "remove-object",
+      "status": "match"
+    },
+    {
+      "id": "replace-object",
+      "status": "match"
+    },
+    {
+      "id": "replace-null",
+      "status": "match"
+    },
+    {
+      "id": "test-same-object",
+      "status": "match"
+    },
+    {
+      "id": "test-null",
+      "status": "match"
+    },
+    {
+      "id": "copy-object",
+      "status": "match"
+    },
+    {
+      "id": "copy-overwrites",
+      "status": "match"
+    },
+    {
+      "id": "move-object",
+      "status": "match"
+    },
+    {
+      "id": "move-overwrites",
+      "status": "match"
+    },
+    {
+      "id": "move-same",
+      "status": "match"
+    },
+    {
+      "id": "object-empty-key",
+      "status": "match"
+    },
+    {
+      "id": "object-dash-key",
+      "status": "match"
+    },
+    {
+      "id": "add-array",
+      "status": "match"
+    },
+    {
+      "id": "append-array",
+      "status": "match"
+    },
+    {
+      "id": "add-array-at-end",
+      "status": "match"
+    },
+    {
+      "id": "remove-array",
+      "status": "match"
+    },
+    {
+      "id": "replace-array",
+      "status": "match"
+    },
+    {
+      "id": "move-array-forward",
+      "status": "match"
+    },
+    {
+      "id": "move-array-back",
+      "status": "match"
+    },
+    {
+      "id": "move-array-append",
+      "status": "match"
+    },
+    {
+      "id": "copy-array",
+      "status": "match"
+    },
+    {
+      "id": "nested-array-append",
+      "status": "match"
+    },
+    {
+      "id": "nested-array-remove",
+      "status": "match"
+    },
+    {
+      "id": "root-add",
+      "status": "match"
+    },
+    {
+      "id": "root-replace",
+      "status": "match"
+    },
+    {
+      "id": "root-remove",
+      "status": "match"
+    },
+    {
+      "id": "root-test",
+      "status": "match"
+    },
+    {
+      "id": "root-copy",
+      "status": "match"
+    },
+    {
+      "id": "copy-root-child",
+      "status": "match"
+    },
+    {
+      "id": "root-move",
+      "status": "match"
+    },
+    {
+      "id": "escaped-slash",
+      "status": "match"
+    },
+    {
+      "id": "escaped-tilde",
+      "status": "match"
+    },
+    {
+      "id": "combined-escape",
+      "status": "match"
+    },
+    {
+      "id": "pointer-root",
+      "status": "match"
+    },
+    {
+      "id": "pointer-escaped",
+      "status": "match"
+    },
+    {
+      "id": "pointer-index",
+      "status": "match"
+    },
+    {
+      "id": "pointer-empty",
+      "status": "match"
+    },
+    {
+      "id": "pointer-unicode",
+      "status": "match"
+    },
+    {
+      "id": "empty-patch",
+      "status": "match"
+    },
+    {
+      "id": "apply-sequence",
+      "status": "match"
+    },
+    {
+      "id": "copy-isolation",
+      "status": "match"
+    },
+    {
+      "id": "mutate-object",
+      "status": "match"
+    },
+    {
+      "id": "mutate-nested-array",
+      "status": "match"
+    },
+    {
+      "id": "root-change-followed-by-add",
+      "status": "match"
+    },
+    {
+      "id": "unknown-op",
+      "status": "match"
+    },
+    {
+      "id": "missing-path",
+      "status": "match"
+    },
+    {
+      "id": "bad-path",
+      "status": "match"
+    },
+    {
+      "id": "missing-add-value",
+      "status": "match"
+    },
+    {
+      "id": "missing-replace-value",
+      "status": "match"
+    },
+    {
+      "id": "missing-test-value",
+      "status": "match"
+    },
+    {
+      "id": "missing-from",
+      "status": "match"
+    },
+    {
+      "id": "from-not-found",
+      "status": "match"
+    },
+    {
+      "id": "missing-object",
+      "status": "match"
+    },
+    {
+      "id": "replace-missing",
+      "status": "match"
+    },
+    {
+      "id": "test-missing",
+      "status": "match"
+    },
+    {
+      "id": "test-different-type",
+      "status": "match"
+    },
+    {
+      "id": "test-array-order",
+      "status": "match"
+    },
+    {
+      "id": "add-missing-parent",
+      "status": "match"
+    },
+    {
+      "id": "array-index-bounds",
+      "status": "match"
+    },
+    {
+      "id": "array-index-invalid",
+      "status": "match"
+    },
+    {
+      "id": "remove-array-missing",
+      "status": "match"
+    },
+    {
+      "id": "failure-index",
+      "status": "match"
+    },
+    {
+      "id": "validate-good",
+      "status": "match"
+    },
+    {
+      "id": "validate-null",
+      "status": "match"
+    },
+    {
+      "id": "validate-bad",
+      "status": "match"
+    },
+    {
+      "id": "validate-missing",
+      "status": "match"
+    },
+    {
+      "id": "validate-structure",
+      "status": "match"
+    },
+    {
+      "id": "validate-structure-invalid",
+      "status": "match"
+    },
+    {
+      "id": "compare-equal",
+      "status": "match"
+    },
+    {
+      "id": "compare-add",
+      "status": "match"
+    },
+    {
+      "id": "compare-remove",
+      "status": "match"
+    },
+    {
+      "id": "compare-replace",
+      "status": "match"
+    },
+    {
+      "id": "compare-nested",
+      "status": "match"
+    },
+    {
+      "id": "compare-array-shorter",
+      "status": "match"
+    },
+    {
+      "id": "compare-array-longer",
+      "status": "match"
+    },
+    {
+      "id": "compare-array-replace",
+      "status": "match"
+    },
+    {
+      "id": "compare-type-change",
+      "status": "match"
+    },
+    {
+      "id": "compare-escaped",
+      "status": "match"
+    },
+    {
+      "id": "compare-guards",
+      "status": "match"
+    },
+    {
+      "id": "compare-key-order-deviation",
+      "status": "deviation"
+    },
+    {
+      "id": "strict-escape-deviation",
+      "status": "deviation"
+    },
+    {
+      "id": "strict-array-index",
+      "status": "match"
+    },
+    {
+      "id": "generated-edits-0",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-0",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-0",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-1",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-1",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-1",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-2",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-2",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-2",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-3",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-3",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-3",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-4",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-4",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-4",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-5",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-5",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-5",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-6",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-6",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-6",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-7",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-7",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-7",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-8",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-8",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-8",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-9",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-9",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-9",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-10",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-10",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-10",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-11",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-11",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-11",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-12",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-12",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-12",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-13",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-13",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-13",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-14",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-14",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-14",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-15",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-15",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-15",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-16",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-16",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-16",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-17",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-17",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-17",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-18",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-18",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-18",
+      "status": "deviation"
+    },
+    {
+      "id": "generated-edits-19",
+      "status": "match"
+    },
+    {
+      "id": "generated-compare-19",
+      "status": "match"
+    },
+    {
+      "id": "generated-error-19",
+      "status": "deviation"
+    }
+  ]
+}

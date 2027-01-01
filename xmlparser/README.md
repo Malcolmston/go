@@ -6,10 +6,10 @@ A standalone Go port inspired by [fast-xml-parser](https://github.com/NaturalInt
 
 ## Install
 
-The module is currently staged in the Go collection. Once it is published at its standalone path:
+Install from the Go collection main branch (initial release; no version tag yet):
 
 ```sh
-go get github.com/malcolmston/xmlparser
+go get github.com/malcolmston/go/xmlparser@main
 ```
 
 Requires Go 1.24.7 or later. Build and test locally from the module root.
@@ -24,7 +24,7 @@ import (
     "fmt"
     "log"
 
-    "github.com/malcolmston/xmlparser"
+    "github.com/malcolmston/go/xmlparser"
 )
 
 func main() {

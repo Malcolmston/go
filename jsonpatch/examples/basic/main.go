@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/jsonpatch"
+	"github.com/malcolmston/go/jsonpatch"
 )
 
 func main() {

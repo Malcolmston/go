@@ -1,30 +1,39 @@
-// Minimal, dependency-free syntax highlighter + helpers, ported from the
-// original static landing page so the React components render identical markup.
-
-export function esc(s: string): string {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Minimal dependency-free highlighter. Escape source before inserting our
+// own fixed token spans; never run highlighting regexes over generated markup.
+export function esc(s: unknown): string {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-// hi highlights a Go/shell snippet into token <span>s. Input may already contain
-// a few intentional <span class="tok-c">…</span> markers (used by the "integrate"
-// samples); those are preserved.
-export function hi(src: string): string {
-  let s = esc(src);
-  // un-escape any pre-baked tok-c spans passed through by callers
-  s = s.replace(/&lt;span class=&quot;tok-c&quot;&gt;/g, '<span class="tok-c">')
-       .replace(/&lt;\/span&gt;/g, '</span>');
-  s = s.replace(/(&quot;[^&]*?&quot;|'[^']*?'|`[^`]*?`|"[^"]*?")/g, (m) => `<span class="tok-s">${m}</span>`);
-  s = s.replace(/(\/\/[^\n]*)/g, (m) => `<span class="tok-c">${m}</span>`);
-  s = s.replace(
-    /\b(func|package|import|return|const|var|if|else|for|range|type|struct|interface|map|chan|go|defer|nil|any|require|new|string)\b/g,
-    (m) => `<span class="tok-k">${m}</span>`
-  );
-  s = s.replace(/\b(\d+)\b/g, (m) => `<span class="tok-n">${m}</span>`);
-  return s;
+// The first alternative recognizes only the exact, intentionally pre-baked
+// comment marker. Its content is always escaped; stray tags remain text.
+const TOKENS = /<span class="tok-c">([\s\S]*?)<\/span>|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|"(?:\\[^\r\n]|[^"\\\r\n])*"|'(?:\\[^\r\n]|[^'\\\r\n])*'|`[^`]*`|\b(?:func|package|import|return|const|var|if|else|for|range|type|struct|interface|map|chan|go|defer|nil|any|require|new|string)\b|\b(?:0[xX][\da-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/g;
+
+export function hi(src: unknown): string {
+  const text = String(src ?? '');
+  let out = '';
+  let end = 0;
+  for (const match of text.matchAll(TOKENS)) {
+    const index = match.index;
+    const token = match[0];
+    out += esc(text.slice(end, index));
+    const kind = match[1] !== undefined || token.startsWith('//') || token.startsWith('/*')
+      ? 'c'
+      : /^["'`]/.test(token)
+        ? 's'
+        : /^\d/.test(token) ? 'n' : 'k';
+    out += `<span class="tok-${kind}">${esc(match[1] ?? token)}</span>`;
+    end = index + token.length;
+  }
+  return out + esc(text.slice(end));
 }
 
 export const hx = (hex: string, a: string): string => hex + a;
 
-// ghrepo derives the GitHub repo name from a library's repo URL,
-// e.g. "https://github.com/malcolmston/socket.io" -> "socket.io".
-export const ghrepo = (l: { repo: string }): string => l.repo.split('/').pop() ?? '';
+// ghrepo derives the repo name from the URL, tolerating slash and .git suffixes.
+export const ghrepo = (l: { repo: string }): string =>
+  (l.repo.replace(/\/+$/, '').split('/').pop() ?? '').replace(/\.git$/, '');

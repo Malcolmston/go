@@ -1,3 +1,3 @@
-module github.com/malcolmston/jsonpatch
+module github.com/malcolmston/go/jsonpatch
 
 go 1.23.0

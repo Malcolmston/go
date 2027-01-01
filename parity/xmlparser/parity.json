@@ -1,0 +1,355 @@
+{
+  "library": "xmlparser",
+  "upstream": "fast-xml-parser@5.12.2",
+  "upstreamEcosystem": "node",
+  "goModule": "github.com/malcolmston/go/xmlparser",
+  "cases": 78,
+  "match": 71,
+  "mismatch": 0,
+  "deviations": 7,
+  "parityPercent": 100,
+  "groups": {
+    "parse": {
+      "cases": 48,
+      "match": 44,
+      "mismatch": 0,
+      "deviations": 4
+    },
+    "build": {
+      "cases": 19,
+      "match": 16,
+      "mismatch": 0,
+      "deviations": 3
+    },
+    "validate": {
+      "cases": 11,
+      "match": 11,
+      "mismatch": 0,
+      "deviations": 0
+    }
+  },
+  "mismatches": [],
+  "deviationCases": [
+    "parse-numeric-character-references-decoded",
+    "build-prefixed-grouped-attributes-normalized",
+    "parse-multiple-roots-rejected",
+    "parse-doctype-rejected",
+    "parse-processing-instructions-do-not-retain-pseudo-attributes",
+    "build-unordered-object-uses-deterministic-sorted-keys",
+    "build-invalid-names-rejected"
+  ],
+  "caseResults": [
+    {
+      "id": "parse-leaf-string",
+      "status": "match"
+    },
+    {
+      "id": "parse-integer",
+      "status": "match"
+    },
+    {
+      "id": "parse-negative-floating-point",
+      "status": "match"
+    },
+    {
+      "id": "parse-exponent",
+      "status": "match"
+    },
+    {
+      "id": "parse-leading-zero",
+      "status": "match"
+    },
+    {
+      "id": "parse-hexadecimal",
+      "status": "match"
+    },
+    {
+      "id": "parse-booleans",
+      "status": "match"
+    },
+    {
+      "id": "parse-case-sensitive-boolean",
+      "status": "match"
+    },
+    {
+      "id": "parse-empty-element",
+      "status": "match"
+    },
+    {
+      "id": "parse-repeated-siblings",
+      "status": "match"
+    },
+    {
+      "id": "parse-nested-elements",
+      "status": "match"
+    },
+    {
+      "id": "parse-ignored-attributes",
+      "status": "match"
+    },
+    {
+      "id": "parse-included-attributes",
+      "status": "match"
+    },
+    {
+      "id": "parse-parse-attributes",
+      "status": "match"
+    },
+    {
+      "id": "parse-attribute-group",
+      "status": "match"
+    },
+    {
+      "id": "parse-custom-attribute-prefix",
+      "status": "match"
+    },
+    {
+      "id": "parse-custom-text-node",
+      "status": "match"
+    },
+    {
+      "id": "parse-always-text-node",
+      "status": "match"
+    },
+    {
+      "id": "parse-trimmed-text",
+      "status": "match"
+    },
+    {
+      "id": "parse-untrimmed-text",
+      "status": "match"
+    },
+    {
+      "id": "parse-untrimmed-attributes",
+      "status": "match"
+    },
+    {
+      "id": "parse-unparsed-scalar",
+      "status": "match"
+    },
+    {
+      "id": "parse-mixed-content",
+      "status": "match"
+    },
+    {
+      "id": "parse-mixed-numeric-content",
+      "status": "match"
+    },
+    {
+      "id": "parse-standard-entities",
+      "status": "match"
+    },
+    {
+      "id": "parse-cdata-text",
+      "status": "match"
+    },
+    {
+      "id": "parse-cdata-scalar",
+      "status": "match"
+    },
+    {
+      "id": "parse-comments-ignored",
+      "status": "match"
+    },
+    {
+      "id": "parse-declaration",
+      "status": "match"
+    },
+    {
+      "id": "parse-declaration-attributes",
+      "status": "match"
+    },
+    {
+      "id": "parse-declaration-ignored",
+      "status": "match"
+    },
+    {
+      "id": "parse-processing-instruction-ignored",
+      "status": "match"
+    },
+    {
+      "id": "parse-processing-instruction-represented",
+      "status": "match"
+    },
+    {
+      "id": "parse-namespace-prefixes-retained",
+      "status": "match"
+    },
+    {
+      "id": "parse-namespace-prefix-removed",
+      "status": "match"
+    },
+    {
+      "id": "parse-ordered-sibling-sequence",
+      "status": "match"
+    },
+    {
+      "id": "parse-ordered-mixed-content",
+      "status": "match"
+    },
+    {
+      "id": "parse-ordered-declaration",
+      "status": "match"
+    },
+    {
+      "id": "parse-ordered-empty",
+      "status": "match"
+    },
+    {
+      "id": "parse-ordered-cdata-and-text",
+      "status": "match"
+    },
+    {
+      "id": "parse-utf-8-text",
+      "status": "match"
+    },
+    {
+      "id": "parse-mismatched-parse-failure",
+      "status": "match"
+    },
+    {
+      "id": "parse-unclosed-parse-failure",
+      "status": "match"
+    },
+    {
+      "id": "parse-duplicate-attribute-parse-failure",
+      "status": "match"
+    },
+    {
+      "id": "build-leaf-element",
+      "status": "match"
+    },
+    {
+      "id": "build-boolean-and-number",
+      "status": "match"
+    },
+    {
+      "id": "build-null-and-empty",
+      "status": "match"
+    },
+    {
+      "id": "build-empty-suppression",
+      "status": "match"
+    },
+    {
+      "id": "build-repeated-elements",
+      "status": "match"
+    },
+    {
+      "id": "build-escape-text",
+      "status": "match"
+    },
+    {
+      "id": "build-attribute-values",
+      "status": "match"
+    },
+    {
+      "id": "build-grouped-attrs-with-raw-names",
+      "status": "match"
+    },
+    {
+      "id": "build-custom-text-name",
+      "status": "match"
+    },
+    {
+      "id": "build-format-nested",
+      "status": "match"
+    },
+    {
+      "id": "build-format-array",
+      "status": "match"
+    },
+    {
+      "id": "build-custom-indentation",
+      "status": "match"
+    },
+    {
+      "id": "build-ordered-mixed",
+      "status": "match"
+    },
+    {
+      "id": "build-ordered-empty",
+      "status": "match"
+    },
+    {
+      "id": "build-ordered-siblings",
+      "status": "match"
+    },
+    {
+      "id": "build-declaration",
+      "status": "match"
+    },
+    {
+      "id": "validate-well-formed",
+      "status": "match"
+    },
+    {
+      "id": "validate-declaration-valid",
+      "status": "match"
+    },
+    {
+      "id": "validate-mismatched-end-tag",
+      "status": "match"
+    },
+    {
+      "id": "validate-unclosed-element",
+      "status": "match"
+    },
+    {
+      "id": "validate-unexpected-close",
+      "status": "match"
+    },
+    {
+      "id": "validate-duplicate-attribute",
+      "status": "match"
+    },
+    {
+      "id": "validate-unterminated-attribute",
+      "status": "match"
+    },
+    {
+      "id": "validate-text-before-root",
+      "status": "match"
+    },
+    {
+      "id": "validate-empty-document",
+      "status": "match"
+    },
+    {
+      "id": "validate-quoted-entity",
+      "status": "match"
+    },
+    {
+      "id": "validate-multibyte-document",
+      "status": "match"
+    },
+    {
+      "id": "parse-numeric-character-references-decoded",
+      "status": "deviation"
+    },
+    {
+      "id": "build-prefixed-grouped-attributes-normalized",
+      "status": "deviation"
+    },
+    {
+      "id": "parse-multiple-roots-rejected",
+      "status": "deviation"
+    },
+    {
+      "id": "parse-doctype-rejected",
+      "status": "deviation"
+    },
+    {
+      "id": "parse-processing-instructions-do-not-retain-pseudo-attributes",
+      "status": "deviation"
+    },
+    {
+      "id": "build-unordered-object-uses-deterministic-sorted-keys",
+      "status": "deviation"
+    },
+    {
+      "id": "build-invalid-names-rejected",
+      "status": "deviation"
+    }
+  ]
+}

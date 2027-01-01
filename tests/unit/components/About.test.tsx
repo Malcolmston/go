@@ -32,7 +32,7 @@ describe('About', () => {
     }
   });
 
-  it('marks chalk as the only library with a third-party dependency', () => {
+  it('marks chalk as a library with a third-party dependency', () => {
     render(<About />);
     const rows = screen.getAllByRole('row');
     const chalkRow = rows.find((r) => within(r).queryByRole('rowheader', { name: 'chalk' }));

@@ -4,6 +4,8 @@ export interface Lib {
   // source is the upstream ecosystem being ported ("Node.js" by default, "Python"
   // for the Python-port libraries). Drives the compare-column / heading labels.
   source?: string;
+  inRepo?: boolean;
+  tool?: boolean;
   repo: string; docs: string; tagline: string; blurb: string; tags: string[];
   features: string[]; node_code: string; go_code: string; integrate: string;
 }
@@ -430,7 +432,7 @@ cv.ImWrite("mask.png", opened)`
   id:"oban", name:"Oban", icon:'<i class="fa-solid fa-list-check"></i>', accent:"#a855f7",
   pkg:"github.com/malcolmston/oban", node:"sorentwo/oban",
   repo:"https://github.com/malcolmston/oban", docs:"https://malcolmston.github.io/oban/",
-  tagline:"Background job processing for Go, standard library only.",
+  source:"Elixir", tagline:"Background job processing for Go, standard library only.",
   blurb:"An Oban/Sidekiq-style background job system for Go built on nothing but the standard library. "+
     "An Oban engine runs named queues at configured concurrency, resolves workers by name from a Registry, "+
     "and executes each job with a per-attempt timeout. Failures retry with exponential backoff and jitter "+
@@ -598,7 +600,7 @@ gltf.WriteTriangleGLTF(f)`
   id:"sled", name:"sled", icon:'<i class="fa-solid fa-database"></i>', accent:"#e0803c",
   pkg:"github.com/malcolmston/sled", node:"spacejam/sled",
   repo:"https://github.com/malcolmston/sled", docs:"https://malcolmston.github.io/sled/",
-  tagline:"An embedded, transactional, crash-safe key/value store in pure Go.",
+  source:"Rust", tagline:"An embedded, transactional, crash-safe key/value store in pure Go.",
   blurb:"A small embedded key/value store written in pure Go with no third-party dependencies and no cgo, "+
     "inspired by the Rust sled crate. All state lives in one append-only write-ahead log: every durable "+
     "mutation — a single Set/Delete, a Batch, or a transaction — is encoded as exactly one length-prefixed, "+
@@ -691,7 +693,7 @@ if err := db.Compact(); err != nil {
   id:"migrate", name:"Migrate", icon:'<i class="fa-solid fa-database"></i>', accent:"#8b5cf6",
   pkg:"github.com/malcolmston/migrate", node:"rails/rails",
   repo:"https://github.com/malcolmston/migrate", docs:"https://malcolmston.github.io/migrate/",
-  tagline:"ActiveRecord-style schema migrations for Go.",
+  source:"Ruby", tagline:"ActiveRecord-style schema migrations for Go.",
   blurb:"A small, dependency-free, ActiveRecord-flavoured schema-migration toolkit for Go built entirely on top of "+
     "the standard library's database/sql package — no third-party packages, no cgo. A Migration carries a uint64 "+
     "Version, a Name, and a pair of directions expressed either as a Go func(ctx, *sql.Tx) error or as raw SQL "+
@@ -771,7 +773,7 @@ if err := mg.MigrateTo(ctx, 20240101); err != nil {
   id:"lucene", name:"Lucene", icon:'<i class="fa-solid fa-magnifying-glass"></i>', accent:"#3fb6a8",
   pkg:"github.com/malcolmston/lucene", node:"apache/lucene",
   repo:"https://github.com/malcolmston/lucene", docs:"https://malcolmston.github.io/lucene/",
-  tagline:"Embedded full-text search for Go, in the style of Apache Lucene.",
+  source:"Java", tagline:"Embedded full-text search for Go, in the style of Apache Lucene.",
   blurb:"A small, dependency-free, in-memory full-text search engine written in pure Go, modelled on Apache "+
     "Lucene. A configurable analysis pipeline tokenizes, lowercases, drops stop words and stems your text; "+
     "an inverted index records term frequencies and positions for every field; and a rich query model — with "+
@@ -850,7 +852,7 @@ fmt.Println(h.Highlight("Go is a great programming language.",
   id:"quartz", name:"quartz", icon:'<i class="fa-solid fa-clock"></i>', accent:"#8b6df0",
   pkg:"github.com/malcolmston/quartz", node:"quartz-scheduler/quartz",
   repo:"https://github.com/malcolmston/quartz", docs:"https://malcolmston.github.io/quartz/",
-  tagline:"A Quartz-style job scheduler for Go, stdlib only.",
+  source:"Java", tagline:"A Quartz-style job scheduler for Go, stdlib only.",
   blurb:"A from-scratch, standard-library-only Go take on the classic Quartz job scheduler — no cgo, no "+
     "third-party dependencies. You get Jobs (any Execute(context.Context) error, plus a JobFunc adapter "+
     "and a JobDataMap for per-job state), two Trigger implementations, and a Scheduler that fires due "+
@@ -1023,7 +1025,7 @@ _ = stmt`
   id:"redis", name:"Redis", icon:'<i class="fa-solid fa-database"></i>', accent:"#dc382d",
   pkg:"github.com/malcolmston/redis", node:"redis/redis",
   repo:"https://github.com/malcolmston/redis", docs:"https://malcolmston.github.io/redis/",
-  tagline:"An embeddable, Redis-style in-memory data store in pure Go.",
+  source:"C", tagline:"An embeddable, Redis-style in-memory data store in pure Go.",
   blurb:"A thread-safe, Redis-style keyspace built entirely on the Go standard library — no cgo and no third-party "+
     "dependencies. A single-mutex Store holds the core Redis data types (strings, lists, hashes, sets and "+
     "skiplist-backed sorted sets), exposed both as typed Go methods and through a dynamic Do(...) dispatcher that "+
@@ -1643,7 +1645,7 @@ fmt.Println(page.Links())`
   id:"liveview", name:"LiveView", icon:'<i class="fa-solid fa-bolt"></i>', accent:"#fd4f00",
   pkg:"github.com/malcolmston/liveview", node:"phoenixframework/phoenix_live_view",
   repo:"https://github.com/malcolmston/liveview", docs:"https://malcolmston.github.io/liveview/",
-  tagline:"Phoenix LiveView-style reactive server-rendered UI for Go.",
+  source:"Elixir", tagline:"Phoenix LiveView-style reactive server-rendered UI for Go.",
   blurb:"A from-scratch, standard-library-only Go take on Phoenix LiveView: server-held state drives the "+
     "UI, the browser sends events, and the server ships back a minimal diff describing only what changed. "+
     "The core trick is LiveView's static/dynamic split — a template is compiled once into the literal "+
@@ -2647,7 +2649,7 @@ for t, ok := next(); ok; t, ok = next() {
     id:"jq", name:"jq", icon:'<i class="fa-solid fa-filter"></i>', accent:"#2b7489",
     pkg:"github.com/malcolmston/jq", node:"jqlang/jq",
     repo:"https://github.com/malcolmston/jq", docs:"https://malcolmston.github.io/jq/",
-    tagline:"The jq query language, embedded in Go — lexer, parser, evaluator.",
+    source:"C", tagline:"The jq query language, embedded in Go — lexer, parser, evaluator.",
     blurb:"A full implementation of the jq 1.7 query language built entirely on the Go standard library — no "+
       "third-party modules, no cgo, no require directives. The defining property of jq is that every expression "+
       "is a <i>generator</i> producing zero or more outputs, so the evaluator is continuation-passing: "+
@@ -2715,6 +2717,126 @@ err = q.RunFunc(payload, func(v any) error {
     return json.NewEncoder(w).Encode(v)
 })`
   },
+  {
+    id:"sequelize", name:"Sequelize", icon:'<i class="fa-solid fa-database"></i>', accent:"#00add8",
+    pkg:"github.com/malcolmston/sequelize", node:"sequelize/sequelize",
+    repo:"https://github.com/malcolmston/sequelize", docs:"https://pkg.go.dev/github.com/malcolmston/sequelize",
+    tagline:"Model-based SQL ORM on top of database/sql.",
+    blurb:"Define models, synchronize tables, query records and manage transactions using a map-based Go API. SQLite and PostgreSQL dialects generate SQL; the caller chooses the database driver.",
+    tags:["ORM","SQL","models","transactions","associations"],
+    features:["Model definitions and typed attributes", "FindAll, Create, Update and Destroy", "Association queries, filters and transactions", "Uses database/sql; register a compatible driver"],
+    node_code: 'const User = db.define("User", { name: DataTypes.STRING });\nawait db.sync();',
+    go_code: 'User := db.Define("User", sequelize.Attributes{\n    "name": {Type: sequelize.STRING(64)},\n})\nerr := db.Sync(ctx)',
+    integrate: 'rows, err := User.FindAll(ctx, sequelize.Query{\n    Where: sequelize.Op.Eq("name", "Ada"),\n})'
+  },
+  {
+    id:"d3", name:"D3", icon:'<i class="fa-solid fa-chart-line"></i>', accent:"#f2cc60",
+    pkg:"github.com/malcolmston/d3", node:"d3/d3",
+    repo:"https://github.com/malcolmston/go/tree/main/d3", docs:"https://github.com/malcolmston/go/tree/main/d3", inRepo:true,
+    tagline:"Computational data visualization primitives, without a browser.",
+    blurb:"Compute scales, statistics, shapes, SVG path data, colors, interpolation and hierarchies in Go. Rendering and DOM manipulation are deliberately outside this module.",
+    tags:["data visualization","statistics","scales","SVG","geometry"],
+    features:["Linear, logarithmic, band and other scales", "Statistics, binning and ticks", "Line, area, arc and pie geometry", "Color, interpolation and hierarchy layouts"],
+    node_code:'const x = d3.scaleLinear().domain([0, 100]).range([0, 640]);\nconsole.log(x(50));',
+    go_code:'import "github.com/malcolmston/d3/scale"\n\nx := scale.NewLinear().SetDomain(0, 100).SetRange(0, 640)\nfmt.Println(x.Scale(50))',
+    integrate:'for _, t := range x.Ticks(5) {\n    fmt.Println(t, x.Scale(t))\n}'
+  },
+  {
+    id:"react", name:"React", icon:'<i class="fa-solid fa-code"></i>', accent:"#00add8",
+    pkg:"github.com/malcolmston/react", node:"facebook/react",
+    repo:"https://github.com/malcolmston/go/tree/main/react", docs:"https://github.com/malcolmston/go/tree/main/react", inRepo:true,
+    tagline:"Declarative components, hooks and server-side HTML in Go.",
+    blurb:"A Go component model with state, effects, context and reconciliation, designed for rendering HTML. It is not a browser runtime.",
+    tags:["components","hooks","SSR","HTML","reconciliation"],
+    features:["Elements, components and fragments", "State, reducer, effects and context hooks", "Server-side rendering to strings and writers", "Suspense and error boundaries"],
+    node_code:'function Greeting({name}) {\n  return <h1>Hello, {name}!</h1>;\n}',
+    go_code:'var Greeting react.Component = func(p react.Props) react.Node {\n    return react.H("h1", nil, "Hello, ", p.String("name"), "!")\n}',
+    integrate:'html, err := react.RenderToString(react.CreateElement(Greeting, react.Props{\n    "name": "Ada",\n}))'
+  },
+  {
+    id:"reactcli", name:"React CLI", icon:'<i class="fa-solid fa-terminal"></i>', accent:"#d2a8ff",
+    pkg:"github.com/malcolmston/reactcli", node:"First-party React toolchain", source:"Go",
+    repo:"https://github.com/malcolmston/go/tree/main/reactcli", docs:"https://github.com/malcolmston/go/tree/main/reactcli", inRepo:true, tool:true,
+    tagline:"Scaffold, build and develop Go React projects.",
+    blurb:"A companion command for the Go React module with project scaffolding, a live-reload development server, static builds and a doctor that identifies common component and hook mistakes.",
+    tags:["CLI","scaffold","dev server","build","diagnostics"],
+    features:["Create Go React projects", "Build static HTML and reload on save", "Inspect component and hook mistakes with doctor", "Tailwind standalone integration"],
+    node_code:'',
+    go_code:'react new blog\ncd blog\nreact dev',
+    integrate:'react doctor\nreact build'
+  },
+  {
+    id: "zod",
+    name: "Zod",
+    icon: "<i class=\"fa-solid fa-circle-check\"></i>",
+    accent: "#58a6ff",
+    pkg: "github.com/malcolmston/go/zod",
+    node: "colinhacks/zod",
+    repo: "https://github.com/malcolmston/go/tree/main/zod",
+    docs: "https://github.com/malcolmston/go/tree/main/zod",
+    inRepo: true,
+    tagline: "Runtime validation for JSON-compatible Go values.",
+    blurb: "Composable schemas with immutable builders, typed checks, structured issue paths, and default values.",
+    tags: ["validation", "schemas", "JSON", "errors"],
+    features: ["String, number, boolean, literal, enum, array, object and union schemas", "Optional, nullable, default and strict object handling", "Parse and SafeParse with nested issue paths"],
+    node_code: "const schema = z.object({name:z.string().min(1)});\nconst result = schema.safeParse({name:\"Ada\"});",
+    go_code: "schema := zod.Object(zod.Shape{\"name\": zod.String().Min(1)})\nresult := schema.SafeParse(map[string]any{\"name\": \"Ada\"})",
+    integrate: "if result.Success {\n    fmt.Println(result.Data)\n}"
+  },
+  {
+    id: "jsonpatch",
+    name: "JSON Patch",
+    icon: "<i class=\"fa-solid fa-code-compare\"></i>",
+    accent: "#d2a8ff",
+    pkg: "github.com/malcolmston/go/jsonpatch",
+    node: "Starcounter-Jack/JSON-Patch",
+    repo: "https://github.com/malcolmston/go/tree/main/jsonpatch",
+    docs: "https://github.com/malcolmston/go/tree/main/jsonpatch",
+    inRepo: true,
+    tagline: "Apply, compare and validate JSON document updates.",
+    blurb: "RFC 6902 operations and RFC 6901 pointer resolution, with deterministic comparison and explicit mutation options.",
+    tags: ["JSON", "RFC 6902", "diff", "validation"],
+    features: ["All six JSON Patch operations", "ApplyPatch, ApplyOperation, Validate and Compare", "JSON Pointer resolution and copy-by-default behavior"],
+    node_code: "const result = applyPatch({count:1}, [{op:\"replace\",path:\"/count\",value:2}]);",
+    go_code: "doc := map[string]any{\"count\": 1}\nresult, err := jsonpatch.ApplyPatch(doc, []jsonpatch.Operation{\n    {Op: \"replace\", Path: \"/count\", Value: 2},\n})",
+    integrate: "if err == nil {\n    fmt.Println(result.NewDocument)\n}"
+  },
+  {
+    id: "commander",
+    name: "Commander",
+    icon: "<i class=\"fa-solid fa-terminal\"></i>",
+    accent: "#3fb950",
+    pkg: "github.com/malcolmston/go/commander",
+    node: "tj/commander.js",
+    repo: "https://github.com/malcolmston/go/tree/main/commander",
+    docs: "https://github.com/malcolmston/go/tree/main/commander",
+    inRepo: true,
+    tagline: "Build command-line interfaces with fluent Go commands.",
+    blurb: "Define flags, arguments, nested commands and help output with a standard-library-only parser; the caller owns the process exit status.",
+    tags: ["CLI", "commands", "options", "help"],
+    features: ["Commands and nested subcommands", "Short and long options, positional arguments and defaults", "Help, errors and action callbacks"],
+    node_code: "const program = new Command().name(\"tool\").option(\"-v, --verbose\");\nprogram.parse(process.argv);",
+    go_code: "program := commander.NewCommand(\"tool\").Option(\"-v, --verbose\", \"Verbose\")\nresult, err := program.Parse(os.Args[1:])",
+    integrate: "if err == nil {\n    fmt.Println(result.Opts())\n}"
+  },
+  {
+    id: "xmlparser",
+    name: "XML Parser",
+    icon: "<i class=\"fa-solid fa-file-code\"></i>",
+    accent: "#f2cc60",
+    pkg: "github.com/malcolmston/go/xmlparser",
+    node: "NaturalIntelligence/fast-xml-parser",
+    repo: "https://github.com/malcolmston/go/tree/main/xmlparser",
+    docs: "https://github.com/malcolmston/go/tree/main/xmlparser",
+    inRepo: true,
+    tagline: "Parse, build and validate XML documents in Go.",
+    blurb: "Turn XML into JSON-compatible values and build it back with configurable attributes and ordered mode. XML directives and malformed inputs are deliberately restricted.",
+    tags: ["XML", "parser", "builder", "validation"],
+    features: ["XMLParser, XMLBuilder and validation", "Configurable attributes, text and scalar conversion", "Ordered node mode for structural round trips"],
+    node_code: "const result = new XMLParser().parse(\"<r><x>42</x></r>\");",
+    go_code: "parser := xmlparser.NewXMLParser()\nresult, err := parser.Parse(`<r><x>42</x></r>`)",
+    integrate: "if err == nil {\n    fmt.Println(result)\n}"
+  }
 ];
 
 export const FAQS: [string, string][] = [

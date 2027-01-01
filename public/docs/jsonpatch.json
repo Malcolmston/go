@@ -1,0 +1,132 @@
+{
+  "module": "github.com/malcolmston/go/jsonpatch",
+  "generatedAt": "2027-01-01T02:33:43Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/jsonpatch",
+      "name": "jsonpatch",
+      "synopsis": "Package jsonpatch implements RFC 6901 JSON pointers and RFC 6902 patches, with an API inspired by fast-json-patch.",
+      "doc": "Package jsonpatch implements RFC 6901 JSON pointers and RFC 6902 patches,\nwith an API inspired by fast-json-patch.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Operation",
+          "signature": "type Operation struct {\n\tOp    string `json:\"op\"`\n\tPath  string `json:\"path\"`\n\tFrom  string `json:\"from,omitempty\"`\n\tValue any    `json:\"value,omitempty\"`\n\t// contains filtered or unexported fields\n}",
+          "doc": "Operation is a single JSON Patch operation. Value is required for add,\nreplace and test (nil represents an explicit JSON null). From is used for\ncopy and move. An empty Path is the root pointer.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Compare",
+              "signature": "func Compare(before, after any, invertible ...bool) ([]Operation, error)",
+              "doc": "Compare produces a deterministic patch that transforms before into after.\nWith invertible=true it includes test guards before remove/replace.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "MarshalJSON",
+              "recv": "Operation",
+              "signature": "func (op Operation) MarshalJSON() ([]byte, error)",
+              "doc": "MarshalJSON emits required value even if nil and required from even if it\npoints to the root.\n"
+            },
+            {
+              "name": "UnmarshalJSON",
+              "recv": "*Operation",
+              "signature": "func (op *Operation) UnmarshalJSON(data []byte) error",
+              "doc": "UnmarshalJSON preserves absent versus explicit null values and absent paths.\n"
+            }
+          ]
+        },
+        {
+          "name": "OperationResult",
+          "signature": "type OperationResult struct {\n\tNewDocument any\n\tRemoved     any\n\tHasRemoved  bool\n\tTest        *bool\n\tIndex       *int // set for add to an array\n}",
+          "doc": "OperationResult records an operation's outcome. A snapshot of the document\nafter that operation is returned, rather than a mutable reference.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "ApplyOperation",
+              "signature": "func ApplyOperation(document any, op Operation, options ...Options) (OperationResult, error)",
+              "doc": "ApplyOperation applies a single operation using ApplyPatch.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "Options",
+          "signature": "type Options struct {\n\tMutateDocument bool\n}",
+          "doc": "Options controls document mutation. Validation is always enabled. By\ndefault, ApplyPatch leaves the input and patch values unchanged.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "PatchError",
+          "signature": "type PatchError struct {\n\tName      string    `json:\"name\"`\n\tIndex     int       `json:\"index\"`\n\tOperation Operation `json:\"operation\"`\n\tMessage   string    `json:\"message\"`\n}",
+          "doc": "PatchError identifies the failed operation and its category. Index is -1 for\nfailures outside a patch. Error messages are not intended to match upstream\nbyte-for-byte.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "*PatchError",
+              "signature": "func (e *PatchError) Error() string",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "PatchResult",
+          "signature": "type PatchResult struct {\n\tNewDocument any\n\tResults     []OperationResult\n}",
+          "doc": "PatchResult contains a final document and results in operation order.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "ApplyPatch",
+              "signature": "func ApplyPatch(document any, patch []Operation, options ...Options) (PatchResult, error)",
+              "doc": "ApplyPatch validates and applies a patch in order. For root replacement and\nslice resizing, callers must use the returned NewDocument.\n"
+            }
+          ],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "DeepClone",
+          "signature": "func DeepClone(value any) (any, error)",
+          "doc": "DeepClone copies the standard JSON representation accepted by ApplyPatch.\n"
+        },
+        {
+          "name": "EscapePointerSegment",
+          "signature": "func EscapePointerSegment(key string) string",
+          "doc": "EscapePointerSegment escapes an object key for inclusion in a JSON pointer.\n"
+        },
+        {
+          "name": "GetValueByPointer",
+          "signature": "func GetValueByPointer(document any, pointer string) (any, error)",
+          "doc": "GetValueByPointer returns the JSON value at the pointer.\n"
+        },
+        {
+          "name": "Validate",
+          "signature": "func Validate(patch []Operation, document ...any) error",
+          "doc": "Validate checks the patch syntax, and optionally applies it to a copy of\none supplied document to check its paths and tests.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/go/jsonpatch/cmd/parity",
+      "name": "main",
+      "synopsis": "Command parity reads cases as JSON and writes normalized outcomes as JSON.",
+      "doc": "Command parity reads cases as JSON and writes normalized outcomes as JSON.\n",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

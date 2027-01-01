@@ -1,0 +1,288 @@
+{
+  "module": "github.com/malcolmston/go/zod",
+  "generatedAt": "2027-01-01T02:33:43Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/zod",
+      "name": "zod",
+      "synopsis": "Package zod provides immutable, Zod-inspired validation schemas for JSON data.",
+      "doc": "Package zod provides immutable, Zod-inspired validation schemas for JSON data.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Error",
+          "signature": "type Error struct {\n\tIssues []Issue `json:\"issues\"`\n}",
+          "doc": "Error contains the issues returned by a schema.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "*Error",
+              "signature": "func (e *Error) Error() string",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Issue",
+          "signature": "type Issue struct {\n\tCode     string   `json:\"code\"`\n\tPath     []any    `json:\"path\"`\n\tMessage  string   `json:\"message\"`\n\tExpected string   `json:\"expected,omitempty\"`\n\tKeys     []string `json:\"keys,omitempty\"`\n}",
+          "doc": "Issue describes a validation failure. Path contains property names and array indexes.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Result",
+          "signature": "type Result struct {\n\tSuccess bool\n\tData    any\n\tError   *Error\n}",
+          "doc": "Result is the non-throwing result of SafeParse.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Schema",
+          "signature": "type Schema struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "Schema is an immutable validation pipeline. Its builder methods return new schemas.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Any",
+              "signature": "func Any() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Array",
+              "signature": "func Array(item *Schema) *Schema",
+              "doc": "Array validates every element of a slice or array.\n"
+            },
+            {
+              "name": "Bool",
+              "signature": "func Bool() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Boolean",
+              "signature": "func Boolean() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Enum",
+              "signature": "func Enum(values ...string) *Schema",
+              "doc": "Enum accepts one of the enumerated strings.\n"
+            },
+            {
+              "name": "Literal",
+              "signature": "func Literal(expected any) *Schema",
+              "doc": "Literal validates equality to a JSON primitive, with JSON numeric equality.\n"
+            },
+            {
+              "name": "Null",
+              "signature": "func Null() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Number",
+              "signature": "func Number() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Object",
+              "signature": "func Object(shape Shape) *Schema",
+              "doc": "Object creates a schema which strips unspecified keys by default.\n"
+            },
+            {
+              "name": "String",
+              "signature": "func String() *Schema",
+              "doc": "String validates a string; Number accepts finite numeric values; Boolean validates a bool.\n"
+            },
+            {
+              "name": "Union",
+              "signature": "func Union(options ...*Schema) *Schema",
+              "doc": "Union returns the first successfully parsed branch.\n"
+            },
+            {
+              "name": "Unknown",
+              "signature": "func Unknown() *Schema",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "Default",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Default(value any) *Schema",
+              "doc": "Default returns the supplied default if a property is missing. Defaults are\nnot validated, matching Zod's default operation.\n"
+            },
+            {
+              "name": "Email",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Email() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Extend",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Extend(fields Shape) *Schema",
+              "doc": "Extend returns an object schema with added or replaced fields.\n"
+            },
+            {
+              "name": "Int",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Int() *Schema",
+              "doc": "Int checks integer and JavaScript safe integer limits.\n"
+            },
+            {
+              "name": "Length",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Length(length int) *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Max",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Max(limit float64) *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Min",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Min(limit float64) *Schema",
+              "doc": "Min, Max and Length check number limits or a string/array's length.\n"
+            },
+            {
+              "name": "Nonempty",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Nonempty() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Nonnegative",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Nonnegative() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Nullable",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Nullable() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Nullish",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Nullish() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Optional",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Optional() *Schema",
+              "doc": "Optional permits missing object properties, while Nullable permits explicit null.\n"
+            },
+            {
+              "name": "Parse",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Parse(value any) (any, error)",
+              "doc": ""
+            },
+            {
+              "name": "Partial",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Partial() *Schema",
+              "doc": "Partial makes each field optional.\n"
+            },
+            {
+              "name": "Passthrough",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Passthrough() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Positive",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Positive() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Refine",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Refine(predicate func(any) bool, message string) *Schema",
+              "doc": "Refine adds a custom predicate, and Transform maps a successfully validated value.\n"
+            },
+            {
+              "name": "Regex",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Regex(pattern *regexp.Regexp) *Schema",
+              "doc": "Regex and Email validate text formats. Regex uses Go's RE2 syntax.\n"
+            },
+            {
+              "name": "SafeParse",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) SafeParse(value any) Result",
+              "doc": ""
+            },
+            {
+              "name": "Strict",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Strict() *Schema",
+              "doc": "Strict rejects unknown object fields. Passthrough preserves unknown fields.\nStrip removes unknown fields. These methods require a direct object schema.\n"
+            },
+            {
+              "name": "Strip",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Strip() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "ToLowerCase",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) ToLowerCase() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "ToUpperCase",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) ToUpperCase() *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Transform",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Transform(fn func(any) (any, error)) *Schema",
+              "doc": ""
+            },
+            {
+              "name": "Trim",
+              "recv": "*Schema",
+              "signature": "func (s *Schema) Trim() *Schema",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Shape",
+          "signature": "type Shape map[string]*Schema",
+          "doc": "Shape describes an object schema's fields.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [],
+      "examples": [
+        {
+          "name": "Object",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/go/zod\"\n)\n\nfunc main() {\n\tuser := zod.Object(zod.Shape{\n\t\t\"name\": zod.String().Min(1),\n\t\t\"age\":  zod.Number().Int().Min(18).Optional(),\n\t\t\"role\": zod.String().Default(\"user\"),\n\t})\n\tparsed, err := user.Parse(map[string]any{\"name\": \"Ada\"})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdata := parsed.(map[string]any)\n\tfmt.Println(data[\"name\"], data[\"role\"])\n}",
+          "output": "Ada user"
+        }
+      ]
+    }
+  ]
+}
