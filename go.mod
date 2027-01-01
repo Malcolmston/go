@@ -1,3 +1,3 @@
-module github.com/malcolmston/liquidjs
+module goported.com/liquidjs
 
 go 1.24.7
