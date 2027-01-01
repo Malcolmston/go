@@ -4,7 +4,7 @@
 | --- | --- |
 | upstream oracle | `redis-server 8.2.2` (`redis-server --version` → `v=8.2.2 sha=00000000:1 malloc=libc bits=64 build=b8c0c59a9db96eb1`) |
 | upstream ecosystem | `c` (`parity/redis/c/run.py` boots the real server) |
-| Go module under test | `github.com/malcolmston/redis v0.3.0` (`GOWORK=off go get github.com/malcolmston/redis@latest`, no `replace`) |
+| Go module under test | `goported.com/redis v0.4.1-0.20270101125539-11432e5611e1` (published commit, no local replace) |
 | Go surface compared | `Store.Do(args ...string)` — the RESP dispatcher, i.e. what a client of `redis.NewServer(store)` reaches |
 | harness | `GOWORK=off go test ./parity/redis/` |
 | cases | 93 scripts across 12 groups |
@@ -106,413 +106,335 @@ reports. The harness re-derives the same list at run time (`fn:"commands"` in
 advertises, which is more than the ~240 of a bare Redis because the 8.x build
 bundles the vector-set module (`VADD`, `VCARD`, `VDIM`, `VEMB`, `VGETATTR`,
 `VINFO`, `VISMEMBER`, `VLINKS`, `VRANDMEMBER`, `VREM`, `VSETATTR`, `VSIM` — 12
-commands). Excluding those leaves 255 core commands. All percentages below use
-267; subtracting the 12 module commands from both the denominator and the
-`missing` count changes the parity figure by less than half a point.
+commands). Excluding those leaves 255 core commands. All percentages below use the observed denominator of 267.
 
 ## How each command's status was derived
 
-The set of commands the port can actually dispatch is **probed, not read off the
-source**: `fn:"probe"` in `go/run.go` calls `Store.Do(name)` for all 267 upstream
-names and counts a name as dispatchable iff the error is not
-`errors.Is(err, redis.ErrUnknownCommand)`. This matters, because the dispatch
-table in `dispatch.go` is not the whole story — `strbitmap.go`, `hll.go` and
-`streams.go` each register more entries from their own `init()`.
-
-Then, mechanically:
-
-* `missing` — not dispatchable.
-* `differs` — dispatchable and named in the `upstreamFn` of at least one case
-  that **mismatched**.
-* `match` — dispatchable, not the above, and present in at least one case that
-  matched.
-* `untested` — dispatchable but in no case. (There are none.)
-* `extra` — a `Store.Do` command that upstream does not have. (There are none;
-  all 64 dispatchable names appear in `COMMAND LIST`.)
+Name-level reachability is measured by the harness, not inferred from typed methods.
+Command cases are mapped from the command arrays and the focused `upstreamFn`
+labels in those scripts. A focused failed script marks its named reachable
+commands `differs`; otherwise a reachable command occurring in a passing script
+is marked `match`. A command without a matching or directly focused failing
+script remains `untested`. These labels measure script coverage, not exhaustive
+command-option semantics or independent blame for every step in a failing script.
 
 ## Score
 
-| | |
+| Metric | Observed |
 | --- | --- |
-| upstream commands (denominator) | **267** |
-| reachable through `Store.Do` | **64 (23.97%)** |
-| `match` | **51** |
-| `differs` | **13** |
-| `missing` (not dispatchable) | **203** |
-| `extra` | 0 |
-| `untested` (dispatchable, no case) | 0 |
-| **parity over the commands actually compared** | **51 / 64 = 79.69%** |
-| **parity over the whole upstream surface** | **51 / 267 = 19.10%** |
-| cases | 93 (62 match, 31 mismatch, 0 deviations) → **66.67%** |
+| Upstream top-level commands | 267 |
+| Reachable through `Store.Do` | 131 (49.06%) |
+| Match (script-based) | 119 |
+| Differs (focused failing script) | 8 |
+| Untested | 4 |
+| Missing | 136 |
+| Match among classified, reachable names | 119 / 127 (93.70%) |
+| Matching names as share of upstream inventory | 44.57% |
+| **Script parity** | **85/93 (91.40%)** |
+| Mismatching scripts | 8 |
+| Declared deviations | 0 |
 
-Per-group case scores (from `parity.json`):
-
-| group | cases | match | mismatch |
-| --- | --- | --- | --- |
-| strings | 12 | 10 | 2 |
-| keyspace | 5 | 5 | 0 |
+| Group | Cases | Match | Mismatch |
+| --- | ---: | ---: | ---: |
+| bitmaps | 5 | 5 | 0 |
+| errors | 9 | 9 | 0 |
 | expiry | 7 | 7 | 0 |
+| gaps | 23 | 16 | 7 |
 | hashes | 5 | 5 | 0 |
-| lists | 6 | 5 | 1 |
-| sets | 4 | 4 | 0 |
-| sortedsets | 10 | 7 | 3 |
-| bitmaps | 5 | 4 | 1 |
 | hyperloglog | 3 | 3 | 0 |
+| keyspace | 5 | 5 | 0 |
+| lists | 6 | 6 | 0 |
+| sets | 4 | 4 | 0 |
+| sortedsets | 10 | 10 | 0 |
 | streams | 4 | 3 | 1 |
-| errors (WRONGTYPE + arity) | 9 | 9 | 0 |
-| gaps (undispatchable commands) | 23 | 0 | 23 |
+| strings | 12 | 12 | 0 |
 
-## Semantic divergences found
+## Remaining observed gaps
 
-Wrong replies or wrong state, in order of severity:
+- Floating increment reply/storage precision differs on the pinned upstream
+  server (which emits more decimal digits than Go's shortest float64 round trip).
+- Connection-scoped MULTI/EXEC, DISCARD and WATCH/UNWATCH are not wired into
+  Store.Do; four transaction scripts remain failing.
+- GEO commands are typed-only; the RESP geo script fails.
+- Redis native DUMP/RESTORE binary payload format remains unsupported; the
+  library's Go snapshot format is distinct.
+- Stream entries are not consistently represented in generic keyspace commands.
 
-1. **`SET key value KEEPTTL` is rejected** (`set-keepttl`). The port's `SET`
-   option parser knows only `NX`, `XX`, `EX`, `PX`; anything else is a syntax
-   error, so the value is never written. Upstream rewrites the value and keeps
-   the TTL.
-2. **`SET key value EX 0` and `EX -1` are accepted** (`set-ex-invalid`).
-   Upstream rejects a non-positive expire with `ERR invalid expire time in
-   'set' command` and does *not* create the key; the port creates the key with
-   **no** TTL. This one is over-permissive *and* leaves divergent state.
-3. **All `ZADD` flags are unusable** (`zadd-flags`). `cmdZAdd` parses argument 1
-   as a float, so `ZADD z NX 1 a`, `XX`, `GT`, `LT`, `CH` and `INCR` all fail
-   with "not a valid float". Upstream supports all six.
-4. **Sorted-set score formatting** (`zset-infinite-scores`,
-   `zset-large-scores`). The port formats scores with `strconv.FormatFloat(f,
-   'g', -1, 64)`, producing `+Inf`, `-Inf`, `1e+17`, `1e-07` where Redis prints
-   `inf`, `-inf`, `100000000000000000`, `1e-7`. Affects `ZSCORE` and every
-   `WITHSCORES` reply. (`formatFloatHuman` in the port already does the right
-   thing for `INCRBYFLOAT`; the zset path does not use it.)
-5. **Streams are stored outside the keyspace** (`stream-keyspace-invisible`).
-   `XADD` writes into a package-level `streamReg` map keyed by `*Store`, so
-   `TYPE` replies `none`, `EXISTS`/`DBSIZE` reply 0, `KEYS *` omits the key and
-   `DEL` cannot remove it, while `XLEN` still sees the entries. `FLUSHALL` does
-   not clear it either, and the registry is never pruned when a `*Store` is
-   dropped. `XADD`/`XLEN`/`XRANGE`/`XREAD` themselves are at parity.
-6. **`BITPOS key 0` on a missing key** (`bitmap-bitpos`). Upstream treats an
-   absent key as an infinite run of zero bits and replies `0`; the port replies
-   `-1`.
-7. **`LPOP`/`RPOP` reject the `count` argument** (`list-pop-with-count`). Arity
-   is fixed at 1, so `LPOP key 2` errors instead of returning an array.
-8. **`EXPIRE` rejects the conditional forms** (`gap-expire-variants`).
-   `EXPIRE key seconds NX|XX|GT|LT` errors on arity.
+Other undispatchable names are listed below. Some reachable commands also have
+partial option support: SELECT supports database 0 only; COPY is
+single-database; SORT supports ordering, LIMIT and STORE but not BY/GET;
+SCAN cursors are deterministic local cursors; LPOS lacks MAXLEN; ZRANGE and
+ZRANGESTORE support a subset of modern options; OBJECT metadata is approximate.
+Random sampling responses are bounded. No failed case was marked a deviation.
 
-Over-permissive errors (the port succeeds where upstream fails): item 2 above is
-the only one found. Every WRONGTYPE case and every arity case in the `errors`
-group agrees with upstream, including `INCR` on `"abc"`, `"3.0"`, `""` and
-`" 1"`, 64-bit overflow on `INCR`, `DECRBY LLONG_MIN`, `SET … NX XX`, and
-running each type's commands against all four other types.
+## Full inventory — all 267 observed upstream commands
 
-No case is marked `deviation`: none of the divergences above is documented as
-deliberate.
-
-## What the port lacks (beyond individual commands)
-
-* **`MULTI`/`EXEC`/`DISCARD`/`WATCH`/`UNWATCH` are not dispatchable at all.**
-  `transactions.go` implements them as typed Go API, and even consults
-  `dispatchTable` for queue-time validation, but registers nothing, so a RESP
-  client cannot open a transaction. `gap-transactions`,
-  `gap-transaction-discard`, `gap-transaction-watch` and
-  `gap-transaction-queue-error` show the consequence: the "queued" commands
-  execute immediately, `DISCARD` cannot roll anything back (the port ends with
-  `k = "after"` where upstream ends with `k = "before"`), and a queue-time error
-  does not abort anything.
-* **No connection or server protocol commands**: no `PING`, `ECHO`, `HELLO`,
-  `SELECT`, `AUTH`, `QUIT`, `RESET`, `CLIENT`, `COMMAND`, `INFO`, `CONFIG`.
-  There is exactly one logical database (`Store`) and `SELECT` cannot be spoken.
-* **No `SCAN`/`HSCAN`/`SSCAN`/`ZSCAN`** over RESP, although `scan.go` implements
-  cursored iteration in the typed API.
-* **No `MSET`/`MGET`/`MSETNX`, `SETEX`/`PSETEX`/`SETNX`, `GETDEL`/`GETEX`,
-  `SETRANGE`/`GETRANGE`, `INCRBYFLOAT`**.
-* **No list mutators**: `LSET`, `LINSERT`, `LTRIM`, `LREM`, `LPOS`, `LMOVE`,
-  `LMPOP`, `RPOPLPUSH`, and none of the blocking `B*` forms.
-* **No `HINCRBY`/`HINCRBYFLOAT`/`HMGET`/`HMSET`/`HSETNX`/`HSTRLEN`/`HRANDFIELD`**.
-* **No `SPOP`/`SMOVE`/`SRANDMEMBER`/`SMISMEMBER`** and no `*STORE`/`SINTERCARD`
-  set forms.
-* **No `ZINCRBY`/`ZCOUNT`/`ZPOPMIN`/`ZPOPMAX`/`ZREMRANGEBY*`, no lexical range
-  commands** (`ZRANGEBYLEX`, `ZREVRANGEBYLEX`, `ZLEXCOUNT`), no
-  `ZREVRANGEBYSCORE`, no `ZRANGESTORE`, and no `BY*`/`REV`/`LIMIT` arguments on
-  `ZRANGE`.
-* **No `RENAME`/`RENAMENX`/`COPY`/`UNLINK`/`TOUCH`/`RANDOMKEY`/`SORT`/`OBJECT`/
-  `DUMP`/`RESTORE`/`MIGRATE`**, no `EXPIREAT`/`PEXPIREAT`/`EXPIRETIME`/
-  `PEXPIRETIME`.
-* **No `GEO*`** (`geo.go` exists as typed API only), no stream consumer-group
-  commands (`XGROUP`, `XACK`, `XREADGROUP`, `XAUTOCLAIM`, `XDEL`, `XTRIM`,
-  `XINFO`), no scripting (`EVAL`, `FUNCTION`), no cluster/replication/ACL/
-  persistence administration.
-
-## Full inventory — all 267 upstream commands
-
-`match` = compared and agreed · `differs` = compared and diverged ·
-`missing` = not reachable through `Store.Do` · `extra` = Go-only (none) ·
-`untested` = reachable but uncased (none)
-
-| upstream command | Go symbol | status | cases | note |
+| Upstream command | Go symbol | Status | Cases | Note |
 | --- | --- | --- | --- | --- |
-| `ACL` | — | missing | — | not in the RESP dispatch table |
-| `APPEND` | `Store.Do("APPEND", …)` | match | `set-get-basic` |  |
-| `ASKING` | — | missing | — | not in the RESP dispatch table |
-| `AUTH` | — | missing | — | not in the RESP dispatch table |
-| `BGREWRITEAOF` | — | missing | — | not in the RESP dispatch table |
-| `BGSAVE` | — | missing | — | not in the RESP dispatch table |
-| `BITCOUNT` | `Store.Do("BITCOUNT", …)` | match | `bitmap-bitcount`, `bitmap-errors` |  |
-| `BITFIELD` | — | missing | — | not in the RESP dispatch table |
-| `BITFIELD_RO` | — | missing | — | not in the RESP dispatch table |
-| `BITOP` | `Store.Do("BITOP", …)` | match | `bitmap-bitop`, `bitmap-errors` |  |
-| `BITPOS` | `Store.Do("BITPOS", …)` | differs | `bitmap-bitpos`, `bitmap-errors` | `BITPOS nokey 0` replies 0 upstream (a missing key is an infinite run of zero bits) and -1 in the port |
-| `BLMOVE` | — | missing | — | not in the RESP dispatch table |
-| `BLMPOP` | — | missing | — | not in the RESP dispatch table |
-| `BLPOP` | — | missing | — | not in the RESP dispatch table |
-| `BRPOP` | — | missing | — | not in the RESP dispatch table |
-| `BRPOPLPUSH` | — | missing | — | not in the RESP dispatch table |
-| `BZMPOP` | — | missing | — | not in the RESP dispatch table |
-| `BZPOPMAX` | — | missing | — | not in the RESP dispatch table |
-| `BZPOPMIN` | — | missing | — | not in the RESP dispatch table |
-| `CLIENT` | — | missing | — | not in the RESP dispatch table |
-| `CLUSTER` | — | missing | — | not in the RESP dispatch table |
-| `COMMAND` | — | missing | — | not in the RESP dispatch table |
-| `CONFIG` | — | missing | — | not in the RESP dispatch table |
-| `COPY` | — | missing | `gap-rename-copy` | not in the RESP dispatch table |
-| `DBSIZE` | `Store.Do("DBSIZE", …)` | differs | `stream-keyspace-invisible`, `flushall-dbsize` | correct for all five stored types; does not count stream keys |
-| `DEBUG` | — | missing | — | not in the RESP dispatch table |
-| `DECR` | `Store.Do("DECR", …)` | match | `incr-decr` |  |
-| `DECRBY` | `Store.Do("DECRBY", …)` | match | `incr-decr`, `decrby-llong-min` |  |
-| `DEL` | `Store.Do("DEL", …)` | differs | `stream-keyspace-invisible`, `exists-del`, `del-mixed-types` | correct for all five stored types; cannot delete a stream key |
-| `DISCARD` | — | missing | `gap-transaction-discard` | not in the RESP dispatch table |
-| `DUMP` | — | missing | `gap-dump-restore` | not in the RESP dispatch table |
-| `ECHO` | — | missing | `gap-connection-commands` | not in the RESP dispatch table |
-| `EVAL` | — | missing | — | not in the RESP dispatch table |
-| `EVALSHA` | — | missing | — | not in the RESP dispatch table |
-| `EVALSHA_RO` | — | missing | — | not in the RESP dispatch table |
-| `EVAL_RO` | — | missing | — | not in the RESP dispatch table |
-| `EXEC` | — | missing | `gap-transactions`, `gap-transaction-queue-error` | not in the RESP dispatch table |
-| `EXISTS` | `Store.Do("EXISTS", …)` | differs | `stream-keyspace-invisible`, `exists-del` | correct for all five stored types; replies 0 for a stream key |
-| `EXPIRE` | `Store.Do("EXPIRE", …)` | differs | `gap-expire-variants`, `expire-persist`, `expire-negative-deletes`, `expire-non-integer` | the `NX|XX|GT|LT` conditional forms are rejected (arity is fixed at 2) |
-| `EXPIREAT` | — | missing | `gap-expire-variants` | not in the RESP dispatch table |
-| `EXPIRETIME` | — | missing | `gap-expire-variants` | not in the RESP dispatch table |
-| `FAILOVER` | — | missing | — | not in the RESP dispatch table |
-| `FCALL` | — | missing | — | not in the RESP dispatch table |
-| `FCALL_RO` | — | missing | — | not in the RESP dispatch table |
-| `FLUSHALL` | `Store.Do("FLUSHALL", …)` | match | `flushall-dbsize` |  |
-| `FLUSHDB` | — | missing | — | not in the RESP dispatch table |
-| `FUNCTION` | — | missing | — | not in the RESP dispatch table |
-| `GEOADD` | — | missing | `gap-geo` | not in the RESP dispatch table |
-| `GEODIST` | — | missing | `gap-geo` | not in the RESP dispatch table |
-| `GEOHASH` | — | missing | `gap-geo` | not in the RESP dispatch table |
-| `GEOPOS` | — | missing | `gap-geo` | not in the RESP dispatch table |
-| `GEORADIUS` | — | missing | — | not in the RESP dispatch table |
-| `GEORADIUSBYMEMBER` | — | missing | — | not in the RESP dispatch table |
-| `GEORADIUSBYMEMBER_RO` | — | missing | — | not in the RESP dispatch table |
-| `GEORADIUS_RO` | — | missing | — | not in the RESP dispatch table |
-| `GEOSEARCH` | — | missing | — | not in the RESP dispatch table |
-| `GEOSEARCHSTORE` | — | missing | — | not in the RESP dispatch table |
-| `GET` | `Store.Do("GET", …)` | match | `set-get-basic`, `set-empty-value` |  |
-| `GETBIT` | `Store.Do("GETBIT", …)` | match | `bitmap-setbit-getbit`, `bitmap-errors` |  |
-| `GETDEL` | — | missing | `gap-getdel-getex` | not in the RESP dispatch table |
-| `GETEX` | — | missing | `gap-getdel-getex` | not in the RESP dispatch table |
-| `GETRANGE` | — | missing | `gap-setrange-getrange` | not in the RESP dispatch table |
-| `GETSET` | `Store.Do("GETSET", …)` | match | `getset` |  |
-| `HDEL` | `Store.Do("HDEL", …)` | match | `hash-delete-empties-key`, `hash-arity` |  |
-| `HELLO` | — | missing | — | not in the RESP dispatch table |
-| `HEXISTS` | `Store.Do("HEXISTS", …)` | match | `hash-basics` |  |
-| `HEXPIRE` | — | missing | — | not in the RESP dispatch table |
-| `HEXPIREAT` | — | missing | — | not in the RESP dispatch table |
-| `HEXPIRETIME` | — | missing | — | not in the RESP dispatch table |
-| `HGET` | `Store.Do("HGET", …)` | match | `hash-basics`, `hash-arity` |  |
-| `HGETALL` | `Store.Do("HGETALL", …)` | match | `hash-basics`, `hash-missing-key-replies` |  |
-| `HGETDEL` | — | missing | — | not in the RESP dispatch table |
-| `HGETEX` | — | missing | — | not in the RESP dispatch table |
-| `HINCRBY` | — | missing | `gap-hash-extras` | not in the RESP dispatch table |
-| `HINCRBYFLOAT` | — | missing | `gap-hash-extras` | not in the RESP dispatch table |
-| `HKEYS` | `Store.Do("HKEYS", …)` | match | `hash-basics`, `hash-missing-key-replies` |  |
-| `HLEN` | `Store.Do("HLEN", …)` | match | `hash-basics`, `hash-missing-key-replies` |  |
-| `HMGET` | — | missing | `gap-hash-extras` | not in the RESP dispatch table |
-| `HMSET` | — | missing | `gap-hash-extras` | not in the RESP dispatch table |
-| `HPERSIST` | — | missing | — | not in the RESP dispatch table |
-| `HPEXPIRE` | — | missing | — | not in the RESP dispatch table |
-| `HPEXPIREAT` | — | missing | — | not in the RESP dispatch table |
-| `HPEXPIRETIME` | — | missing | — | not in the RESP dispatch table |
-| `HPTTL` | — | missing | — | not in the RESP dispatch table |
-| `HRANDFIELD` | — | missing | `gap-hash-extras` | not in the RESP dispatch table |
-| `HSCAN` | — | missing | `gap-scan` | not in the RESP dispatch table |
-| `HSET` | `Store.Do("HSET", …)` | match | `hash-basics`, `hash-arity`, `hash-empty-field-and-value` |  |
-| `HSETEX` | — | missing | — | not in the RESP dispatch table |
-| `HSETNX` | — | missing | `gap-hash-extras` | not in the RESP dispatch table |
-| `HSTRLEN` | — | missing | `gap-hash-extras` | not in the RESP dispatch table |
-| `HTTL` | — | missing | — | not in the RESP dispatch table |
-| `HVALS` | `Store.Do("HVALS", …)` | match | `hash-basics`, `hash-missing-key-replies` |  |
-| `INCR` | `Store.Do("INCR", …)` | match | `incr-decr`, `incr-errors` |  |
-| `INCRBY` | `Store.Do("INCRBY", …)` | match | `incr-decr`, `decrby-llong-min` |  |
-| `INCRBYFLOAT` | — | missing | `gap-incrbyfloat` | not in the RESP dispatch table |
-| `INFO` | — | missing | — | not in the RESP dispatch table |
-| `KEYS` | `Store.Do("KEYS", …)` | differs | `stream-keyspace-invisible`, `keys-glob` | correct for all five stored types; never lists a stream key |
-| `LASTSAVE` | — | missing | — | not in the RESP dispatch table |
-| `LATENCY` | — | missing | — | not in the RESP dispatch table |
-| `LCS` | — | missing | — | not in the RESP dispatch table |
-| `LINDEX` | `Store.Do("LINDEX", …)` | match | `list-push-pop`, `list-arity-and-non-integer` |  |
-| `LINSERT` | — | missing | `gap-list-mutators` | not in the RESP dispatch table |
-| `LLEN` | `Store.Do("LLEN", …)` | match | `list-push-pop`, `list-arity-and-non-integer` |  |
-| `LMOVE` | — | missing | `gap-lmove-lmpop` | not in the RESP dispatch table |
-| `LMPOP` | — | missing | `gap-lmove-lmpop` | not in the RESP dispatch table |
-| `LOLWUT` | — | missing | — | not in the RESP dispatch table |
-| `LPOP` | `Store.Do("LPOP", …)` | differs | `list-pop-with-count`, `list-push-pop`, `list-pop-empties-key` | the optional `count` argument is rejected (arity is fixed at 1) |
-| `LPOS` | — | missing | `gap-list-mutators` | not in the RESP dispatch table |
-| `LPUSH` | `Store.Do("LPUSH", …)` | match | `list-push-pop`, `list-arity-and-non-integer`, `list-duplicates-and-order` |  |
-| `LPUSHX` | — | missing | — | not in the RESP dispatch table |
-| `LRANGE` | `Store.Do("LRANGE", …)` | match | `list-push-pop`, `lrange-bounds`, `list-arity-and-non-integer` |  |
-| `LREM` | — | missing | `gap-list-mutators` | not in the RESP dispatch table |
-| `LSET` | — | missing | `gap-list-mutators` | not in the RESP dispatch table |
-| `LTRIM` | — | missing | `gap-list-mutators` | not in the RESP dispatch table |
-| `MEMORY` | — | missing | — | not in the RESP dispatch table |
-| `MGET` | — | missing | `gap-mset-mget` | not in the RESP dispatch table |
-| `MIGRATE` | — | missing | — | not in the RESP dispatch table |
-| `MODULE` | — | missing | — | not in the RESP dispatch table |
-| `MONITOR` | — | missing | — | not in the RESP dispatch table |
-| `MOVE` | — | missing | — | not in the RESP dispatch table |
-| `MSET` | — | missing | `gap-mset-mget` | not in the RESP dispatch table |
-| `MSETNX` | — | missing | `gap-mset-mget` | not in the RESP dispatch table |
-| `MULTI` | — | missing | `gap-transactions`, `gap-transaction-discard`, `gap-transaction-queue-error` | not in the RESP dispatch table |
-| `OBJECT` | — | missing | `gap-keyspace-extras`, `gap-dump-restore` | not in the RESP dispatch table |
-| `PERSIST` | `Store.Do("PERSIST", …)` | match | `expire-persist` |  |
-| `PEXPIRE` | `Store.Do("PEXPIRE", …)` | match | `pexpire`, `pexpire-elapses` |  |
-| `PEXPIREAT` | — | missing | — | not in the RESP dispatch table |
-| `PEXPIRETIME` | — | missing | — | not in the RESP dispatch table |
-| `PFADD` | `Store.Do("PFADD", …)` | match | `hll-basic`, `hll-empty-and-errors` |  |
-| `PFCOUNT` | `Store.Do("PFCOUNT", …)` | match | `hll-basic`, `hll-cardinality-20`, `hll-empty-and-errors` |  |
-| `PFDEBUG` | — | missing | — | not in the RESP dispatch table |
-| `PFMERGE` | `Store.Do("PFMERGE", …)` | match | `hll-basic`, `hll-empty-and-errors` |  |
-| `PFSELFTEST` | — | missing | — | not in the RESP dispatch table |
-| `PING` | — | missing | `gap-connection-commands` | not in the RESP dispatch table |
-| `PSETEX` | — | missing | `gap-setex-setnx` | not in the RESP dispatch table |
-| `PSUBSCRIBE` | — | missing | — | not in the RESP dispatch table |
-| `PSYNC` | — | missing | — | not in the RESP dispatch table |
-| `PTTL` | `Store.Do("PTTL", …)` | match | `expire-persist` |  |
-| `PUBLISH` | — | missing | — | not in the RESP dispatch table |
-| `PUBSUB` | — | missing | — | not in the RESP dispatch table |
-| `PUNSUBSCRIBE` | — | missing | — | not in the RESP dispatch table |
-| `QUIT` | — | missing | — | not in the RESP dispatch table |
-| `RANDOMKEY` | — | missing | `gap-keyspace-extras` | not in the RESP dispatch table |
-| `READONLY` | — | missing | — | not in the RESP dispatch table |
-| `READWRITE` | — | missing | — | not in the RESP dispatch table |
-| `RENAME` | — | missing | `gap-rename-copy` | not in the RESP dispatch table |
-| `RENAMENX` | — | missing | `gap-rename-copy` | not in the RESP dispatch table |
-| `REPLCONF` | — | missing | — | not in the RESP dispatch table |
-| `REPLICAOF` | — | missing | — | not in the RESP dispatch table |
-| `RESET` | — | missing | — | not in the RESP dispatch table |
-| `RESTORE` | — | missing | — | not in the RESP dispatch table |
-| `RESTORE-ASKING` | — | missing | — | not in the RESP dispatch table |
-| `ROLE` | — | missing | — | not in the RESP dispatch table |
-| `RPOP` | `Store.Do("RPOP", …)` | match | `list-push-pop`, `list-pop-empties-key` |  |
-| `RPOPLPUSH` | — | missing | `gap-lmove-lmpop` | not in the RESP dispatch table |
-| `RPUSH` | `Store.Do("RPUSH", …)` | match | `list-push-pop`, `list-arity-and-non-integer`, `list-duplicates-and-order` |  |
-| `RPUSHX` | — | missing | — | not in the RESP dispatch table |
-| `SADD` | `Store.Do("SADD", …)` | match | `set-basics`, `set-arity` |  |
-| `SAVE` | — | missing | — | not in the RESP dispatch table |
-| `SCAN` | — | missing | `gap-scan` | not in the RESP dispatch table |
-| `SCARD` | `Store.Do("SCARD", …)` | match | `set-basics`, `set-arity` |  |
-| `SCRIPT` | — | missing | — | not in the RESP dispatch table |
-| `SDIFF` | `Store.Do("SDIFF", …)` | match | `set-algebra` |  |
-| `SDIFFSTORE` | — | missing | `gap-set-store` | not in the RESP dispatch table |
-| `SELECT` | — | missing | `gap-connection-commands` | not in the RESP dispatch table |
-| `SET` | `Store.Do("SET", …)` | differs | `set-keepttl`, `set-ex-invalid`, `expire-elapses`, `set-get-basic` | `KEEPTTL` is a syntax error in the port; `EX 0` / `EX -1` are accepted instead of rejected |
-| `SETBIT` | `Store.Do("SETBIT", …)` | match | `bitmap-setbit-getbit`, `bitmap-errors` |  |
-| `SETEX` | — | missing | `gap-setex-setnx` | not in the RESP dispatch table |
-| `SETNX` | — | missing | `gap-setex-setnx` | not in the RESP dispatch table |
-| `SETRANGE` | — | missing | `gap-setrange-getrange` | not in the RESP dispatch table |
-| `SHUTDOWN` | — | missing | — | not in the RESP dispatch table |
-| `SINTER` | `Store.Do("SINTER", …)` | match | `set-algebra`, `set-arity` |  |
-| `SINTERCARD` | — | missing | `gap-set-store` | not in the RESP dispatch table |
-| `SINTERSTORE` | — | missing | `gap-set-store` | not in the RESP dispatch table |
-| `SISMEMBER` | `Store.Do("SISMEMBER", …)` | match | `set-basics`, `set-arity` |  |
-| `SLAVEOF` | — | missing | — | not in the RESP dispatch table |
-| `SLOWLOG` | — | missing | — | not in the RESP dispatch table |
-| `SMEMBERS` | `Store.Do("SMEMBERS", …)` | match | `set-basics`, `set-arity` |  |
-| `SMISMEMBER` | — | missing | `gap-set-extras` | not in the RESP dispatch table |
-| `SMOVE` | — | missing | `gap-set-extras` | not in the RESP dispatch table |
-| `SORT` | — | missing | `gap-keyspace-extras` | not in the RESP dispatch table |
-| `SORT_RO` | — | missing | — | not in the RESP dispatch table |
-| `SPOP` | — | missing | `gap-set-extras` | not in the RESP dispatch table |
-| `SPUBLISH` | — | missing | — | not in the RESP dispatch table |
-| `SRANDMEMBER` | — | missing | `gap-set-extras` | not in the RESP dispatch table |
-| `SREM` | `Store.Do("SREM", …)` | match | `set-basics`, `set-empty-removes-key`, `set-arity` |  |
-| `SSCAN` | — | missing | `gap-scan` | not in the RESP dispatch table |
-| `SSUBSCRIBE` | — | missing | — | not in the RESP dispatch table |
-| `STRLEN` | `Store.Do("STRLEN", …)` | match | `set-get-basic` |  |
-| `SUBSCRIBE` | — | missing | — | not in the RESP dispatch table |
-| `SUBSTR` | — | missing | — | not in the RESP dispatch table |
-| `SUNION` | `Store.Do("SUNION", …)` | match | `set-algebra` |  |
-| `SUNIONSTORE` | — | missing | `gap-set-store` | not in the RESP dispatch table |
-| `SUNSUBSCRIBE` | — | missing | — | not in the RESP dispatch table |
-| `SWAPDB` | — | missing | — | not in the RESP dispatch table |
-| `SYNC` | — | missing | — | not in the RESP dispatch table |
-| `TIME` | — | missing | — | not in the RESP dispatch table |
-| `TOUCH` | — | missing | `gap-keyspace-extras` | not in the RESP dispatch table |
-| `TTL` | `Store.Do("TTL", …)` | match | `expire-persist` |  |
-| `TYPE` | `Store.Do("TYPE", …)` | differs | `stream-keyspace-invisible`, `type-of-every-kind` | correct for all five stored types; replies `none` for a stream key created by XADD |
-| `UNLINK` | — | missing | `gap-keyspace-extras` | not in the RESP dispatch table |
-| `UNSUBSCRIBE` | — | missing | — | not in the RESP dispatch table |
-| `UNWATCH` | — | missing | `gap-transaction-watch` | not in the RESP dispatch table |
-| `VADD` | — | missing | — | not in the RESP dispatch table |
-| `VCARD` | — | missing | — | not in the RESP dispatch table |
-| `VDIM` | — | missing | — | not in the RESP dispatch table |
-| `VEMB` | — | missing | — | not in the RESP dispatch table |
-| `VGETATTR` | — | missing | — | not in the RESP dispatch table |
-| `VINFO` | — | missing | — | not in the RESP dispatch table |
-| `VISMEMBER` | — | missing | — | not in the RESP dispatch table |
-| `VLINKS` | — | missing | — | not in the RESP dispatch table |
-| `VRANDMEMBER` | — | missing | — | not in the RESP dispatch table |
-| `VREM` | — | missing | — | not in the RESP dispatch table |
-| `VSETATTR` | — | missing | — | not in the RESP dispatch table |
-| `VSIM` | — | missing | — | not in the RESP dispatch table |
-| `WAIT` | — | missing | — | not in the RESP dispatch table |
-| `WAITAOF` | — | missing | — | not in the RESP dispatch table |
-| `WATCH` | — | missing | `gap-transaction-watch` | not in the RESP dispatch table |
-| `XACK` | — | missing | — | not in the RESP dispatch table |
-| `XACKDEL` | — | missing | — | not in the RESP dispatch table |
-| `XADD` | `Store.Do("XADD", …)` | differs | `stream-keyspace-invisible`, `stream-xadd-xlen-xrange`, `stream-xadd-id-rules` | stores the stream in a package-level side registry, so the key is invisible to the keyspace |
-| `XAUTOCLAIM` | — | missing | — | not in the RESP dispatch table |
-| `XCLAIM` | — | missing | — | not in the RESP dispatch table |
-| `XDEL` | — | missing | — | not in the RESP dispatch table |
-| `XDELEX` | — | missing | — | not in the RESP dispatch table |
-| `XGROUP` | — | missing | — | not in the RESP dispatch table |
-| `XINFO` | — | missing | — | not in the RESP dispatch table |
-| `XLEN` | `Store.Do("XLEN", …)` | match | `stream-xadd-xlen-xrange` |  |
-| `XPENDING` | — | missing | — | not in the RESP dispatch table |
-| `XRANGE` | `Store.Do("XRANGE", …)` | match | `stream-xadd-xlen-xrange` |  |
-| `XREAD` | `Store.Do("XREAD", …)` | match | `stream-xread` |  |
-| `XREADGROUP` | — | missing | — | not in the RESP dispatch table |
-| `XREVRANGE` | — | missing | — | not in the RESP dispatch table |
-| `XSETID` | — | missing | — | not in the RESP dispatch table |
-| `XTRIM` | — | missing | — | not in the RESP dispatch table |
-| `ZADD` | `Store.Do("ZADD", …)` | differs | `zset-infinite-scores`, `zset-large-scores`, `zadd-flags`, `zset-basics` | the `NX|XX|GT|LT|CH|INCR` flags are parsed as a score, so every flagged form is an error |
-| `ZCARD` | `Store.Do("ZCARD", …)` | match | `zset-basics` |  |
-| `ZCOUNT` | — | missing | `gap-zset-extras` | not in the RESP dispatch table |
-| `ZDIFF` | — | missing | — | not in the RESP dispatch table |
-| `ZDIFFSTORE` | — | missing | — | not in the RESP dispatch table |
-| `ZINCRBY` | — | missing | `gap-zset-extras` | not in the RESP dispatch table |
-| `ZINTER` | — | missing | — | not in the RESP dispatch table |
-| `ZINTERCARD` | — | missing | — | not in the RESP dispatch table |
-| `ZINTERSTORE` | — | missing | — | not in the RESP dispatch table |
-| `ZLEXCOUNT` | — | missing | `gap-zset-lex` | not in the RESP dispatch table |
-| `ZMPOP` | — | missing | — | not in the RESP dispatch table |
-| `ZMSCORE` | — | missing | — | not in the RESP dispatch table |
-| `ZPOPMAX` | — | missing | `gap-zset-extras` | not in the RESP dispatch table |
-| `ZPOPMIN` | — | missing | `gap-zset-extras` | not in the RESP dispatch table |
-| `ZRANDMEMBER` | — | missing | — | not in the RESP dispatch table |
-| `ZRANGE` | `Store.Do("ZRANGE", …)` | differs | `gap-zset-lex`, `zset-basics`, `zset-ties-sort-lexically`, `zrange-bounds` | same score formatting divergence in `WITHSCORES` replies |
-| `ZRANGEBYLEX` | — | missing | `gap-zset-lex` | not in the RESP dispatch table |
-| `ZRANGEBYSCORE` | `Store.Do("ZRANGEBYSCORE", …)` | match | `zrangebyscore` |  |
-| `ZRANGESTORE` | — | missing | `gap-zset-lex` | not in the RESP dispatch table |
-| `ZRANK` | `Store.Do("ZRANK", …)` | match | `zset-basics` |  |
-| `ZREM` | `Store.Do("ZREM", …)` | match | `zset-basics`, `zset-arity-and-errors`, `zset-empty-removes-key` |  |
-| `ZREMRANGEBYLEX` | — | missing | — | not in the RESP dispatch table |
-| `ZREMRANGEBYRANK` | — | missing | — | not in the RESP dispatch table |
-| `ZREMRANGEBYSCORE` | — | missing | — | not in the RESP dispatch table |
-| `ZREVRANGE` | `Store.Do("ZREVRANGE", …)` | match | `zset-basics`, `zrange-bounds` |  |
-| `ZREVRANGEBYLEX` | — | missing | — | not in the RESP dispatch table |
-| `ZREVRANGEBYSCORE` | — | missing | `gap-zset-lex` | not in the RESP dispatch table |
-| `ZREVRANK` | `Store.Do("ZREVRANK", …)` | match | `zset-basics` |  |
-| `ZSCAN` | — | missing | `gap-scan` | not in the RESP dispatch table |
-| `ZSCORE` | `Store.Do("ZSCORE", …)` | differs | `zset-large-scores`, `zset-basics`, `zset-fractional-scores`, `zset-arity-and-errors` | score formatting: `%g` yields `+Inf`/`-Inf`/`1e+17`/`1e-07` where Redis prints `inf`/`-inf`/`100000000000000000`/`1e-7` |
-| `ZUNION` | — | missing | — | not in the RESP dispatch table |
-| `ZUNIONSTORE` | — | missing | — | not in the RESP dispatch table |
+| `ACL` | — | missing | — | not dispatchable |
+| `APPEND` | `Store.Do("APPEND", …)` | match | `arity-generic`, `set-empty-value`, `set-get-basic`, `wrongtype-string-ops-on-list`, `wrongtype-string-ops-on-zset` | observed in a matching script; not exhaustive |
+| `ASKING` | — | missing | — | not dispatchable |
+| `AUTH` | — | missing | — | not dispatchable |
+| `BGREWRITEAOF` | — | missing | — | not dispatchable |
+| `BGSAVE` | — | missing | — | not dispatchable |
+| `BITCOUNT` | `Store.Do("BITCOUNT", …)` | match | `bitmap-bitcount`, `bitmap-bitop`, `bitmap-errors` | observed in a matching script; not exhaustive |
+| `BITFIELD` | — | missing | — | not dispatchable |
+| `BITFIELD_RO` | — | missing | — | not dispatchable |
+| `BITOP` | `Store.Do("BITOP", …)` | match | `bitmap-bitop`, `bitmap-errors` | observed in a matching script; not exhaustive |
+| `BITPOS` | `Store.Do("BITPOS", …)` | match | `bitmap-bitpos`, `bitmap-errors` | observed in a matching script; not exhaustive |
+| `BLMOVE` | — | missing | — | not dispatchable |
+| `BLMPOP` | — | missing | — | not dispatchable |
+| `BLPOP` | — | missing | — | not dispatchable |
+| `BRPOP` | — | missing | — | not dispatchable |
+| `BRPOPLPUSH` | — | missing | — | not dispatchable |
+| `BZMPOP` | — | missing | — | not dispatchable |
+| `BZPOPMAX` | — | missing | — | not dispatchable |
+| `BZPOPMIN` | — | missing | — | not dispatchable |
+| `CLIENT` | — | missing | — | not dispatchable |
+| `CLUSTER` | — | missing | — | not dispatchable |
+| `COMMAND` | — | missing | — | not dispatchable |
+| `CONFIG` | — | missing | — | not dispatchable |
+| `COPY` | `Store.Do("COPY", …)` | match | `gap-rename-copy` | observed in a matching script; not exhaustive |
+| `DBSIZE` | `Store.Do("DBSIZE", …)` | differs | `arity-generic`, `del-mixed-types`, `exists-del`, `expire-elapses`, `expire-negative-deletes`, `flushall-dbsize`, `gap-connection-commands`, `hash-delete-empties-key`, `hash-missing-key-replies`, `list-pop-empties-key`, `pexpire-elapses`, `set-empty-removes-key`, `stream-keyspace-invisible`, `type-of-every-kind`, `unknown-command`, `zset-empty-removes-key` | focused failing script: stream-keyspace-invisible |
+| `DEBUG` | — | missing | — | not dispatchable |
+| `DECR` | `Store.Do("DECR", …)` | match | `incr-decr` | observed in a matching script; not exhaustive |
+| `DECRBY` | `Store.Do("DECRBY", …)` | match | `decrby-llong-min`, `incr-decr`, `wrongtype-string-ops-on-list` | observed in a matching script; not exhaustive |
+| `DEL` | `Store.Do("DEL", …)` | differs | `arity-generic`, `del-mixed-types`, `exists-del`, `stream-keyspace-invisible` | focused failing script: stream-keyspace-invisible |
+| `DISCARD` | — | missing | `gap-transaction-discard` | not dispatchable |
+| `DUMP` | — | missing | `gap-dump-restore` | not dispatchable |
+| `ECHO` | `Store.Do("ECHO", …)` | match | `gap-connection-commands` | observed in a matching script; not exhaustive |
+| `EVAL` | — | missing | — | not dispatchable |
+| `EVALSHA` | — | missing | — | not dispatchable |
+| `EVALSHA_RO` | — | missing | — | not dispatchable |
+| `EVAL_RO` | — | missing | — | not dispatchable |
+| `EXEC` | — | missing | `gap-transaction-discard`, `gap-transaction-queue-error`, `gap-transaction-watch`, `gap-transactions` | not dispatchable |
+| `EXISTS` | `Store.Do("EXISTS", …)` | differs | `arity-generic`, `exists-del`, `expire-elapses`, `expire-negative-deletes`, `gap-getdel-getex`, `gap-keyspace-extras`, `gap-rename-copy`, `gap-set-extras`, `hash-arity`, `hash-delete-empties-key`, `hll-basic`, `hll-empty-and-errors`, `list-pop-empties-key`, `pexpire-elapses`, `set-empty-removes-key`, `set-empty-value`, `set-ex-invalid`, `set-nx-and-xx`, `set-nx-xx`, `stream-keyspace-invisible`, `zadd-flags`, `zset-empty-removes-key` | focused failing script: stream-keyspace-invisible |
+| `EXPIRE` | `Store.Do("EXPIRE", …)` | match | `expire-negative-deletes`, `expire-non-integer`, `expire-other-types`, `expire-persist`, `gap-expire-variants` | observed in a matching script; not exhaustive |
+| `EXPIREAT` | `Store.Do("EXPIREAT", …)` | match | `gap-expire-variants` | observed in a matching script; not exhaustive |
+| `EXPIRETIME` | `Store.Do("EXPIRETIME", …)` | match | `gap-expire-variants` | observed in a matching script; not exhaustive |
+| `FAILOVER` | — | missing | — | not dispatchable |
+| `FCALL` | — | missing | — | not dispatchable |
+| `FCALL_RO` | — | missing | — | not dispatchable |
+| `FLUSHALL` | `Store.Do("FLUSHALL", …)` | match | `bitmap-bitop`, `flushall-dbsize`, `hll-basic`, `hll-cardinality-20`, `hll-empty-and-errors`, `stream-xadd-id-rules`, `stream-xadd-xlen-xrange`, `stream-xread` | observed in a matching script; not exhaustive |
+| `FLUSHDB` | — | missing | — | not dispatchable |
+| `FUNCTION` | — | missing | — | not dispatchable |
+| `GEOADD` | — | missing | `gap-geo` | not dispatchable |
+| `GEODIST` | — | missing | `gap-geo` | not dispatchable |
+| `GEOHASH` | — | missing | `gap-geo` | not dispatchable |
+| `GEOPOS` | — | missing | `gap-geo` | not dispatchable |
+| `GEORADIUS` | — | missing | — | not dispatchable |
+| `GEORADIUSBYMEMBER` | — | missing | — | not dispatchable |
+| `GEORADIUSBYMEMBER_RO` | — | missing | — | not dispatchable |
+| `GEORADIUS_RO` | — | missing | — | not dispatchable |
+| `GEOSEARCH` | — | missing | — | not dispatchable |
+| `GEOSEARCHSTORE` | — | missing | — | not dispatchable |
+| `GET` | `Store.Do("GET", …)` | match | `arity-generic`, `bitmap-bitop`, `case-insensitive-command-names`, `decrby-llong-min`, `expire-elapses`, `flushall-dbsize`, `gap-incrbyfloat`, `gap-mset-mget`, `gap-rename-copy`, `gap-setex-setnx`, `gap-setrange-getrange`, `gap-transaction-discard`, `gap-transaction-queue-error`, `gap-transaction-watch`, `gap-transactions`, `getset`, `incr-decr`, `incr-errors`, `set-empty-value`, `set-ex-clears-on-plain-set`, `set-get-basic`, `set-keepttl`, `set-nx-xx`, `wrongtype-list-ops-on-string`, `wrongtype-string-ops-on-list`, `wrongtype-string-ops-on-zset` | observed in a matching script; not exhaustive |
+| `GETBIT` | `Store.Do("GETBIT", …)` | match | `bitmap-errors`, `bitmap-setbit-getbit` | observed in a matching script; not exhaustive |
+| `GETDEL` | `Store.Do("GETDEL", …)` | match | `gap-getdel-getex` | observed in a matching script; not exhaustive |
+| `GETEX` | `Store.Do("GETEX", …)` | match | `gap-getdel-getex` | observed in a matching script; not exhaustive |
+| `GETRANGE` | `Store.Do("GETRANGE", …)` | match | `gap-setrange-getrange` | observed in a matching script; not exhaustive |
+| `GETSET` | `Store.Do("GETSET", …)` | match | `arity-generic`, `getset`, `wrongtype-string-ops-on-list` | observed in a matching script; not exhaustive |
+| `HDEL` | `Store.Do("HDEL", …)` | match | `hash-arity`, `hash-delete-empties-key`, `hash-missing-key-replies`, `wrongtype-hash-ops-on-list` | observed in a matching script; not exhaustive |
+| `HELLO` | — | missing | — | not dispatchable |
+| `HEXISTS` | `Store.Do("HEXISTS", …)` | match | `hash-basics`, `wrongtype-hash-ops-on-list` | observed in a matching script; not exhaustive |
+| `HEXPIRE` | — | missing | — | not dispatchable |
+| `HEXPIREAT` | — | missing | — | not dispatchable |
+| `HEXPIRETIME` | — | missing | — | not dispatchable |
+| `HGET` | `Store.Do("HGET", …)` | match | `gap-hash-extras`, `hash-arity`, `hash-basics`, `hash-empty-field-and-value`, `wrongtype-hash-ops-on-list` | observed in a matching script; not exhaustive |
+| `HGETALL` | `Store.Do("HGETALL", …)` | match | `case-insensitive-command-names`, `hash-basics`, `hash-empty-field-and-value`, `hash-missing-key-replies`, `wrongtype-hash-ops-on-list`, `wrongtype-set-ops-on-hash` | observed in a matching script; not exhaustive |
+| `HGETDEL` | — | missing | — | not dispatchable |
+| `HGETEX` | — | missing | — | not dispatchable |
+| `HINCRBY` | `Store.Do("HINCRBY", …)` | match | `gap-hash-extras` | observed in a matching script; not exhaustive |
+| `HINCRBYFLOAT` | `Store.Do("HINCRBYFLOAT", …)` | match | `gap-hash-extras` | observed in a matching script; not exhaustive |
+| `HKEYS` | `Store.Do("HKEYS", …)` | match | `hash-basics`, `hash-missing-key-replies`, `wrongtype-hash-ops-on-list` | observed in a matching script; not exhaustive |
+| `HLEN` | `Store.Do("HLEN", …)` | match | `hash-basics`, `hash-delete-empties-key`, `hash-empty-field-and-value`, `hash-missing-key-replies`, `wrongtype-hash-ops-on-list` | observed in a matching script; not exhaustive |
+| `HMGET` | `Store.Do("HMGET", …)` | match | `gap-hash-extras` | observed in a matching script; not exhaustive |
+| `HMSET` | `Store.Do("HMSET", …)` | match | `gap-hash-extras` | observed in a matching script; not exhaustive |
+| `HPERSIST` | — | missing | — | not dispatchable |
+| `HPEXPIRE` | — | missing | — | not dispatchable |
+| `HPEXPIREAT` | — | missing | — | not dispatchable |
+| `HPEXPIRETIME` | — | missing | — | not dispatchable |
+| `HPTTL` | — | missing | — | not dispatchable |
+| `HRANDFIELD` | `Store.Do("HRANDFIELD", …)` | match | `gap-hash-extras` | observed in a matching script; not exhaustive |
+| `HSCAN` | `Store.Do("HSCAN", …)` | match | `gap-scan` | observed in a matching script; not exhaustive |
+| `HSET` | `Store.Do("HSET", …)` | match | `case-insensitive-command-names`, `del-mixed-types`, `expire-other-types`, `gap-hash-extras`, `gap-scan`, `hash-arity`, `hash-basics`, `hash-delete-empties-key`, `hash-empty-field-and-value`, `type-of-every-kind`, `wrongtype-hash-ops-on-list`, `wrongtype-set-ops-on-hash`, `wrongtype-string-ops-on-zset` | observed in a matching script; not exhaustive |
+| `HSETEX` | — | missing | — | not dispatchable |
+| `HSETNX` | `Store.Do("HSETNX", …)` | match | `gap-hash-extras` | observed in a matching script; not exhaustive |
+| `HSTRLEN` | `Store.Do("HSTRLEN", …)` | match | `gap-hash-extras` | observed in a matching script; not exhaustive |
+| `HTTL` | — | missing | — | not dispatchable |
+| `HVALS` | `Store.Do("HVALS", …)` | match | `hash-basics`, `hash-missing-key-replies`, `wrongtype-hash-ops-on-list` | observed in a matching script; not exhaustive |
+| `INCR` | `Store.Do("INCR", …)` | match | `arity-generic`, `gap-transaction-watch`, `gap-transactions`, `incr-decr`, `incr-errors`, `wrongtype-string-ops-on-list`, `wrongtype-string-ops-on-zset`, `zadd-flags` | observed in a matching script; not exhaustive |
+| `INCRBY` | `Store.Do("INCRBY", …)` | match | `arity-generic`, `decrby-llong-min`, `incr-decr`, `incr-errors` | observed in a matching script; not exhaustive |
+| `INCRBYFLOAT` | `Store.Do("INCRBYFLOAT", …)` | differs | `gap-incrbyfloat` | focused failing script: gap-incrbyfloat |
+| `INFO` | — | missing | — | not dispatchable |
+| `KEYS` | `Store.Do("KEYS", …)` | differs | `arity-generic`, `bitmap-errors`, `del-mixed-types`, `expire-elapses`, `flushall-dbsize`, `gap-mset-mget`, `gap-rename-copy`, `keys-glob`, `pexpire-elapses`, `stream-keyspace-invisible`, `zset-arity-and-errors` | focused failing script: stream-keyspace-invisible |
+| `LASTSAVE` | — | missing | — | not dispatchable |
+| `LATENCY` | — | missing | — | not dispatchable |
+| `LCS` | — | missing | — | not dispatchable |
+| `LINDEX` | `Store.Do("LINDEX", …)` | match | `list-arity-and-non-integer`, `list-push-pop`, `wrongtype-list-ops-on-string` | observed in a matching script; not exhaustive |
+| `LINSERT` | `Store.Do("LINSERT", …)` | match | `gap-list-mutators` | observed in a matching script; not exhaustive |
+| `LLEN` | `Store.Do("LLEN", …)` | match | `list-arity-and-non-integer`, `list-duplicates-and-order`, `list-pop-empties-key`, `list-pop-with-count`, `list-push-pop`, `lrange-bounds`, `pexpire-elapses`, `wrongtype-list-ops-on-string` | observed in a matching script; not exhaustive |
+| `LMOVE` | `Store.Do("LMOVE", …)` | match | `gap-lmove-lmpop` | observed in a matching script; not exhaustive |
+| `LMPOP` | `Store.Do("LMPOP", …)` | match | `gap-lmove-lmpop` | observed in a matching script; not exhaustive |
+| `LOLWUT` | — | missing | — | not dispatchable |
+| `LPOP` | `Store.Do("LPOP", …)` | match | `list-pop-empties-key`, `list-pop-with-count`, `list-push-pop`, `wrongtype-list-ops-on-string` | observed in a matching script; not exhaustive |
+| `LPOS` | `Store.Do("LPOS", …)` | match | `gap-list-mutators` | observed in a matching script; not exhaustive |
+| `LPUSH` | `Store.Do("LPUSH", …)` | match | `list-arity-and-non-integer`, `list-duplicates-and-order`, `list-push-pop`, `wrongtype-list-ops-on-string`, `wrongtype-string-ops-on-zset` | observed in a matching script; not exhaustive |
+| `LPUSHX` | `Store.Do("LPUSHX", …)` | untested | — | no matching or directly focused failing script |
+| `LRANGE` | `Store.Do("LRANGE", …)` | match | `gap-list-mutators`, `gap-lmove-lmpop`, `list-arity-and-non-integer`, `list-duplicates-and-order`, `list-pop-with-count`, `list-push-pop`, `lrange-bounds`, `wrongtype-hash-ops-on-list`, `wrongtype-list-ops-on-string`, `wrongtype-string-ops-on-list` | observed in a matching script; not exhaustive |
+| `LREM` | `Store.Do("LREM", …)` | match | `gap-list-mutators` | observed in a matching script; not exhaustive |
+| `LSET` | `Store.Do("LSET", …)` | match | `gap-list-mutators` | observed in a matching script; not exhaustive |
+| `LTRIM` | `Store.Do("LTRIM", …)` | match | `gap-list-mutators` | observed in a matching script; not exhaustive |
+| `MEMORY` | — | missing | — | not dispatchable |
+| `MGET` | `Store.Do("MGET", …)` | match | `gap-mset-mget` | observed in a matching script; not exhaustive |
+| `MIGRATE` | — | missing | — | not dispatchable |
+| `MODULE` | — | missing | — | not dispatchable |
+| `MONITOR` | — | missing | — | not dispatchable |
+| `MOVE` | — | missing | — | not dispatchable |
+| `MSET` | `Store.Do("MSET", …)` | match | `gap-mset-mget` | observed in a matching script; not exhaustive |
+| `MSETNX` | `Store.Do("MSETNX", …)` | match | `gap-mset-mget` | observed in a matching script; not exhaustive |
+| `MULTI` | — | missing | `gap-transaction-discard`, `gap-transaction-queue-error`, `gap-transaction-watch`, `gap-transactions` | not dispatchable |
+| `OBJECT` | `Store.Do("OBJECT", …)` | differs | `gap-dump-restore`, `gap-keyspace-extras` | focused failing script: gap-dump-restore |
+| `PERSIST` | `Store.Do("PERSIST", …)` | match | `arity-generic`, `expire-persist`, `gap-dump-restore` | observed in a matching script; not exhaustive |
+| `PEXPIRE` | `Store.Do("PEXPIRE", …)` | match | `expire-negative-deletes`, `expire-non-integer`, `pexpire`, `pexpire-elapses` | observed in a matching script; not exhaustive |
+| `PEXPIREAT` | `Store.Do("PEXPIREAT", …)` | untested | — | no matching or directly focused failing script |
+| `PEXPIRETIME` | `Store.Do("PEXPIRETIME", …)` | match | `gap-expire-variants` | observed in a matching script; not exhaustive |
+| `PFADD` | `Store.Do("PFADD", …)` | match | `hll-basic`, `hll-cardinality-20`, `hll-empty-and-errors` | observed in a matching script; not exhaustive |
+| `PFCOUNT` | `Store.Do("PFCOUNT", …)` | match | `hll-basic`, `hll-cardinality-20`, `hll-empty-and-errors` | observed in a matching script; not exhaustive |
+| `PFDEBUG` | — | missing | — | not dispatchable |
+| `PFMERGE` | `Store.Do("PFMERGE", …)` | match | `hll-basic`, `hll-empty-and-errors` | observed in a matching script; not exhaustive |
+| `PFSELFTEST` | — | missing | — | not dispatchable |
+| `PING` | `Store.Do("PING", …)` | match | `gap-connection-commands` | observed in a matching script; not exhaustive |
+| `PSETEX` | `Store.Do("PSETEX", …)` | match | `gap-setex-setnx` | observed in a matching script; not exhaustive |
+| `PSUBSCRIBE` | — | missing | — | not dispatchable |
+| `PSYNC` | — | missing | — | not dispatchable |
+| `PTTL` | `Store.Do("PTTL", …)` | match | `arity-generic`, `expire-persist`, `pexpire`, `set-px` | observed in a matching script; not exhaustive |
+| `PUBLISH` | — | missing | — | not dispatchable |
+| `PUBSUB` | — | missing | — | not dispatchable |
+| `PUNSUBSCRIBE` | — | missing | — | not dispatchable |
+| `QUIT` | — | missing | — | not dispatchable |
+| `RANDOMKEY` | `Store.Do("RANDOMKEY", …)` | match | `gap-keyspace-extras` | observed in a matching script; not exhaustive |
+| `READONLY` | — | missing | — | not dispatchable |
+| `READWRITE` | — | missing | — | not dispatchable |
+| `RENAME` | `Store.Do("RENAME", …)` | match | `gap-rename-copy` | observed in a matching script; not exhaustive |
+| `RENAMENX` | `Store.Do("RENAMENX", …)` | match | `gap-rename-copy` | observed in a matching script; not exhaustive |
+| `REPLCONF` | — | missing | — | not dispatchable |
+| `REPLICAOF` | — | missing | — | not dispatchable |
+| `RESET` | — | missing | — | not dispatchable |
+| `RESTORE` | — | missing | — | not dispatchable |
+| `RESTORE-ASKING` | — | missing | — | not dispatchable |
+| `ROLE` | — | missing | — | not dispatchable |
+| `RPOP` | `Store.Do("RPOP", …)` | match | `list-pop-empties-key`, `list-pop-with-count`, `list-push-pop`, `wrongtype-list-ops-on-string` | observed in a matching script; not exhaustive |
+| `RPOPLPUSH` | `Store.Do("RPOPLPUSH", …)` | match | `gap-lmove-lmpop` | observed in a matching script; not exhaustive |
+| `RPUSH` | `Store.Do("RPUSH", …)` | match | `bitmap-errors`, `del-mixed-types`, `expire-other-types`, `flushall-dbsize`, `gap-keyspace-extras`, `gap-list-mutators`, `gap-lmove-lmpop`, `hll-empty-and-errors`, `list-arity-and-non-integer`, `list-duplicates-and-order`, `list-pop-empties-key`, `list-pop-with-count`, `list-push-pop`, `lrange-bounds`, `pexpire-elapses`, `type-of-every-kind`, `wrongtype-hash-ops-on-list`, `wrongtype-list-ops-on-string`, `wrongtype-string-ops-on-list` | observed in a matching script; not exhaustive |
+| `RPUSHX` | `Store.Do("RPUSHX", …)` | untested | — | no matching or directly focused failing script |
+| `SADD` | `Store.Do("SADD", …)` | match | `del-mixed-types`, `expire-other-types`, `gap-scan`, `gap-set-extras`, `gap-set-store`, `set-algebra`, `set-arity`, `set-basics`, `set-empty-removes-key`, `type-of-every-kind`, `wrongtype-set-ops-on-hash`, `wrongtype-string-ops-on-zset`, `wrongtype-zset-ops-on-set` | observed in a matching script; not exhaustive |
+| `SAVE` | — | missing | — | not dispatchable |
+| `SCAN` | `Store.Do("SCAN", …)` | match | `gap-scan` | observed in a matching script; not exhaustive |
+| `SCARD` | `Store.Do("SCARD", …)` | match | `set-arity`, `set-basics`, `set-empty-removes-key`, `wrongtype-set-ops-on-hash` | observed in a matching script; not exhaustive |
+| `SCRIPT` | — | missing | — | not dispatchable |
+| `SDIFF` | `Store.Do("SDIFF", …)` | match | `set-algebra`, `wrongtype-set-ops-on-hash` | observed in a matching script; not exhaustive |
+| `SDIFFSTORE` | `Store.Do("SDIFFSTORE", …)` | match | `gap-set-store` | observed in a matching script; not exhaustive |
+| `SELECT` | `Store.Do("SELECT", …)` | match | `gap-connection-commands` | observed in a matching script; not exhaustive |
+| `SET` | `Store.Do("SET", …)` | match | `arity-generic`, `bitmap-bitcount`, `bitmap-bitop`, `bitmap-bitpos`, `case-insensitive-command-names`, `decrby-llong-min`, `del-mixed-types`, `exists-del`, `expire-elapses`, `expire-negative-deletes`, `expire-non-integer`, `expire-persist`, `flushall-dbsize`, `gap-dump-restore`, `gap-expire-variants`, `gap-getdel-getex`, `gap-incrbyfloat`, `gap-keyspace-extras`, `gap-rename-copy`, `gap-scan`, `gap-setrange-getrange`, `gap-transaction-discard`, `gap-transaction-queue-error`, `gap-transaction-watch`, `gap-transactions`, `getset`, `hll-empty-and-errors`, `incr-decr`, `incr-errors`, `keys-glob`, `pexpire`, `set-empty-value`, `set-ex-clears-on-plain-set`, `set-ex-invalid`, `set-get-basic`, `set-keepttl`, `set-nx-and-xx`, `set-nx-xx`, `set-px`, `type-of-every-kind`, `wrongtype-list-ops-on-string`, `wrongtype-string-ops-on-list` | observed in a matching script; not exhaustive |
+| `SETBIT` | `Store.Do("SETBIT", …)` | match | `bitmap-errors`, `bitmap-setbit-getbit` | observed in a matching script; not exhaustive |
+| `SETEX` | `Store.Do("SETEX", …)` | match | `gap-setex-setnx` | observed in a matching script; not exhaustive |
+| `SETNX` | `Store.Do("SETNX", …)` | match | `gap-setex-setnx` | observed in a matching script; not exhaustive |
+| `SETRANGE` | `Store.Do("SETRANGE", …)` | match | `gap-setrange-getrange` | observed in a matching script; not exhaustive |
+| `SHUTDOWN` | — | missing | — | not dispatchable |
+| `SINTER` | `Store.Do("SINTER", …)` | match | `set-algebra`, `set-arity`, `wrongtype-set-ops-on-hash` | observed in a matching script; not exhaustive |
+| `SINTERCARD` | `Store.Do("SINTERCARD", …)` | match | `gap-set-store` | observed in a matching script; not exhaustive |
+| `SINTERSTORE` | `Store.Do("SINTERSTORE", …)` | match | `gap-set-store` | observed in a matching script; not exhaustive |
+| `SISMEMBER` | `Store.Do("SISMEMBER", …)` | match | `set-arity`, `set-basics`, `wrongtype-set-ops-on-hash` | observed in a matching script; not exhaustive |
+| `SLAVEOF` | — | missing | — | not dispatchable |
+| `SLOWLOG` | — | missing | — | not dispatchable |
+| `SMEMBERS` | `Store.Do("SMEMBERS", …)` | match | `gap-set-extras`, `gap-set-store`, `set-arity`, `set-basics`, `wrongtype-set-ops-on-hash`, `wrongtype-zset-ops-on-set` | observed in a matching script; not exhaustive |
+| `SMISMEMBER` | `Store.Do("SMISMEMBER", …)` | match | `gap-set-extras` | observed in a matching script; not exhaustive |
+| `SMOVE` | `Store.Do("SMOVE", …)` | match | `gap-set-extras` | observed in a matching script; not exhaustive |
+| `SORT` | `Store.Do("SORT", …)` | match | `gap-keyspace-extras` | observed in a matching script; not exhaustive |
+| `SORT_RO` | — | missing | — | not dispatchable |
+| `SPOP` | `Store.Do("SPOP", …)` | match | `gap-set-extras` | observed in a matching script; not exhaustive |
+| `SPUBLISH` | — | missing | — | not dispatchable |
+| `SRANDMEMBER` | `Store.Do("SRANDMEMBER", …)` | match | `gap-set-extras` | observed in a matching script; not exhaustive |
+| `SREM` | `Store.Do("SREM", …)` | match | `set-arity`, `set-basics`, `set-empty-removes-key`, `wrongtype-set-ops-on-hash` | observed in a matching script; not exhaustive |
+| `SSCAN` | `Store.Do("SSCAN", …)` | match | `gap-scan` | observed in a matching script; not exhaustive |
+| `SSUBSCRIBE` | — | missing | — | not dispatchable |
+| `STRLEN` | `Store.Do("STRLEN", …)` | match | `arity-generic`, `bitmap-bitop`, `bitmap-setbit-getbit`, `gap-setrange-getrange`, `set-empty-value`, `set-get-basic`, `wrongtype-string-ops-on-list`, `wrongtype-string-ops-on-zset` | observed in a matching script; not exhaustive |
+| `SUBSCRIBE` | — | missing | — | not dispatchable |
+| `SUBSTR` | `Store.Do("SUBSTR", …)` | untested | — | no matching or directly focused failing script |
+| `SUNION` | `Store.Do("SUNION", …)` | match | `set-algebra`, `wrongtype-set-ops-on-hash` | observed in a matching script; not exhaustive |
+| `SUNIONSTORE` | `Store.Do("SUNIONSTORE", …)` | match | `gap-set-store` | observed in a matching script; not exhaustive |
+| `SUNSUBSCRIBE` | — | missing | — | not dispatchable |
+| `SWAPDB` | — | missing | — | not dispatchable |
+| `SYNC` | — | missing | — | not dispatchable |
+| `TIME` | — | missing | — | not dispatchable |
+| `TOUCH` | `Store.Do("TOUCH", …)` | match | `gap-keyspace-extras` | observed in a matching script; not exhaustive |
+| `TTL` | `Store.Do("TTL", …)` | match | `arity-generic`, `case-insensitive-command-names`, `expire-elapses`, `expire-negative-deletes`, `expire-non-integer`, `expire-other-types`, `expire-persist`, `gap-expire-variants`, `gap-getdel-getex`, `gap-setex-setnx`, `pexpire`, `set-ex-clears-on-plain-set`, `set-keepttl`, `set-px` | observed in a matching script; not exhaustive |
+| `TYPE` | `Store.Do("TYPE", …)` | differs | `arity-generic`, `bitmap-setbit-getbit`, `gap-dump-restore`, `gap-geo`, `hash-delete-empties-key`, `hll-basic`, `incr-decr`, `list-pop-empties-key`, `pexpire-elapses`, `set-empty-removes-key`, `stream-keyspace-invisible`, `type-of-every-kind`, `wrongtype-list-ops-on-string`, `wrongtype-string-ops-on-list`, `zset-empty-removes-key` | focused failing script: stream-keyspace-invisible |
+| `UNLINK` | `Store.Do("UNLINK", …)` | match | `gap-keyspace-extras` | observed in a matching script; not exhaustive |
+| `UNSUBSCRIBE` | — | missing | — | not dispatchable |
+| `UNWATCH` | — | missing | `gap-transaction-watch` | not dispatchable |
+| `VADD` | — | missing | — | not dispatchable |
+| `VCARD` | — | missing | — | not dispatchable |
+| `VDIM` | — | missing | — | not dispatchable |
+| `VEMB` | — | missing | — | not dispatchable |
+| `VGETATTR` | — | missing | — | not dispatchable |
+| `VINFO` | — | missing | — | not dispatchable |
+| `VISMEMBER` | — | missing | — | not dispatchable |
+| `VLINKS` | — | missing | — | not dispatchable |
+| `VRANDMEMBER` | — | missing | — | not dispatchable |
+| `VREM` | — | missing | — | not dispatchable |
+| `VSETATTR` | — | missing | — | not dispatchable |
+| `VSIM` | — | missing | — | not dispatchable |
+| `WAIT` | — | missing | — | not dispatchable |
+| `WAITAOF` | — | missing | — | not dispatchable |
+| `WATCH` | — | missing | `gap-transaction-watch` | not dispatchable |
+| `XACK` | — | missing | — | not dispatchable |
+| `XACKDEL` | — | missing | — | not dispatchable |
+| `XADD` | `Store.Do("XADD", …)` | differs | `stream-keyspace-invisible`, `stream-xadd-id-rules`, `stream-xadd-xlen-xrange`, `stream-xread` | focused failing script: stream-keyspace-invisible |
+| `XAUTOCLAIM` | — | missing | — | not dispatchable |
+| `XCLAIM` | — | missing | — | not dispatchable |
+| `XDEL` | — | missing | — | not dispatchable |
+| `XDELEX` | — | missing | — | not dispatchable |
+| `XGROUP` | — | missing | — | not dispatchable |
+| `XINFO` | — | missing | — | not dispatchable |
+| `XLEN` | `Store.Do("XLEN", …)` | match | `stream-keyspace-invisible`, `stream-xadd-id-rules`, `stream-xadd-xlen-xrange` | observed in a matching script; not exhaustive |
+| `XPENDING` | — | missing | — | not dispatchable |
+| `XRANGE` | `Store.Do("XRANGE", …)` | match | `stream-xadd-id-rules`, `stream-xadd-xlen-xrange` | observed in a matching script; not exhaustive |
+| `XREAD` | `Store.Do("XREAD", …)` | match | `stream-xread` | observed in a matching script; not exhaustive |
+| `XREADGROUP` | — | missing | — | not dispatchable |
+| `XREVRANGE` | — | missing | — | not dispatchable |
+| `XSETID` | — | missing | — | not dispatchable |
+| `XTRIM` | — | missing | — | not dispatchable |
+| `ZADD` | `Store.Do("ZADD", …)` | match | `del-mixed-types`, `expire-other-types`, `gap-scan`, `gap-zset-extras`, `gap-zset-lex`, `type-of-every-kind`, `wrongtype-string-ops-on-zset`, `wrongtype-zset-ops-on-set`, `zadd-flags`, `zrange-bounds`, `zrangebyscore`, `zset-arity-and-errors`, `zset-basics`, `zset-empty-removes-key`, `zset-fractional-scores`, `zset-infinite-scores`, `zset-large-scores`, `zset-ties-sort-lexically` | observed in a matching script; not exhaustive |
+| `ZCARD` | `Store.Do("ZCARD", …)` | match | `gap-geo`, `gap-zset-extras`, `wrongtype-zset-ops-on-set`, `zadd-flags`, `zset-arity-and-errors`, `zset-basics`, `zset-empty-removes-key` | observed in a matching script; not exhaustive |
+| `ZCOUNT` | `Store.Do("ZCOUNT", …)` | match | `gap-zset-extras` | observed in a matching script; not exhaustive |
+| `ZDIFF` | — | missing | — | not dispatchable |
+| `ZDIFFSTORE` | — | missing | — | not dispatchable |
+| `ZINCRBY` | `Store.Do("ZINCRBY", …)` | match | `gap-zset-extras` | observed in a matching script; not exhaustive |
+| `ZINTER` | — | missing | — | not dispatchable |
+| `ZINTERCARD` | — | missing | — | not dispatchable |
+| `ZINTERSTORE` | — | missing | — | not dispatchable |
+| `ZLEXCOUNT` | `Store.Do("ZLEXCOUNT", …)` | match | `gap-zset-lex` | observed in a matching script; not exhaustive |
+| `ZMPOP` | — | missing | — | not dispatchable |
+| `ZMSCORE` | — | missing | — | not dispatchable |
+| `ZPOPMAX` | `Store.Do("ZPOPMAX", …)` | match | `gap-zset-extras` | observed in a matching script; not exhaustive |
+| `ZPOPMIN` | `Store.Do("ZPOPMIN", …)` | match | `gap-zset-extras` | observed in a matching script; not exhaustive |
+| `ZRANDMEMBER` | — | missing | — | not dispatchable |
+| `ZRANGE` | `Store.Do("ZRANGE", …)` | match | `gap-zset-extras`, `gap-zset-lex`, `wrongtype-string-ops-on-zset`, `wrongtype-zset-ops-on-set`, `zrange-bounds`, `zset-arity-and-errors`, `zset-basics`, `zset-fractional-scores`, `zset-infinite-scores`, `zset-large-scores`, `zset-ties-sort-lexically` | observed in a matching script; not exhaustive |
+| `ZRANGEBYLEX` | `Store.Do("ZRANGEBYLEX", …)` | match | `gap-zset-lex` | observed in a matching script; not exhaustive |
+| `ZRANGEBYSCORE` | `Store.Do("ZRANGEBYSCORE", …)` | match | `wrongtype-zset-ops-on-set`, `zrangebyscore` | observed in a matching script; not exhaustive |
+| `ZRANGESTORE` | `Store.Do("ZRANGESTORE", …)` | match | `gap-zset-lex` | observed in a matching script; not exhaustive |
+| `ZRANK` | `Store.Do("ZRANK", …)` | match | `wrongtype-zset-ops-on-set`, `zset-basics`, `zset-ties-sort-lexically` | observed in a matching script; not exhaustive |
+| `ZREM` | `Store.Do("ZREM", …)` | match | `wrongtype-zset-ops-on-set`, `zset-arity-and-errors`, `zset-basics`, `zset-empty-removes-key` | observed in a matching script; not exhaustive |
+| `ZREMRANGEBYLEX` | — | missing | — | not dispatchable |
+| `ZREMRANGEBYRANK` | `Store.Do("ZREMRANGEBYRANK", …)` | match | `gap-zset-extras` | observed in a matching script; not exhaustive |
+| `ZREMRANGEBYSCORE` | `Store.Do("ZREMRANGEBYSCORE", …)` | match | `gap-zset-extras` | observed in a matching script; not exhaustive |
+| `ZREVRANGE` | `Store.Do("ZREVRANGE", …)` | match | `zrange-bounds`, `zset-basics`, `zset-ties-sort-lexically` | observed in a matching script; not exhaustive |
+| `ZREVRANGEBYLEX` | `Store.Do("ZREVRANGEBYLEX", …)` | match | `gap-zset-lex` | observed in a matching script; not exhaustive |
+| `ZREVRANGEBYSCORE` | `Store.Do("ZREVRANGEBYSCORE", …)` | match | `gap-zset-lex` | observed in a matching script; not exhaustive |
+| `ZREVRANK` | `Store.Do("ZREVRANK", …)` | match | `zset-basics` | observed in a matching script; not exhaustive |
+| `ZSCAN` | `Store.Do("ZSCAN", …)` | match | `gap-scan` | observed in a matching script; not exhaustive |
+| `ZSCORE` | `Store.Do("ZSCORE", …)` | match | `gap-zset-extras`, `wrongtype-zset-ops-on-set`, `zadd-flags`, `zset-arity-and-errors`, `zset-basics`, `zset-fractional-scores`, `zset-infinite-scores`, `zset-large-scores` | observed in a matching script; not exhaustive |
+| `ZUNION` | — | missing | — | not dispatchable |
+| `ZUNIONSTORE` | — | missing | — | not dispatchable |

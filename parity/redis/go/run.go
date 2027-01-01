@@ -1,4 +1,4 @@
-// Go-side parity runner for github.com/malcolmston/redis.
+// Go-side parity runner for goported.com/redis.
 //
 // Speaks the same JSON-Lines protocol as parity/redis/c/run.py: one JSON object
 // per line in, exactly one out, never exiting on a failing case.
@@ -33,7 +33,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	redis "github.com/malcolmston/redis"
+	redis "goported.com/redis"
 )
 
 // ------------------------------------------------------------------ protocol
