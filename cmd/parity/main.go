@@ -3,7 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	p "github.com/malcolmston/dotenv"
+	p "goported.com/dotenv"
 	"os"
 )
 
