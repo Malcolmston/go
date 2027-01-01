@@ -50,6 +50,8 @@ describe('LibView', () => {
     // Several GitHub links now render (the hero repo link plus the parity
     // pipeline's run/actions link); every external GitHub link must open safely
     // in a new tab, and the hero one points at the repo.
+    expect(screen.getByRole('link', { name: 'Git' })).toHaveAttribute('href', 'https://git.goported.com/repo/express');
+    expect(screen.getByRole('link', { name: 'Go Repository' })).toHaveAttribute('href', '/repository#module-express');
     const githubs = screen.getAllByRole('link', { name: /GitHub/ });
     expect(githubs.length).toBeGreaterThan(0);
     for (const link of githubs) {

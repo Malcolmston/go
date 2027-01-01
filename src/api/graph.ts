@@ -70,7 +70,7 @@ export interface SearchHit extends SymbolRecord {
   score: number;
 }
 
-export type SearchBackend = 'upstash' | 'memory' | 'fallback';
+export type SearchBackend = 'd1' | 'memory' | 'fallback';
 
 export interface SearchResult {
   hits: SearchHit[];

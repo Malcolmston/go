@@ -21,7 +21,7 @@ import { LIBS } from '../src/data';
 export const dynamic = 'force-static';
 
 // Alt text lands in the og:image:alt tag Next emits alongside the image.
-export const alt = 'malcolmston/go — the Node.js ecosystem, reimagined in Go';
+export const alt = 'malcolmston/go — independent Go ports and API documentation';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -75,7 +75,7 @@ export default function OpengraphImage() {
             malcolmston/go
           </div>
           <div style={{ display: 'flex', marginTop: 24, fontSize: 44, color: MUTED }}>
-            The Node.js ecosystem, reimagined in Go.
+            Independent Go ports, ready to explore.
           </div>
         </div>
 
@@ -90,7 +90,7 @@ export default function OpengraphImage() {
             </span>
           </div>
           <div style={{ display: 'flex', marginTop: 18, fontSize: 28, color: MUTED }}>
-            malcolmston.github.io/go
+            goported.com
           </div>
         </div>
       </div>

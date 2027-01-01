@@ -11,17 +11,39 @@ const request = async (path) => {
 };
 
 const graph = JSON.parse(await readFile('api/_data/graph.json', 'utf8'));
-const health = await (await request('/api/health')).json();
+// The first request can hit the previous routing table during activation.
+async function readHealth() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await (await request('/api/health')).json();
+    } catch (error) {
+      if (attempt >= 4 || ![404, 502, 503, 504].includes(error.actual)) throw error;
+      await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+    }
+  }
+}
+const health = await readHealth();
 assert.equal(health.data.ok, true);
 assert.equal(health.data.libraries, graph.libraries.length);
 assert.equal(health.data.examples, graph.libraries.length);
 assert.ok(health.data.symbols > 0);
 const search = await (await request('/api/search?q=react&first=1')).json();
 assert.ok(search.hits.length > 0);
+if (base.hostname === 'goported.com') {
+  assert.equal(health.search, 'd1');
+  const scoped = await (await request('/api/search?q=Listen&library=express&kind=method&first=3')).json();
+  assert.equal(scoped.backend, 'd1');
+  assert.ok(scoped.hits.some(hit => hit.name === 'Application.Listen'));
+  const catalog = await (await request('/api/repository')).json();
+  assert.ok(catalog.modules.includes('express'));
+  const releases = await (await request('/api/repository?module=express')).json();
+  assert.ok(releases.versions.includes(releases.latest));
+  console.log('Verified Cloudflare D1 full-text search and', catalog.modules.length, 'Go modules.');
+}
 const gql = await (await request('/api/graphql?query=' + encodeURIComponent('{ libraries { id name } }'))).json();
 assert.equal(gql.data.libraries.length, graph.libraries.length);
 
-for (const path of ['/', '/about', '/explore', '/parity', '/security', '/releases', '/ai', '/ask']) {
+for (const path of ['/', '/about', '/explore', '/parity', '/security', '/releases', '/ai', '/ask', '/howto', '/developers', '/repository']) {
   await (await request(path)).arrayBuffer();
 }
 const routes = JSON.parse(await readFile('.next/prerender-manifest.json', 'utf8')).routes;

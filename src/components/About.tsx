@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { groupByOrigin } from '../libraryOrigins';
 import { LibraryMark } from './LibraryMark';
+import { gitSource, GO_GIT, GO_REPOSITORY } from '../services';
 import { LIBS } from '../data';
 import { EcosystemIcon, ecosystemOf } from './EcosystemIcon';
 import { ReleaseMenu } from './ReleaseMenu';
@@ -52,8 +53,8 @@ export function About() {
       <header className="portal-page-head">
         <h1>About</h1>
         <p className="lead">
-          <strong>malcolmston/go</strong> brings familiar libraries from JavaScript, Python and other ecosystems to Go.
-          Each module has its own releases and dependencies, so you can install just the pieces your project uses.
+          <strong>GoPorted</strong> brings familiar libraries from JavaScript, Python and other ecosystems to Go.
+          Browse the source in <a target="_blank" rel="noopener noreferrer" href={GO_GIT}>GoPorted Git</a> or install a published version from the <Link href={GO_REPOSITORY}>Go repository</Link>.
         </p>
       </header>
 
@@ -122,7 +123,7 @@ export function About() {
                   </td>
                   <td data-label="Dependencies">
                     <div>{dependencies[lib.id] && <small>{dependencies[lib.id]}</small>}
-                      <a href={lib.repo + '/blob/main/go.mod'} target="_blank" rel="noopener noreferrer" aria-label={lib.name + ' dependency manifest'}>
+                      <a href={`${gitSource(lib.id)}?path=go.mod&view=file`} target="_blank" rel="noopener noreferrer" aria-label={lib.name + ' dependency manifest'}>
                         go.mod <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
                       </a>
                     </div>
@@ -137,7 +138,8 @@ export function About() {
       <footer className="about-footer">
         <span>These independent implementations are unaffiliated with the original projects.</span>
         <a target="_blank" rel="noopener noreferrer" href="https://github.com/malcolmston/go/blob/main/LICENSE">MIT License</a>
-        <a target="_blank" rel="noopener noreferrer" href="https://github.com/malcolmston/go">Source on GitHub</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/malcolmston/go">Website source on GitHub</a>
+        <Link href="/developers">API and MCP access</Link>
       </footer>
     </section>
   );

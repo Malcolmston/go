@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { gitSource, GO_PROXY, GO_REPOSITORY } from '../services';
 import { AceCode } from './AceCode';
 import { LIBS } from '../data';
 import { SecH } from './SecH';
@@ -21,13 +22,17 @@ export function HowTo() {
       <p className="lead">Install one module at a time and work from its published API reference and pinned, runnable example project.</p>
       <div className="portal-guide-steps">
         <div className="card"><span className="guide-step">1</span><h3>Choose a library</h3><p>Find the matching upstream ecosystem or search for an API symbol.</p><Link href="/">Browse the catalog</Link></div>
-        <div className="card"><span className="guide-step">2</span><h3>Install a version</h3><p>Read the library’s module manifest and pin a published version.</p><Link href="/releases">View releases</Link></div>
+        <div className="card"><span className="guide-step">2</span><h3>Install a version</h3><p>Find a module and pin a published version in your project.</p><Link href={GO_REPOSITORY}>Browse the Go repository</Link></div>
         <div className="card"><span className="guide-step">3</span><h3>Run an example</h3><p>Edit main.go in your browser and press Run to see the output. Each run starts in a fresh sandbox.</p><Link href="/lib/express#examples">Open an example</Link></div>
       </div>
       <SecH id="howto-install">Install a Go module</SecH>
-      <p>Choose a Go toolchain compatible with the target module’s go.mod. Start in a new project directory:</p>
-      <AceCode language="sh" label="Terminal" text={'go mod init example\ngo get goported.com/express@v0.6.0\ngo doc goported.com/express'}/>
-      <p>To run the same project on your computer, clone the collection and open the standalone example module.</p>
+      <p>Start in an empty directory with a Go version compatible with the module’s <a target="_blank" rel="noopener noreferrer" href={`${gitSource('express')}?path=go.mod&view=file`}>go.mod</a>.
+        This example uses the GoPorted proxy for one command. Your import path stays <code>goported.com/express</code>.</p>
+      <AceCode language="sh" label="Terminal" text={`go mod init example\nGOPROXY=${GO_PROXY} go get goported.com/express@v0.6.0\ngo doc goported.com/express`}/>
+      <p>To read the implementation, open <a target="_blank" rel="noopener noreferrer" href={gitSource('express')}>Express in GoPorted Git</a>.
+        The <Link href="/developers#git">developer guide</Link> includes a clone command.</p>
+      <SecH id="howto-run">Run the standalone example</SecH>
+      <p>The website repository on GitHub contains the example projects. From a separate directory, clone it and start the Express example.</p>
       <AceCode language="sh" label="Terminal" text={'git clone --depth 1 https://github.com/Malcolmston/go.git\ncd go/examples/express\nGOWORK=off go mod download\nGOWORK=off go run .'}/>
       <SecH>Examples by category</SecH>
       <p>Open any of the {LIBS.length} library pages to access its API and its actual example project.</p>
@@ -39,6 +44,8 @@ export function HowTo() {
       </div>
       <SecH id="howto-next">Where to go next</SecH>
       <div className="portal-guide-categories">
+        <Link className="card portal-guide-action" href="/developers#api"><h3>Connect your tools</h3><p>Read catalog data with the REST API or connect an AI client to the MCP server.</p></Link>
+        <Link className="card portal-guide-action" href="/developers#contribute"><h3>Contribute a change</h3><p>Propose a new package, release, patch or fix for review.</p></Link>
         <Link className="card portal-guide-action" href="/ask"><h3>Search documentation</h3><p>Locate exact types, functions, signatures, and package paths.</p></Link>
         <Link className="card portal-guide-action" href="/parity"><h3>Verify upstream parity</h3><p>Inspect real comparison reports, including deviations and unknowns.</p></Link>
       </div>

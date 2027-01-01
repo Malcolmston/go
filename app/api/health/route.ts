@@ -7,7 +7,8 @@ import { observeRoute } from '../../../src/operationalTelemetry';
 //   OPTIONS preflight    -> 204
 //
 // The frontend uses this to detect a reachable, self-contained search API.
-// The legacy es boolean is always false; no external search service is used.
+// Report the reachable search backend independently of the legacy es boolean.
+import { searchBackend } from '../../../api/_lib/search';
 
 import { getGraph, getSymbols, getParitySummary, getExamples } from '../../../api/_lib/data';
 import { loadSecurity } from '../../../api/_lib/security';
@@ -93,8 +94,8 @@ async function handleGET(): Promise<Response> {
   return Response.json(
     {
       ok: true,
-      es: false, // legacy field; search uses the bundled corpus
-      search: 'memory',
+      es: false, // Legacy Elasticsearch indicator.
+      search: await searchBackend(),
       data: {
         ok:
           dataOk &&

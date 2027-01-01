@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
+import Link from 'next/link';
+import { gitSource, repositoryPage } from '../services';
 import { DocsApp } from 'go-ui';
 import type { Lib } from '../data';
 import { repoKey } from '../parityLookup';
@@ -115,6 +117,10 @@ export function LibView({ lib, example, exampleId, parityReport, guide }: LibVie
           <div className="lib-path">{lib.pkg}</div>
         </div>
         <div className="lib-links">
+          <a href={gitSource(lib.id)} target="_blank" rel="noopener noreferrer">
+            <i className="fa-solid fa-code-branch" aria-hidden="true" /> Git
+          </a>
+          <Link href={repositoryPage(lib.id)}><i className="fa-solid fa-box-open" aria-hidden="true" /> Go Repository</Link>
           <a href={lib.repo} target="_blank" rel="noopener noreferrer">
             <i className="fa-brands fa-github" aria-hidden="true" /> GitHub
           </a>

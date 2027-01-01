@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { GO_GIT } from '../src/services';
 import { LibraryMark } from '../src/components/LibraryMark';
 import { ecosystemOf, groupByOrigin } from '../src/libraryOrigins';
 import { LIBS } from '../src/data';
@@ -92,6 +93,16 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
             {!normalized && <><p className="portal-result-label">Quick access</p>{[
               ['explore','Explore packages','fa-solid fa-compass'], ['ask','Documentation search','fa-solid fa-magnifying-glass'], ['howto','Getting started','fa-solid fa-book-open']
             ].map(([id,label, icon]) => <Link className="portal-result" key={id} href={pathForTab(id)} onClick={close}><i className={icon} aria-hidden="true" /><span>{label}</span><i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>)}</>}
+            {(!normalized || /git|repo|registr|proxy|developer|mcp|rest api/.test(normalized)) && <>
+              <p className="portal-result-label">Platform</p>
+              <a className="portal-result" href={GO_GIT + '/'} target="_blank" rel="noopener noreferrer" onClick={close}>
+                <i className="fa-solid fa-code-branch" aria-hidden="true" /><span>Git</span><i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+              </a>
+              {['repository', 'developers'].map(id => <Link className="portal-result" key={id} href={pathForTab(id)} onClick={close}>
+                <i className={'fa-solid ' + (id === 'repository' ? 'fa-box-open' : 'fa-code')} aria-hidden="true" />
+                <span>{labelForTab(id)}</span><i className="fa-solid fa-arrow-right" aria-hidden="true" />
+              </Link>)}
+            </>}
             {libraries.length > 0 && <><p className="portal-result-label">Libraries</p>{groupByOrigin(libraries, ecosystemOf).flatMap(([, group]) => group).map(lib => <Link key={lib.id} className="portal-result" href={pathForTab(lib.id)} onClick={close}><LibraryMark id={lib.id} origin={ecosystemOf(lib)} /><span><strong>{lib.name}</strong><small>{lib.pkg}</small></span><i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>)}</>}
             {normalized.length >= 2 && <><p className="portal-result-label">API symbols</p>
               {loading && <p className="portal-result-note" role="status">Searching indexed documentation…</p>}
@@ -100,7 +111,7 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
               {hits.map(hit => <Link className="portal-result" href={pathForTab(hit.library) + '#doc/' + encodeURIComponent(hit.packageImportPath) + '/' + encodeURIComponent(hit.anchor || '')} key={hit.id} onClick={close}><i className="fa-solid fa-code" aria-hidden="true" /><span><strong>{hit.name}</strong><small>{hit.packageImportPath}</small></span><span className="result-kind">{hit.kind}</span></Link>)}
             </>}
           </div>
-          <div className="portal-dialog-footer">Esc to close <span>Search runs against the local documentation index</span></div>
+          <div className="portal-dialog-footer">Esc to close <span>Search GoPorted libraries and API symbols</span></div>
         </div>
       </div>}
     </>

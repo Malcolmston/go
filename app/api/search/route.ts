@@ -1,7 +1,7 @@
 import { observeRoute } from '../../../src/operationalTelemetry';
-// Search the immutable, build-generated symbol corpus. No external service.
-import { search, queryTokens } from '../../../api/_lib/bm25';
-import { getSymbols } from '../../../api/_lib/data';
+// Query the deployed D1 index, with the bundled corpus as a fallback.
+import { queryTokens } from '../../../api/_lib/bm25';
+import { searchDocumentation } from '../../../api/_lib/search';
 import { parseSearchParams } from './params';
 
 export const runtime = 'nodejs';
@@ -22,9 +22,9 @@ async function handleGET(req: Request): Promise<Response> {
   const { q, first, library, kinds } = parseSearchParams(new URL(req.url).searchParams);
   const startedAt = Date.now();
   try {
-    const hits = q ? search(getSymbols(), q, first, { library, kinds }) : [];
+    const { hits, backend } = await searchDocumentation(q, first, { library, kinds });
     return Response.json({
-      hits, backend: 'memory', total: hits.length,
+      hits, backend, total: hits.length,
       tookMs: Date.now() - startedAt, reranked: false, matchedTerms: queryTokens(q),
     }, { headers: {
       ...CORS_HEADERS,

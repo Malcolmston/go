@@ -68,7 +68,7 @@ export default async function LibOpengraphImage({
   const accent = lib ? libMeta(lib.id).accent : GO;
 
   const title = lib ? `${lib.name} for Go` : 'malcolmston/go';
-  const tagline = lib ? lib.tagline : 'The Node.js ecosystem, reimagined in Go.';
+  const tagline = lib ? lib.tagline : 'Independent Go ports, ready to explore.';
   const pkg = lib ? lib.pkg : 'goported.com';
 
   return new ImageResponse(

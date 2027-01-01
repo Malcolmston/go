@@ -1,24 +1,22 @@
 // Shared metadata helpers for the App Router routes.
 //
-// Two deployments serve the same 90 pages — Vercel at the domain root and the
-// GitHub Pages export under /go — so both must point their canonical at the one
-// origin below, otherwise the two copies compete as duplicates of each other.
+// All public pages share the GoPorted origin, including alternate hostnames.
 // The origin is also what `metadataBase` resolves every relative metadata URL
 // against (canonical, og:url, and any opengraph-image the file convention
 // emits). Overridable per deployment through NEXT_PUBLIC_SITE_URL: a build-time
 // public var, so the static export bakes in whatever the exporting build got.
 import type { Metadata } from 'next';
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://go-malcolms-projects-18e573c3.vercel.app';
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://goported.com';
 
 export const SITE_NAME = 'malcolmston/go';
 
-export const SITE_DESCRIPTION = 'The Node.js ecosystem, reimagined in Go.';
+export const SITE_DESCRIPTION = 'Discover independent Go ports, browse their source and install published modules.';
 
 // The route the site-wide card image is served from (app/opengraph-image.tsx),
 // and the alt text that file declares. Relative, so metadataBase absolutises it.
 export const SITE_IMAGE = '/opengraph-image';
-export const SITE_IMAGE_ALT = 'malcolmston/go — the Node.js ecosystem, reimagined in Go';
+export const SITE_IMAGE_ALT = 'malcolmston/go — independent Go ports and API documentation';
 
 /**
  * Per-route Open Graph, Twitter card and canonical, built from the title and

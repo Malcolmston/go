@@ -1,42 +1,80 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { AceCode } from '../../src/components/AceCode';
+import { gitSource, GO_API, GO_GIT, GO_MCP, GO_PROXY, GO_REPOSITORY } from '../../src/services';
 import { pageMetadata } from '../seo';
 import './developers.css';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Developers',
-  description: 'Connect your Go applications and AI clients to GoPorted, search the collection and submit package contributions.',
+  description: 'Browse GoPorted Git, install Go modules, query the REST catalog and connect your AI client to the MCP server.',
   path: '/developers',
 });
 
+const packages = `${GO_API}/v1/catalog/packages?library=express`;
+
 export default function DevelopersPage() {
-  return <main className="developer-platform">
-    <h1>Developer platform</h1>
-    <p className="developer-intro">Use GoPorted from your own tools. The API and Model Context Protocol server are independent of the website and its built-in AI.</p>
-    <div className="developer-services">
-      <section><h2><i className="fa-solid fa-code" aria-hidden="true" /> REST API</h2>
-        <p>Submit new packages, versions, patch proposals and maintenance fixes. Submissions remain pending until reviewed.</p>
-        <code>https://api.goported.com/v1</code>
-        <a href="https://api.goported.com/openapi.json">OpenAPI specification</a>
-        <a href="https://api.goported.com/health">Service health</a>
+  return (
+    <section className="view active developer-platform" id="view-developers">
+      <header className="portal-page-head">
+        <h1>Developer platform</h1>
+        <p className="lead">Explore the source, install a release or bring GoPorted into your own tools.
+          Your Go imports stay the same across services.</p>
+      </header>
+
+      <div className="developer-services">
+        <section id="git">
+          <h2><i className="fa-solid fa-code-branch" aria-hidden="true" />GoPorted Git</h2>
+          <p>Browse files, branches and tags without signing in. Clone the Express source to inspect the latest code locally.</p>
+          <AceCode language="sh" label="Clone Express" text={`git -c http.version=HTTP/1.1 clone --depth 1 ${GO_GIT}/express.git`} />
+          <div className="developer-links">
+            <a target="_blank" rel="noopener noreferrer" href={GO_GIT}>Browse Git <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" /></a>
+            <a target="_blank" rel="noopener noreferrer" href={gitSource('express')}>View Express source</a>
+          </div>
+        </section>
+
+        <section id="repository">
+          <h2><i className="fa-solid fa-box-open" aria-hidden="true" />Go repository</h2>
+          <p>Install a published version from your Go project. This command uses the GoPorted proxy for one download and leaves your settings unchanged.</p>
+          <AceCode language="sh" label="Install Express" text={`GOPROXY=${GO_PROXY} go get goported.com/express@v0.6.0`} />
+          <div className="developer-links">
+            <Link href={GO_REPOSITORY}>Browse modules <i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>
+            <Link href="/howto#howto-install">Installation guide</Link>
+          </div>
+        </section>
+
+        <section id="api">
+          <h2><i className="fa-solid fa-code" aria-hidden="true" />REST API</h2>
+          <p>Look up libraries, packages and documentation without a token. This request returns the Express packages as JSON.</p>
+          <AceCode language="sh" label="List Express packages" text={`curl -fsS '${packages}'`} />
+          <div className="developer-links">
+            <a target="_blank" rel="noopener noreferrer" href={packages}>View response</a>
+            <a target="_blank" rel="noopener noreferrer" href={`${GO_API}/openapi.json`}>OpenAPI specification</a>
+            <a target="_blank" rel="noopener noreferrer" href={`${GO_API}/health`}>API health</a>
+          </div>
+        </section>
+
+        <section id="mcp">
+          <h2><i className="fa-solid fa-plug" aria-hidden="true" />MCP server</h2>
+          <p>Add this URL to a Model Context Protocol client using Streamable HTTP. Ask it to find an Express example or check the latest published version.</p>
+          <AceCode language="text" label="Server URL" text={`${GO_MCP}/mcp`} />
+          <div className="developer-links">
+            <a target="_blank" rel="noopener noreferrer" href={`${GO_MCP}/health`}>MCP health</a>
+            <Link href="/ask">Try Ask on the website</Link>
+          </div>
+        </section>
+      </div>
+
+      <section className="developer-workflow" id="contribute">
+        <h2>Contribute a change</h2>
+        <p>Public repositories are read-only. Sign in with contributor access to propose a package, version, patch or fix.
+          Track your submission in the dashboard while an independent reviewer checks it. Maintainers handle testing and publication.</p>
+        <div className="developer-links">
+          <a target="_blank" rel="noopener noreferrer" href={`${GO_API}/dashboard`}>Contribution dashboard <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" /></a>
+          <a target="_blank" rel="noopener noreferrer" href={`${GO_GIT}/contribute`}>Contribution policy</a>
+          <Link href="/security">Security information</Link>
+        </div>
       </section>
-      <section><h2><i className="fa-solid fa-plug" aria-hidden="true" /> MCP server</h2>
-        <p>Connect a compatible AI client to library metadata, documentation search and dependencies. Scoped access is required to submit contributions.</p>
-        <code>https://mcp.goported.com/mcp</code>
-        <a href="https://mcp.goported.com/health">Service health</a>
-        <p className="developer-muted">Transport: Streamable HTTP.</p>
-      </section>
-      <section><h2><i className="fa-solid fa-code-branch" aria-hidden="true" /> Go modules & Git</h2>
-        <p>Existing modules keep their GoPorted import paths and GitHub repositories. First-party Git snapshots and immutable module releases are hosted separately. New repositories and releases are published by maintainers; public repository writes are not enabled.</p>
-        <code>goported.com/&lt;module&gt;</code>
-        <a href="https://git.goported.com/v1/repositories">First-party Git repositories</a>
-        <a href="https://registry.goported.com">Go module registry</a>
-        <a href="/howto">Using GoPorted modules</a>
-      </section>
-    </div>
-    <section className="developer-workflow"><h2>Contribution workflow</h2>
-      <ol><li>Choose a package, version, patch, or fix submission.</li><li>Provide the import path, a summary, and relevant source or issue references.</li><li>Track, update, or withdraw your own pending submissions.</li><li>A maintainer reviews the proposal separately from publication.</li></ol>
-      <p>For private security reports, follow the project&apos;s disclosure instructions. An approved proposal does not automatically run code or publish a module.</p>
-      <a href="/security">Security information</a>
     </section>
-  </main>;
+  );
 }
