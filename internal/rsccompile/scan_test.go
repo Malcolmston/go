@@ -226,15 +226,26 @@ func TestGeneratedEntryMentionsItsConfiguration(t *testing.T) {
 }
 
 func TestImportMapPinsTheVerifiedVersion(t *testing.T) {
-	imports := Options{ReactVersion: "19.2.8"}.ImportMap()["imports"].(map[string]string)
-	if got := imports["react"]; !strings.Contains(got, "19.2.8") {
-		t.Errorf("react = %q, want it pinned to 19.2.8", got)
+	// Verify the defaults actually emitted by the CLI, including the JSX
+	// runtime and every React/Flight browser import-map entry.
+	imports := Options{}.ImportMap()["imports"].(map[string]string)
+	want := map[string]string{
+		"react":      "https://esm.sh/react@19.2.9",
+		"react/":     "https://esm.sh/react@19.2.9/",
+		"react-dom":  "https://esm.sh/react-dom@19.2.9",
+		"react-dom/": "https://esm.sh/react-dom@19.2.9/",
+		"react-server-dom-webpack/client.browser": "https://esm.sh/react-server-dom-webpack@19.2.9/client.browser",
 	}
-	// The wire format is coupled to the React version, so the client must not
-	// float to whatever is newest.
-	for specifier, url := range imports {
-		if !strings.Contains(url, "19.2.8") {
-			t.Errorf("%s = %q, want a pinned version", specifier, url)
+	if len(imports) != len(want) {
+		t.Fatalf("got %d imports, want %d", len(imports), len(want))
+	}
+	for specifier, url := range want {
+		if imports[specifier] != url {
+			t.Errorf("%s = %q, want %q", specifier, imports[specifier], url)
 		}
+	}
+	custom := Options{ReactVersion: "19.2.9", ESMHost: "https://example.test/"}.ImportMap()["imports"].(map[string]string)
+	if custom["react"] != "https://example.test/react@19.2.9" {
+		t.Errorf("custom ESM host not honored: %v", custom)
 	}
 }
