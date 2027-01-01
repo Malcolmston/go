@@ -7,8 +7,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/malcolmston/reactcli/internal/analyze"
-	"github.com/malcolmston/reactcli/internal/ui"
+	"goported.com/reactcli/internal/analyze"
+	"goported.com/reactcli/internal/ui"
 )
 
 func newDoctorCommand() *cobra.Command {

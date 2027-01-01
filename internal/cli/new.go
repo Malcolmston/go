@@ -8,9 +8,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/malcolmston/reactcli/internal/project"
-	"github.com/malcolmston/reactcli/internal/scaffold"
-	"github.com/malcolmston/reactcli/internal/ui"
+	"goported.com/reactcli/internal/project"
+	"goported.com/reactcli/internal/scaffold"
+	"goported.com/reactcli/internal/ui"
 )
 
 // defaultReactVersion is the version of the react library a new project
@@ -97,7 +97,7 @@ a fresh checkout with no tooling installed.`,
 	cmd.Flags().StringVar(&modulePath, "module", "",
 		"Go module path (defaults to the project directory name)")
 	cmd.Flags().StringVar(&reactVersion, "react-version", "",
-		"version of github.com/malcolmston/react to require")
+		"version of goported.com/react to require")
 	return cmd
 }
 

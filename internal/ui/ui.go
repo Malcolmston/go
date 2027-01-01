@@ -13,7 +13,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/chalk"
+	"goported.com/chalk"
 )
 
 // Printer writes styled output to a pair of streams. Diagnostics go to stderr

@@ -15,8 +15,8 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/malcolmston/reactcli/internal/project"
-	"github.com/malcolmston/reactcli/internal/ui"
+	"goported.com/reactcli/internal/project"
+	"goported.com/reactcli/internal/ui"
 )
 
 // Env is what an integration is given to do its work.

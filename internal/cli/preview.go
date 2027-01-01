@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/malcolmston/reactcli/internal/project"
-	"github.com/malcolmston/reactcli/internal/ui"
+	"goported.com/reactcli/internal/project"
+	"goported.com/reactcli/internal/ui"
 	"github.com/spf13/cobra"
 )
 

@@ -5,10 +5,10 @@
 [![Release](https://img.shields.io/github/v/release/Malcolmston/reactcli?sort=semver)](https://github.com/Malcolmston/reactcli/releases)
 
 The `reactcli` command — the toolchain for
-[`github.com/malcolmston/react`](https://github.com/Malcolmston/react), React 19's programming model in Go.
+[`goported.com/react`](https://github.com/Malcolmston/react), React 19's programming model in Go.
 
 ```sh
-go install github.com/malcolmston/reactcli@v0.1.1
+go install goported.com/reactcli@v0.2.0
 reactcli --help
 ```
 

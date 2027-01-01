@@ -13,7 +13,7 @@ import (
 func write(t *testing.T, body string) string {
 	t.Helper()
 	dir := t.TempDir()
-	src := "package app\n\nimport \"github.com/malcolmston/react\"\n\n" + body
+	src := "package app\n\nimport \"goported.com/react\"\n\n" + body
 	if err := os.WriteFile(filepath.Join(dir, "app.go"), []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -246,7 +246,7 @@ func TestImportAliasIsHonoured(t *testing.T) {
 	dir := t.TempDir()
 	src := `package app
 
-import r "github.com/malcolmston/react"
+import r "goported.com/react"
 
 var C r.Component = func(p r.Props) r.Node {
 	if p.Has("x") {
@@ -322,7 +322,7 @@ func TestSkippedDirectories(t *testing.T) {
 		if err := os.MkdirAll(full, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		src := "package app\n\nimport \"github.com/malcolmston/react\"\n\nfunc Card(p react.Props) react.Node { return nil }\n"
+		src := "package app\n\nimport \"goported.com/react\"\n\nfunc Card(p react.Props) react.Node { return nil }\n"
 		if err := os.WriteFile(filepath.Join(full, "app.go"), []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}

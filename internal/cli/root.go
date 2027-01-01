@@ -10,8 +10,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/malcolmston/reactcli/internal/project"
-	"github.com/malcolmston/reactcli/internal/ui"
+	"goported.com/reactcli/internal/project"
+	"goported.com/reactcli/internal/ui"
 )
 
 // version is stamped at build time with -ldflags "-X ...cli.version=...".

@@ -8,10 +8,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/malcolmston/reactcli/internal/integration"
-	"github.com/malcolmston/reactcli/internal/project"
-	"github.com/malcolmston/reactcli/internal/scaffold"
-	"github.com/malcolmston/reactcli/internal/ui"
+	"goported.com/reactcli/internal/integration"
+	"goported.com/reactcli/internal/project"
+	"goported.com/reactcli/internal/scaffold"
+	"goported.com/reactcli/internal/ui"
 )
 
 func newAddCommand() *cobra.Command {

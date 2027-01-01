@@ -20,7 +20,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/malcolmston/reactcli/internal/cli"
+	"goported.com/reactcli/internal/cli"
 )
 
 func main() {

@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/fsnotify/fsnotify"
-	"github.com/malcolmston/reactcli/internal/project"
+	"goported.com/reactcli/internal/project"
 )
 
 func TestSourceChangeFilters(t *testing.T) {

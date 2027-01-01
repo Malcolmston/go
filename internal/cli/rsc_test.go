@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/reactcli/internal/project"
+	"goported.com/reactcli/internal/project"
 )
 
 func TestCompileRSCRequiresConfigurationAndPreservesIdenticalBridge(t *testing.T) {

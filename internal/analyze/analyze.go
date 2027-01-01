@@ -163,7 +163,7 @@ func Run(dir string) (Result, error) {
 // honouring an import alias. Matching on the local name rather than assuming
 // "react" is what lets the checks survive `import r "github.com/..."`.
 func reactImportAlias(file *ast.File) (string, bool) {
-	const path = `"github.com/malcolmston/react"`
+	const path = `"goported.com/react"`
 	for _, imp := range file.Imports {
 		if imp.Path.Value != path {
 			continue

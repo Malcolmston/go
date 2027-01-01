@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/reactcli/internal/project"
+	"goported.com/reactcli/internal/project"
 )
 
 func TestPreviewServesBuildWithoutReloadInjection(t *testing.T) {

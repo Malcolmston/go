@@ -13,9 +13,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/malcolmston/reactcli/internal/integration"
-	"github.com/malcolmston/reactcli/internal/project"
-	"github.com/malcolmston/reactcli/internal/ui"
+	"goported.com/reactcli/internal/integration"
+	"goported.com/reactcli/internal/project"
+	"goported.com/reactcli/internal/ui"
 )
 
 func newBuildCommand() *cobra.Command {

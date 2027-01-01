@@ -1,11 +1,11 @@
-module github.com/malcolmston/reactcli
+module goported.com/reactcli
 
 go 1.24
 
 require (
 	github.com/fsnotify/fsnotify v1.9.0
-	github.com/malcolmston/chalk v0.5.0
 	github.com/spf13/cobra v1.10.2
+	goported.com/chalk v0.7.0
 )
 
 require (
