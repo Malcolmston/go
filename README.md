@@ -1,6 +1,6 @@
 # Turf.js for Go (scoped initial port)
 
-Install: `go get github.com/malcolmston/turf@v0.1.0`.
+Install: `go get goported.com/turf@v0.2.0`.
 
 A pure-Go, independent subset of [Turf.js](https://turfjs.org/) for great-circle distances, compass bearings, GeoJSON constructors and planar point-in-polygon tests.
 
@@ -12,7 +12,7 @@ package main
 import (
     "fmt"
     "log"
-    "github.com/malcolmston/turf"
+    "goported.com/turf"
 )
 func main() {
     a := turf.Position{0, 0}
