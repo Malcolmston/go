@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { StatusMarkdown } from './StatusMarkdown';
 import { LIBS } from '../data';
@@ -112,7 +112,7 @@ export function resolveManifestHref(href: string, manifestPath: string): string 
   return out.length > 0 ? REPO_BLOB_BASE + out.join('/') : null;
 }
 
-export function Security({ data }: { data: SecurityData }) {
+export function Security({ data, myCve }: { data: SecurityData; myCve?: ReactNode }) {
   const findings = data.findings;
 
   const [severity, setSeverity] = useState<'all' | SecuritySeverity>('all');
@@ -165,17 +165,18 @@ export function Security({ data }: { data: SecurityData }) {
           <a href="https://github.com/malcolmston/go/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Report a concern privately ↗</a>
         </div>
       </header>
+      {myCve}
 
       {counts.total > 0 && <>
         <div className="status-metrics">
-          <div className="sec-tile"><strong>{counts.total}</strong><span>recorded findings</span></div>
+          <div className="sec-tile"><strong>{counts.total}</strong><span>parity test findings</span></div>
           <div className="sec-tile"><strong>{counts.ports}</strong><span>ports affected</span></div>
           <div className="sec-tile"><strong>{counts.fixed}</strong><span>fixed in the latest release</span></div>
           <div className="sec-tile"><strong>{counts.unfixed}</strong><span>unfixed in the latest release</span></div>
           {counts.unknown > 0 && <div className="sec-tile"><strong>{counts.unknown}</strong><span>status unknown</span></div>}
         </div>
         <p className="status-caption">
-          {data.generatedAt && <>Snapshot from <time dateTime={data.generatedAt}>{data.generatedAt.slice(0, 10)}</time> · </>}
+          {data.generatedAt && <>Parity snapshot from <time dateTime={data.generatedAt}>{data.generatedAt.slice(0, 10)}</time> · </>}
           {counts.unknown ? 'Unknown means the release version or affected range could not be verified.' : 'Status compares each affected range with the recorded release.'}
         </p>
       </>}

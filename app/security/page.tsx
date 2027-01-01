@@ -18,12 +18,13 @@ import type { Metadata } from 'next';
 import '../status-pages.css';
 import { loadSecurity } from '../../api/_lib/security';
 import { Security, type SecurityData, type SecurityFinding } from '../../src/components/Security';
+import { MyCveSummary } from '../../src/components/MyCveSummary';
 import { pageMetadata } from '../seo';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Security findings',
   description:
-    'Security findings in the Go ports, recorded from the parity harness: severity, affected version range, the parity cases that detected each one, and whether the latest release is still affected.',
+    'Check the latest MyCVE catalog sync and review Go port test findings, affected versions and fixes.',
   path: '/security',
 });
 
@@ -91,5 +92,5 @@ function loadSecurityData(): SecurityData {
 }
 
 export default function Page() {
-  return <Security data={loadSecurityData()} />;
+  return <Security data={loadSecurityData()} myCve={<MyCveSummary />} />;
 }

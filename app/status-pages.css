@@ -197,3 +197,25 @@
   .status-page .status-table tbody th { grid-column: 1; }
   .status-page .status-table .status-library .status-score { grid-column: 2; }
 }
+
+#view-security .mycve {
+  padding: .95rem 0;
+  border-top: 1px solid var(--edge);
+  font-size: .86rem;
+  color: var(--fg-muted);
+}
+.mycve-line, .mycve-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .45rem 1rem;
+}
+.mycve-line strong, .mycve-counts b { color: var(--fg); }
+.mycve-line i { color: var(--link); margin-right: .25rem; }
+.mycve-line a { margin-left: auto; font-weight: 600; }
+.mycve-counts, .mycve p { margin: .6rem 0 0; }
+.mycve-counts span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@container status (max-width: 660px) {
+  .mycve-line { flex-direction: column; }
+  .mycve-line a { margin-left: 0; }
+}
