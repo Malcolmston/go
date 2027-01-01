@@ -6,8 +6,8 @@
 // # No JavaScript, no rendering
 //
 // This package deliberately does NOT run a browser and does NOT execute
-// JavaScript. A dependency-free Go library cannot embed a JavaScript engine or
-// a layout/rendering engine, so there is:
+// JavaScript. The static HTTP/DOM backend neither embeds nor controls a browser
+// rendering engine, so there is:
 //
 //   - no script execution: content injected or mutated by client-side JS is
 //     never present in the DOM you query;
@@ -31,6 +31,7 @@
 //
 // From a Page you can:
 //
+//   - replace the current static snapshot without network access using SetContent;
 //   - select nodes with QuerySelector / QuerySelectorAll;
 //   - read Content (raw HTML), HTML (re-serialized DOM), Title and URL;
 //   - enumerate resolved Links;

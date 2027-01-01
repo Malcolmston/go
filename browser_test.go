@@ -2,10 +2,12 @@ package puppeteer
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -373,4 +375,91 @@ func TestPageUserAgentOverride(t *testing.T) {
 		t.Error("browser SetUserAgent failed")
 	}
 	b.SetExtraHTTPHeaders(map[string]string{"X-Test": "browser"})
+}
+
+func TestSetContentPreservesURLAndHistory(t *testing.T) {
+	b, _ := Launch(nil)
+	defer b.Close()
+	p := b.NewPage()
+	p.SetContent(`<h1 id="local">Offline</h1>`)
+	if el, err := p.WaitForSelector("#local", nil); err != nil || el.TextContent() != "Offline" {
+		t.Fatalf("local selector: %v %v", el, err)
+	}
+	if p.URL() != "" || len(p.History()) != 0 {
+		t.Fatalf("an in-memory snapshot must not navigate")
+	}
+	if _, err := p.WaitForSelector("#missing", nil); err == nil {
+		t.Fatal("missing in-memory element must fail, not poll")
+	}
+	srv := newTestServer(t)
+	if _, err := p.Goto(srv.URL + "/about"); err != nil {
+		t.Fatal(err)
+	}
+	html := `<title>Replacement</title><a href="/next">Next</a>`
+	p.SetContent(html)
+	if p.Title() != "Replacement" || p.Content() != html || p.URL() != srv.URL+"/about" || len(p.History()) != 1 {
+		t.Fatalf("replacement changed navigation state")
+	}
+	if links := p.Links(); len(links) != 1 || links[0] != srv.URL+"/next" {
+		t.Fatalf("relative link: %v", links)
+	}
+}
+
+func TestWaitForSelectorPollKeepsHistory(t *testing.T) {
+	var calls atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if calls.Add(1) >= 2 {
+			_, _ = io.WriteString(w, `<h1 id="ready">Ready</h1>`)
+		} else {
+			_, _ = io.WriteString(w, `<p>Waiting</p>`)
+		}
+	}))
+	defer srv.Close()
+	b, _ := Launch(nil)
+	defer b.Close()
+	p := b.NewPage()
+	if _, err := p.Goto(srv.URL); err != nil {
+		t.Fatal(err)
+	}
+	el, err := p.WaitForSelector("#ready", &WaitForSelectorOptions{Timeout: time.Second, Interval: time.Millisecond})
+	if err != nil || el.TextContent() != "Ready" {
+		t.Fatalf("polled selector: %v %v", el, err)
+	}
+	if len(p.History()) != 1 {
+		t.Fatalf("polls must not duplicate history: %v", p.History())
+	}
+}
+
+func TestWaitForSelectorIncludesHTTPDeadlineAndCancellation(t *testing.T) {
+	var calls atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if calls.Add(1) == 1 {
+			_, _ = io.WriteString(w, `<p>Waiting</p>`)
+			return
+		}
+		<-r.Context().Done()
+	}))
+	defer srv.Close()
+	b, _ := Launch(nil)
+	defer b.Close()
+	p := b.NewPage()
+	if _, err := p.Goto(srv.URL); err != nil {
+		t.Fatal(err)
+	}
+	started := time.Now()
+	_, err := p.WaitForSelector("#ready", &WaitForSelectorOptions{Timeout: 50 * time.Millisecond, Interval: time.Millisecond})
+	if !errors.Is(err, context.DeadlineExceeded) || time.Since(started) > 2*time.Second {
+		t.Fatalf("deadline did not bound HTTP: %v", err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err = p.WaitForSelectorContext(ctx, "#ready", &WaitForSelectorOptions{Timeout: time.Second, Interval: time.Second})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancel: %v", err)
+	}
+	callsBefore := calls.Load()
+	_, err = p.WaitForSelector("#ready", &WaitForSelectorOptions{Timeout: 20 * time.Millisecond, Interval: time.Second})
+	if !errors.Is(err, context.DeadlineExceeded) || calls.Load() != callsBefore {
+		t.Fatalf("deadline should end before next poll: %v", err)
+	}
 }

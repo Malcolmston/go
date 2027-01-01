@@ -10,8 +10,8 @@ engine.
 
 ## Important: no JavaScript, no rendering
 
-A dependency-free Go library **cannot run a browser or execute JavaScript**.
-This package therefore has:
+This standard-library HTTP/DOM backend deliberately **does not run a browser
+or execute JavaScript**. It has:
 
 - **no script execution** — content injected or mutated by client-side JS is
   never present in the DOM you query;
@@ -126,7 +126,8 @@ fmt.Println(resp.StatusCode)
   `SetExtraHTTPHeaders`, `Close`.
 - `Page`: `Goto`/`GotoContext`, `Content`, `HTML`, `Title`, `URL`, `Document`,
   `QuerySelector`, `QuerySelectorAll`, `Links`, `Forms`, `FormBySelector`,
-  `FillForm`, `WaitForSelector`.
+  `FillForm`, `SetContent` (in-memory HTML), `WaitForSelector`,
+  `WaitForSelectorContext`.
 - `Element`: `TagName`, `TextContent`, `InnerText`, `InnerHTML`, `OuterHTML`,
   `Attr`, `AttrOr`, `Attributes`, `ID`, `ClassList`, `HasClass`, `Children`,
   `Parent`, `Next`, `Prev`, `Closest`, `Matches`, `QuerySelector`,
@@ -135,6 +136,23 @@ fmt.Println(resp.StatusCode)
 - Low-level: `Parse(html string) *Node` and the `Node`/`Attribute` DOM types.
 
 See the package documentation (`doc.go`) for full details.
+
+### Offline HTML and waits
+
+Use `page.SetContent(html)` to parse a static fixture without fetching it.
+This replaces the document but preserves an existing page's URL and history.
+It does not execute inline scripts or fetch assets. A selector wait on this
+snapshot checks immediately; an HTTP-loaded document instead polls via reloads
+with a single deadline and no extra history entries. Use
+`WaitForSelectorContext` for caller cancellation.
+
+## Actual Puppeteer comparison
+
+The older parity report measures HTTP/static DOM operations against an
+indirect Cheerio oracle, not Chromium. A new, separate, opt-in differential
+test runs the Go backend and `puppeteer-core@24.18.0` against local fixtures
+using an already-installed browser. See [BROWSER-PARITY.md](BROWSER-PARITY.md)
+for the observed scope gaps, results, and reproduction commands.
 
 ## Development
 
