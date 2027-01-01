@@ -1,6 +1,6 @@
 package connected
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // connectedScanFill performs a span-based (scanline) flood fill. inRegion
 // reports whether the pixel at flat index i still belongs to the region and has

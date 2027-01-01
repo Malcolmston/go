@@ -3,7 +3,7 @@ package video
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // gaussian is one component of a per-pixel Gaussian mixture.

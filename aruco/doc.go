@@ -1,5 +1,5 @@
 // Package aruco provides square fiducial marker generation and detection on top
-// of the standard-library-only OpenCV port github.com/malcolmston/opencv
+// of the standard-library-only OpenCV port goported.com/opencv
 // (imported here as cv). It mirrors a useful subset of OpenCV's aruco module:
 // predefined marker dictionaries, marker image synthesis, robust detection from
 // a natural image, drawing of detections, planar marker boards, ChArUco boards

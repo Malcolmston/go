@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Descriptor geometry shared by BRIEF and ORB. NumBits binary tests are packed

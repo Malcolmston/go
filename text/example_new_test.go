@@ -3,7 +3,7 @@ package text
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ExampleDetectRegions runs the full classical pipeline on two rows of blocky

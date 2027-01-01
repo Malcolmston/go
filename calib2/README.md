@@ -1,10 +1,10 @@
 # calib2 — pure standard-library implementation of camera calibration and multi-view 3D geometry
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/calib2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/calib2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/calib2.svg)](https://pkg.go.dev/goported.com/opencv/calib2)
 
 Package calib2 is a pure standard-library implementation of camera calibration
 and multi-view 3D geometry, built on top of the root cv package
-(github.com/malcolmston/opencv).
+(goported.com/opencv).
 
 It depends only on the Go standard library and the root cv package for its
 image and floating-point point types: there is no cgo, no third-party code and
@@ -16,11 +16,11 @@ fully deterministic.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/calib2"
+import "goported.com/opencv/calib2"
 ```
 
 ## Usage
@@ -178,10 +178,10 @@ true
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/calib2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/calib2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

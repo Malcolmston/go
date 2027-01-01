@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // exampleTexture is a small deterministic non-periodic texture shifted by

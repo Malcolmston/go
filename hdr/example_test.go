@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/hdr"
+	cv "goported.com/opencv"
+	"goported.com/opencv/hdr"
 )
 
 // makeBracket renders a tiny 3-exposure bracket of a column ramp scene through

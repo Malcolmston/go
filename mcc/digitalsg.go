@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DigitalSG geometry: the X-Rite ColorChecker Digital SG is a 10-row by

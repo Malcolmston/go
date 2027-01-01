@@ -3,7 +3,7 @@ package histogram2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CLAHE is a Contrast Limited Adaptive Histogram Equalisation operator. Unlike

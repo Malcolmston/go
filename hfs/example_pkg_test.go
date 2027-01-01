@@ -3,8 +3,8 @@ package hfs_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/hfs"
+	cv "goported.com/opencv"
+	"goported.com/opencv/hfs"
 )
 
 // Example runs the full HFS pipeline on a synthetic four-region image: it builds

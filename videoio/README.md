@@ -1,9 +1,9 @@
 # videoio — provides a small, standard-library-only "video" layer for the cv image-processing
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/videoio.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/videoio)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/videoio.svg)](https://pkg.go.dev/goported.com/opencv/videoio)
 
 Package videoio provides a small, standard-library-only "video" layer for the
-cv image-processing toolkit (`github.com/malcolmston/opencv`). It reads and
+cv image-processing toolkit (`goported.com/opencv`). It reads and
 writes sequences of frames using codecs that ship with the Go standard
 library, so it builds and runs anywhere the Go toolchain does — with no cgo
 and no third-party dependencies.
@@ -24,11 +24,11 @@ sequences (frame0001.png, …) — via `ImageSequenceWriter`,
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/videoio"
+import "goported.com/opencv/videoio"
 ```
 
 ## Usage
@@ -172,10 +172,10 @@ frames := []*cv.Mat{cv.NewMat(2, 2, 3), cv.NewMat(2, 2, 3)}
 `PalettePlan9`, `PaletteWebSafe`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/videoio).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/videoio).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

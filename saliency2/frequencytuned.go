@@ -1,6 +1,6 @@
 package saliency2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // StaticSaliencyFrequencyTuned detects saliency with the frequency-tuned model
 // of Achanta, Hemami, Estrada & Susstrunk, "Frequency-tuned Salient Region

@@ -3,7 +3,7 @@ package ximgproc
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // AnisotropicDiffusion applies Perona–Malik anisotropic diffusion to img and

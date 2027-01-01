@@ -8,7 +8,7 @@ import (
 	"math/rand"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Default detector parameters.

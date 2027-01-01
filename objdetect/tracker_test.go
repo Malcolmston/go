@@ -3,7 +3,7 @@ package objdetect
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // scriptedDetector returns a preset list of rectangles per frame, ignoring the

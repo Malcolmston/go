@@ -3,7 +3,7 @@ package template2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Pyramid is a sequence of successively downscaled copies of an image, together

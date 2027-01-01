@@ -3,8 +3,8 @@ package text_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/text"
+	cv "goported.com/opencv"
+	"goported.com/opencv/text"
 )
 
 // ExampleDetectRegionsMSER finds two dark square "characters" on a light

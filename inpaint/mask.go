@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"image"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Mask is a dense binary grid marking the pixels an inpainting or editing

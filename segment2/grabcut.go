@@ -3,7 +3,7 @@ package segment2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GrabCut mask states, matching OpenCV's cv::GrabCutClasses. They label a pixel

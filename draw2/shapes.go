@@ -3,7 +3,7 @@ package draw2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Filled is a sentinel thickness value passed to outline routines to request a

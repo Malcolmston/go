@@ -3,7 +3,7 @@ package stitch
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // textureImage builds a deterministic textured single-channel image.

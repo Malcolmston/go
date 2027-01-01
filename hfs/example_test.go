@@ -3,8 +3,8 @@ package hfs_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/hfs"
+	cv "goported.com/opencv"
+	"goported.com/opencv/hfs"
 )
 
 // solidQuadrants builds a size x size RGB image of four distinct solid colours.

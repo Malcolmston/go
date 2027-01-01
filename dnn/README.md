@@ -1,6 +1,6 @@
 # dnn — small, standard-library-only feed-forward neural-network inference engine
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/dnn.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/dnn)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/dnn.svg)](https://pkg.go.dev/goported.com/opencv/dnn)
 
 Package dnn is a small, standard-library-only feed-forward neural-network
 inference engine, a from-scratch port of a useful subset of OpenCV's dnn
@@ -8,7 +8,7 @@ module. It runs pre-trained convolutional and fully-connected networks that
 you assemble and weight by hand in Go — there is no model-file parsing, no
 autodiff and no training.
 
-The package builds on the root cv package (github.com/malcolmston/opencv) only
+The package builds on the root cv package (goported.com/opencv) only
 at its image boundary: `BlobFromImage` turns a `cv.Mat` into a network input
 and `BlobToImage` turns an output back into a Mat. Everything in between is
 plain Go and the standard library (math). It uses no cgo and no third-party
@@ -17,11 +17,11 @@ code, and it does not import the other cv/* subpackages.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/dnn"
+import "goported.com/opencv/dnn"
 ```
 
 ## Usage
@@ -491,10 +491,10 @@ in := dnn.NewTensorFrom([]int{2, 3}, []float64{1, 5, 2, 9, 0, 3})
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/dnn).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/dnn).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

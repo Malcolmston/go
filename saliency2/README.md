@@ -1,6 +1,6 @@
 # saliency2 — standard-library-only toolkit of visual saliency and attention algorithms built on top
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/saliency2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/saliency2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/saliency2.svg)](https://pkg.go.dev/goported.com/opencv/saliency2)
 
 Package saliency2 is a standard-library-only toolkit of visual saliency and
 attention algorithms built on top of the parent cv package's `cv.Mat` image
@@ -18,11 +18,11 @@ CPU-only.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/saliency2"
+import "goported.com/opencv/saliency2"
 ```
 
 ## Usage
@@ -208,10 +208,10 @@ centre keeps more weight than the corner: true
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/saliency2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/saliency2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

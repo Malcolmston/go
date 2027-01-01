@@ -3,7 +3,7 @@ package optflow
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PointF is a sub-pixel 2-D point with float64 coordinates (column X, row Y). It

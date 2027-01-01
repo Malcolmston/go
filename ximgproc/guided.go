@@ -1,6 +1,6 @@
 package ximgproc
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // GuidedFilter applies the edge-preserving guided filter of He, Sun and Tang
 // ("Guided Image Filtering", 2013) to src using guide as the guidance image,

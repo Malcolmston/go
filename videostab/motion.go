@@ -3,7 +3,7 @@ package videostab
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MotionModel enumerates the 2-D transformation models that the global-motion

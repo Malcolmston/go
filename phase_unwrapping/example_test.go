@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
-	pu "github.com/malcolmston/opencv/phase_unwrapping"
+	cv "goported.com/opencv"
+	pu "goported.com/opencv/phase_unwrapping"
 )
 
 // ExampleHistogramPhaseUnwrapping_UnwrapPhaseMapGrid unwraps a tilted-ramp phase

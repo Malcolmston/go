@@ -3,7 +3,7 @@ package pyramids
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BinomialKernel returns the normalised 5-tap binomial kernel

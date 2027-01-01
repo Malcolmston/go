@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // grayFrom builds a single-channel cv.Mat of the given dimensions from a flat

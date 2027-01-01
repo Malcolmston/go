@@ -3,8 +3,8 @@ package structured_light_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	sl "github.com/malcolmston/opencv/structured_light"
+	cv "goported.com/opencv"
+	sl "goported.com/opencv/structured_light"
 )
 
 // ExampleGrayCodePattern shows generating a Gray-code stack, simulating a

@@ -1,14 +1,14 @@
 # cudaoptflow — CPU-backed, API-compatible mirror of OpenCV's cudaoptflow module (cv::cuda dense
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/cudaoptflow.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/cudaoptflow)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/cudaoptflow.svg)](https://pkg.go.dev/goported.com/opencv/cudaoptflow)
 
 Package cudaoptflow is a CPU-backed, API-compatible mirror of OpenCV's
 cudaoptflow module (cv::cuda dense and sparse optical flow).
 
 This package contains NO CUDA, NO cgo and NO GPU code. It is written entirely
-against the Go standard library, the root module github.com/malcolmston/opencv
+against the Go standard library, the root module goported.com/opencv
 (imported as cv) and the two sibling optical-flow packages
-github.com/malcolmston/opencv/optflow and github.com/malcolmston/opencv/video.
+goported.com/opencv/optflow and goported.com/opencv/video.
 The word "Gpu" in the type names is kept only so that code ported from
 OpenCV's C++/Python cuda bindings reads the same way; every buffer lives in
 ordinary host memory and every computation runs on the CPU. A `GpuMat` is a
@@ -20,11 +20,11 @@ not acceleration.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/cudaoptflow"
+import "goported.com/opencv/cudaoptflow"
 ```
 
 ## Exported surface
@@ -147,10 +147,10 @@ import "github.com/malcolmston/opencv/cudaoptflow"
 `DefaultFlowScale`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/cudaoptflow).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/cudaoptflow).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -3,7 +3,7 @@ package transforms2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // transforms2tri is a triangle given by three vertex indices.

@@ -3,7 +3,7 @@ package mcc
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // canonS is the side, in canonical pixels, of one grid cell in the rectified

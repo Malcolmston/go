@@ -3,7 +3,7 @@ package threshold2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Histogram is the 256-bin intensity histogram of a single-channel image.

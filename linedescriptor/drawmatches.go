@@ -1,6 +1,6 @@
 package linedescriptor
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // promoteRGB returns a 3-channel copy of img so segments can be drawn in colour
 // over any source. A 1-channel image is expanded to RGB, a 3-channel image is

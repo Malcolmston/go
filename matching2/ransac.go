@@ -5,7 +5,7 @@ import (
 	"math/rand"
 	"sort"
 
-	"github.com/malcolmston/opencv/core"
+	"goported.com/opencv/core"
 )
 
 // DefaultRANSACSeed is the fixed seed used by the RANSAC-based estimators in

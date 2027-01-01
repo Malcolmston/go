@@ -1,9 +1,9 @@
 # features2d — provides 2D feature detection, description and matching on top
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/features2d.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/features2d)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/features2d.svg)](https://pkg.go.dev/goported.com/opencv/features2d)
 
 Package features2d provides 2D feature detection, description and matching on
-top of the standard-library-only OpenCV port github.com/malcolmston/opencv
+top of the standard-library-only OpenCV port goported.com/opencv
 (imported here as cv). It mirrors a useful subset of OpenCV's features2d
 module: keypoints, binary descriptors, a detector/descriptor and a brute force
 matcher.
@@ -17,11 +17,11 @@ descriptors and reports the corresponding pairs as `DMatch`es.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/features2d"
+import "goported.com/opencv/features2d"
 ```
 
 ## Exported surface
@@ -246,10 +246,10 @@ import "github.com/malcolmston/opencv/features2d"
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/features2d).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/features2d).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -3,7 +3,7 @@ package xobjdetect
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // NumOrientBins is the number of unsigned gradient-orientation histogram bins

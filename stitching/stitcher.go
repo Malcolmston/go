@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Errors returned by the stitching pipeline.

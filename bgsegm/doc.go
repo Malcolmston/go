@@ -4,7 +4,7 @@
 // foreground of a frame sequence from the slowly changing background, producing
 // a per-pixel foreground mask for each frame.
 //
-// Like the parent package [github.com/malcolmston/opencv] (imported here under
+// Like the parent package [goported.com/opencv] (imported here under
 // the alias cv), bgsegm is written entirely against the Go standard library
 // (only math). It uses no cgo and no third-party dependencies, and it does not
 // import any of the sibling cv/* subpackages.

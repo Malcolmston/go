@@ -1,11 +1,11 @@
 package cudastereo
 
-import "github.com/malcolmston/opencv/stereo"
+import "goported.com/opencv/stereo"
 
 // StereoBM is the CPU-backed mirror of cv::cuda::StereoBM: local block matching
 // over a rectified pair. It holds the same tuning knobs as the CUDA class and
 // delegates the actual matching to the sibling stereo package's
-// [github.com/malcolmston/opencv/stereo.StereoBM], operating on [GpuMat] inputs.
+// [goported.com/opencv/stereo.StereoBM], operating on [GpuMat] inputs.
 //
 // Build one with [CreateStereoBM]; fields may then be adjusted before
 // [StereoBM.Compute].

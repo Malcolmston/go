@@ -1,7 +1,7 @@
 package draw2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // draw2sameShape reports whether a and b have identical dimensions.

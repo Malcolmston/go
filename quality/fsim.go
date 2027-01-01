@@ -3,7 +3,7 @@ package quality
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FSIM similarity-map stabilisation constants (Zhang et al. 2011). T1 acts on

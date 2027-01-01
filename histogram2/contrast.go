@@ -3,7 +3,7 @@ package histogram2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // histogram2stretchLUT builds a 256-entry LUT that linearly maps the input

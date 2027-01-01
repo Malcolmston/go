@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RectIoU returns the intersection-over-union overlap of two rectangles, a value

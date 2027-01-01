@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"image"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/stitching"
+	cv "goported.com/opencv"
+	"goported.com/opencv/stitching"
 )
 
 // ExampleCylindricalWarper projects an image onto a cylinder and back, showing

@@ -1,12 +1,12 @@
 # video — implements motion-analysis and tracking primitives on top of the root cv package
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/video.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/video)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/video.svg)](https://pkg.go.dev/goported.com/opencv/video)
 
 Package video implements motion-analysis and tracking primitives on top of the
 root cv package, mirroring a useful subset of OpenCV's video module.
 
 The package is written entirely against the Go standard library (only math)
-and the root module github.com/malcolmston/opencv (imported as cv). It does
+and the root module goported.com/opencv (imported as cv). It does
 not depend on any sibling subpackage: the few small helpers it needs
 (grayscale conversion, bilinear sampling, gradient computation and dense
 linear algebra) are reimplemented locally. It reuses cv.PyrDown to build
@@ -15,11 +15,11 @@ Gaussian pyramids and cv.SobelFloat to obtain spatial image gradients.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/video"
+import "goported.com/opencv/video"
 ```
 
 ## Exported surface
@@ -165,10 +165,10 @@ import "github.com/malcolmston/opencv/video"
 `DISPresetUltrafast`, `DISPresetFast`, `DISPresetMedium`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/video).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/video).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

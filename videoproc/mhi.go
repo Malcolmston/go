@@ -3,7 +3,7 @@ package videoproc
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MotionHistory maintains a Motion History Image (MHI) as described by Bobick &

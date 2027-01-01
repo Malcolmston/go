@@ -1,10 +1,10 @@
 # dnn_superres — pure-Go, standard-library-only single-image super-resolution toolkit built on top
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/dnn_superres.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/dnn_superres)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/dnn_superres.svg)](https://pkg.go.dev/goported.com/opencv/dnn_superres)
 
 Package dnn_superres is a pure-Go, standard-library-only single-image
 super-resolution toolkit built on top of the OpenCV port
-github.com/malcolmston/opencv (imported here as cv). It mirrors the surface of
+goported.com/opencv (imported here as cv). It mirrors the surface of
 OpenCV's contrib module cv::dnn_superres::DnnSuperResImpl — a small stateful
 object configured with SetModel(algorithm, scale) and driven with Upsample —
 but it does NOT run any trained neural network. Every algorithm here is a
@@ -20,11 +20,11 @@ every method is a per-channel spatial resample.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/dnn_superres"
+import "goported.com/opencv/dnn_superres"
 ```
 
 ## Usage
@@ -137,10 +137,10 @@ methods=11 named=true
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/dnn_superres).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/dnn_superres).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

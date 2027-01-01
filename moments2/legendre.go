@@ -1,6 +1,6 @@
 package moments2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // LegendrePolynomial evaluates the Legendre polynomial P_n(x) using the stable
 // Bonnet recurrence. The argument x is normally taken in [-1, 1].

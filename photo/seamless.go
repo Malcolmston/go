@@ -4,7 +4,7 @@ import (
 	"image"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SeamlessCloneMode selects how the source guidance gradients are chosen in

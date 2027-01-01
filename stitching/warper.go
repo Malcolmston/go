@@ -4,7 +4,7 @@ import (
 	"image"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Warper projects a source image onto a curved surface (a cylinder or sphere) or

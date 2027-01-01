@@ -1,7 +1,7 @@
 package draw2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RGB builds an opaque colour Scalar from 8-bit red, green and blue

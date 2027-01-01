@@ -3,7 +3,7 @@ package xfeatures2d
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // HarrisLaplace detects scale-adapted corners, a simplified port of OpenCV's

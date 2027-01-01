@@ -3,7 +3,7 @@ package colorspaces2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SRGBToLinear converts a single gamma-encoded sRGB component in [0,1] to its

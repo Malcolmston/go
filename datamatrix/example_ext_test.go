@@ -3,8 +3,8 @@ package datamatrix_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/datamatrix"
+	cv "goported.com/opencv"
+	"goported.com/opencv/datamatrix"
 )
 
 // ExampleEncodeText shows automatic scheme selection and a round trip through a

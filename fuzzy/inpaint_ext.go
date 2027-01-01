@@ -3,7 +3,7 @@ package fuzzy
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Reconstruct is a convenience method equivalent to [FT02DInverse](c); it paints

@@ -1,6 +1,6 @@
 // Package hfs is a pure-Go port of OpenCV's hfs module (Hierarchical Feature
 // Selection for efficient image segmentation) built on the stdlib-only OpenCV
-// port github.com/malcolmston/opencv (imported here as cv).
+// port goported.com/opencv (imported here as cv).
 //
 // The module implements the segmentation pipeline of Yun Liu et al., "Efficient
 // Hierarchical Graph-Based Segmentation of RGBD Videos" and the accompanying

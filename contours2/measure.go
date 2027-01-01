@@ -3,7 +3,7 @@ package contours2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ArcLength returns the perimeter (or curve length) of a set of points. When

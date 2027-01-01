@@ -3,7 +3,7 @@ package bioinspired
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BayerPattern names one of the four 2x2 colour-filter-array (Bayer) mosaic

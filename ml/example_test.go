@@ -3,8 +3,8 @@ package ml_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/ml"
+	cv "goported.com/opencv"
+	"goported.com/opencv/ml"
 )
 
 // ExampleKNearest classifies a point using a memorised training set.

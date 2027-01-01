@@ -3,8 +3,8 @@ package cudastereo_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudastereo"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudastereo"
 )
 
 // makePair builds a tiny rectified pair whose right half is shifted by a known

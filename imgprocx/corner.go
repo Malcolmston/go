@@ -3,7 +3,7 @@ package imgprocx
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // cornerMaxIters bounds the sub-pixel refinement iterations per corner.

@@ -1,6 +1,6 @@
 package stereo
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // PrefilterType selects the pre-normalisation applied to the input images before
 // block matching, matching OpenCV's StereoBM pre-filter modes. Pre-filtering

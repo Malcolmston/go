@@ -1,7 +1,7 @@
 package video
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BuildOpticalFlowPyramid builds a Gaussian image pyramid for optical-flow

@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // QRCodeDetector locates the finder patterns of a QR code. A QR symbol carries

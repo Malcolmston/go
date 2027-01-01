@@ -1,9 +1,9 @@
 # segment2 — provides image-segmentation algorithms built on the standard-library-only OpenCV port
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/segment2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/segment2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/segment2.svg)](https://pkg.go.dev/goported.com/opencv/segment2)
 
 Package segment2 provides image-segmentation algorithms built on the
-standard-library-only OpenCV port github.com/malcolmston/opencv (imported here
+standard-library-only OpenCV port goported.com/opencv (imported here
 as cv). Every routine consumes and produces the library's native `cv.Mat`
 image type; no competing image representation is introduced.
 
@@ -21,11 +21,11 @@ parametric snakes. - Thresholded connected components: `ConnectedComponents`,
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/segment2"
+import "goported.com/opencv/segment2"
 ```
 
 ## Usage
@@ -171,10 +171,10 @@ label 2: area=30 box=5x6 at (13,12) centroid=(15,15)
 `GCBackground`, `GCForeground`, `GCProbablyBackground`, `GCProbablyForeground`, `WatershedLine`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/segment2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/segment2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

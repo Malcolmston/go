@@ -5,7 +5,7 @@ import (
 	"math/rand"
 	"testing"
 
-	"github.com/malcolmston/opencv/flann"
+	"goported.com/opencv/flann"
 )
 
 // randFloatData returns n points of the given dimension with coordinates in

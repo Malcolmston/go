@@ -1,10 +1,10 @@
 # cudawarping — CPU-backed, API-compatible mirror of OpenCV's cudawarping module (the cv::cuda
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/cudawarping.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/cudawarping)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/cudawarping.svg)](https://pkg.go.dev/goported.com/opencv/cudawarping)
 
 Package cudawarping is a CPU-backed, API-compatible mirror of OpenCV's
 cudawarping module (the cv::cuda geometric image transformations) built on the
-standard-library-only OpenCV port github.com/malcolmston/opencv, imported here
+standard-library-only OpenCV port goported.com/opencv, imported here
 as cv.
 
 Despite the name, this package contains no CUDA, no cgo and no GPU code. It
@@ -23,11 +23,11 @@ compatibility, not for acceleration.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/cudawarping"
+import "goported.com/opencv/cudawarping"
 ```
 
 ## Usage
@@ -118,10 +118,10 @@ host := cv.NewMat(2, 2, 1)
 `WarpFillOutliers`, `WarpInverseMap`, `WarpPolarLinear`, `WarpPolarLog`, `Rotate90CW`, `Rotate180`, `Rotate90CCW`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/cudawarping).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/cudawarping).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GaussianPSF returns a normalised size×size point-spread function sampled from

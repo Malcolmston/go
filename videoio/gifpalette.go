@@ -10,7 +10,7 @@ import (
 	"os"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PaletteWebSafe is the deterministic 216-colour web-safe palette used by the

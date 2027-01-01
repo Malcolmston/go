@@ -3,7 +3,7 @@ package bgsegm
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BackgroundSubtractorMOG is the original adaptive Gaussian-mixture background

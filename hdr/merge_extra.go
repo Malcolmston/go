@@ -4,7 +4,7 @@ import (
 	"errors"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // WeightFunc maps an 8-bit pixel value to the confidence weight it receives when

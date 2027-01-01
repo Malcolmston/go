@@ -5,7 +5,7 @@ import (
 	"math/rand"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // regionVar returns the variance of a single channel over a rectangular region.

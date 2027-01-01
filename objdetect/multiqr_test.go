@@ -3,7 +3,7 @@ package objdetect
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // drawSquareSymbol paints three QR finder patterns arranged as the corners of a

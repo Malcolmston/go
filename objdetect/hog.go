@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Size is a width/height pair in pixels, the analogue of OpenCV's cv::Size used

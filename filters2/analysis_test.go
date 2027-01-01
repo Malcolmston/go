@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func rampX(rows, cols int, base, slope float64) *cv.Mat {

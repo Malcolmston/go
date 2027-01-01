@@ -3,7 +3,7 @@ package bgsegm
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RunningAverage is the simplest background model: it keeps an exponential

@@ -1,7 +1,7 @@
 package plot
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Series is one named data series drawn by [MultiSeriesPlot]. It carries its own

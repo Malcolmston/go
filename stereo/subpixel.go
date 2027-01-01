@@ -1,6 +1,6 @@
 package stereo
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // SubpixelParabola fits a parabola through the three cost samples cLo = c(d-1),
 // cMid = c(d) and cHi = c(d+1) at consecutive disparities and returns the offset

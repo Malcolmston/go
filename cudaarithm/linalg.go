@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Gemm computes the saturating general matrix product alpha*A*B + beta*C and

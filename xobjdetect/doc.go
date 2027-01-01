@@ -1,7 +1,7 @@
 // Package xobjdetect is a pure-Go port of OpenCV's xobjdetect module: a
 // WaldBoost object detector built on integral-channel (ACF-style) features. It
 // depends only on the Go standard library and the root
-// [github.com/malcolmston/opencv] package (imported as cv); there is no cgo and
+// [goported.com/opencv] package (imported as cv); there is no cgo and
 // there are no third-party dependencies.
 //
 // The module trains a boosted ensemble of decision stumps over integral

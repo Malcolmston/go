@@ -3,7 +3,7 @@ package optflow
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // colorWheel is the Middlebury optical-flow colour wheel: a sequence of RGB

@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/cmplx"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file implements the Minimum Average Correlation Energy (MACE) filter,

@@ -1,6 +1,6 @@
 package plot
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // The additional built-in colormaps, continuing the [Colormap] enumeration after
 // [ColormapGrayscale]. They round out the set of OpenCV COLORMAP_* tables that

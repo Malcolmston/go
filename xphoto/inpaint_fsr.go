@@ -1,7 +1,7 @@
 package xphoto
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FSRMode selects the quality/speed trade-off of [InpaintFSR], mirroring

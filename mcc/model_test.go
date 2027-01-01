@@ -3,8 +3,8 @@ package mcc_test
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/mcc"
+	cv "goported.com/opencv"
+	"goported.com/opencv/mcc"
 )
 
 // distort applies a mild cross-channel gain plus offset and a gamma-like

@@ -3,7 +3,7 @@ package saliency
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // HistogramContrast implements the histogram-based global-contrast salient

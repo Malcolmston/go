@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // seamBandPair builds two images placed side by side with a horizontal overlap.

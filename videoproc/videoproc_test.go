@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // grayFrom builds a single-channel Mat from row-major byte data.

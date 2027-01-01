@@ -3,7 +3,7 @@ package fuzzy
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // flSeparable computes the degree-0 F-transform reconstruction of img with the

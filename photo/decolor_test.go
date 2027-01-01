@@ -3,7 +3,7 @@ package photo
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func TestDecolorSingleChannelWithContrast(t *testing.T) {

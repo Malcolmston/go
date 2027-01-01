@@ -3,7 +3,7 @@ package bgsegm
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BackgroundSubtractorCNT is the counter-based ("CouNT") background model from

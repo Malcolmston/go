@@ -3,7 +3,7 @@ package calib3d
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CameraMatrix holds the intrinsic parameters of a pinhole camera: the focal

@@ -1,7 +1,7 @@
 package gapi
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Additional operation names for the imgproc-style operations that do not have a

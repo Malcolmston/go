@@ -5,7 +5,7 @@ import (
 	"math/rand"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // noiseField is a deterministic, smooth, non-periodic 2-D field: independent

@@ -3,7 +3,7 @@ package objdetect
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // grayImage is an internal single-channel image of float64 luma samples in

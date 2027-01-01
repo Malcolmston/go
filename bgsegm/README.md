@@ -1,6 +1,6 @@
 # bgsegm — from-scratch, standard-library-only port of a useful subset of OpenCV's
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/bgsegm.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/bgsegm)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/bgsegm.svg)](https://pkg.go.dev/goported.com/opencv/bgsegm)
 
 Package bgsegm is a from-scratch, standard-library-only port of a useful
 subset of OpenCV's background-segmentation module (bgsegm plus the two
@@ -8,7 +8,7 @@ subtractors that live in the core video module). It separates the moving
 foreground of a frame sequence from the slowly changing background, producing
 a per-pixel foreground mask for each frame.
 
-Like the parent package `github.com/malcolmston/opencv` (imported here under
+Like the parent package `goported.com/opencv` (imported here under
 the alias cv), bgsegm is written entirely against the Go standard library
 (only math). It uses no cgo and no third-party dependencies, and it does not
 import any of the sibling cv/* subpackages.
@@ -16,11 +16,11 @@ import any of the sibling cv/* subpackages.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/bgsegm"
+import "goported.com/opencv/bgsegm"
 ```
 
 ## Usage
@@ -220,10 +220,10 @@ foreground pixels: 9
 `BackgroundValue`, `ForegroundValue`, `ShadowValue`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/bgsegm).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/bgsegm).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

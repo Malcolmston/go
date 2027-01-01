@@ -3,7 +3,7 @@ package imghash
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Block mean projection modes, matching OpenCV's cv::img_hash::BlockMeanHash

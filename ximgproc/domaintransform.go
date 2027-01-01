@@ -3,7 +3,7 @@ package ximgproc
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DTMode selects the filtering primitive used by [DTFilter] once the guidance

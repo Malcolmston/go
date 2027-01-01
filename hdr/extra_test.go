@@ -6,7 +6,7 @@ import (
 	"math/rand"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // texturedImage builds a deterministic, non-periodic multi-scale value-noise

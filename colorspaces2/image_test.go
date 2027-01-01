@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // solid builds a rows x cols three-channel Mat filled with the given RGB bytes.

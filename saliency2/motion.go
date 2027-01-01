@@ -1,6 +1,6 @@
 package saliency2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // MotionSaliencyByDifference is a streaming motion-saliency detector based on
 // temporal frame differencing. Each incoming frame is compared against the

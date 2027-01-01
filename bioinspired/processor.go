@@ -1,6 +1,6 @@
 package bioinspired
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // RetinaProcessor wraps a [Retina] and adds OpenCV's channel-activation toggles.
 // The parvocellular (contours) and magnocellular (moving contours) channels can

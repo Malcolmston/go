@@ -1,6 +1,6 @@
 package imghash
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // MedianHash implements the median hash, a close relative of [AverageHash]. The
 // image is reduced to grayscale, scaled to 8×8 and each of the 64 pixels becomes

@@ -3,7 +3,7 @@ package segmentation
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // KMeansSegmentation clusters the pixels of img into k colour groups with

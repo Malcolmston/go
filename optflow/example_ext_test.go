@@ -6,8 +6,8 @@ import (
 	"image"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/optflow"
+	cv "goported.com/opencv"
+	"goported.com/opencv/optflow"
 )
 
 // makeShift builds a textured grayscale pair where next is prev translated by

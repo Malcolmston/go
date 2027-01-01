@@ -3,7 +3,7 @@ package cudaimgproc
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CalcHist computes a 256-bin intensity histogram of a single-channel GpuMat,

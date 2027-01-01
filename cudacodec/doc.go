@@ -1,6 +1,6 @@
 // Package cudacodec is a CPU-backed, API-compatible mirror of OpenCV's
 // cudacodec module for the cv image toolkit
-// ([github.com/malcolmston/opencv]). It reproduces the shape of OpenCV's
+// ([goported.com/opencv]). It reproduces the shape of OpenCV's
 // hardware video-codec API — [VideoReader], [VideoWriter], the [Codec],
 // [ColorFormat] and [SurfaceFormat] enumerations, [EncoderParams] and
 // [FormatInfo] — but contains no cgo, no CUDA and no GPU code whatsoever. It
@@ -17,7 +17,7 @@
 // This package is therefore an honest substitution, not an emulation. It keeps
 // the familiar names and call shapes so code ported from OpenCV reads
 // naturally, while delegating all real work to the sibling
-// [github.com/malcolmston/opencv/videoio] package, which implements
+// [goported.com/opencv/videoio] package, which implements
 // standard-library-only containers:
 //
 //   - Motion-JPEG AVI (image/jpeg inside a real RIFF/AVI container) stands in

@@ -3,7 +3,7 @@ package photo
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DomainTransformFilter is an edge-preserving smoothing filter based on the

@@ -3,8 +3,8 @@ package ximgproc_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/ximgproc"
+	cv "goported.com/opencv"
+	"goported.com/opencv/ximgproc"
 )
 
 // ExampleDTFilter smooths a flat region while preserving a step edge using the

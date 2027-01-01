@@ -3,7 +3,7 @@ package saliency
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SaliencyToHeatmap renders a single-channel saliency map as a three-channel

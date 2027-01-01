@@ -3,7 +3,7 @@ package tracking
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Histogram1D is a one-dimensional intensity histogram over the grayscale range

@@ -5,8 +5,8 @@ import (
 	"math/rand"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/intensity"
+	cv "goported.com/opencv"
+	"goported.com/opencv/intensity"
 )
 
 // clampByte clamps an int into the [0,255] byte range.

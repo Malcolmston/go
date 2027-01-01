@@ -3,8 +3,8 @@ package cudalegacy_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudalegacy"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudalegacy"
 )
 
 // ExampleGpuMat_upload shows the upload/download idiom: a host frame is uploaded

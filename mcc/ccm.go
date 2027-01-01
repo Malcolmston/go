@@ -4,7 +4,7 @@ import (
 	"errors"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CCMType selects the algebraic shape of a [CCM] color-correction model.

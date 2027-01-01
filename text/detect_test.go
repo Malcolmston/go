@@ -4,7 +4,7 @@ import (
 	"math/rand"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func TestDetectTextLinesTwoRows(t *testing.T) {

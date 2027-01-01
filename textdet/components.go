@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Connectivity selects the pixel neighbourhood used when grouping foreground

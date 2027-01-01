@@ -1,6 +1,6 @@
 # textdet — implements classical (non-neural) text-detection and document-analysis primitives
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/textdet.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/textdet)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/textdet.svg)](https://pkg.go.dev/goported.com/opencv/textdet)
 
 Package textdet implements classical (non-neural) text-detection and
 document-analysis primitives on top of the parent module's `cv.Mat` image
@@ -16,11 +16,11 @@ morphology, thresholding, I/O and so on).
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/textdet"
+import "goported.com/opencv/textdet"
 ```
 
 ## Usage
@@ -223,10 +223,10 @@ recovered a non-zero skew: true
 `ErrEmpty`, `ErrInvalidArgument`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/textdet).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/textdet).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

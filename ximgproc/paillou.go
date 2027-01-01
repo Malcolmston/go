@@ -3,7 +3,7 @@ package ximgproc
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GradientPaillouX computes the horizontal (x-direction) image gradient of img

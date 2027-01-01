@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // pointF is a floating-point image coordinate used throughout the geometric

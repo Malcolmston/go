@@ -4,9 +4,9 @@
 // supporting border-inpainting and deblurring stages.
 //
 // It is written entirely against the Go standard library, the root module
-// github.com/malcolmston/opencv (imported as cv) and the sibling subpackage
-// github.com/malcolmston/opencv/video (pyramidal Lucas-Kanade tracking and the
-// closed-form similarity fit); the companion github.com/malcolmston/opencv/optflow
+// goported.com/opencv (imported as cv) and the sibling subpackage
+// goported.com/opencv/video (pyramidal Lucas-Kanade tracking and the
+// closed-form similarity fit); the companion goported.com/opencv/optflow
 // package supplies interchangeable dense-flow front-ends. There is no cgo.
 //
 // # Pipeline overview

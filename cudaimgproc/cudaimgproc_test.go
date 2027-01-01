@@ -3,8 +3,8 @@ package cudaimgproc_test
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudaimgproc"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudaimgproc"
 )
 
 // makeGray builds a single-channel test image with a deterministic, varied

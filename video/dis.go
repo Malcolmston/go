@@ -1,7 +1,7 @@
 package video
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DIS preset identifiers accepted by [NewDISOpticalFlow]. They trade accuracy

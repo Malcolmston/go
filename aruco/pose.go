@@ -3,7 +3,7 @@ package aruco
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // EstimatePoseSingleMarkers recovers an approximate camera pose for each

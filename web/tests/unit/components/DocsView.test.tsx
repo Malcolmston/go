@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/opencv',
+  module: 'goported.com/opencv',
   packages: [
     {
-      importPath: 'github.com/malcolmston/opencv',
+      importPath: 'goported.com/opencv',
       name: 'cv',
       synopsis: 'Package cv is a standard-library-only Go port of a subset of OpenCV.',
       doc: 'Package cv is a standard-library-only Go port of a subset of OpenCV.',

@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // feature is a detected keypoint together with its patch descriptor. The

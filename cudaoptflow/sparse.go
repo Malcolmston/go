@@ -1,8 +1,8 @@
 package cudaoptflow
 
 import (
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/video"
+	cv "goported.com/opencv"
+	"goported.com/opencv/video"
 )
 
 // SparsePyrLKOpticalFlow is the CPU-backed mirror of

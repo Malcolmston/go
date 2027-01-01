@@ -3,7 +3,7 @@ package optflow
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CalcOpticalFlowDIS computes a dense optical-flow field from prev to next using

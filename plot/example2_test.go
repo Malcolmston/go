@@ -3,8 +3,8 @@ package plot_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/plot"
+	cv "goported.com/opencv"
+	"goported.com/opencv/plot"
 )
 
 // ExampleStemPlot renders a stem (lollipop) chart.

@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const OPENCV: Lib = {
   id:"opencv", name:"opencv", icon:'<i class="fa-solid fa-camera"></i>', accent:"#5cc8ff",
-  pkg:"github.com/malcolmston/opencv", node:"opencv/opencv-python",
+  pkg:"goported.com/opencv", node:"opencv/opencv-python",
   repo:"https://github.com/malcolmston/opencv", docs:"https://malcolmston.github.io/opencv/",
   tagline:"Classic OpenCV image processing in Go.",
   blurb:"A from-scratch, standard-library-only Go port of a useful subset of Python's OpenCV (cv2), focused on "+
@@ -23,7 +23,7 @@ export const OPENCV: Lib = {
     "modules: features2d/xfeatures2d, calib3d/stereo/rgbd, dnn, tracking/optflow/video, face/aruco/barcode, "+
     "photo/hdr/xphoto, stitching, ml, a lazy-graph G-API, and a full cuda* family that ports OpenCV's GPU "+
     "API to the CPU. Each imports only cv and the standard library. The import path is "+
-    "github.com/malcolmston/opencv, but the package is named cv.",
+    "goported.com/opencv, but the package is named cv.",
   tags:["Mat core","PNG/JPEG I/O","colour conversion","Canny","58 packages","features2d","calib3d","dnn","G-API","cuda* (CPU)"],
   features:[
     "<code>Mat</code> core — a dense row-major matrix of 8-bit samples with <code>FromImage</code>/<code>ToImage</code> stdlib bridges",
@@ -56,7 +56,7 @@ blurred = cv2.GaussianBlur(gray, (5, 5), 1.4)
 edges = cv2.Canny(blurred, 50, 150)
 cv2.imwrite("edges.png", edges)`,
   go_code:
-`import "github.com/malcolmston/opencv"
+`import "goported.com/opencv"
 
 // The import path is .../opencv, but the package is named cv.
 img, _ := cv.ImRead("in.png")

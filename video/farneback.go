@@ -1,7 +1,7 @@
 package video
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FlowField is a dense, two-channel float64 motion field: for every pixel it

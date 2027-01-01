@@ -1,7 +1,7 @@
 package face
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // lbpOffsets and lbpWeights define the classic 3×3, 8-neighbour Local Binary

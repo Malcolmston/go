@@ -1,6 +1,6 @@
 package connected
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // connectedDual returns the topological dual of conn: the background is analysed
 // with 4-connectivity when the foreground uses 8-connectivity, and vice versa.

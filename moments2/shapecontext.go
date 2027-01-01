@@ -3,7 +3,7 @@ package moments2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ShapeContextHistogram is the log-polar histogram computed at one reference

@@ -5,7 +5,7 @@ import (
 	"math/rand"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BackgroundSubtractorGSOC is the sample-consensus background model contributed

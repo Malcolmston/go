@@ -1,6 +1,6 @@
 // Package geom_cv provides computational-geometry primitives that are useful
 // for computer vision, built entirely on the Go standard library and on the
-// core types of the parent github.com/malcolmston/opencv package.
+// core types of the parent goported.com/opencv package.
 //
 // The package deliberately reuses the parent library's geometry and image
 // types rather than inventing incompatible ones: planar points are

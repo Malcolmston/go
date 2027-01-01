@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PointF is a sub-pixel image coordinate (X is the column, Y the row). It

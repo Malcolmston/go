@@ -3,8 +3,8 @@ package stereo_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/stereo"
+	cv "goported.com/opencv"
+	"goported.com/opencv/stereo"
 )
 
 // buildPair makes a tiny rectified pair whose right half is shifted right by a

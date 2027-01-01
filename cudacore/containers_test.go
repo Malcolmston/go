@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudacore"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudacore"
 )
 
 func TestHostMem(t *testing.T) {

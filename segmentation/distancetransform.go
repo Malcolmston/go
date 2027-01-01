@@ -3,7 +3,7 @@ package segmentation
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DistanceTransform returns the exact Euclidean distance from every foreground

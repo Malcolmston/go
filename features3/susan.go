@@ -3,7 +3,7 @@ package features3
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // features3circularMask returns the (dx, dy) offsets of a filled circular mask

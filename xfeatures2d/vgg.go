@@ -3,7 +3,7 @@ package xfeatures2d
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // VGG computes a weight-free gradient-pooling descriptor in the spirit of

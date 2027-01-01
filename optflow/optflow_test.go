@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // texturedShift builds a pair of grayscale images where next is prev translated

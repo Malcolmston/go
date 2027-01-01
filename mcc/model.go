@@ -4,7 +4,7 @@ import (
 	"errors"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CCMModelType selects the feature expansion of a [ColorCorrectionModel]. Beyond

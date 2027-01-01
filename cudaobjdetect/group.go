@@ -1,8 +1,8 @@
 package cudaobjdetect
 
 import (
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/objdetect"
+	cv "goported.com/opencv"
+	"goported.com/opencv/objdetect"
 )
 
 // GroupRectangles clusters overlapping detection rectangles and returns one

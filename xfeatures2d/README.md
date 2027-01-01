@@ -1,10 +1,10 @@
 # xfeatures2d — provides additional ("contrib") 2D feature detectors and descriptors on top
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/xfeatures2d.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/xfeatures2d)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/xfeatures2d.svg)](https://pkg.go.dev/goported.com/opencv/xfeatures2d)
 
 Package xfeatures2d provides additional ("contrib") 2D feature detectors and
 descriptors on top of the standard-library-only OpenCV port
-github.com/malcolmston/opencv (imported here as cv). It mirrors a useful
+goported.com/opencv (imported here as cv). It mirrors a useful
 subset of OpenCV's opencv_contrib xfeatures2d module and complements the
 detectors in the root package (cv.FASTCorners, cv.GoodFeaturesToTrack,
 cv.CornerHarris).
@@ -17,11 +17,11 @@ locally (see `KeyPoint`).
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/xfeatures2d"
+import "goported.com/opencv/xfeatures2d"
 ```
 
 ## Usage
@@ -313,10 +313,10 @@ found corners: true
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/xfeatures2d).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/xfeatures2d).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

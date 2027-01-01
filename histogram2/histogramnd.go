@@ -1,6 +1,6 @@
 package histogram2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // Histogram2D is a two-dimensional joint histogram of two channels. Bin (x, y)
 // covers the value range [0,256) split into BinsX bins along the first channel

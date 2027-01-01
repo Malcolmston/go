@@ -3,7 +3,7 @@ package inpaint
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FloatImage is a dense row-major matrix of float64 samples with the same

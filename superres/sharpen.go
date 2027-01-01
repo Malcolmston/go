@@ -3,7 +3,7 @@ package superres
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GaussianKernel1D returns a normalised 1-D Gaussian kernel for the given

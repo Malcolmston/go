@@ -1,10 +1,10 @@
 # cudafeatures2d — CPU-backed, API-compatible mirror of OpenCV's cudafeatures2d module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/cudafeatures2d.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/cudafeatures2d)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/cudafeatures2d.svg)](https://pkg.go.dev/goported.com/opencv/cudafeatures2d)
 
 Package cudafeatures2d is a CPU-backed, API-compatible mirror of OpenCV's
 cudafeatures2d module for the standard-library-only OpenCV port
-github.com/malcolmston/opencv (imported here as cv).
+goported.com/opencv (imported here as cv).
 
 This package contains NO CUDA, NO cgo and NO GPU code. It exists so that code
 written against OpenCV's GPU feature-detection API — `GpuMat` device
@@ -13,16 +13,16 @@ matcher / good-features-to-track classes — can be ported to Go with minimal
 surface changes. Every operation runs synchronously on the CPU. `GpuMat` is a
 thin wrapper around a host *cv.Mat, `Stream` is a no-op, and the detectors and
 matcher delegate to the pure-Go implementations in the root cv package and its
-sibling github.com/malcolmston/opencv/features2d.
+sibling goported.com/opencv/features2d.
 
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/cudafeatures2d"
+import "goported.com/opencv/cudafeatures2d"
 ```
 
 ## Usage
@@ -145,10 +145,10 @@ keypoints>0: true, one row per keypoint: true, descriptor bytes: 32
 `NormHamming`, `NormL2`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/cudafeatures2d).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/cudafeatures2d).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

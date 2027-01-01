@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Default parameter values, matching the OpenCV hfs module.

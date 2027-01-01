@@ -1,7 +1,7 @@
 package bgsegm
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BackgroundSubtractorGMG is a Bayesian per-pixel background model after

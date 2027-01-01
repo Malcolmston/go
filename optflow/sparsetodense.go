@@ -4,7 +4,7 @@ import (
 	"image"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CalcOpticalFlowSparseToDense estimates a dense flow field by first tracking a

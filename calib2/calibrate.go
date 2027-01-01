@@ -4,7 +4,7 @@ import (
 	"errors"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // normalizePoints computes an isotropic normalizing similarity for a point set,

@@ -3,7 +3,7 @@ package text
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // glyphW and glyphH are the native cell size of the built-in bitmap font.

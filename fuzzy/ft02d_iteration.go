@@ -3,7 +3,7 @@ package fuzzy
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FT02DIteration performs a single degree-0 F-transform inpainting iteration,

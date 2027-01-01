@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ObjectnessBox is a candidate object window returned by [ObjectnessBING]. X, Y

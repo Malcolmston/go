@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/xobjdetect"
+	cv "goported.com/opencv"
+	"goported.com/opencv/xobjdetect"
 )
 
 // Example trains a WaldBoost object detector on synthetic positive and negative

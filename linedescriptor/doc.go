@@ -1,6 +1,6 @@
 // Package linedescriptor is a from-scratch, standard-library-only port of a
 // useful subset of OpenCV's contrib module line_descriptor. It is built
-// entirely on top of the root package github.com/malcolmston/opencv (imported
+// entirely on top of the root package goported.com/opencv (imported
 // here as cv) and the Go standard library: it uses no cgo, no third-party code
 // and it does not import any of the sibling cv/* subpackages.
 //

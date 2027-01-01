@@ -3,7 +3,7 @@ package ccalib
 import (
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RandomPatternGenerator synthesises a random-dot calibration target: a set of

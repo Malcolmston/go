@@ -1,6 +1,6 @@
 # phase_unwrapping — implements two-dimensional phase unwrapping on top of the root cv package
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/phase_unwrapping.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/phase_unwrapping)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/phase_unwrapping.svg)](https://pkg.go.dev/goported.com/opencv/phase_unwrapping)
 
 Package phase_unwrapping implements two-dimensional phase unwrapping on top of
 the root cv package, mirroring a useful subset of OpenCV's phase_unwrapping
@@ -13,11 +13,11 @@ wrapped into the principal interval (-pi, pi]. Wrapping is the operation
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/phase_unwrapping"
+import "goported.com/opencv/phase_unwrapping"
 ```
 
 ## Usage
@@ -190,10 +190,10 @@ residues=true congruent=true
 `ErrEmptyInput`, `ErrShapeMismatch`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/phase_unwrapping).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/phase_unwrapping).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

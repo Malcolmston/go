@@ -3,7 +3,7 @@ package pyramids
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DifferenceOfGaussians returns the difference of two Gaussian-blurred versions

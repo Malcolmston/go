@@ -3,7 +3,7 @@ package quality
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // gammaRatioTable holds r(α) = Γ(2/α)² / (Γ(1/α)·Γ(3/α)) sampled on a fine grid

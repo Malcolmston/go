@@ -3,7 +3,7 @@ package linedescriptor
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BinaryDescriptor computes an LBD-style ("Line Band Descriptor") binary code

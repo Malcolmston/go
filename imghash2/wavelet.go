@@ -1,6 +1,6 @@
 package imghash2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 const (
 	// wHashSize is the side length of the working image fed to the Haar

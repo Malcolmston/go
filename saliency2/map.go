@@ -5,7 +5,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SaliencyMap is a single-channel grid of float64 saliency values. It is the

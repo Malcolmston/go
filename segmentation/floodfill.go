@@ -3,7 +3,7 @@ package segmentation
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FloodFill fills a connected region of img, starting at seed, with newVal and

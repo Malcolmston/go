@@ -3,7 +3,7 @@ package rgbd
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // WarpFrame renders how an intensity image and its depth map would look from a

@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // synthTexture builds a deterministic, well-textured single-channel image whose

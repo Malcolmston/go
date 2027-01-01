@@ -3,7 +3,7 @@ package plot
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // boxStats holds the five-number summary and outliers of one data group.

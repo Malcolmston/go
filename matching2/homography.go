@@ -3,7 +3,7 @@ package matching2
 import (
 	"math"
 
-	"github.com/malcolmston/opencv/core"
+	"goported.com/opencv/core"
 )
 
 // FindHomographyDLT estimates the 3×3 projective transform H mapping the source

@@ -7,14 +7,14 @@
 // # Honest scope
 //
 // There is no CUDA, no GPU and no cgo here. This package is pure Go built only
-// on the standard library, the root package [github.com/malcolmston/opencv]
+// on the standard library, the root package [goported.com/opencv]
 // (imported under the alias cv) and the sibling CPU package
-// [github.com/malcolmston/opencv/bgsegm], to which every model delegates. The
+// [goported.com/opencv/bgsegm], to which every model delegates. The
 // point is source and shape compatibility: code written against the OpenCV CUDA
 // bgsegm API — a [GpuMat] holding the frame, a [Stream] threaded through each
 // call, factory functions named createBackgroundSubtractor* and the matching
 // getter/setter methods — ports across with minimal edits, while the actual
-// pixels are classified on the CPU by the [github.com/malcolmston/opencv/bgsegm]
+// pixels are classified on the CPU by the [goported.com/opencv/bgsegm]
 // models.
 //
 // Because the compute is identical to the CPU package, the GPU-specific

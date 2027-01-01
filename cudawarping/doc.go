@@ -1,6 +1,6 @@
 // Package cudawarping is a CPU-backed, API-compatible mirror of OpenCV's
 // cudawarping module (the cv::cuda geometric image transformations) built on the
-// standard-library-only OpenCV port github.com/malcolmston/opencv, imported here
+// standard-library-only OpenCV port goported.com/opencv, imported here
 // as cv.
 //
 // # No GPU is used

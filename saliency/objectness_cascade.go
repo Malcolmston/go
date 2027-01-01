@@ -3,7 +3,7 @@ package saliency
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ObjectnessCascade is a two-stage objectness proposer in the spirit of the

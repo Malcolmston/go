@@ -3,8 +3,8 @@ package objdetect_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/objdetect"
+	cv "goported.com/opencv"
+	"goported.com/opencv/objdetect"
 )
 
 // ExampleHOGDescriptor_Compute computes the HOG descriptor for a single

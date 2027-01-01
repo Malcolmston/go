@@ -6,13 +6,13 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/malcolmston/opencv/videoio"
+	"goported.com/opencv/videoio"
 )
 
 // VideoReader mirrors cudacodec::VideoReader, the GPU-accelerated decoder of the
 // real module. Here it decodes a standard-library container
 // (Motion-JPEG AVI, APNG or GIF) through the sibling
-// [github.com/malcolmston/opencv/videoio] package and hands frames out as
+// [goported.com/opencv/videoio] package and hands frames out as
 // [GpuMat] values, reproducing OpenCV's grab/retrieve/nextFrame surface. Obtain
 // one from [CreateVideoReader] and free it with [VideoReader.Release].
 type VideoReader struct {

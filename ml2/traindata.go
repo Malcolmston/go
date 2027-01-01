@@ -3,7 +3,7 @@ package ml2
 import (
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Classifier is the common interface implemented by every supervised model in

@@ -1,6 +1,6 @@
 package morph2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // Connectivity selects the neighbourhood used by binary and reconstruction
 // routines.

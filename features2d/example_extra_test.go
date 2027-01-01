@@ -3,7 +3,7 @@ package features2d
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func ExampleKeyPointsFilter_retainBest() {

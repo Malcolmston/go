@@ -1,7 +1,7 @@
 // Package structured_light is a standard-library-only implementation of the
 // structured-light pattern generation and decoding routines from OpenCV's
 // contrib "structured_light" module, built on top of the root cv package
-// (github.com/malcolmston/opencv).
+// (goported.com/opencv).
 //
 // It depends only on the Go standard library and the root cv package: no cgo,
 // no third-party code, and it imports no sibling cv/* subpackage. The root

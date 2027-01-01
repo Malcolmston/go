@@ -1,6 +1,6 @@
 # cudaimgproc — pure-Go, standard-library-only mirror of OpenCV's cudaimgproc module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/cudaimgproc.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/cudaimgproc)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/cudaimgproc.svg)](https://pkg.go.dev/goported.com/opencv/cudaimgproc)
 
 Package cudaimgproc is a pure-Go, standard-library-only mirror of OpenCV's
 cudaimgproc module. It presents the same API shape as the CUDA image
@@ -12,7 +12,7 @@ There is NO GPU here. Despite the "cuda" name and the GpuMat/Stream
 vocabulary, this package contains no cgo, no CUDA kernels and no device
 memory. A `GpuMat` is a thin wrapper around a host-resident `cv.Mat`; every
 function computes its result on the CPU by delegating to the root package
-github.com/malcolmston/opencv (imported here as cv). The device-flavoured
+goported.com/opencv (imported here as cv). The device-flavoured
 surface exists so that code written against OpenCV's cuda modules — which
 upload a Mat, run a sequence of GpuMat operations, then download the result
 — can be ported to pure Go with minimal edits. Because the maths is
@@ -23,11 +23,11 @@ that schedules nothing.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/cudaimgproc"
+import "goported.com/opencv/cudaimgproc"
 ```
 
 ## Usage
@@ -211,10 +211,10 @@ img := cv.NewMat(4, 4, 3)
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/cudaimgproc).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/cudaimgproc).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

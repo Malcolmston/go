@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/cmplx"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // StaticSaliency is implemented by the static (single-image) saliency

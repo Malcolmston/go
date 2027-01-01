@@ -1,7 +1,7 @@
 package cudafeatures2d
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CornersDetector is a CPU-backed mirror of cv::cuda::CornersDetector. This

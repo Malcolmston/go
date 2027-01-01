@@ -3,7 +3,7 @@ package phase_unwrapping
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Wrap maps an arbitrary phase value into the principal interval (-pi, pi]. It

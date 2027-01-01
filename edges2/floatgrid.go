@@ -3,7 +3,7 @@ package edges2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FloatGrid is a dense, single-channel raster of float64 samples in row-major

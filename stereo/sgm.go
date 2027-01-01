@@ -1,7 +1,7 @@
 package stereo
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SGMMode selects the set of aggregation paths used by [StereoSGM].

@@ -3,8 +3,8 @@ package dnn_superres_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/dnn_superres"
+	cv "goported.com/opencv"
+	"goported.com/opencv/dnn_superres"
 )
 
 // ExampleUpsampleLapSRN shows the LapSRN-style progressive upscaler enlarging a

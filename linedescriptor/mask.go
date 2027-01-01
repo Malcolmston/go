@@ -1,6 +1,6 @@
 package linedescriptor
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // DetectWithMask detects line segments in img but keeps only those whose
 // midpoint falls on a non-zero pixel of mask, mirroring the mask parameter of

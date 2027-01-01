@@ -3,7 +3,7 @@ package features3
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // features3structureTensor computes the windowed sums of the Sobel gradient

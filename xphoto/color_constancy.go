@@ -3,7 +3,7 @@ package xphoto
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // estimateIllumMinkowski estimates a per-channel illuminant from src using the

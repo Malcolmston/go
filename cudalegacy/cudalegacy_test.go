@@ -5,9 +5,9 @@ import (
 	"math/rand"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/bgsegm"
-	"github.com/malcolmston/opencv/cudalegacy"
+	cv "goported.com/opencv"
+	"goported.com/opencv/bgsegm"
+	"goported.com/opencv/cudalegacy"
 )
 
 // solid returns a rows×cols single-channel Mat filled with val.

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math/bits"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CensusMap holds the census-transform signature of every pixel of an image.

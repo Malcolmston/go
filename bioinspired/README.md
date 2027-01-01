@@ -1,6 +1,6 @@
 # bioinspired — from-scratch, standard-library-only port of a useful subset of OpenCV's bioinspired
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/bioinspired.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/bioinspired)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/bioinspired.svg)](https://pkg.go.dev/goported.com/opencv/bioinspired)
 
 Package bioinspired is a from-scratch, standard-library-only port of a useful
 subset of OpenCV's bioinspired contrib module: biologically-inspired (retina)
@@ -9,7 +9,7 @@ enhance images (the parvocellular channel), extract motion and moving contours
 (the magnocellular channel), and compress high dynamic range for display (fast
 tone mapping).
 
-Like the parent package `github.com/malcolmston/opencv` (imported here under
+Like the parent package `goported.com/opencv` (imported here under
 the alias cv), bioinspired is written entirely against the Go standard library
 (only math, plus fmt for error messages). It uses no cgo and no third-party
 dependencies, and it does not import any of the sibling cv/* subpackages:
@@ -19,11 +19,11 @@ reimplemented locally in floating point.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/bioinspired"
+import "goported.com/opencv/bioinspired"
 ```
 
 ## Usage
@@ -228,10 +228,10 @@ recovered red near-exact: true
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/bioinspired).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/bioinspired).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

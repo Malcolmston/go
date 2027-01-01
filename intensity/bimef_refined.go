@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BIMEFParams configures the refined Bio-Inspired Multi-Exposure Fusion pipeline

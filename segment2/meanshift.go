@@ -1,7 +1,7 @@
 package segment2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MeanShiftParams configures the joint spatial-range mean-shift routines.

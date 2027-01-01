@@ -3,7 +3,7 @@ package flann_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/opencv/flann"
+	"goported.com/opencv/flann"
 )
 
 // ExampleKDTreeIndex_KnnSearch finds the two nearest points to a query with an

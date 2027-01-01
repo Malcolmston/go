@@ -3,7 +3,7 @@ package mcc_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/opencv/mcc"
+	"goported.com/opencv/mcc"
 )
 
 // ExampleDeltaE2000 evaluates the CIEDE2000 difference on a Sharma reference

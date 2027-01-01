@@ -1,5 +1,5 @@
 // Package gapi is a pure-Go port of OpenCV's G-API (graph API) module built on
-// the standard-library-only OpenCV port github.com/malcolmston/opencv (imported
+// the standard-library-only OpenCV port goported.com/opencv (imported
 // here as cv). It offers a lazy, graph-based way to express image processing:
 // operations do not run when you call them but instead record how a result is to
 // be computed, and the whole pipeline executes later, once, over concrete

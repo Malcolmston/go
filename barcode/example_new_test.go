@@ -3,7 +3,7 @@ package barcode_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/opencv/barcode"
+	"goported.com/opencv/barcode"
 )
 
 // ExampleQREncodeAdvanced shows a version-7, level-Q QR round trip carrying a

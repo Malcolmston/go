@@ -1,7 +1,7 @@
 package ccalib
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CustomPattern is a feature-based calibration target built from an arbitrary

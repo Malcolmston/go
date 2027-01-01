@@ -1,13 +1,13 @@
 # optflow — implements extended and dense optical-flow algorithms on top of the root cv package
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/optflow.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/optflow)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/optflow.svg)](https://pkg.go.dev/goported.com/opencv/optflow)
 
 Package optflow implements extended and dense optical-flow algorithms on top
 of the root cv package, mirroring a useful subset of OpenCV's contrib optflow
 module.
 
 The package is written entirely against the Go standard library and the root
-module github.com/malcolmston/opencv (imported as cv). It deliberately does
+module goported.com/opencv (imported as cv). It deliberately does
 not depend on any sibling subpackage — in particular it is distinct from and
 self-contained relative to cv/video, which offers only sparse pyramidal
 Lucas-Kanade and a block-matching Farneback stand-in. Everything optflow needs
@@ -18,11 +18,11 @@ hidden coupling.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/optflow"
+import "goported.com/opencv/optflow"
 ```
 
 ## Usage
@@ -177,10 +177,10 @@ AEE = 0.25
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/optflow).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/optflow).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

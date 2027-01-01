@@ -1,7 +1,7 @@
 package cudalegacy
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // grayPlane reduces a frame to a per-pixel float intensity plane. A

@@ -3,7 +3,7 @@ package rgbd
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Camera holds the intrinsic parameters of a pinhole camera: the focal lengths

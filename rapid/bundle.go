@@ -3,7 +3,7 @@ package rapid
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // grayAt returns the intensity of pixel (x, y) of img, averaging channels for

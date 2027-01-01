@@ -3,7 +3,7 @@ package ccalib_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/opencv/ccalib"
+	"goported.com/opencv/ccalib"
 )
 
 // Example sets up an omnidirectional (fisheye) camera with the unified sphere

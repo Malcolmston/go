@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/bits"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // nediWindow is the half-width of the local training window used to estimate

@@ -3,7 +3,7 @@ package barcode
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file implements Code 93, a compact alphanumeric symbology. Every

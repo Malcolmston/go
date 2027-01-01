@@ -1,6 +1,6 @@
 package rgbd
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // DepthTo3dSparse back-projects a chosen set of pixels of a depth map into 3-D
 // points, the sparse counterpart of [DepthTo3D]. Each element of pixels is a

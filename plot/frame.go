@@ -3,7 +3,7 @@ package plot
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // axes maps data coordinates into a rectangular pixel plot area inset from the

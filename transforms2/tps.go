@@ -3,7 +3,7 @@ package transforms2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ThinPlateSpline is a smooth non-rigid coordinate mapping fitted from a set of

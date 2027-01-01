@@ -3,7 +3,7 @@ package morph2
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Erode performs a single grey-scale erosion: each output sample is the minimum

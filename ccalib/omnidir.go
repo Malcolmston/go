@@ -3,7 +3,7 @@ package ccalib
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Omnidir is the package's entry point to the omnidirectional (fisheye and

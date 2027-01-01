@@ -1,9 +1,9 @@
 # photo2 — standard-library-only computational-photography toolkit built on the root cv package
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/photo2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/photo2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/photo2.svg)](https://pkg.go.dev/goported.com/opencv/photo2)
 
 Package photo2 is a standard-library-only computational-photography toolkit
-built on the root cv package (github.com/malcolmston/opencv). It provides
+built on the root cv package (goported.com/opencv). It provides
 high-dynamic-range (HDR) tonemapping, exposure fusion, edge-preserving
 smoothing, detail enhancement, artistic stylization and colour grading, in the
 spirit of OpenCV's photo and hdr modules but implemented entirely in Go with
@@ -22,11 +22,11 @@ and from `cv.Mat`.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/photo2"
+import "goported.com/opencv/photo2"
 ```
 
 ## Usage
@@ -156,10 +156,10 @@ var invert [256]uint8
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/photo2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/photo2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func TestGpuMatUploadDownloadDeepCopy(t *testing.T) {

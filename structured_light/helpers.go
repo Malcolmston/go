@@ -1,6 +1,6 @@
 package structured_light
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // numBits returns the number of bits needed to address n distinct values, i.e.
 // ceil(log2(n)) for n>1 and 1 for n<=2. It is used to size the Gray-code stack.

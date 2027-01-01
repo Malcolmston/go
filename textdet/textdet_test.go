@@ -1,7 +1,7 @@
 package textdet
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // newGray returns a rows x cols single-channel Mat filled with fill.

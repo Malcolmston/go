@@ -2,7 +2,7 @@
 // subset of OpenCV's contrib saliency module: algorithms that highlight the
 // regions of an image (or video) most likely to draw human visual attention.
 //
-// The package sits on top of the root module github.com/malcolmston/opencv
+// The package sits on top of the root module goported.com/opencv
 // (imported as cv) and the Go standard library (only math and math/cmplx). It
 // uses no cgo and no third-party dependencies, and it does not import any of
 // the other cv/* subpackages. Every detector operates on the package's central

@@ -1,7 +1,7 @@
 package geom_cv
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // AlphaComplexTriangles returns the triangles of the Delaunay triangulation

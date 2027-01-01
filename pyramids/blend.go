@@ -1,7 +1,7 @@
 package pyramids
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // AlphaBlendFloat linearly blends two equally sized grids under a per-pixel

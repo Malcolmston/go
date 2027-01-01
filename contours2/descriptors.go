@@ -3,7 +3,7 @@ package contours2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ContourCentroid returns the centroid of a contour computed from its moments.

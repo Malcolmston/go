@@ -3,7 +3,7 @@ package face
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file implements a landmark localiser in the spirit of OpenCV's

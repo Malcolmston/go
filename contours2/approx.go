@@ -1,7 +1,7 @@
 package contours2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ApproxPolyDP approximates a polygonal curve with fewer vertices using the

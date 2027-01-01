@@ -4,7 +4,7 @@
 // container, a no-op [Stream], a [HOG] descriptor/detector and a Haar
 // [CascadeClassifier] — but there is no GPU and no cgo: every operation runs on
 // the host in pure Go by delegating to the sibling
-// [github.com/malcolmston/opencv/objdetect] package.
+// [goported.com/opencv/objdetect] package.
 //
 // # Honest scope
 //

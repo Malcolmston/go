@@ -3,8 +3,8 @@ package saliency_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/saliency"
+	cv "goported.com/opencv"
+	"goported.com/opencv/saliency"
 )
 
 // ExampleStaticSaliencyIttiKochNiebur highlights a bright object with the

@@ -3,7 +3,7 @@ package rapid
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // searchStrategy locates the edge column and response for every row of a line

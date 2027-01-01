@@ -3,7 +3,7 @@ package contours2
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ConvexHull returns the vertices of the convex hull of a set of points,

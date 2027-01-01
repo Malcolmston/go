@@ -3,7 +3,7 @@ package photo2
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func TestGammaCorrection(t *testing.T) {

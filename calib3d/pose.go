@@ -3,7 +3,7 @@ package calib3d
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SolvePnPPlanar recovers the pose (rotation vector and translation) of a

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/stitching"
+	cv "goported.com/opencv"
+	"goported.com/opencv/stitching"
 )
 
 // makeStripe builds a small grayscale image textured with contrasting blocks of

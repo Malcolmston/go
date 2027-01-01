@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	sl "github.com/malcolmston/opencv/structured_light"
+	sl "goported.com/opencv/structured_light"
 )
 
 // ExampleMultiFrequencyUnwrap recovers a fine phase ramp spanning many fringes

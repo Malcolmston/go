@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func floatMat(rows, cols int, data []float64) *cv.FloatMat {

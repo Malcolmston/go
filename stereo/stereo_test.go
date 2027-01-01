@@ -3,7 +3,7 @@ package stereo
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // texture returns a deterministic, non-repetitive intensity for column x, row y.

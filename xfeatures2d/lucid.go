@@ -3,7 +3,7 @@ package xfeatures2d
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // LUCID computes the Locally Uniform Comparison Image Descriptor, a port of

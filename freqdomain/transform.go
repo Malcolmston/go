@@ -3,7 +3,7 @@ package freqdomain
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // IsPowerOfTwo reports whether n is a positive power of two.

@@ -50,7 +50,7 @@ func plyHeader(w io.Writer, format string, n int, hasNormals bool) error {
 	var b strings.Builder
 	b.WriteString("ply\n")
 	fmt.Fprintf(&b, "format %s 1.0\n", format)
-	b.WriteString("comment written by github.com/malcolmston/opencv surface_matching\n")
+	b.WriteString("comment written by goported.com/opencv surface_matching\n")
 	fmt.Fprintf(&b, "element vertex %d\n", n)
 	b.WriteString("property double x\nproperty double y\nproperty double z\n")
 	if hasNormals {

@@ -3,7 +3,7 @@ package ximgproc
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // JointBilateralFilter applies a cross/joint bilateral filter: the spatial and

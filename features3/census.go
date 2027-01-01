@@ -3,7 +3,7 @@ package features3
 import (
 	"math/bits"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CensusTransform3x3 computes the 3×3 census (local binary) transform of an

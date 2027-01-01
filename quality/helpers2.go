@@ -3,7 +3,7 @@ package quality
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // sub returns the element-wise difference a-b. The grids must share a shape.

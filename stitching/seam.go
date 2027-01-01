@@ -4,7 +4,7 @@ import (
 	"image"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SeamFinder decides, in the regions where two panorama images overlap, which

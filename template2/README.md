@@ -1,6 +1,6 @@
 # template2 — implements classic template matching on top of the parent package's `cv.Mat` image type
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/template2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/template2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/template2.svg)](https://pkg.go.dev/goported.com/opencv/template2)
 
 Package template2 implements classic template matching on top of the parent
 package's `cv.Mat` image type.
@@ -16,11 +16,11 @@ library — drawing, I/O, `cv.MinMaxLoc`, and so on.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/template2"
+import "goported.com/opencv/template2"
 ```
 
 ## Usage
@@ -174,10 +174,10 @@ found 12x12 template at (20,9), score 1.000
 `ErrEmptyImage`, `ErrTemplateLarger`, `ErrChannelMismatch`, `ErrInvalidMethod`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/template2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/template2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

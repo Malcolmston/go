@@ -3,7 +3,7 @@ package moments2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Moments holds the spatial (raw), central and normalized central moments of an

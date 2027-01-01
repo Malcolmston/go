@@ -3,8 +3,8 @@ package cudalegacy
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/bgsegm"
+	cv "goported.com/opencv"
+	"goported.com/opencv/bgsegm"
 )
 
 // BackgroundSubtractorFGD is a CPU-backed mirror of the detector returned by
@@ -25,7 +25,7 @@ import (
 // [BackgroundSubtractorFGD.ForegroundAlphaScale]) so a stopped object is not
 // immediately absorbed.
 //
-// Mask samples use the [github.com/malcolmston/opencv/bgsegm] convention:
+// Mask samples use the [goported.com/opencv/bgsegm] convention:
 // [bgsegm.BackgroundValue] and [bgsegm.ForegroundValue]. FGD does not classify
 // shadows. Construct one with [CreateBackgroundSubtractorFGD]; the zero value is
 // not usable.

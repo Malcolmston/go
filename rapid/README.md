@@ -1,10 +1,10 @@
 # rapid — standard-library-only port of OpenCV's rapid module for real-time silhouette-based 3D
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/rapid.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/rapid)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/rapid.svg)](https://pkg.go.dev/goported.com/opencv/rapid)
 
 Package rapid is a standard-library-only port of OpenCV's rapid module for
 real-time silhouette-based 3D pose tracking, built on top of the root cv
-package (github.com/malcolmston/opencv).
+package (goported.com/opencv).
 
 RAPID (Real-time Attitude and Position Determination) tracks the 6-DOF pose of
 a known rigid object by aligning the projected silhouette edges of its 3D mesh
@@ -17,11 +17,11 @@ perpendicular displacements drive a Gauss-Newton update of the pose.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/rapid"
+import "goported.com/opencv/rapid"
 ```
 
 ## Usage
@@ -126,10 +126,10 @@ true
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/rapid).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/rapid).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

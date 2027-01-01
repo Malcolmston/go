@@ -3,7 +3,7 @@ package video
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ExampleBuildOpticalFlowPyramid shows the coarse-to-fine level sizes of a

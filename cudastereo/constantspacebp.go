@@ -5,7 +5,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Default parameters for [StereoConstantSpaceBP], matching OpenCV's CUDA

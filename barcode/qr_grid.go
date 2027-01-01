@@ -1,6 +1,6 @@
 package barcode
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // This file exposes QR grid sampling: turning a rendered QR image into the
 // module bit matrix that the metadata and data decoders consume. It also

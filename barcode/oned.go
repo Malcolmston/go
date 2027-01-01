@@ -1,7 +1,7 @@
 package barcode
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file holds machinery shared by the linear (1D) symbologies added in this

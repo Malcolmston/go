@@ -1,7 +1,7 @@
 package face
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file provides GetFacesHAAR, a self-contained Haar-feature face detector

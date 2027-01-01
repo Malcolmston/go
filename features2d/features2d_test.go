@@ -4,7 +4,7 @@ import (
 	"math/rand"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // buildScene renders a deterministic corner-rich grayscale scene of the given

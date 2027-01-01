@@ -1,5 +1,5 @@
 // Package stitching assembles overlapping images into a single panorama on top
-// of the standard-library-only OpenCV port github.com/malcolmston/opencv
+// of the standard-library-only OpenCV port goported.com/opencv
 // (imported here as cv). It mirrors a useful subset of OpenCV's stitching module
 // with a self-contained, deterministic implementation that depends only on the
 // root cv package and the Go standard library.

@@ -3,8 +3,8 @@ package cudaimgproc_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudaimgproc"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudaimgproc"
 )
 
 // Example runs a representative cudaimgproc pipeline: upload an RGB image,

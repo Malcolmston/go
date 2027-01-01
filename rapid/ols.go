@@ -1,6 +1,6 @@
 package rapid
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // OLSTracker is the optimized-local-search RAPID variant. It thresholds edge
 // responses with a Sobel-style cutoff and biases the per-line search toward the

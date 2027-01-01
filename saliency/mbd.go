@@ -3,7 +3,7 @@ package saliency
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MinimumBarrierSaliency implements the Minimum Barrier Distance (MBD) salient

@@ -1,13 +1,13 @@
 # cudaarithm — CPU-backed, API-compatible mirror of OpenCV's cudaarithm module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/cudaarithm.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/cudaarithm)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/cudaarithm.svg)](https://pkg.go.dev/goported.com/opencv/cudaarithm)
 
 Package cudaarithm is a CPU-backed, API-compatible mirror of OpenCV's
 cudaarithm module. It provides the shape of OpenCV's CUDA per-element and
 matrix-reduction API — a `GpuMat` device-matrix type, a no-op async
 `Stream`, and a large family of element-wise, mathematical, channel and
 reduction operations — implemented entirely in pure Go on top of the root
-module github.com/malcolmston/opencv (imported as cv) and the Go standard
+module goported.com/opencv (imported as cv) and the Go standard
 library.
 
 - `GpuMat` is a thin wrapper around a *cv.Mat. "Uploading" and "downloading"
@@ -23,11 +23,11 @@ has nothing to wait for.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/cudaarithm"
+import "goported.com/opencv/cudaarithm"
 ```
 
 ## Usage
@@ -164,10 +164,10 @@ a := cv.NewMat(1, 4, 1)
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/cudaarithm).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/cudaarithm).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

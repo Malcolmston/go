@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	sm "github.com/malcolmston/opencv/surface_matching"
+	sm "goported.com/opencv/surface_matching"
 )
 
 // ExampleKDTree3D builds a k-d tree over a cloud and runs the three query kinds.

@@ -3,8 +3,8 @@ package intensity_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/intensity"
+	cv "goported.com/opencv"
+	"goported.com/opencv/intensity"
 )
 
 // ExampleGammaLUT builds a power-law table and reads a few of its entries.

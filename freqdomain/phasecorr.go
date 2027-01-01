@@ -3,7 +3,7 @@ package freqdomain
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CrossPowerSpectrum returns the normalised cross-power spectrum of two spectra,

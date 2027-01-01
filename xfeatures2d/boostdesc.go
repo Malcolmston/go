@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BoostDesc computes a weight-free boosted gradient binary descriptor in the

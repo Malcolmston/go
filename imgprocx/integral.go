@@ -1,6 +1,6 @@
 package imgprocx
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // IntegralImage computes the summed-area tables of img. It returns two tables,
 // each of size (Rows+1)×(Cols+1) with a zero first row and first column, where

@@ -1,9 +1,9 @@
-# contours2 — provides contour extraction and shape analysis for the github.com/malcolmston/opencv
+# contours2 — provides contour extraction and shape analysis for the goported.com/opencv
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/contours2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/contours2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/contours2.svg)](https://pkg.go.dev/goported.com/opencv/contours2)
 
 Package contours2 provides contour extraction and shape analysis for the
-github.com/malcolmston/opencv library.
+goported.com/opencv library.
 
 It operates on the library's existing image type, `cv.Mat`, and its geometry
 types `cv.Point` and `cv.Point2f`; it does not introduce a competing image
@@ -14,11 +14,11 @@ type), matching the parent package's conventions.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/contours2"
+import "goported.com/opencv/contours2"
 ```
 
 ## Usage
@@ -164,10 +164,10 @@ curve := []cv.Point{
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/contours2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/contours2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

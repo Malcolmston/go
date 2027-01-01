@@ -3,7 +3,7 @@ package edges2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // OrientationHistogram builds a magnitude-weighted histogram of gradient

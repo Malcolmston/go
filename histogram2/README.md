@@ -1,6 +1,6 @@
 # histogram2 — provides a pure-Go, standard-library-only toolkit of classic histogram-based
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/histogram2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/histogram2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/histogram2.svg)](https://pkg.go.dev/goported.com/opencv/histogram2)
 
 Package histogram2 provides a pure-Go, standard-library-only toolkit of
 classic histogram-based computer-vision routines built on top of the parent
@@ -17,11 +17,11 @@ and `HOGDescriptor` operators.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/histogram2"
+import "goported.com/opencv/histogram2"
 ```
 
 ## Usage
@@ -167,10 +167,10 @@ img := cv.NewMat(16, 16, 1)
 `ErrBinCount`, `ErrChannelRange`, `ErrEmptyImage`, `ErrInvalidArgument`, `ErrSizeMismatch`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/histogram2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/histogram2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

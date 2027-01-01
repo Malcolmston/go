@@ -1,10 +1,10 @@
 # calib3d — standard-library-only implementation of the classic camera-geometry and multi-view
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/calib3d.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/calib3d)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/calib3d.svg)](https://pkg.go.dev/goported.com/opencv/calib3d)
 
 Package calib3d is a standard-library-only implementation of the classic
 camera-geometry and multi-view routines from OpenCV's calib3d module, built on
-top of the root cv package (github.com/malcolmston/opencv).
+top of the root cv package (goported.com/opencv).
 
 It depends only on the Go standard library and the root cv package: no cgo, no
 third-party code. Where the root package offers a building block — notably
@@ -16,11 +16,11 @@ SVD, and small matrix helpers) are implemented from scratch.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/calib3d"
+import "goported.com/opencv/calib3d"
 ```
 
 ## Usage
@@ -116,10 +116,10 @@ found=true n=9
 `Image1`, `Image2`, `MethodDirect`, `MethodRANSAC`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/calib3d).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/calib3d).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -3,7 +3,7 @@ package datamatrix
 import (
 	"strings"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // decodeASCII converts ECC200 ASCII-encodation data codewords back into text.

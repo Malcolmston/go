@@ -1,7 +1,7 @@
 package videoproc
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // AbsDiff returns the per-sample absolute difference |a-b| of two frames of

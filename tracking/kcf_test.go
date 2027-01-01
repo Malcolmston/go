@@ -3,7 +3,7 @@ package tracking
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // squareFrame renders a bright square of the given size at (sqX, sqY) on a

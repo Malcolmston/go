@@ -4,7 +4,7 @@ import (
 	"errors"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MultiOtsu returns classes-1 ascending thresholds that split the intensity

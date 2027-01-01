@@ -1,7 +1,7 @@
 package videoproc
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // videoprocGrayHist returns the 256-bin grayscale intensity histogram of a

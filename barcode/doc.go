@@ -1,5 +1,5 @@
 // Package barcode provides 1D and 2D barcode generation and detection on top of
-// the standard-library-only OpenCV port github.com/malcolmston/opencv (imported
+// the standard-library-only OpenCV port goported.com/opencv (imported
 // here as cv). It mirrors the spirit of OpenCV's barcode and objdetect QR
 // modules while depending only on that root package and the Go standard library.
 //

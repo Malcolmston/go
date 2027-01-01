@@ -1,6 +1,6 @@
 package features3
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // KeypointNMS applies greedy radial non-maximum suppression to a keypoint list.
 // Keypoints are considered in descending response order; each accepted keypoint

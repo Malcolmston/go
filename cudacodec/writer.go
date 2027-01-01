@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/videoio"
+	cv "goported.com/opencv"
+	"goported.com/opencv/videoio"
 )
 
 // frameSink is the minimal encoder contract shared by every videoio writer this
@@ -20,7 +20,7 @@ type frameSink interface {
 
 // VideoWriter mirrors cudacodec::VideoWriter, the GPU-accelerated encoder of the
 // real module. Here it encodes frames through the sibling
-// [github.com/malcolmston/opencv/videoio] package into a standard-library
+// [goported.com/opencv/videoio] package into a standard-library
 // container (Motion-JPEG AVI, APNG or GIF), reproducing OpenCV's write/release
 // surface while doing all work on the CPU. Obtain one from [CreateVideoWriter]
 // or [CreateVideoWriterWithParams].

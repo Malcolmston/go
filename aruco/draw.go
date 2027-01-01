@@ -3,7 +3,7 @@ package aruco
 import (
 	"strconv"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // outlineColor is the colour (green, RGB) used for marker outlines.

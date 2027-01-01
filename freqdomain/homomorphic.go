@@ -3,7 +3,7 @@ package freqdomain
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // HomomorphicEmphasis returns a centred high-frequency-emphasis transfer

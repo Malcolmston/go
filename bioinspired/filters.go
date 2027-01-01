@@ -3,7 +3,7 @@ package bioinspired
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // eps guards divisions in the Naka-Rushton compression against zero denominators.

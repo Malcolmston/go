@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/rand"
 
-	"github.com/malcolmston/opencv/video"
+	"goported.com/opencv/video"
 )
 
 // RansacParams configures the RANSAC loop used by [MotionEstimatorRansacL2]. It

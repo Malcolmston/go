@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // UpsamplerType enumerates the super-resolution algorithms this package

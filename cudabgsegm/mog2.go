@@ -1,7 +1,7 @@
 package cudabgsegm
 
 import (
-	"github.com/malcolmston/opencv/bgsegm"
+	"goported.com/opencv/bgsegm"
 )
 
 // BackgroundSubtractorMOG2 is a CPU-backed mirror of the subtractor returned by

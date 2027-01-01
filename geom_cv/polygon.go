@@ -3,7 +3,7 @@ package geom_cv
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SignedArea returns the signed area of the simple polygon given by its vertices

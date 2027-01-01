@@ -1,6 +1,6 @@
 # texture — implements classic image-texture analysis on top of the root package's `cv.Mat` image
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/texture.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/texture)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/texture.svg)](https://pkg.go.dev/goported.com/opencv/texture)
 
 Package texture implements classic image-texture analysis on top of the root
 package's `cv.Mat` image type, using only the Go standard library.
@@ -14,11 +14,11 @@ distributed and co-arranged across a region.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/texture"
+import "goported.com/opencv/texture"
 ```
 
 ## Usage
@@ -187,10 +187,10 @@ solid block fills more space than a line: true
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/texture).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/texture).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

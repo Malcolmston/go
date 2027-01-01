@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Point2f is a sub-pixel image coordinate (x is the column, y is the row). It is

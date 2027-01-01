@@ -3,7 +3,7 @@ package quality
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Entropy returns the Shannon entropy, in bits, of the luminance histogram of

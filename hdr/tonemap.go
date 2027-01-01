@@ -3,7 +3,7 @@ package hdr
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Tonemap is the common interface for operators that compress a linear

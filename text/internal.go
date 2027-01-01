@@ -1,6 +1,6 @@
 package text
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // toGray returns a single-channel copy of img. A 1-channel Mat is cloned; a
 // 3-channel Mat is converted with the BT.601 luma weights via cv.CvtColor. It

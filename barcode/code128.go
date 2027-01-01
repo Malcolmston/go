@@ -3,7 +3,7 @@ package barcode
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file implements Code 128 (code set B: ASCII 32-126) with a matched

@@ -3,7 +3,7 @@ package threshold2
 import (
 	"errors"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Hysteresis performs double-threshold (hysteresis) binarization, the selection

@@ -3,7 +3,7 @@ package face
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FaceRecognizer is the common interface implemented by every recognizer in

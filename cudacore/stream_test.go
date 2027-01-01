@@ -3,7 +3,7 @@ package cudacore_test
 import (
 	"testing"
 
-	"github.com/malcolmston/opencv/cudacore"
+	"goported.com/opencv/cudacore"
 )
 
 func TestStreamNoOps(t *testing.T) {

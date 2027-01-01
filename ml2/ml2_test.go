@@ -5,7 +5,7 @@ import (
 	"math/rand"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // genBlobs builds a deterministic labelled dataset: perClass Gaussian points

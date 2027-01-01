@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/hdr"
+	cv "goported.com/opencv"
+	"goported.com/opencv/hdr"
 )
 
 // ExampleAlignMTB recovers a known translation between two frames with the

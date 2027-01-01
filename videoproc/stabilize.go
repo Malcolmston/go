@@ -1,7 +1,7 @@
 package videoproc
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // WarpTranslate returns src shifted by (dx, dy): the output pixel at (x, y) is

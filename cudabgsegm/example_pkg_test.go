@@ -3,7 +3,7 @@ package cudabgsegm_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/opencv/cudabgsegm"
+	"goported.com/opencv/cudabgsegm"
 )
 
 // Example trains the CUDA-style MOG2 background model on a static background,

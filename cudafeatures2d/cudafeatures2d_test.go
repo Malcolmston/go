@@ -3,7 +3,7 @@ package cudafeatures2d
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // checkerboard renders a size×size single-channel checkerboard with the given

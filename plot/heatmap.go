@@ -3,7 +3,7 @@ package plot
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // HeatmapPlot renders a dense 2-D scalar field as a false-colour image: each

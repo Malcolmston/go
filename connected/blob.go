@@ -3,7 +3,7 @@ package connected
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Blob is a richer descriptor for one connected component, adding shape

@@ -1,7 +1,7 @@
 package videostab
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Inpainter fills the masked (missing) region of a frame, for example the empty

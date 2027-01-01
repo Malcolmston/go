@@ -1,9 +1,9 @@
 # gapi — pure-Go port of OpenCV's G-API (graph API) module built on the standard-library-only
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/gapi.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/gapi)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/gapi.svg)](https://pkg.go.dev/goported.com/opencv/gapi)
 
 Package gapi is a pure-Go port of OpenCV's G-API (graph API) module built on
-the standard-library-only OpenCV port github.com/malcolmston/opencv (imported
+the standard-library-only OpenCV port goported.com/opencv (imported
 here as cv). It offers a lazy, graph-based way to express image processing:
 operations do not run when you call them but instead record how a result is to
 be computed, and the whole pipeline executes later, once, over concrete
@@ -19,11 +19,11 @@ reused and (in principle) optimised as a whole.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/gapi"
+import "goported.com/opencv/gapi"
 ```
 
 ## Usage
@@ -190,10 +190,10 @@ in := gapi.NewMat()
 `ThreshBinary`, `ThreshBinaryInv`, `ThreshTrunc`, `ThreshToZero`, `ThreshToZeroInv`, `ThreshOtsu`, `ColorRGB2Gray`, `ColorBGR2Gray`, `ColorGray2RGB`, `ColorRGB2BGR`, `ColorBGR2RGB`, `ColorRGB2HSV`, `ColorHSV2RGB`, `InterNearest`, `InterLinear`, `FlipVertical`, `FlipHorizontal`, `FlipBoth`, `MorphRect`, `MorphCross`, `MorphEllipse`, `OpAdd`, `OpSub`, `OpMul`, `OpDiv`, `OpAddWeighted`, `OpAddC`, `OpMulC`, `OpMask`, `OpMerge3`, `OpSplit3`, `OpBitwiseAnd`, `OpBitwiseOr`, `OpBitwiseXor`, `OpBitwiseNot`, `OpCmp`, `OpThreshold`, `OpResize`, `OpFlip`, `OpTranspose`, `OpNormalize`, `OpCvtColor`, `OpBlur`, `OpGaussianBlur`, `OpMedianBlur`, `OpSobel`, `OpLaplacian`, `OpCanny`, `OpDilate`, `OpErode`, `OpEqualizeHist`, `OpRGB2Gray`, `OpBGR2Gray`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/gapi).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/gapi).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

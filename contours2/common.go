@@ -3,7 +3,7 @@ package contours2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // contours2requireGray panics if src is nil, empty or not single-channel.

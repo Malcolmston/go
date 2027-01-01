@@ -3,7 +3,7 @@ package transforms2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Resize returns src resampled to the given width and height using the chosen

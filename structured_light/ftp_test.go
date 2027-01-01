@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // makeFringe builds a vertical-fringe image I(x)=127.5(1+cos(2π f x/W + φ0)).

@@ -1,7 +1,7 @@
 package transforms2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CameraMatrix holds the pinhole intrinsic parameters: focal lengths (Fx, Fy)

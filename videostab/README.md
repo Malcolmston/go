@@ -1,6 +1,6 @@
 # videostab — pure-Go port of a working subset of OpenCV's videostab module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/videostab.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/videostab)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/videostab.svg)](https://pkg.go.dev/goported.com/opencv/videostab)
 
 Package videostab is a pure-Go port of a working subset of OpenCV's videostab
 module: global-motion estimation, camera-trajectory smoothing and the one-pass
@@ -8,20 +8,20 @@ module: global-motion estimation, camera-trajectory smoothing and the one-pass
 border-inpainting and deblurring stages.
 
 It is written entirely against the Go standard library, the root module
-github.com/malcolmston/opencv (imported as cv) and the sibling subpackage
-github.com/malcolmston/opencv/video (pyramidal Lucas-Kanade tracking and the
+goported.com/opencv (imported as cv) and the sibling subpackage
+goported.com/opencv/video (pyramidal Lucas-Kanade tracking and the
 closed-form similarity fit); the companion
-github.com/malcolmston/opencv/optflow package supplies interchangeable
+goported.com/opencv/optflow package supplies interchangeable
 dense-flow front-ends. There is no cgo.
 
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/videostab"
+import "goported.com/opencv/videostab"
 ```
 
 ## Usage
@@ -315,10 +315,10 @@ stabilized 3 frames, size 64x64
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/videostab).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/videostab).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

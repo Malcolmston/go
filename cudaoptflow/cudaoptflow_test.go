@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/optflow"
+	cv "goported.com/opencv"
+	"goported.com/opencv/optflow"
 )
 
 // basePattern builds a deterministic, broadband, locally-unique grayscale base

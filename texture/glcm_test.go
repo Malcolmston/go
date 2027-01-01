@@ -3,7 +3,7 @@ package texture_test
 import (
 	"testing"
 
-	"github.com/malcolmston/opencv/texture"
+	"goported.com/opencv/texture"
 )
 
 // A 2x2 anti-diagonal pattern quantised to two levels gives a fully-known

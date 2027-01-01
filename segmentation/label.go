@@ -1,6 +1,6 @@
 package segmentation
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // LabelMap is a dense, per-pixel region labelling produced by the region-based
 // segmenters in this package. Labels are consecutive integers in [0, Count):

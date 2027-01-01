@@ -1,7 +1,7 @@
 package video
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // TrackerFeaturePyrLK is a stateful sparse point tracker built on

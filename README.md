@@ -3,8 +3,8 @@
 [![Go Test](https://github.com/Malcolmston/opencv/actions/workflows/go-test.yml/badge.svg)](https://github.com/Malcolmston/opencv/actions/workflows/go-test.yml)
 [![Go Lint](https://github.com/Malcolmston/opencv/actions/workflows/go-lint.yml/badge.svg)](https://github.com/Malcolmston/opencv/actions/workflows/go-lint.yml)
 [![Go Vuln](https://github.com/Malcolmston/opencv/actions/workflows/go-vuln.yml/badge.svg)](https://github.com/Malcolmston/opencv/actions/workflows/go-vuln.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv.svg)](https://pkg.go.dev/github.com/malcolmston/opencv)
-[![Go Report Card](https://goreportcard.com/badge/github.com/malcolmston/opencv)](https://goreportcard.com/report/github.com/malcolmston/opencv)
+[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv.svg)](https://pkg.go.dev/goported.com/opencv)
+[![Go Report Card](https://goreportcard.com/badge/goported.com/opencv)](https://goreportcard.com/report/goported.com/opencv)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/Malcolmston/opencv)](go.mod)
 [![Release](https://img.shields.io/github/v/release/Malcolmston/opencv?sort=semver)](https://github.com/Malcolmston/opencv/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -27,14 +27,14 @@ samples backed by a flat `[]uint8`. One-channel (grayscale) and three-channel
 ## Installation
 
 ```sh
-go get github.com/malcolmston/opencv
+go get goported.com/opencv
 ```
 
 ```go
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 ```
 
-The module path is `github.com/malcolmston/opencv`; the package name is `cv`.
+The module path is `goported.com/opencv`; the package name is `cv`.
 
 ## Quick start
 
@@ -46,7 +46,7 @@ package main
 import (
 	"log"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func main() {
@@ -118,9 +118,9 @@ statement coverage). Import the ones you need:
 
 ```go
 import (
-    cv "github.com/malcolmston/opencv"
-    "github.com/malcolmston/opencv/features2d"
-    "github.com/malcolmston/opencv/calib3d"
+    cv "goported.com/opencv"
+    "goported.com/opencv/features2d"
+    "goported.com/opencv/calib3d"
 )
 ```
 
@@ -186,7 +186,7 @@ such.
 
 ## Documentation
 
-- Full API reference on [pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv).
+- Full API reference on [pkg.go.dev](https://pkg.go.dev/goported.com/opencv).
 - Docs site: <https://go-malcolms-projects-18e573c3.vercel.app/lib/opencv>.
 
 ## License

@@ -3,7 +3,7 @@ package fuzzy
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // InpaintAlgorithm selects the F-transform inpainting strategy used by [Inpaint].

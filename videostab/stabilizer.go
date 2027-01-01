@@ -1,7 +1,7 @@
 package videostab
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // StabilizerBase holds the configuration and per-run state shared by

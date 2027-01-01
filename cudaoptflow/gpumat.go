@@ -1,7 +1,7 @@
 package cudaoptflow
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GpuMat is a CPU-backed stand-in for cv::cuda::GpuMat. It wraps a single

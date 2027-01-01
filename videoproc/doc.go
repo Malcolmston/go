@@ -1,5 +1,5 @@
 // Package videoproc implements temporal (video) computer-vision primitives on
-// top of the root cv package (github.com/malcolmston/opencv), mirroring a
+// top of the root cv package (goported.com/opencv), mirroring a
 // useful subset of OpenCV's video, bgsegm and optflow modules.
 //
 // Every routine operates on the library's existing image type, cv.Mat, and

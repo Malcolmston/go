@@ -2,7 +2,7 @@
 // subset of OpenCV's quality module: objective image-quality assessment (IQA)
 // metrics.
 //
-// The package sits on top of the root module github.com/malcolmston/opencv
+// The package sits on top of the root module goported.com/opencv
 // (imported as cv) and the Go standard library (only math). It uses no cgo and
 // no third-party dependencies, and it does not import any of the other cv/*
 // subpackages. Every metric operates on the package's central image type,

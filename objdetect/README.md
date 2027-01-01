@@ -1,9 +1,9 @@
 # objdetect — provides classic, learning-free object-detection tooling for the parent
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/objdetect.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/objdetect)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/objdetect.svg)](https://pkg.go.dev/goported.com/opencv/objdetect)
 
 Package objdetect provides classic, learning-free object-detection tooling for
-the parent `github.com/malcolmston/opencv` package: a Histogram of Oriented
+the parent `goported.com/opencv` package: a Histogram of Oriented
 Gradients (HOG) descriptor with a linear-SVM sliding-window detector, a
 Viola–Jones Haar cascade classifier that reads OpenCV's XML cascade files,
 and a QR-code finder-pattern locator. It mirrors a useful subset of OpenCV's
@@ -19,11 +19,11 @@ No cgo, no third-party dependencies.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/objdetect"
+import "goported.com/opencv/objdetect"
 ```
 
 ## Usage
@@ -182,10 +182,10 @@ const xml = `<?xml version="1.0"?>
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/objdetect).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/objdetect).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

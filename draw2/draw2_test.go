@@ -3,7 +3,7 @@ package draw2
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // px returns the c-th channel sample of pixel (x, y).

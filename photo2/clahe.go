@@ -1,7 +1,7 @@
 package photo2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CLAHE performs Contrast-Limited Adaptive Histogram Equalisation. The image is

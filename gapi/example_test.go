@@ -3,8 +3,8 @@ package gapi_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/gapi"
+	cv "goported.com/opencv"
+	"goported.com/opencv/gapi"
 )
 
 // ExampleNewComputation builds and runs the classic edge-detection pipeline

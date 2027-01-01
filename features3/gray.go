@@ -3,7 +3,7 @@ package features3
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // features3gray holds a single-channel float64 image extracted from a cv.Mat.

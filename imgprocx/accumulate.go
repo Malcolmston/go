@@ -1,6 +1,6 @@
 package imgprocx
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // checkAccum panics unless src is single-channel and matches dst in size.
 func checkAccum(src *cv.Mat, dst *cv.FloatMat, name string) {

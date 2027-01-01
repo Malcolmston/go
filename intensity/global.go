@@ -3,7 +3,7 @@ package intensity
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // AutoscaleContrast performs a per-channel min–max contrast stretch: for each

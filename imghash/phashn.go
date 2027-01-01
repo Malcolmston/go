@@ -3,7 +3,7 @@ package imghash
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // defaultPHashN is the low-frequency block side used by the zero value of

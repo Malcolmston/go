@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/cmplx"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // saliency2ClampInt clamps v to the inclusive range [lo, hi].

@@ -3,7 +3,7 @@ package bioinspired
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RetinaFastToneMapping is a stateless high-dynamic-range tone-mapping operator

@@ -1,7 +1,7 @@
 package xphoto
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Oilpainting applies an oil-painting stylization, porting

@@ -3,7 +3,7 @@ package textdet
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // twoDarkSquares builds a 20x24 white image with two 6x6 black squares.

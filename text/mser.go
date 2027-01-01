@@ -3,7 +3,7 @@ package text
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Region is one detected extremal region: a connected component of an intensity

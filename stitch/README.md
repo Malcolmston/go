@@ -1,9 +1,9 @@
 # stitch — implements image stitching and panorama construction on top of the core
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/stitch.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/stitch)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/stitch.svg)](https://pkg.go.dev/goported.com/opencv/stitch)
 
 Package stitch implements image stitching and panorama construction on top of
-the core `github.com/malcolmston/opencv` image types, using only the Go
+the core `goported.com/opencv` image types, using only the Go
 standard library.
 
 - homography.go — floating-point correspondences (`PointF`, `Match`), the
@@ -29,11 +29,11 @@ Gaussian/Laplacian pyramid primitives they rely on.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/stitch"
+import "goported.com/opencv/stitch"
 ```
 
 ## Usage
@@ -230,10 +230,10 @@ mean reprojection error: 0.000000
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/stitch).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/stitch).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

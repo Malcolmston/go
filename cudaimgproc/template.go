@@ -1,6 +1,6 @@
 package cudaimgproc
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // TemplateMatching is a CPU-backed template matcher, mirroring
 // cv::cuda::TemplateMatching. Create one with [CreateTemplateMatching] and run

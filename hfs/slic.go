@@ -3,7 +3,7 @@ package hfs
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // offset is a signed neighbour displacement in image coordinates.

@@ -1,6 +1,6 @@
 package features2d
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // buildBlobs renders a light background with a fixed set of dark filled discs of
 // varying radius, for the blob detector. It returns the image and the disc

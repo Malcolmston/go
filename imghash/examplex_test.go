@@ -3,8 +3,8 @@ package imghash_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/imghash"
+	cv "goported.com/opencv"
+	"goported.com/opencv/imghash"
 )
 
 // ExampleWaveletHash shows that the Haar-wavelet hash of an image matches a copy

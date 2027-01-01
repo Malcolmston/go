@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/videoio"
+	cv "goported.com/opencv"
+	"goported.com/opencv/videoio"
 )
 
 // synthFrames builds a deterministic sequence of n RGB frames of the given size.

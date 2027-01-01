@@ -1,12 +1,12 @@
 # intensity — from-scratch, standard-library-only port of a useful subset of OpenCV's contrib
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/intensity.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/intensity)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/intensity.svg)](https://pkg.go.dev/goported.com/opencv/intensity)
 
 Package intensity is a from-scratch, standard-library-only port of a useful
 subset of OpenCV's contrib intensity_transform module, together with a small
 set of classic point operations and a low-light tone-mapping pipeline.
 
-The package sits on top of the root module github.com/malcolmston/opencv
+The package sits on top of the root module goported.com/opencv
 (imported as cv) and the Go standard library (only math). It uses no cgo and
 no third-party dependencies, and it does not import any of the other cv/*
 subpackages. Every function operates on the package's central image type,
@@ -16,11 +16,11 @@ freshly allocated `cv.Mat`; inputs are never mutated.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/intensity"
+import "goported.com/opencv/intensity"
 ```
 
 ## Usage
@@ -98,10 +98,10 @@ m := cv.NewMat(1, 4, 1)
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/intensity).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/intensity).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

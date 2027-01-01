@@ -3,8 +3,8 @@ package bgsegm_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/bgsegm"
+	cv "goported.com/opencv"
+	"goported.com/opencv/bgsegm"
 )
 
 // blob8 returns an 8×8 background frame with a 3×3 bright blob composited on it.

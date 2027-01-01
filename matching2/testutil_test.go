@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/malcolmston/opencv/core"
+	"goported.com/opencv/core"
 )
 
 // approx reports whether a and b are within tol.

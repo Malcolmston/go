@@ -1,11 +1,11 @@
 # ccalib — standard-library-only port of OpenCV's ccalib module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/ccalib.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/ccalib)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/ccalib.svg)](https://pkg.go.dev/goported.com/opencv/ccalib)
 
 Package ccalib is a standard-library-only port of OpenCV's ccalib module —
 custom calibration patterns and the omnidirectional (fisheye / catadioptric)
 camera model — built on top of the root cv package
-(github.com/malcolmston/opencv).
+(goported.com/opencv).
 
 It depends only on the Go standard library and the root cv package: no cgo, no
 third-party code. The numerical kernels it needs (a symmetric Jacobi
@@ -16,11 +16,11 @@ linalg.go.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/ccalib"
+import "goported.com/opencv/ccalib"
 ```
 
 ## Usage
@@ -131,10 +131,10 @@ rectified: (351.25, 258.75)
 `Omnidir`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/ccalib).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/ccalib).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

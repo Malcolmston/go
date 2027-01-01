@@ -3,7 +3,7 @@ package tracking
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MatchResult reports the best location found by [MatchTemplateNCC]: the

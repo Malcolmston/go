@@ -1,6 +1,6 @@
 # pyramids — implements image pyramids and scale-space machinery on top of the parent cv module's
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/pyramids.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/pyramids)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/pyramids.svg)](https://pkg.go.dev/goported.com/opencv/pyramids)
 
 Package pyramids implements image pyramids and scale-space machinery on top of
 the parent cv module's image types.
@@ -19,11 +19,11 @@ must round-trip losslessly, the internal representation is the float64
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/pyramids"
+import "goported.com/opencv/pyramids"
 ```
 
 ## Usage
@@ -203,10 +203,10 @@ monotonic across seam: true
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/pyramids).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/pyramids).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

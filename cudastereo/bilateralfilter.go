@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DisparityBilateralFilter is a CPU-backed mirror of
@@ -67,7 +67,7 @@ func CreateDisparityBilateralFilter(ndisp, radius, iters int) *DisparityBilatera
 // cv::cuda::DisparityBilateralFilter::apply. disparity must be single-channel;
 // image may be single- or three-channel (converted to gray) and must match
 // disparity in size. Pixels holding
-// [github.com/malcolmston/opencv/stereo.InvalidDisparity] (0) are preserved. The
+// [goported.com/opencv/stereo.InvalidDisparity] (0) are preserved. The
 // stream argument is accepted for API compatibility and may be nil.
 //
 // It panics on empty inputs, a multi-channel disparity map, or a size mismatch.

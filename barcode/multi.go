@@ -1,7 +1,7 @@
 package barcode
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file provides DetectAndDecodeMulti, which reads potentially several 1D

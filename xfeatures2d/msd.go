@@ -3,7 +3,7 @@ package xfeatures2d
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MSDDetector detects Maximal Self-Dissimilarity interest points, a port of

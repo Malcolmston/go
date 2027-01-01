@@ -3,7 +3,7 @@ package segment2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ActiveContourParams configures the [ActiveContour] parametric snake.

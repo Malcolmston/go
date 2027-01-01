@@ -3,7 +3,7 @@ package photo
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ColorChange multiplies the colour of the masked region of src by per-channel

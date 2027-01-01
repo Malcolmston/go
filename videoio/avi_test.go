@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/videoio"
+	cv "goported.com/opencv"
+	"goported.com/opencv/videoio"
 )
 
 // jpegTol bounds the per-channel error introduced by the JPEG codec used in the

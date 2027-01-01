@@ -3,7 +3,7 @@ package geom_cv
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PointOnSegment reports whether the point p lies on the segment ab, within the

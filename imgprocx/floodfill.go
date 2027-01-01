@@ -1,6 +1,6 @@
 package imgprocx
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // FloodFillOptions configures [FloodFill]. The zero value performs a 4-connected
 // fixed-range fill with zero tolerance (only pixels exactly equal to the seed

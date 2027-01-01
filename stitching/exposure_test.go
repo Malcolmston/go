@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // gainStepPair builds two fully-overlapping single-channel images with the same

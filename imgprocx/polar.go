@@ -3,7 +3,7 @@ package imgprocx
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // LinearPolar remaps src from Cartesian coordinates into a polar (radius, angle)

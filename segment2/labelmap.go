@@ -1,7 +1,7 @@
 package segment2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Connectivity selects the pixel neighbourhood used by region-based routines.

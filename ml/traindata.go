@@ -3,7 +3,7 @@ package ml
 import (
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // TrainData bundles a feature matrix with the labels (for classification) and

@@ -3,7 +3,7 @@ package moments2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // AxisLengths returns the lengths of the major and minor axes of the ellipse

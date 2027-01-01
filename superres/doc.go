@@ -1,7 +1,7 @@
 // Package superres is a pure-Go, standard-library-only toolkit for image
 // super-resolution, high-quality interpolation and the supporting building
 // blocks those techniques need. It is a subpackage of the OpenCV port
-// github.com/malcolmston/opencv (imported here as cv) and operates on the
+// goported.com/opencv (imported here as cv) and operates on the
 // library's central [cv.Mat] type — a dense, row-major, channel-interleaved
 // matrix of 8-bit samples — rather than defining any competing image type.
 //

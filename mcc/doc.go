@@ -1,6 +1,6 @@
 // Package mcc provides Macbeth/ColorChecker chart detection and color
 // correction on top of the standard-library-only OpenCV port
-// github.com/malcolmston/opencv (imported here as cv). It mirrors a useful
+// goported.com/opencv (imported here as cv). It mirrors a useful
 // subset of OpenCV's mcc contrib module: reference chart data, a
 // CCheckerDetector-style automatic detector, and a ColorCorrectionModel (CCM)
 // that learns a linear least-squares mapping from a camera's measured patch

@@ -1,6 +1,6 @@
 package stereo
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // ReprojectImageTo3D maps a disparity map to 3-D coordinates through the 4×4
 // reprojection matrix Q (as produced by stereo rectification). For each pixel at

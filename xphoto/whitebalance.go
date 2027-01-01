@@ -3,7 +3,7 @@ package xphoto
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // WhiteBalancer is the common interface implemented by every white-balance

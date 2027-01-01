@@ -3,7 +3,7 @@ package photo2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DetailEnhance sharpens the fine texture of an image while preserving its

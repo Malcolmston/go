@@ -3,7 +3,7 @@ package freqdomain
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MatToFloat converts an 8-bit cv.Mat to a single-channel cv.FloatMat of

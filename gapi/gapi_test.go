@@ -3,8 +3,8 @@ package gapi_test
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/gapi"
+	cv "goported.com/opencv"
+	"goported.com/opencv/gapi"
 )
 
 // ramp builds a deterministic channels-channel image whose samples vary with

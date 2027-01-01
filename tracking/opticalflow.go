@@ -3,7 +3,7 @@ package tracking
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FlowField is a dense optical-flow field storing a (u, v) displacement per

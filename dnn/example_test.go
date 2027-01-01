@@ -3,8 +3,8 @@ package dnn_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/dnn"
+	cv "goported.com/opencv"
+	"goported.com/opencv/dnn"
 )
 
 // ExampleBlobFromImage converts a single RGB pixel into an NCHW blob.

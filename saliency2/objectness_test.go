@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	saliency2pkg "github.com/malcolmston/opencv/saliency2"
+	saliency2pkg "goported.com/opencv/saliency2"
 )
 
 // TestBoxGeometry checks the Box helper arithmetic against hand values.

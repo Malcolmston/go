@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // QuasiDenseStereo implements quasi-dense stereo matching by seed-and-grow

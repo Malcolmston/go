@@ -3,7 +3,7 @@ package videoproc
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // videoprocToGray returns a single-channel grayscale view of m. A frame that is

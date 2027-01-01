@@ -1,6 +1,6 @@
 # shapefit — provides geometric primitive fitting and Hough-transform shape detection for point sets
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/shapefit.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/shapefit)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/shapefit.svg)](https://pkg.go.dev/goported.com/opencv/shapefit)
 
 Package shapefit provides geometric primitive fitting and Hough-transform
 shape detection for point sets and binary edge images.
@@ -16,11 +16,11 @@ and from `github.com/malcolmston/opencv.RotatedRect`.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/shapefit"
+import "goported.com/opencv/shapefit"
 ```
 
 ## Usage
@@ -236,10 +236,10 @@ collinear ok: false
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/shapefit).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/shapefit).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -3,7 +3,7 @@ package xobjdetect
 import (
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Feature is one integral-channel probe: the mean value of channel Channel over

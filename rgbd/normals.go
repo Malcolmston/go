@@ -1,6 +1,6 @@
 package rgbd
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // pointAt back-projects pixel (u, v) of depth using K, reporting whether the
 // pixel carries a valid (positive) depth.

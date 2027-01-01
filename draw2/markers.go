@@ -1,7 +1,7 @@
 package draw2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MarkerType selects the glyph drawn by [DrawMarker].

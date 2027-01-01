@@ -3,9 +3,9 @@ package cudaoptflow
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/optflow"
-	"github.com/malcolmston/opencv/video"
+	cv "goported.com/opencv"
+	"goported.com/opencv/optflow"
+	"goported.com/opencv/video"
 )
 
 // DefaultFlowScale is the fixed-point scale used by [FlowToGpuMat] and

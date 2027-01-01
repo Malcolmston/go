@@ -3,7 +3,7 @@ package imgprocx
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SpatialGradient computes the first-order image derivatives of a single-channel

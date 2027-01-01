@@ -3,7 +3,7 @@ package filters2
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // --- test image builders ---

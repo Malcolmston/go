@@ -1,7 +1,7 @@
 package segmentation
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MeanShiftSegmentation turns the edge-preserving smoothing of

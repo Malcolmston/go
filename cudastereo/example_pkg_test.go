@@ -3,7 +3,7 @@ package cudastereo_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/opencv/cudastereo"
+	"goported.com/opencv/cudastereo"
 )
 
 // Example builds a rectified stereo pair whose right-hand region is shifted by a

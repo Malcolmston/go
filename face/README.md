@@ -1,13 +1,13 @@
 # face — from-scratch, standard-library-only port of a useful subset of OpenCV's contrib face
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/face.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/face)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/face.svg)](https://pkg.go.dev/goported.com/opencv/face)
 
 Package face is a from-scratch, standard-library-only port of a useful subset
 of OpenCV's contrib face module: classic (non-neural) face recognition. It
 implements the three canonical recognizers — Eigenfaces, Fisherfaces and
 Local Binary Pattern Histograms — plus the underlying Local Binary Pattern
 operator, using only the Go standard library and the root
-`github.com/malcolmston/opencv` package. There is no cgo and there are no
+`goported.com/opencv` package. There is no cgo and there are no
 third-party dependencies.
 
 Beyond recognition the package now also provides a self-contained,
@@ -22,11 +22,11 @@ classifier for production detection.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/face"
+import "goported.com/opencv/face"
 ```
 
 ## Usage
@@ -198,10 +198,10 @@ imgs := []*cv.Mat{gradient(0), gradient(0), gradient(1), gradient(1)}
 `ErrVersion`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/face).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/face).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

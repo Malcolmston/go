@@ -1,5 +1,5 @@
 // Package segmentation provides region-based image segmentation built on the
-// stdlib-only OpenCV port github.com/malcolmston/opencv (imported here as cv).
+// stdlib-only OpenCV port goported.com/opencv (imported here as cv).
 //
 // The package groups four classic segmentation techniques, each mirroring the
 // behaviour of the equivalent cv2 routine while depending only on the root cv

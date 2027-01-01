@@ -3,7 +3,7 @@ package freqdomain
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ApplyFilterSpectrum applies a centred real transfer function to a spectrum

@@ -3,7 +3,7 @@ package filters2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SteerableG1 holds the two basis responses of a first-derivative-of-Gaussian

@@ -3,7 +3,7 @@ package cudaarithm
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Pow raises each sample of src to power and returns the rounded, saturated

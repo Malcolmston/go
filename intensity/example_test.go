@@ -3,8 +3,8 @@ package intensity_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/intensity"
+	cv "goported.com/opencv"
+	"goported.com/opencv/intensity"
 )
 
 // rampRow builds a 1x256 single-channel image whose column x holds intensity x.

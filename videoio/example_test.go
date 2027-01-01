@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/videoio"
+	cv "goported.com/opencv"
+	"goported.com/opencv/videoio"
 )
 
 // makeExampleDir returns a fresh temporary directory for example output.

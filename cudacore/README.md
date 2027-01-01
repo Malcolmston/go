@@ -1,11 +1,11 @@
 # cudacore — CPU-backed, API-compatible mirror of the core cuda submodule of OpenCV (the cv::cuda
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/cudacore.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/cudacore)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/cudacore.svg)](https://pkg.go.dev/goported.com/opencv/cudacore)
 
 Package cudacore is a CPU-backed, API-compatible mirror of the core cuda
 submodule of OpenCV (the cv::cuda names declared in core/cuda.hpp): device
 management and the `GpuMat` device-matrix container. It is implemented
-entirely in pure Go on top of the root module github.com/malcolmston/opencv
+entirely in pure Go on top of the root module goported.com/opencv
 (imported as cv) and the Go standard library. There is no cgo, no CUDA runtime
 and no GPU.
 
@@ -32,11 +32,11 @@ state.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/cudacore"
+import "goported.com/opencv/cudacore"
 ```
 
 ## Usage
@@ -216,10 +216,10 @@ round-trip: [10 20 30]
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/cudacore).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/cudacore).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

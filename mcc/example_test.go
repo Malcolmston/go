@@ -3,8 +3,8 @@ package mcc_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/mcc"
+	cv "goported.com/opencv"
+	"goported.com/opencv/mcc"
 )
 
 // ExampleRenderChart renders the classic 24-patch chart and reports its size.

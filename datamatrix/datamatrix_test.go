@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // roundTripInputs exercises digit packing, mixed ASCII and short/long strings

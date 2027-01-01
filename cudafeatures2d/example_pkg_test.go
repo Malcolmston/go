@@ -3,7 +3,7 @@ package cudafeatures2d_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/opencv/cudafeatures2d"
+	"goported.com/opencv/cudafeatures2d"
 )
 
 // Example uploads a synthetic scene to a device matrix, detects ORB keypoints

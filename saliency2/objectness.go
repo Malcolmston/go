@@ -5,7 +5,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // NormedGradient returns the normed-gradient magnitude map of img: the Sobel

@@ -1,6 +1,6 @@
 # imghash2 — implements perceptual image hashing on top of the parent module's `cv.Mat` image type
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/imghash2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/imghash2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/imghash2.svg)](https://pkg.go.dev/goported.com/opencv/imghash2)
 
 Package imghash2 implements perceptual image hashing on top of the parent
 module's `cv.Mat` image type, using only the Go standard library.
@@ -16,11 +16,11 @@ reverse-image lookup and content deduplication.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/imghash2"
+import "goported.com/opencv/imghash2"
 ```
 
 ## Usage
@@ -262,10 +262,10 @@ round trip=5.0
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/imghash2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/imghash2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

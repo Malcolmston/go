@@ -3,7 +3,7 @@ package textdet
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // HorizontalProjection returns the per-row foreground counts of a binary

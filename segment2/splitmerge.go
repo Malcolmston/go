@@ -1,7 +1,7 @@
 package segment2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // segment2uf is a disjoint-set forest with size-weighted union by index.

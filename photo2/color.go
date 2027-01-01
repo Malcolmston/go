@@ -3,7 +3,7 @@ package photo2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // photo2SRGBToLinear removes the sRGB display gamma from a value in [0,1].

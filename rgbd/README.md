@@ -1,10 +1,10 @@
 # rgbd — standard-library-only implementation of the depth-map and point-cloud routines
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/rgbd.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/rgbd)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/rgbd.svg)](https://pkg.go.dev/goported.com/opencv/rgbd)
 
 Package rgbd is a standard-library-only implementation of the depth-map and
 point-cloud routines from OpenCV's contrib rgbd module, built on top of the
-root cv package (github.com/malcolmston/opencv).
+root cv package (goported.com/opencv).
 
 It depends only on the Go standard library and the root cv package: no cgo, no
 third-party code, and no dependency on any sibling cv/* subpackage. Where the
@@ -17,11 +17,11 @@ locally in this package.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/rgbd"
+import "goported.com/opencv/rgbd"
 ```
 
 ## Usage
@@ -174,10 +174,10 @@ filled=2.0
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/rgbd).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/rgbd).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

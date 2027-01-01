@@ -3,7 +3,7 @@ package cudaobjdetect
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // TestGroupRectangles checks the grouping pass-through clusters near-duplicates.

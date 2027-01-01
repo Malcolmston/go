@@ -3,7 +3,7 @@ package stereo
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BlockMatcher is a full-featured local block matcher, the counterpart to

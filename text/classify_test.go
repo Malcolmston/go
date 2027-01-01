@@ -3,7 +3,7 @@ package text
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // glyph builds a small single-channel template from a row-major on/off pattern,

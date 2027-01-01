@@ -3,7 +3,7 @@ package quality
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // LaplacianVariance returns the variance of the Laplacian response of img, the

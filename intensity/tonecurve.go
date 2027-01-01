@@ -3,7 +3,7 @@ package intensity
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CurvePoint is a single control point of a [ToneCurve], mapping input intensity

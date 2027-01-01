@@ -1,9 +1,9 @@
 # photo — standard-library-only computational-photography toolkit built on top of the root cv
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/photo.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/photo)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/photo.svg)](https://pkg.go.dev/goported.com/opencv/photo)
 
 Package photo is a standard-library-only computational-photography toolkit
-built on top of the root cv package (github.com/malcolmston/opencv). It ports
+built on top of the root cv package (goported.com/opencv). It ports
 a useful subset of OpenCV's photo module: edge-aware denoising (single- and
 multi-frame, plus total-variation), region inpainting, edge-preserving
 smoothing, detail enhancement, stylization, pencil-sketch and cartoon
@@ -20,11 +20,11 @@ cv conventions, not OpenCV's native BGR.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/photo"
+import "goported.com/opencv/photo"
 ```
 
 ## Exported surface
@@ -66,10 +66,10 @@ import "github.com/malcolmston/opencv/photo"
 | `SeamlessCloneMode` | SeamlessCloneMode selects how the source guidance gradients are chosen in `SeamlessClone`. |
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/photo).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/photo).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

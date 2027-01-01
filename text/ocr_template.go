@@ -3,7 +3,7 @@ package text
 import (
 	"strings"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // OCR canonical template size: every glyph, whether stored template or query

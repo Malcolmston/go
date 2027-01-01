@@ -1,6 +1,6 @@
 // Package rgbd is a standard-library-only implementation of the depth-map and
 // point-cloud routines from OpenCV's contrib rgbd module, built on top of the
-// root cv package (github.com/malcolmston/opencv).
+// root cv package (goported.com/opencv).
 //
 // It depends only on the Go standard library and the root cv package: no cgo,
 // no third-party code, and no dependency on any sibling cv/* subpackage. Where

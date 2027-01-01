@@ -3,7 +3,7 @@ package stitch
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Bounds is an axis-aligned integer rectangle on the mosaic canvas. MinX and

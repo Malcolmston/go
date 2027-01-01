@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/imghash"
+	cv "goported.com/opencv"
+	"goported.com/opencv/imghash"
 )
 
 // ramp builds a small single-channel diagonal gradient for the examples.

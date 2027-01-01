@@ -3,7 +3,7 @@ package stitch
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SeamCostMap returns the per-pixel disagreement cost between two same-sized

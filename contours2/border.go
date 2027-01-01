@@ -1,7 +1,7 @@
 package contours2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // contours2dirs holds the eight neighbour offsets (row, col) in clockwise order

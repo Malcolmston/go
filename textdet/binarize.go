@@ -3,7 +3,7 @@ package textdet
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Polarity selects which side of a threshold is treated as ink (foreground,

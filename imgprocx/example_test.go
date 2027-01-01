@@ -3,8 +3,8 @@ package imgprocx_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/imgprocx"
+	cv "goported.com/opencv"
+	"goported.com/opencv/imgprocx"
 )
 
 // ExampleGetAffineTransform derives the affine transform from three point

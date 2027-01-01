@@ -3,7 +3,7 @@ package matching2
 import (
 	"math"
 
-	"github.com/malcolmston/opencv/core"
+	"goported.com/opencv/core"
 )
 
 // SolvePnPDLT estimates the camera pose (rotation R and translation t) that maps

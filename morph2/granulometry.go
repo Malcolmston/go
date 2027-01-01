@@ -1,6 +1,6 @@
 package morph2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // PatternSpectrum holds the result of a granulometric analysis: how the image
 // volume is distributed across structuring-element sizes. It is produced by

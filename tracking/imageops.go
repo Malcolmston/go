@@ -3,7 +3,7 @@ package tracking
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // trackingGray is an internal single-channel float64 image used by the

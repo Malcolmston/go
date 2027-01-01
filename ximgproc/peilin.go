@@ -3,7 +3,7 @@ package ximgproc
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Affine is a 2×3 affine transform in row-major form. The point (x, y) maps to

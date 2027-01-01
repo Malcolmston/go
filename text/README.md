@@ -1,10 +1,10 @@
 # text — from-scratch, standard-library-only port of a useful subset of OpenCV's contrib text
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/text.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/text)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/text.svg)](https://pkg.go.dev/goported.com/opencv/text)
 
 Package text is a from-scratch, standard-library-only port of a useful subset
 of OpenCV's contrib text module: classical scene-text detection on top of the
-grayscale-and-contours machinery in github.com/malcolmston/opencv (imported
+grayscale-and-contours machinery in goported.com/opencv (imported
 here as cv).
 
 The package does not attempt optical character recognition with a trained
@@ -16,11 +16,11 @@ recognizer is left to you.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/text"
+import "goported.com/opencv/text"
 ```
 
 ## Usage
@@ -248,10 +248,10 @@ img := cv.NewMat(20, 30, 1)
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/text).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/text).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

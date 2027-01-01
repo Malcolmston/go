@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // LogAdaptiveTonemap applies the adaptive logarithmic tone-mapping operator of

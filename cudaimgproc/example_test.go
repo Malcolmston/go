@@ -3,8 +3,8 @@ package cudaimgproc_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudaimgproc"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudaimgproc"
 )
 
 // ExampleCvtColor uploads an RGB image, converts it to grayscale on the

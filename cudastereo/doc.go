@@ -10,8 +10,8 @@
 //
 // There is no GPU here and no CUDA. This package is pure Go: it imports only the
 // Go standard library, the root cv package
-// (github.com/malcolmston/opencv, aliased cv) and the sibling
-// github.com/malcolmston/opencv/stereo package. There is no cgo, no device
+// (goported.com/opencv, aliased cv) and the sibling
+// goported.com/opencv/stereo package. There is no cgo, no device
 // memory and no kernel launch. [GpuMat] is a thin wrapper around a host
 // [github.com/malcolmston/opencv.Mat]; Upload and Download are ordinary deep
 // copies; [Stream] is an inert placeholder whose WaitForCompletion returns

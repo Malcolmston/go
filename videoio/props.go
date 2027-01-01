@@ -1,7 +1,7 @@
 package videoio
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PropID identifies a capture or writer property. The values mirror the numeric

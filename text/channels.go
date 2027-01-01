@@ -3,7 +3,7 @@ package text
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // NMChannelMode selects the channel decomposition produced by

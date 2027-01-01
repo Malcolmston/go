@@ -3,7 +3,7 @@ package imgprocx
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // EigenValsVecs holds the eigen-decomposition of the 2×2 structure tensor at one

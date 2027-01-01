@@ -1,6 +1,6 @@
 package stereo
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // FilterSpecklesDisparity removes small speckles from a disparity map in place,
 // mirroring OpenCV's cv::filterSpeckles. It groups connected pixels (4-connected)

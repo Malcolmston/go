@@ -3,7 +3,7 @@ package fuzzy
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Components holds the degree-0 F-transform components of an image over a fuzzy

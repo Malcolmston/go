@@ -3,7 +3,7 @@ package textdet
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MSERPolarity selects whether Maximally Stable Extremal Regions are grown as

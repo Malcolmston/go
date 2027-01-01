@@ -1,7 +1,7 @@
 package segment2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RegionGrow grows a single connected region outward from seed, adding a

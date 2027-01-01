@@ -3,7 +3,7 @@ package imgprocx
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PhaseCorrelate estimates the translational shift between two same-sized images

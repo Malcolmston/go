@@ -3,7 +3,7 @@ package calib2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Triangulate reconstructs a single 3D point from its projections in two views

@@ -1,7 +1,7 @@
 package plot
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // seriesPlot is the shared configuration for the single-series line-family charts

@@ -1,6 +1,6 @@
 package bgsegm
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // CloseMask returns a morphologically closed copy of mask: a dilation followed
 // by an erosion over a ksize×ksize rectangular structuring element, performed

@@ -1,7 +1,7 @@
 package transforms2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Remap resamples src at the per-pixel source coordinates given by mapX and

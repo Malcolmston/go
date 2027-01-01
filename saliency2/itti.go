@@ -3,7 +3,7 @@ package saliency2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // StaticSaliencyIttiKoch implements a center-surround attention model in the

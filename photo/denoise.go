@@ -3,7 +3,7 @@ package photo
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FastNlMeansDenoising removes noise with the non-local means algorithm: each

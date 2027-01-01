@@ -1,6 +1,6 @@
 // Package stereo2 is a self-contained, standard-library-only toolkit for
 // binocular stereo vision and depth reconstruction, built on top of the core
-// [github.com/malcolmston/opencv] package.
+// [goported.com/opencv] package.
 //
 // It provides the classic dense-stereo pipeline end to end:
 //

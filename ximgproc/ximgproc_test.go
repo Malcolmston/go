@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/ximgproc"
+	cv "goported.com/opencv"
+	"goported.com/opencv/ximgproc"
 )
 
 // ---- helpers -------------------------------------------------------------

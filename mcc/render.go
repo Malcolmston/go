@@ -1,6 +1,6 @@
 package mcc
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // RenderChart synthesizes a canonical image of the given chart. Each of the
 // chart's patches is drawn as a solid patchPx-by-patchPx square filled with its

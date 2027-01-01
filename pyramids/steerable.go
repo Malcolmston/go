@@ -3,7 +3,7 @@ package pyramids
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SteerableBasisG1 computes the two separable first-derivative-of-Gaussian

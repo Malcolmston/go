@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // smoothImage builds a deterministic, band-limited grayscale image whose smooth

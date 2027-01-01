@@ -3,7 +3,7 @@ package features2d
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RecallPrecisionPoint is one sample of a recall/precision curve produced by

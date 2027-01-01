@@ -3,7 +3,7 @@ package text
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // NearestGlyphClassifier is a trivial nearest-template recognizer. Each label is

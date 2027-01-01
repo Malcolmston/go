@@ -3,7 +3,7 @@ package barcode
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file implements UPC-A, the twelve-digit North American retail

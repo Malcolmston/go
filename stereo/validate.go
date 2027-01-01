@@ -3,7 +3,7 @@ package stereo
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ValidateDisparity enforces the left-right consistency constraint between a

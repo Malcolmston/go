@@ -3,8 +3,8 @@ package cudaarithm_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudaarithm"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudaarithm"
 )
 
 // Example shows the end-to-end cudaarithm flow: upload two host matrices into

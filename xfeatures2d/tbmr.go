@@ -3,7 +3,7 @@ package xfeatures2d
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // TBMR detects Tree-Based Morse Regions, a port in the spirit of OpenCV's

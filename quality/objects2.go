@@ -1,6 +1,6 @@
 package quality
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // qualityRMSE is the object form of [RMSE].
 type qualityRMSE struct {

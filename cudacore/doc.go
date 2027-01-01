@@ -2,7 +2,7 @@
 // submodule of OpenCV (the cv::cuda names declared in core/cuda.hpp): device
 // management and the [GpuMat] device-matrix container. It is implemented
 // entirely in pure Go on top of the root module
-// github.com/malcolmston/opencv (imported as cv) and the Go standard library.
+// goported.com/opencv (imported as cv) and the Go standard library.
 // There is no cgo, no CUDA runtime and no GPU.
 //
 // # Honest scope: there is no GPU

@@ -9,7 +9,7 @@
 // reference, which makes perceptual hashes the workhorse of near-duplicate
 // detection, reverse image search and content-change monitoring.
 //
-// The package sits on top of the root module github.com/malcolmston/opencv
+// The package sits on top of the root module goported.com/opencv
 // (imported as cv) and the Go standard library (math, math/bits, sort,
 // encoding/binary). It uses no cgo and no third-party dependencies, and it does
 // not import any of the other cv/* subpackages. Every hasher operates on the

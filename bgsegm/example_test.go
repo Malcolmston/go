@@ -3,8 +3,8 @@ package bgsegm_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/bgsegm"
+	cv "goported.com/opencv"
+	"goported.com/opencv/bgsegm"
 )
 
 // solid returns a rows×cols single-channel Mat filled with val.

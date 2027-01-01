@@ -9,7 +9,7 @@ import (
 	"image/gif"
 	"os"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // quantPalette is the fixed palette every encoded frame is mapped onto. The

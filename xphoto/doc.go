@@ -1,6 +1,6 @@
 // Package xphoto is a standard-library-only port of a useful subset of
 // OpenCV's xphoto contrib module, built on top of the root cv package
-// (github.com/malcolmston/opencv). It collects "extra" photo-processing
+// (goported.com/opencv). It collects "extra" photo-processing
 // algorithms that sit alongside the mainline photo module: automatic white
 // balance, per-channel gain application, exemplar/shift-based inpainting, oil
 // painting stylization and BM3D denoising. It also provides several classical

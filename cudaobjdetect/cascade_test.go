@@ -3,7 +3,7 @@ package cudaobjdetect
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // oneStageCascadeXML is a hand-crafted single-stage Haar cascade whose one

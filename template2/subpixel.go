@@ -1,7 +1,7 @@
 package template2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SubPixel is a peak location refined to fractional pixel precision, together

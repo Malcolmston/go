@@ -3,8 +3,8 @@ package xphoto_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/xphoto"
+	cv "goported.com/opencv"
+	"goported.com/opencv/xphoto"
 )
 
 func ExampleGammaCorrection() {

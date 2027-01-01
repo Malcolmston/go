@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FisherFaceRecognizer implements the Fisherfaces method (Belhumeur, Hespanha &

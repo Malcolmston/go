@@ -3,7 +3,7 @@ package stereo2
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BuildCostVolume constructs the raw, un-aggregated per-pixel matching cost

@@ -3,7 +3,7 @@ package stereo2
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FourPaths returns the four axis-aligned scanline directions (left-to-right,

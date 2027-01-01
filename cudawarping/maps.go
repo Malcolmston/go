@@ -4,7 +4,7 @@ import (
 	"image"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // invertAffine returns the inverse of a 2×3 affine transform, reporting whether

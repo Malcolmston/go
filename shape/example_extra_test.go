@@ -3,8 +3,8 @@ package shape_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/shape"
+	cv "goported.com/opencv"
+	"goported.com/opencv/shape"
 )
 
 func ExampleIsContourConvex() {

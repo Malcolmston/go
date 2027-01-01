@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/malcolmston/opencv/flann"
+	"goported.com/opencv/flann"
 )
 
 // recallOf returns the mean fraction of the true k neighbours (from exact) that

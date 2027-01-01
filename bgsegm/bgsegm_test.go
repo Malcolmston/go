@@ -3,7 +3,7 @@ package bgsegm
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // solidFrame returns a rows×cols single-channel frame filled with val.

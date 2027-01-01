@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	sm "github.com/malcolmston/opencv/surface_matching"
+	sm "goported.com/opencv/surface_matching"
 )
 
 // buildSurface returns a small deterministic oriented cloud shaped like a graph

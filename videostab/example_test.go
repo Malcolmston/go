@@ -5,9 +5,9 @@ import (
 	"math"
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/video"
-	"github.com/malcolmston/opencv/videostab"
+	cv "goported.com/opencv"
+	"goported.com/opencv/video"
+	"goported.com/opencv/videostab"
 )
 
 // makeTexture builds a small deterministic texture for the examples.

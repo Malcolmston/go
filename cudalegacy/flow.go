@@ -1,7 +1,7 @@
 package cudalegacy
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Flow is a dense, per-pixel motion field: for every pixel it stores a

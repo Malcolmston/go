@@ -1,5 +1,5 @@
 // Package shape provides shape descriptors, fitting and matching built on top
-// of the standard-library-only OpenCV port github.com/malcolmston/opencv
+// of the standard-library-only OpenCV port goported.com/opencv
 // (imported here as cv). It mirrors a useful subset of OpenCV's shape-analysis
 // routines that operate on point sets and contours rather than on raster
 // images.

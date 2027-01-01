@@ -1,6 +1,6 @@
 package imghash
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // pHashSize is the side length of the working image fed to the DCT.
 const pHashSize = 32

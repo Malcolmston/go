@@ -3,7 +3,7 @@ package photo2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ToFloat converts an 8-bit image to a slice of per-channel [cv.FloatMat]

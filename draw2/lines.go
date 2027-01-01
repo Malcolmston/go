@@ -3,7 +3,7 @@ package draw2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Line draws a straight line from pt1 to pt2 with the given colour and

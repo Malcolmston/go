@@ -1,7 +1,7 @@
 package colorspaces2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Matrix3 is a 3x3 matrix of float64 in row-major order, used for the linear

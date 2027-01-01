@@ -1,7 +1,7 @@
 package aruco
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // UndistortImagePoints removes lens distortion from a set of pixel observations

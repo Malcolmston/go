@@ -5,7 +5,7 @@ import (
 	"math/rand"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SignaturePoint is one cluster of a PCT (Position-Color-Texture) signature: a

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file implements Code 39 (also called Code 3 of 9), a self-checking,

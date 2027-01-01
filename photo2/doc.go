@@ -1,5 +1,5 @@
 // Package photo2 is a standard-library-only computational-photography toolkit
-// built on the root cv package (github.com/malcolmston/opencv). It provides
+// built on the root cv package (goported.com/opencv). It provides
 // high-dynamic-range (HDR) tonemapping, exposure fusion, edge-preserving
 // smoothing, detail enhancement, artistic stylization and colour grading, in
 // the spirit of OpenCV's photo and hdr modules but implemented entirely in Go

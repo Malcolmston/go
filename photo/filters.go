@@ -3,7 +3,7 @@ package photo
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // EdgePreservingFlag selects the edge-preserving filter variant. Both variants

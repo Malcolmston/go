@@ -3,8 +3,8 @@ package bioinspired_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/bioinspired"
+	cv "goported.com/opencv"
+	"goported.com/opencv/bioinspired"
 )
 
 // ExampleMosaicBayer shows that demosaicing a Bayer mosaic recovers a smooth

@@ -1,6 +1,6 @@
 package cudaimgproc
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // CannyEdgeDetector is a CPU-backed Canny edge detector, mirroring
 // cv::cuda::CannyEdgeDetector. Create one with [CreateCannyEdgeDetector] and run

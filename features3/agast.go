@@ -1,6 +1,6 @@
 package features3
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // features3isArc reports whether the sixteen circle samples in ring contain at
 // least contiguity consecutive values all above center+t (brighter) or all

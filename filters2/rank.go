@@ -3,7 +3,7 @@ package filters2
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // gatherWindow collects, into buf, the samples of channel c in the square

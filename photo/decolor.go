@@ -1,7 +1,7 @@
 package photo
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Decolor converts a three-channel RGB image to grayscale in a

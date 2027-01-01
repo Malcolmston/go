@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"image"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudafilters"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudafilters"
 )
 
 // ramp builds a small single-channel gradient image for the examples.

@@ -3,7 +3,7 @@ package plot
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Colormap selects one of the built-in 256-entry colour lookup tables used by

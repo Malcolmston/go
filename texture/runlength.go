@@ -3,7 +3,7 @@ package texture
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RunLengthMatrix is a gray-level run-length matrix (GLRLM): entry (i, j)

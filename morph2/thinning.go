@@ -1,6 +1,6 @@
 package morph2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // toBits returns a foreground bit grid (1 = foreground, 0 = background) from a
 // single-channel image, treating any non-zero sample as foreground.

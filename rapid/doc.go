@@ -1,6 +1,6 @@
 // Package rapid is a standard-library-only port of OpenCV's rapid module for
 // real-time silhouette-based 3D pose tracking, built on top of the root cv
-// package (github.com/malcolmston/opencv).
+// package (goported.com/opencv).
 //
 // RAPID (Real-time Attitude and Position Determination) tracks the 6-DOF pose
 // of a known rigid object by aligning the projected silhouette edges of its 3D

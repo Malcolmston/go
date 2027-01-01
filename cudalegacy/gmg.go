@@ -1,7 +1,7 @@
 package cudalegacy
 
 import (
-	"github.com/malcolmston/opencv/bgsegm"
+	"goported.com/opencv/bgsegm"
 )
 
 // BackgroundSubtractorGMG is a CPU-backed mirror of the subtractor returned by

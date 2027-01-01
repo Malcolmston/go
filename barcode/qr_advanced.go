@@ -5,7 +5,7 @@ import (
 	"math"
 	"strings"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file extends the QR Code support of this package well beyond the

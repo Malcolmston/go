@@ -1,7 +1,7 @@
 package geom_cv
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // geom_cvClipHalfPlane clips the polygon poly to the half-plane where the affine

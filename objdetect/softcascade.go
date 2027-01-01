@@ -3,7 +3,7 @@ package objdetect
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // WeightedRect is a rectangle with a signed weight, the building block of a Haar

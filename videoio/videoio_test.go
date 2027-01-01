@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/videoio"
+	cv "goported.com/opencv"
+	"goported.com/opencv/videoio"
 )
 
 // paletteTol bounds the per-channel round-trip error introduced by mapping to

@@ -3,7 +3,7 @@ package cudaimgproc
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CornernessCriteria is the common interface of the CPU-backed corner response

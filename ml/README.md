@@ -1,6 +1,6 @@
 # ml — from-scratch, standard-library-only port of a useful subset of OpenCV's ml module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/ml.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/ml)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/ml.svg)](https://pkg.go.dev/goported.com/opencv/ml)
 
 Package ml is a from-scratch, standard-library-only port of a useful subset of
 OpenCV's ml module: classic (non-neural) machine-learning models for
@@ -16,11 +16,11 @@ it once with `MatToSamples` and feed the result to any model here.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/ml"
+import "goported.com/opencv/ml"
 ```
 
 ## Usage
@@ -289,10 +289,10 @@ samples := [][]float64{{0, 0}, {1, 1}, {0, 1}, {1, 0}}
 `ErrNoSamples`, `ErrLabelMismatch`, `ErrRaggedSamples`, `ErrNotTrained`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/ml).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/ml).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -5,7 +5,7 @@
 // moving contours (the magnocellular channel), and compress high dynamic range
 // for display (fast tone mapping).
 //
-// Like the parent package [github.com/malcolmston/opencv] (imported here under
+// Like the parent package [goported.com/opencv] (imported here under
 // the alias cv), bioinspired is written entirely against the Go standard
 // library (only math, plus fmt for error messages). It uses no cgo and no
 // third-party dependencies, and it does not import any of the sibling cv/*

@@ -1,6 +1,6 @@
 package ximgproc
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // CovarianceEstimation estimates the covariance matrix of the local windows of
 // img using the sliding-window formulation of OpenCV's covarianceEstimation. It

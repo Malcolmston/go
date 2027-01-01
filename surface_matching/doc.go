@@ -5,7 +5,7 @@
 // CVPR 2010).
 //
 // It depends only on the Go standard library and, nominally, the root cv
-// package (github.com/malcolmston/opencv). It uses no cgo, no third-party code,
+// package (goported.com/opencv). It uses no cgo, no third-party code,
 // and no sibling cv/* subpackage: because the module works with 3-D point
 // clouds rather than images, every numerical kernel it needs — 3×3 matrix
 // algebra, a symmetric Jacobi eigensolver, a 3×3 SVD and quaternion averaging —

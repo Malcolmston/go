@@ -3,7 +3,7 @@ package edges2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GradientField holds the signed horizontal (Gx) and vertical (Gy) first

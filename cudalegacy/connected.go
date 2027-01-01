@@ -1,7 +1,7 @@
 package cudalegacy
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Connectivity edge bits used by [ConnectivityMask] and [LabelComponents]. Each

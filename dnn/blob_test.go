@@ -3,7 +3,7 @@ package dnn
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func TestBlobFromImageNormalization(t *testing.T) {

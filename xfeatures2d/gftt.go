@@ -1,6 +1,6 @@
 package xfeatures2d
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // GFTTDetector wraps cv.GoodFeaturesToTrack (the Shi–Tomasi "good features to
 // track" corner detector) and returns the corners as [KeyPoint]s. It mirrors

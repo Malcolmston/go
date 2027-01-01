@@ -3,8 +3,8 @@ package cudaoptflow
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/optflow"
+	cv "goported.com/opencv"
+	"goported.com/opencv/optflow"
 )
 
 // BroxOpticalFlow is the CPU-backed mirror of cv::cuda::BroxOpticalFlow. Unlike

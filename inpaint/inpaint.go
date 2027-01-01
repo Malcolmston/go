@@ -3,7 +3,7 @@ package inpaint
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Method selects the region-filling algorithm used by [Inpaint].

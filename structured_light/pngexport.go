@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // WritePatternPNG encodes a single pattern image as a PNG and writes it to w. The

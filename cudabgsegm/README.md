@@ -1,6 +1,6 @@
 # cudabgsegm — CPU-backed, API-compatible mirror of OpenCV's cudabgsegm module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/cudabgsegm.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/cudabgsegm)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/cudabgsegm.svg)](https://pkg.go.dev/goported.com/opencv/cudabgsegm)
 
 Package cudabgsegm is a CPU-backed, API-compatible mirror of OpenCV's
 cudabgsegm module — the GPU background-segmentation subtractors that in
@@ -9,24 +9,24 @@ upstream OpenCV live under the cv::cuda namespace
 createBackgroundSubtractorGMG and createBackgroundSubtractorFGD).
 
 There is no CUDA, no GPU and no cgo here. This package is pure Go built only
-on the standard library, the root package `github.com/malcolmston/opencv`
+on the standard library, the root package `goported.com/opencv`
 (imported under the alias cv) and the sibling CPU package
-`github.com/malcolmston/opencv/bgsegm`, to which every model delegates. The
+`goported.com/opencv/bgsegm`, to which every model delegates. The
 point is source and shape compatibility: code written against the OpenCV CUDA
 bgsegm API — a `GpuMat` holding the frame, a `Stream` threaded through each
 call, factory functions named createBackgroundSubtractor* and the matching
 getter/setter methods — ports across with minimal edits, while the actual
-pixels are classified on the CPU by the `github.com/malcolmston/opencv/bgsegm`
+pixels are classified on the CPU by the `goported.com/opencv/bgsegm`
 models.
 
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/cudabgsegm"
+import "goported.com/opencv/cudabgsegm"
 ```
 
 ## Usage
@@ -148,10 +148,10 @@ foreground pixels: 9
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/cudabgsegm).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/cudabgsegm).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

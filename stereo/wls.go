@@ -3,7 +3,7 @@ package stereo
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DisparityWLSFilter is an edge-aware weighted-least-squares post-filter for

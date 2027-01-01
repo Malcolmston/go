@@ -3,7 +3,7 @@ package histogram2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Histogram1D is a one-dimensional histogram of sample values distributed over

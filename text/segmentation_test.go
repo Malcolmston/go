@@ -3,7 +3,7 @@ package text
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func TestProjectionProfileVertical(t *testing.T) {

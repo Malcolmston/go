@@ -3,7 +3,7 @@ package geom_cv
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Segment is a finite line segment between two endpoints A and B.

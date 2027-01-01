@@ -1,6 +1,6 @@
 package datamatrix
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // StructuredAppend describes a symbol's place in a structured-append group, in
 // which a long message is split across up to 16 Data Matrix symbols that a

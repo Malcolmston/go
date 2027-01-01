@@ -3,7 +3,7 @@ package aruco
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // cellPixels is the number of canonical pixels rendered per marker cell when a

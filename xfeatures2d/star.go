@@ -3,7 +3,7 @@ package xfeatures2d
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // StarDetector detects center–surround extrema, approximating OpenCV's

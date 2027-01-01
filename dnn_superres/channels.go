@@ -3,7 +3,7 @@ package dnn_superres
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // UpsampleFunc is the signature shared by every free-function upsampler in this

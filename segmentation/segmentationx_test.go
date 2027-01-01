@@ -3,7 +3,7 @@ package segmentation
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // drawDisc paints a filled circle of value v (single channel) into m.

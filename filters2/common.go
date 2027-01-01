@@ -3,7 +3,7 @@ package filters2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // requireNonEmpty panics unless m is a usable, non-empty matrix.

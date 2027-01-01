@@ -5,7 +5,7 @@ import (
 	"math"
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RANSACParams configures the randomized fitting routines. The randomness is

@@ -3,7 +3,7 @@ package transforms2
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BenchmarkThinPlateSplineWarp exercises the heaviest routine: a thin-plate

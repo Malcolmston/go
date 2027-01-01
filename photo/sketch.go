@@ -3,7 +3,7 @@ package photo
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PencilSketch renders img as a pencil drawing, returning both a grayscale

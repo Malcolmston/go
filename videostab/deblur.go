@@ -1,7 +1,7 @@
 package videostab
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CalcBlurriness returns a scalar blurriness measure of a frame, matching

@@ -3,7 +3,7 @@ package intensity
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // clampToUint8 rounds toward zero (the caller adds any rounding bias) and clamps

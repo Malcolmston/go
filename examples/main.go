@@ -16,7 +16,7 @@ import (
 	"fmt"
 	"log"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func main() {

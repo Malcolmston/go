@@ -3,7 +3,7 @@ package transforms2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // An affine transform is represented by the parent package's [cv.AffineMatrix],

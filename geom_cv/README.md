@@ -1,10 +1,10 @@
 # geom_cv — provides computational-geometry primitives that are useful for computer vision
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/geom_cv.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/geom_cv)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/geom_cv.svg)](https://pkg.go.dev/goported.com/opencv/geom_cv)
 
 Package geom_cv provides computational-geometry primitives that are useful for
 computer vision, built entirely on the Go standard library and on the core
-types of the parent github.com/malcolmston/opencv package.
+types of the parent goported.com/opencv package.
 
 The package deliberately reuses the parent library's geometry and image types
 rather than inventing incompatible ones: planar points are
@@ -18,11 +18,11 @@ with the rest of the library.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/geom_cv"
+import "goported.com/opencv/geom_cv"
 ```
 
 ## Usage
@@ -198,10 +198,10 @@ a := []cv.Point2f{{X: 0, Y: 0}, {X: 4, Y: 0}, {X: 4, Y: 4}, {X: 0, Y: 4}}
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/geom_cv).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/geom_cv).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

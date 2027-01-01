@@ -1,6 +1,6 @@
 // Package tracking implements classical, CPU-only computer-vision tracking and
 // motion-estimation algorithms on top of the root cv package
-// (github.com/malcolmston/opencv, imported as cv).
+// (goported.com/opencv, imported as cv).
 //
 // The package is written entirely against the Go standard library and the root
 // module. It has no third-party dependencies, no cgo and no GPU code, and every

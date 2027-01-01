@@ -1,7 +1,7 @@
 package videoproc
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BlendFrames returns the linear cross-fade (1-t)*a + t*b of two frames of

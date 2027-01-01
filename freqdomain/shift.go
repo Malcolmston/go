@@ -3,7 +3,7 @@ package freqdomain
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // shiftIndex returns the source index that maps to destination index i under a

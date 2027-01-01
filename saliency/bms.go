@@ -3,7 +3,7 @@ package saliency
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // StaticSaliencyBooleanMap implements Boolean Map based Saliency (BMS) after

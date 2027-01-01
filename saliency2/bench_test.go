@@ -3,8 +3,8 @@ package saliency2_test
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/saliency2"
+	cv "goported.com/opencv"
+	"goported.com/opencv/saliency2"
 )
 
 // benchScene builds a deterministic multi-object grayscale scene for benchmarks.

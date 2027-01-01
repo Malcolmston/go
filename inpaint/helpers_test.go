@@ -1,7 +1,7 @@
 package inpaint
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // uniformMat returns a rows x cols x channels Mat with every sample set to val.

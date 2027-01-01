@@ -1,7 +1,7 @@
 // Package ccalib is a standard-library-only port of OpenCV's ccalib module —
 // custom calibration patterns and the omnidirectional (fisheye / catadioptric)
 // camera model — built on top of the root cv package
-// (github.com/malcolmston/opencv).
+// (goported.com/opencv).
 //
 // It depends only on the Go standard library and the root cv package: no cgo, no
 // third-party code. The numerical kernels it needs (a symmetric Jacobi

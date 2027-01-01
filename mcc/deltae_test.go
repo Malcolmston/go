@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/malcolmston/opencv/mcc"
+	"goported.com/opencv/mcc"
 )
 
 // sharmaPairs are reference test pairs from Sharma, Wu & Dalal (2005), "The

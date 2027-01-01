@@ -3,7 +3,7 @@ package cudaobjdetect
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // TestGpuMatUploadDownload checks the host round-trip and copy semantics.

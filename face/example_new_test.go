@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/face"
+	cv "goported.com/opencv"
+	"goported.com/opencv/face"
 )
 
 // ExampleEigenFaceRecognizer_Save trains a model, serialises it with gob and

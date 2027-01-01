@@ -1,8 +1,8 @@
 package cudaobjdetect
 
 import (
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/objdetect"
+	cv "goported.com/opencv"
+	"goported.com/opencv/objdetect"
 )
 
 // Size is a width/height pair in pixels used to configure detector geometry. It

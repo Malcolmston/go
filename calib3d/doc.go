@@ -1,6 +1,6 @@
 // Package calib3d is a standard-library-only implementation of the classic
 // camera-geometry and multi-view routines from OpenCV's calib3d module, built on
-// top of the root cv package (github.com/malcolmston/opencv).
+// top of the root cv package (goported.com/opencv).
 //
 // It depends only on the Go standard library and the root cv package: no cgo, no
 // third-party code. Where the root package offers a building block — notably

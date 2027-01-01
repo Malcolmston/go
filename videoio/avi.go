@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // AVI header flag and stream-index flag bits used by the writer.

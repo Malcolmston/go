@@ -1,7 +1,7 @@
 package cudalegacy
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // maxFlow is a Dinic max-flow solver over a directed graph with float64 edge

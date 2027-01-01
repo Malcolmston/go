@@ -3,7 +3,7 @@ package imgprocx
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GetGaborKernel builds a Gabor filter kernel — a planar sinusoid modulated by a

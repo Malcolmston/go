@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Encoding selects how a [CodePattern] maps a projector coordinate to the bit

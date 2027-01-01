@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/malcolmston/opencv/quality"
+	"goported.com/opencv/quality"
 )
 
 // ExampleRMSE shows that the root-mean-squared error of an image with itself is

@@ -3,7 +3,7 @@ package textdet
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // twoSquares builds a 10x12 mask with two separated 3x3 foreground squares:

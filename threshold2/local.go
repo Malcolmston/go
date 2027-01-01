@@ -5,7 +5,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // threshold2integral builds summed-area tables of the grey values and of the

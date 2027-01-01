@@ -3,7 +3,7 @@ package intensity
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // lumaWeights are the Rec. 601 luma coefficients used whenever a colour image

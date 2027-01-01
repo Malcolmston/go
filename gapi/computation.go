@@ -3,7 +3,7 @@ package gapi
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Inputs bundles the concrete values bound to a computation's protocol inputs

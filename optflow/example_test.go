@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/optflow"
+	cv "goported.com/opencv"
+	"goported.com/opencv/optflow"
 )
 
 // ExampleCalcOpticalFlowDenseHS recovers a uniform one-pixel horizontal shift

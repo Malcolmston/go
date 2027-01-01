@@ -1,6 +1,6 @@
 package datamatrix
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // Options controls how a symbol is rendered into a bitmap.
 type Options struct {

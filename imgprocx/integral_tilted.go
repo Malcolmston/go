@@ -1,6 +1,6 @@
 package imgprocx
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // IntegralTilted computes the tilted (45°-rotated) summed-area table of img,
 // mirroring the tilted output of cv::integral. The returned table has size

@@ -3,7 +3,7 @@ package matching2
 import (
 	"math"
 
-	"github.com/malcolmston/opencv/core"
+	"goported.com/opencv/core"
 )
 
 // FindFundamentalMat estimates the 3×3 fundamental matrix F relating two views

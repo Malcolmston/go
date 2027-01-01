@@ -1,6 +1,6 @@
 // Package hdr is a standard-library-only implementation of the high-dynamic-range
 // imaging pipeline from OpenCV's photo module, built on top of the root cv
-// package (github.com/malcolmston/opencv).
+// package (goported.com/opencv).
 //
 // It depends only on the Go standard library (math, sort) and the root cv
 // package: no cgo, no third-party code, and no dependency on any sibling cv/*

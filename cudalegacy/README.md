@@ -1,6 +1,6 @@
 # cudalegacy — CPU-backed, API-compatible mirror of OpenCV's cudalegacy module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/cudalegacy.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/cudalegacy)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/cudalegacy.svg)](https://pkg.go.dev/goported.com/opencv/cudalegacy)
 
 Package cudalegacy is a CPU-backed, API-compatible mirror of OpenCV's
 cudalegacy module — the grab-bag of "device functions" and legacy NPP/NCV
@@ -11,8 +11,8 @@ needle-map visualisation, graph-cut segmentation and planar pose estimation).
 
 There is NO CUDA, NO GPU and NO cgo here. Every type and function is pure Go
 built only on the standard library, the root package
-`github.com/malcolmston/opencv` (imported under the alias cv) and the sibling
-CPU background-segmentation package `github.com/malcolmston/opencv/bgsegm`.
+`goported.com/opencv` (imported under the alias cv) and the sibling
+CPU background-segmentation package `goported.com/opencv/bgsegm`.
 The goal is source and shape compatibility: code written against the OpenCV
 cudalegacy API — a `GpuMat` holding pixels, a `Stream` threaded through each
 call, factory functions and algorithm objects with the same names — ports
@@ -21,11 +21,11 @@ across with minimal edits, while the actual computation runs on the CPU.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/cudalegacy"
+import "goported.com/opencv/cudalegacy"
 ```
 
 ## Usage
@@ -162,10 +162,10 @@ level 2: 8x8
 `MaskConnectEast`, `MaskConnectSouth`, `MaskConnectWest`, `MaskConnectNorth`, `MaskConnectSE`, `MaskConnectSW`, `MaskConnectNW`, `MaskConnectNE`, `SourceLabel`, `SinkLabel`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/cudalegacy).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/cudalegacy).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

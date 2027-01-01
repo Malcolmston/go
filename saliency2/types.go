@@ -3,7 +3,7 @@ package saliency2
 import (
 	"image"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // StaticSaliency is implemented by the single-image saliency detectors. It

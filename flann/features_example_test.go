@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"fmt"
 
-	"github.com/malcolmston/opencv/flann"
+	"goported.com/opencv/flann"
 )
 
 // ExampleKDForestIndex finds the nearest neighbour with a randomized k-d forest.

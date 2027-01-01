@@ -3,7 +3,7 @@ package phase_unwrapping
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // LeastSquaresUnwrap performs unweighted least-squares (minimum-norm) phase

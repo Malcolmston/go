@@ -3,8 +3,8 @@ package fuzzy_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/fuzzy"
+	cv "goported.com/opencv"
+	"goported.com/opencv/fuzzy"
 )
 
 func ExampleFT12DProcess() {

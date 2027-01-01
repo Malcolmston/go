@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // mkHDR builds a linear HDR image (3 float planes) from per-pixel RGB triples.

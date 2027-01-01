@@ -3,7 +3,7 @@ package photo2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // photo2BilateralFloat applies a bilateral filter to a single-channel float

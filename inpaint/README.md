@@ -1,10 +1,10 @@
 # inpaint — standard-library-only image inpainting
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/inpaint.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/inpaint)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/inpaint.svg)](https://pkg.go.dev/goported.com/opencv/inpaint)
 
 Package inpaint is a standard-library-only image inpainting, restoration and
 gradient-domain editing toolkit built on top of the root cv package
-(github.com/malcolmston/opencv). It reconstructs missing or corrupted image
+(goported.com/opencv). It reconstructs missing or corrupted image
 regions from their surroundings and blends imagery seamlessly.
 
 The package operates on the root package's `cv.Mat`, a dense row-major matrix
@@ -18,11 +18,11 @@ Go's image package and the root cv conventions, not OpenCV's native BGR. Masks
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/inpaint"
+import "goported.com/opencv/inpaint"
 ```
 
 ## Usage
@@ -208,10 +208,10 @@ edge=1 centre=2 outside=0
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/inpaint).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/inpaint).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

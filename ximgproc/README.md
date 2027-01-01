@@ -1,10 +1,10 @@
 # ximgproc — from-scratch, standard-library-only port of a useful subset of OpenCV's contrib module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/ximgproc.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/ximgproc)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/ximgproc.svg)](https://pkg.go.dev/goported.com/opencv/ximgproc)
 
 Package ximgproc is a from-scratch, standard-library-only port of a useful
 subset of OpenCV's contrib module ximgproc ("extended image processing"). It
-is built entirely on top of the root package github.com/malcolmston/opencv
+is built entirely on top of the root package goported.com/opencv
 (imported here as cv) and the Go standard library; it uses no cgo, no
 third-party code and it does not import any of the sibling cv/* subpackages.
 
@@ -18,11 +18,11 @@ with the filters, colour conversions and thresholds in the root package.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/ximgproc"
+import "goported.com/opencv/ximgproc"
 ```
 
 ## Usage
@@ -109,10 +109,10 @@ src := cv.NewMat(10, 10, 1)
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/ximgproc).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/ximgproc).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

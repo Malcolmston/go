@@ -3,7 +3,7 @@ package objdetect
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Detector is anything that can return object rectangles for an image. The

@@ -1,6 +1,6 @@
 package imgprocx
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // clampIndex clamps i to the valid index range [0, n) by replicating the
 // nearest border, the border rule shared by the derivative helpers.

@@ -9,8 +9,8 @@
 //
 // There is NO CUDA, NO GPU and NO cgo here. Every type and function is pure Go
 // built only on the standard library, the root package
-// [github.com/malcolmston/opencv] (imported under the alias cv) and the sibling
-// CPU background-segmentation package [github.com/malcolmston/opencv/bgsegm].
+// [goported.com/opencv] (imported under the alias cv) and the sibling
+// CPU background-segmentation package [goported.com/opencv/bgsegm].
 // The goal is source and shape compatibility: code written against the OpenCV
 // cudalegacy API — a [GpuMat] holding pixels, a [Stream] threaded through each
 // call, factory functions and algorithm objects with the same names — ports

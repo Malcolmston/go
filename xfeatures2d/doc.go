@@ -1,6 +1,6 @@
 // Package xfeatures2d provides additional ("contrib") 2D feature detectors and
 // descriptors on top of the standard-library-only OpenCV port
-// github.com/malcolmston/opencv (imported here as cv). It mirrors a useful
+// goported.com/opencv (imported here as cv). It mirrors a useful
 // subset of OpenCV's opencv_contrib xfeatures2d module and complements the
 // detectors in the root package (cv.FASTCorners, cv.GoodFeaturesToTrack,
 // cv.CornerHarris).

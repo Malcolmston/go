@@ -3,7 +3,7 @@ package face
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file extends the basic operators in lbp.go with the "extended" Local

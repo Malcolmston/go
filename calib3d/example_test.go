@@ -3,8 +3,8 @@ package calib3d_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/calib3d"
+	cv "goported.com/opencv"
+	"goported.com/opencv/calib3d"
 )
 
 // ExampleFindHomography estimates the projective transform mapping four source

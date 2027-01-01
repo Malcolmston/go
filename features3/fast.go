@@ -3,7 +3,7 @@ package features3
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // features3circle16 holds the radius-3 Bresenham circle offsets used by FAST and

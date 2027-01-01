@@ -3,7 +3,7 @@ package text
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // blobSpec describes a filled rectangle (a synthetic "character") to draw.

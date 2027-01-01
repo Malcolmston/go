@@ -8,7 +8,7 @@ import (
 	"io"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // --- Statistics --------------------------------------------------------------

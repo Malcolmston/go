@@ -3,7 +3,7 @@ package geom_cv
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // geom_cvEps is the tolerance used throughout the package to decide whether a

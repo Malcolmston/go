@@ -1,11 +1,11 @@
 # superres — pure-Go, standard-library-only toolkit for image super-resolution
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/superres.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/superres)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/superres.svg)](https://pkg.go.dev/goported.com/opencv/superres)
 
 Package superres is a pure-Go, standard-library-only toolkit for image
 super-resolution, high-quality interpolation and the supporting building
 blocks those techniques need. It is a subpackage of the OpenCV port
-github.com/malcolmston/opencv (imported here as cv) and operates on the
+goported.com/opencv (imported here as cv) and operates on the
 library's central `cv.Mat` type — a dense, row-major, channel-interleaved
 matrix of 8-bit samples — rather than defining any competing image type.
 
@@ -18,11 +18,11 @@ every run and platform.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/superres"
+import "goported.com/opencv/superres"
 ```
 
 ## Usage
@@ -131,10 +131,10 @@ dx=0.4 dy=-0.3
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/superres).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/superres).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

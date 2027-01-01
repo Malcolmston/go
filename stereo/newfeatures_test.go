@@ -3,7 +3,7 @@ package stereo
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // regionMode returns the most common disparity over the interior of the shifted

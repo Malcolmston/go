@@ -1,9 +1,9 @@
 # videoproc — implements temporal (video) computer-vision primitives on top of the root cv package
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/videoproc.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/videoproc)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/videoproc.svg)](https://pkg.go.dev/goported.com/opencv/videoproc)
 
 Package videoproc implements temporal (video) computer-vision primitives on
-top of the root cv package (github.com/malcolmston/opencv), mirroring a useful
+top of the root cv package (goported.com/opencv), mirroring a useful
 subset of OpenCV's video, bgsegm and optflow modules.
 
 Every routine operates on the library's existing image type, cv.Mat, and
@@ -15,11 +15,11 @@ container types `FlowField` and `Trajectory`.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/videoproc"
+import "goported.com/opencv/videoproc"
 ```
 
 ## Usage
@@ -236,10 +236,10 @@ half-way to bright:   [100 100 100 100]
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/videoproc).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/videoproc).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

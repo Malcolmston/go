@@ -1,6 +1,6 @@
 package ximgproc
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // Thinning reduces a binary image to a one-pixel-wide skeleton using the
 // Zhang–Suen iterative thinning algorithm ("A fast parallel algorithm for

@@ -3,8 +3,8 @@ package rgbd_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/rgbd"
+	cv "goported.com/opencv"
+	"goported.com/opencv/rgbd"
 )
 
 // ExampleDepthTo3D back-projects a tiny constant-depth map into a point cloud.

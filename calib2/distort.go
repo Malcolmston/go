@@ -3,7 +3,7 @@ package calib2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // pixelToNormalized converts a pixel coordinate to an ideal normalized image

@@ -3,7 +3,7 @@ package contours2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Contour is an ordered list of boundary points describing a connected shape,

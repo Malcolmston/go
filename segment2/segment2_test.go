@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // twoColorImage builds a rows×cols 3-channel image whose left half (x < cols/2)

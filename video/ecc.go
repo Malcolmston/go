@@ -3,7 +3,7 @@ package video
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MotionType selects the parametric motion model estimated by

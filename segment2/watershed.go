@@ -4,7 +4,7 @@ import (
 	"container/heap"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // WatershedLine is the label value assigned to pixels that lie on a watershed

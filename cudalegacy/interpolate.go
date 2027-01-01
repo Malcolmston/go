@@ -1,7 +1,7 @@
 package cudalegacy
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // InterpolateFrames is a CPU-backed mirror of OpenCV's cv::cuda::interpolateFrames.

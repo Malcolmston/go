@@ -3,7 +3,7 @@ package imghash2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // cmSize is the side length the image is scaled to before moments are taken.

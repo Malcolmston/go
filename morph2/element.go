@@ -3,7 +3,7 @@ package morph2
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Shape selects the geometry of a structuring element built by [NewElement].

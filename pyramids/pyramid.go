@@ -1,7 +1,7 @@
 package pyramids
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PyrDownFloat blurs f with the separable binomial kernel and drops every other

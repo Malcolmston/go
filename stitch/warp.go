@@ -3,7 +3,7 @@ package stitch
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ProjectCylindrical maps an image point (x, y) onto a cylinder of radius focal

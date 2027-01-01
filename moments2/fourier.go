@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/cmplx"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ResampleContour resamples a closed contour to exactly n points spaced equally

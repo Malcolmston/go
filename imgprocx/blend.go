@@ -1,6 +1,6 @@
 package imgprocx
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // BlendLinear blends two images with per-pixel weights, mirroring
 // cv2.blendLinear. Each output sample is the weighted average

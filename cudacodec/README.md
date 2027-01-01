@@ -1,9 +1,9 @@
 # cudacodec — CPU-backed, API-compatible mirror of OpenCV's cudacodec module for the cv image toolkit
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/cudacodec.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/cudacodec)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/cudacodec.svg)](https://pkg.go.dev/goported.com/opencv/cudacodec)
 
 Package cudacodec is a CPU-backed, API-compatible mirror of OpenCV's cudacodec
-module for the cv image toolkit (`github.com/malcolmston/opencv`). It
+module for the cv image toolkit (`goported.com/opencv`). It
 reproduces the shape of OpenCV's hardware video-codec API — `VideoReader`,
 `VideoWriter`, the `Codec`, `ColorFormat` and `SurfaceFormat` enumerations,
 `EncoderParams` and `FormatInfo` — but contains no cgo, no CUDA and no GPU
@@ -18,11 +18,11 @@ require proprietary drivers and native SDKs behind cgo.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/cudacodec"
+import "goported.com/opencv/cudacodec"
 ```
 
 ## Usage
@@ -195,10 +195,10 @@ decoded 4 frames, requested codec substituted as JPEG
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/cudacodec).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/cudacodec).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

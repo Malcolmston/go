@@ -5,7 +5,7 @@ import (
 	"math/bits"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // KeyPoint is a salient image point produced by a detector in this package. It

@@ -1,6 +1,6 @@
 package imghash
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // wHashSize is the side length of the working image fed to the Haar transform.
 // It must be a power of two so the discrete wavelet transform can recurse down

@@ -3,7 +3,7 @@ package text
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ERFeatures is the geometric and topological descriptor OpenCV's Neumann–Matas

@@ -1,6 +1,6 @@
 package shapefit
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // PrimitiveKind identifies which geometric primitive a [Primitive] holds.
 type PrimitiveKind int

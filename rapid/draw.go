@@ -1,6 +1,6 @@
 package rapid
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // toPoint rounds a Point2f to the nearest integer image coordinate.
 func toPoint(p Point2f) cv.Point {

@@ -3,7 +3,7 @@ package imghash
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ColorMomentL2Hash computes the same full 42-float colour-moment descriptor as

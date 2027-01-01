@@ -38,7 +38,7 @@ import (
 	"errors"
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ErrEmpty is returned by routines given a nil or zero-sized [cv.Mat].

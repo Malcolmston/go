@@ -3,7 +3,7 @@ package features2d
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func TestDrawKeypointsFlags(t *testing.T) {

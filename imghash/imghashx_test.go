@@ -5,7 +5,7 @@ import (
 	"math/rand"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // newBinaryHashers lists every added Hamming-distance hasher under test. Each is

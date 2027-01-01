@@ -3,7 +3,7 @@ package shape
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // epsGeom is a small tolerance used by the enclosing-shape geometry to absorb

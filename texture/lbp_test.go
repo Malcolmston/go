@@ -3,7 +3,7 @@ package texture_test
 import (
 	"testing"
 
-	"github.com/malcolmston/opencv/texture"
+	"goported.com/opencv/texture"
 )
 
 func TestLBPImageKnown(t *testing.T) {

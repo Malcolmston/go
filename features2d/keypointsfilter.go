@@ -3,7 +3,7 @@ package features2d
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Detector is implemented by any type that can find keypoints in an image, such

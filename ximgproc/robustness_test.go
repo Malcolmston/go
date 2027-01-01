@@ -3,8 +3,8 @@ package ximgproc_test
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/ximgproc"
+	cv "goported.com/opencv"
+	"goported.com/opencv/ximgproc"
 )
 
 // solidColor returns a filled 3-channel image.

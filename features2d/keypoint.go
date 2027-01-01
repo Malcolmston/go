@@ -1,6 +1,6 @@
 package features2d
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // KeyPoint is a salient image point produced by a detector. It mirrors OpenCV's
 // cv::KeyPoint.

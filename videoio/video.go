@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // uniformDelays returns a slice of n identical delay values, used when every

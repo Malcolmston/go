@@ -3,7 +3,7 @@ package stereo2
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Camera holds the pinhole intrinsics needed to back-project image pixels into

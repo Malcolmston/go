@@ -3,7 +3,7 @@ package barcode
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file implements Interleaved 2 of 5 (ITF), a dense numeric-only symbology

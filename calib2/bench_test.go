@@ -3,7 +3,7 @@ package calib2
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BenchmarkCalibrateCamera exercises the heaviest routine in the package: a full

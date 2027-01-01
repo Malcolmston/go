@@ -1,10 +1,10 @@
 # hdr — standard-library-only implementation of the high-dynamic-range imaging pipeline
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/hdr.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/hdr)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/hdr.svg)](https://pkg.go.dev/goported.com/opencv/hdr)
 
 Package hdr is a standard-library-only implementation of the
 high-dynamic-range imaging pipeline from OpenCV's photo module, built on top
-of the root cv package (github.com/malcolmston/opencv).
+of the root cv package (goported.com/opencv).
 
 It depends only on the Go standard library (math, sort) and the root cv
 package: no cgo, no third-party code, and no dependency on any sibling cv/*
@@ -15,11 +15,11 @@ reaching into the internals of other packages.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/hdr"
+import "goported.com/opencv/hdr"
 ```
 
 ## Usage
@@ -242,10 +242,10 @@ recovered shift dx=2 dy=1
 `DefaultLambda`, `DefaultSamples`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/hdr).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/hdr).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

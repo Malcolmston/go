@@ -3,7 +3,7 @@ package text
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GroupingParams controls how [GroupingParams.Group] clusters character boxes

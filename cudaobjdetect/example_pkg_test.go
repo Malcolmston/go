@@ -3,8 +3,8 @@ package cudaobjdetect_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudaobjdetect"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudaobjdetect"
 )
 
 // Example builds the default 64x128 people-detector HOG, reports its descriptor

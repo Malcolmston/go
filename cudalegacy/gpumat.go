@@ -1,7 +1,7 @@
 package cudalegacy
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GpuMat is a CPU-backed stand-in for OpenCV's cv::cuda::GpuMat. In real OpenCV

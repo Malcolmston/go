@@ -3,8 +3,8 @@ package linedescriptor_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/linedescriptor"
+	cv "goported.com/opencv"
+	"goported.com/opencv/linedescriptor"
 )
 
 // ExampleLSDDetector_DetectPyramid detects a line across a three-octave scale

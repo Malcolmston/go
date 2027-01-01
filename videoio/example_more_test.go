@@ -5,8 +5,8 @@ import (
 	"log"
 	"path/filepath"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/videoio"
+	cv "goported.com/opencv"
+	"goported.com/opencv/videoio"
 )
 
 // ExampleWriteAPNG encodes frames to a lossless animated PNG and reads them back.

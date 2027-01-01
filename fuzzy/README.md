@@ -1,9 +1,9 @@
 # fuzzy — standard-library-only implementation of fuzzy (F-)transform image processing
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/fuzzy.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/fuzzy)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/fuzzy.svg)](https://pkg.go.dev/goported.com/opencv/fuzzy)
 
 Package fuzzy is a standard-library-only implementation of fuzzy (F-)transform
-image processing built on the root cv package (github.com/malcolmston/opencv).
+image processing built on the root cv package (goported.com/opencv).
 It ports a useful subset of OpenCV's fuzzy / ft contrib module:
 fuzzy-partition kernels (symmetric, single-vector and two-vector forms), the
 two-dimensional degree-0 and degree-1 F-transforms (forward components and
@@ -25,11 +25,11 @@ machinery into an inpainter.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/fuzzy"
+import "goported.com/opencv/fuzzy"
 ```
 
 ## Usage
@@ -136,10 +136,10 @@ k := fuzzy.CreateKernel(fuzzy.LinearBasis, 2)
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/fuzzy).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/fuzzy).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

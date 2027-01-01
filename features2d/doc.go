@@ -1,5 +1,5 @@
 // Package features2d provides 2D feature detection, description and matching on
-// top of the standard-library-only OpenCV port github.com/malcolmston/opencv
+// top of the standard-library-only OpenCV port goported.com/opencv
 // (imported here as cv). It mirrors a useful subset of OpenCV's features2d
 // module: keypoints, binary descriptors, a detector/descriptor and a brute
 // force matcher.

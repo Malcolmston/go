@@ -3,7 +3,7 @@ package inpaint
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // InpaintDiffusion fills the pixels of img selected by mask by solving the

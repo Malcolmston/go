@@ -1,9 +1,9 @@
 # stitching — assembles overlapping images into a single panorama on top of the standard-library-only
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/stitching.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/stitching)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/stitching.svg)](https://pkg.go.dev/goported.com/opencv/stitching)
 
 Package stitching assembles overlapping images into a single panorama on top
-of the standard-library-only OpenCV port github.com/malcolmston/opencv
+of the standard-library-only OpenCV port goported.com/opencv
 (imported here as cv). It mirrors a useful subset of OpenCV's stitching module
 with a self-contained, deterministic implementation that depends only on the
 root cv package and the Go standard library.
@@ -25,11 +25,11 @@ canvas with cv.WarpPerspective, and the overlaps are blended. See
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/stitching"
+import "goported.com/opencv/stitching"
 ```
 
 ## Usage
@@ -302,10 +302,10 @@ warped 77x61, restored 80x60
 `ErrNoImages`, `ErrChannelMismatch`, `ErrNotEnoughMatches`, `ErrHomography`, `ErrCanvasTooLarge`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/stitching).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/stitching).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

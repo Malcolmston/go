@@ -3,7 +3,7 @@ package transforms2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Interpolation selects the resampling kernel used when a transform samples the

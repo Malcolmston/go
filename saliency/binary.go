@@ -1,6 +1,6 @@
 package saliency
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // ComputeBinaryMap converts a single-channel saliency map into a binary
 // foreground mask (samples are 0 or 255) by thresholding it with Otsu's method,

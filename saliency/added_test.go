@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/saliency"
+	cv "goported.com/opencv"
+	"goported.com/opencv/saliency"
 )
 
 // objectStaticDetectors is the set of new static detectors that should each

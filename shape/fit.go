@@ -3,7 +3,7 @@ package shape
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FitLine fits a straight line to the point set by total least squares and

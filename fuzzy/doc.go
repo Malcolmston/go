@@ -1,5 +1,5 @@
 // Package fuzzy is a standard-library-only implementation of fuzzy (F-)transform
-// image processing built on the root cv package (github.com/malcolmston/opencv).
+// image processing built on the root cv package (goported.com/opencv).
 // It ports a useful subset of OpenCV's fuzzy / ft contrib module: fuzzy-partition
 // kernels (symmetric, single-vector and two-vector forms), the two-dimensional
 // degree-0 and degree-1 F-transforms (forward components and inverse

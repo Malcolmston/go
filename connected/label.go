@@ -1,6 +1,6 @@
 package connected
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // Labels is the result of connected-component labelling: a dense, row-major map
 // assigning each pixel an integer label. Label 0 is the background; labels

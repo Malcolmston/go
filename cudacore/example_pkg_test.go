@@ -3,8 +3,8 @@ package cudacore_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudacore"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudacore"
 )
 
 // Example shows the core cudacore device workflow: query the CUDA-enabled device

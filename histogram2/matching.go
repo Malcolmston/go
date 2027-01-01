@@ -1,6 +1,6 @@
 package histogram2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // BuildSpecificationLUT builds a lookup table that maps each bin of srcHist to
 // an output intensity in [0,255] such that applying it drives the source

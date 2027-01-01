@@ -3,7 +3,7 @@ package cudastereo
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GpuMat is a CPU-backed stand-in for cv::cuda::GpuMat: the device-resident

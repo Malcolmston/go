@@ -3,7 +3,7 @@ package videoproc
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PointF is a floating-point image coordinate (X is the column, Y is the row).

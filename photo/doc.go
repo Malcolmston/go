@@ -1,5 +1,5 @@
 // Package photo is a standard-library-only computational-photography toolkit
-// built on top of the root cv package (github.com/malcolmston/opencv). It ports
+// built on top of the root cv package (goported.com/opencv). It ports
 // a useful subset of OpenCV's photo module: edge-aware denoising (single- and
 // multi-frame, plus total-variation), region inpainting, edge-preserving
 // smoothing, detail enhancement, stylization, pencil-sketch and cartoon

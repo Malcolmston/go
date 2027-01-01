@@ -3,8 +3,8 @@ package saliency_test
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/saliency"
+	cv "goported.com/opencv"
+	"goported.com/opencv/saliency"
 )
 
 // Scene geometry shared by the static-saliency tests: a single bright, compact

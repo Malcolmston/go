@@ -3,7 +3,7 @@ package matching2
 import (
 	"testing"
 
-	"github.com/malcolmston/opencv/core"
+	"goported.com/opencv/core"
 )
 
 var hGT = [3][3]float64{

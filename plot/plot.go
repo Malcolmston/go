@@ -3,7 +3,7 @@ package plot
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PlotKind selects how a [Plot2D] renders its data series.

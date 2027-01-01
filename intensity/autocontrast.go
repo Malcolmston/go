@@ -3,7 +3,7 @@ package intensity
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // stretchLUT builds the linear-stretch table that maps [lo,hi] onto [0,255],

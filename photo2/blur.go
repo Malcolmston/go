@@ -1,7 +1,7 @@
 package photo2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GaussianBlurFloat convolves a single-channel float matrix with a separable

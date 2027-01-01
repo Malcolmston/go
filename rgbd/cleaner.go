@@ -3,7 +3,7 @@ package rgbd
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DepthCleaner removes the two dominant artefacts of consumer depth sensors:

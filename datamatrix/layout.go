@@ -1,6 +1,6 @@
 package datamatrix
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // This file lays a full interleaved codeword stream into the physical module
 // grid of any supported symbol (square or rectangular, single- or multi-region)

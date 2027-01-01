@@ -3,7 +3,7 @@ package segmentation
 import (
 	"container/heap"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RegionGrowing performs seeded region growing on img: each seed point starts a

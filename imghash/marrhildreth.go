@@ -1,6 +1,6 @@
 package imghash
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // mhSize is the side length of the working image the LoG filter runs on.
 const mhSize = 32

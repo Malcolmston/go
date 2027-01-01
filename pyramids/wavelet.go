@@ -1,7 +1,7 @@
 package pyramids
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // HaarBands holds one level of a 2-D orthonormal Haar wavelet transform: the

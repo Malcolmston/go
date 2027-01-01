@@ -1,6 +1,6 @@
 package linedescriptor
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // DrawKeylines renders lines onto a copy of img and returns the result, echoing
 // cv::line_descriptor::drawKeylines. The output is always a 3-channel image so

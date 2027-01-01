@@ -3,9 +3,9 @@ package cudabgsegm_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/bgsegm"
-	"github.com/malcolmston/opencv/cudabgsegm"
+	cv "goported.com/opencv"
+	"goported.com/opencv/bgsegm"
+	"goported.com/opencv/cudabgsegm"
 )
 
 // fill returns a rows×cols single-channel Mat filled with val.

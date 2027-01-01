@@ -1,6 +1,6 @@
 package cudaimgproc
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // Stream is a CPU no-op stand-in for OpenCV's cuda::Stream. In the native CUDA
 // module a Stream queues asynchronous kernel launches; here nothing is

@@ -1,6 +1,6 @@
 # surface_matching — standard-library-only implementation of 3-D surface matching by Point-Pair Features
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/surface_matching.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/surface_matching)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/surface_matching.svg)](https://pkg.go.dev/goported.com/opencv/surface_matching)
 
 Package surface_matching is a standard-library-only implementation of 3-D
 surface matching by Point-Pair Features (PPF), mirroring the algorithm of
@@ -9,7 +9,7 @@ Globally, Match Locally: Efficient and Robust 3D Object Recognition", CVPR
 2010).
 
 It depends only on the Go standard library and, nominally, the root cv package
-(github.com/malcolmston/opencv). It uses no cgo, no third-party code, and no
+(goported.com/opencv). It uses no cgo, no third-party code, and no
 sibling cv/* subpackage: because the module works with 3-D point clouds rather
 than images, every numerical kernel it needs — 3×3 matrix algebra, a
 symmetric Jacobi eigensolver, a 3×3 SVD and quaternion averaging — is
@@ -18,11 +18,11 @@ implemented locally in linalg.go.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/surface_matching"
+import "goported.com/opencv/surface_matching"
 ```
 
 ## Usage
@@ -190,10 +190,10 @@ tight residual: true
 `DefaultNumAngles`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/surface_matching).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/surface_matching).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -1,6 +1,6 @@
 package quality
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // QualityBase is the common interface of the object-form full-reference
 // metrics, mirroring OpenCV's cv::quality::QualityBase. An implementation is

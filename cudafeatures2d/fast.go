@@ -1,7 +1,7 @@
 package cudafeatures2d
 
 import (
-	"github.com/malcolmston/opencv/features2d"
+	"goported.com/opencv/features2d"
 )
 
 // FastFeatureDetector is a CPU-backed mirror of cv::cuda::FastFeatureDetector.

@@ -3,7 +3,7 @@ package geom_cv
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // geom_cvScanFill visits every pixel (x, y) whose center lies inside the simple

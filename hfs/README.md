@@ -1,10 +1,10 @@
 # hfs — pure-Go port of OpenCV's hfs module (Hierarchical Feature Selection for efficient image
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/hfs.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/hfs)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/hfs.svg)](https://pkg.go.dev/goported.com/opencv/hfs)
 
 Package hfs is a pure-Go port of OpenCV's hfs module (Hierarchical Feature
 Selection for efficient image segmentation) built on the stdlib-only OpenCV
-port github.com/malcolmston/opencv (imported here as cv).
+port goported.com/opencv (imported here as cv).
 
 1. SLIC superpixels (Achanta et al., 2012) group pixels into compact,
 boundary-adhering atomic regions. The grid spacing is controlled by
@@ -20,11 +20,11 @@ the stage-I regions, followed by absorption of regions below MinRegionSizeII.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/hfs"
+import "goported.com/opencv/hfs"
 ```
 
 ## Usage
@@ -106,10 +106,10 @@ regions=4 output=64x64x3
 `DefaultSegEgbThresholdI`, `DefaultMinRegionSizeI`, `DefaultSegEgbThresholdII`, `DefaultMinRegionSizeII`, `DefaultSpatialWeight`, `DefaultSlicSpixelSize`, `DefaultNumSlicIter`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/hfs).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/hfs).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

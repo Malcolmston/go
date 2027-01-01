@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math/bits"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CensusTransform computes the census transform of a grayscale (or RGB,

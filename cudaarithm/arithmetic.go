@@ -3,7 +3,7 @@ package cudaarithm
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // wrap builds a GpuMat around an already-owned *cv.Mat without copying.

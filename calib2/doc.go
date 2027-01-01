@@ -1,6 +1,6 @@
 // Package calib2 is a pure standard-library implementation of camera
 // calibration and multi-view 3D geometry, built on top of the root cv package
-// (github.com/malcolmston/opencv).
+// (goported.com/opencv).
 //
 // It depends only on the Go standard library and the root cv package for its
 // image and floating-point point types: there is no cgo, no third-party code

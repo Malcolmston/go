@@ -1,5 +1,5 @@
 // Package stitch implements image stitching and panorama construction on top of
-// the core [github.com/malcolmston/opencv] image types, using only the Go
+// the core [goported.com/opencv] image types, using only the Go
 // standard library.
 //
 // The package covers the full classic stitching pipeline, split across a few

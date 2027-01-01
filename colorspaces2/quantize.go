@@ -5,7 +5,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Palette is an ordered set of representative colours, typically extracted from

@@ -1,7 +1,7 @@
 package filters2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // gaussianBlurChannel returns a Gaussian-blurred copy of channel c of src as a

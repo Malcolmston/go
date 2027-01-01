@@ -3,7 +3,7 @@ package plot
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // isWhite reports whether pixel (y,x) is the default white background.

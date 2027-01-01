@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudaoptflow"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudaoptflow"
 )
 
 // Example estimates dense optical flow between two synthetic frames whose scene

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // NamedUpsampler pairs a human-readable label with an [UpsampleFunc] so that

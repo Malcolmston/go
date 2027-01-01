@@ -3,7 +3,7 @@ package threshold2
 import (
 	"errors"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PerChannelOtsu thresholds each channel of src independently with Otsu's

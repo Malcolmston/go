@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/mcc"
+	cv "goported.com/opencv"
+	"goported.com/opencv/mcc"
 )
 
 // applyDistortion simulates a camera's color error by mapping each reference

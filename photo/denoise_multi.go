@@ -3,7 +3,7 @@ package photo
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FastNlMeansDenoisingMulti denoises the frame imgs[imgToDenoiseIndex] using a

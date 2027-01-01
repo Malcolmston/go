@@ -5,7 +5,7 @@ import (
 	"math/bits"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ImgHash is the common interface implemented by every perceptual hash in this

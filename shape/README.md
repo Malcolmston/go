@@ -1,9 +1,9 @@
 # shape — provides shape descriptors, fitting and matching built on top
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/shape.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/shape)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/shape.svg)](https://pkg.go.dev/goported.com/opencv/shape)
 
 Package shape provides shape descriptors, fitting and matching built on top of
-the standard-library-only OpenCV port github.com/malcolmston/opencv (imported
+the standard-library-only OpenCV port goported.com/opencv (imported
 here as cv). It mirrors a useful subset of OpenCV's shape-analysis routines
 that operate on point sets and contours rather than on raster images.
 
@@ -40,11 +40,11 @@ full-affine or similarity fit); both estimate, apply and warp images.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/shape"
+import "goported.com/opencv/shape"
 ```
 
 ## Usage
@@ -183,10 +183,10 @@ notch at {5 3} depth 3
 `HausdorffL1`, `HausdorffL2`, `ContoursMatchI1`, `ContoursMatchI2`, `ContoursMatchI3`, `DistL1`, `DistL2`, `DistL12`, `DistFair`, `DistWelsch`, `DistHuber`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/shape).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/shape).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

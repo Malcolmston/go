@@ -3,7 +3,7 @@ package draw2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PointF is a floating-point 2-D coordinate used by the curve routines for

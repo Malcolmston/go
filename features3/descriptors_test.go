@@ -3,7 +3,7 @@ package features3
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // texturedImage returns a deterministic non-uniform image so that descriptors at

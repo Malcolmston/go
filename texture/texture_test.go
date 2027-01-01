@@ -3,7 +3,7 @@ package texture_test
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // makeGray builds a single-channel cv.Mat from a 2-D slice of gray values.

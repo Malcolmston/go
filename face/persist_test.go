@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/face"
+	cv "goported.com/opencv"
+	"goported.com/opencv/face"
 )
 
 // predictAll returns the predictions of r over imgs, for round-trip comparison.

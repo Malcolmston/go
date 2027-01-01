@@ -1,6 +1,6 @@
 // Package features3 provides classic feature detection and description
 // primitives on top of the standard-library-only OpenCV port
-// github.com/malcolmston/opencv (imported here as cv). It complements the
+// goported.com/opencv (imported here as cv). It complements the
 // module's features2d package with a self-contained collection of corner and
 // interest-point operators, binary descriptors, non-linear region detectors and
 // scale-space blob detectors, all written against the Go standard library with

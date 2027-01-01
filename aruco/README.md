@@ -1,9 +1,9 @@
 # aruco — provides square fiducial marker generation and detection on top
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/aruco.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/aruco)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/aruco.svg)](https://pkg.go.dev/goported.com/opencv/aruco)
 
 Package aruco provides square fiducial marker generation and detection on top
-of the standard-library-only OpenCV port github.com/malcolmston/opencv
+of the standard-library-only OpenCV port goported.com/opencv
 (imported here as cv). It mirrors a useful subset of OpenCV's aruco module:
 predefined marker dictionaries, marker image synthesis, robust detection from
 a natural image, drawing of detections, planar marker boards, ChArUco boards
@@ -26,11 +26,11 @@ bespoke family of any size with `GenerateCustomDictionary`.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/aruco"
+import "goported.com/opencv/aruco"
 ```
 
 ## Usage
@@ -156,10 +156,10 @@ corners: 1
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/aruco).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/aruco).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

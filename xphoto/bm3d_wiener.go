@@ -3,7 +3,7 @@ package xphoto
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Bm3dDenoisingTwoStep denoises src with the full two-step BM3D pipeline,

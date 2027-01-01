@@ -3,7 +3,7 @@ package filters2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GaborFilter convolves a single-channel image with the real (even) Gabor

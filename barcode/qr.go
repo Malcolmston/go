@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file implements a QR Code symbol builder and matrix decoder for a

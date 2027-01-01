@@ -5,9 +5,9 @@
 //
 // This package contains NO CUDA, NO cgo and NO GPU code. It is written entirely
 // against the Go standard library, the root module
-// github.com/malcolmston/opencv (imported as cv) and the two sibling optical-flow
-// packages github.com/malcolmston/opencv/optflow and
-// github.com/malcolmston/opencv/video. The word "Gpu" in the type names is kept
+// goported.com/opencv (imported as cv) and the two sibling optical-flow
+// packages goported.com/opencv/optflow and
+// goported.com/opencv/video. The word "Gpu" in the type names is kept
 // only so that code ported from OpenCV's C++/Python cuda bindings reads the same
 // way; every buffer lives in ordinary host memory and every computation runs on
 // the CPU. A [GpuMat] is a thin wrapper around a *cv.Mat and a [Stream] is a

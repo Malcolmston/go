@@ -1,9 +1,9 @@
 # mcc — provides Macbeth/ColorChecker chart detection and color correction on top
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/mcc.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/mcc)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/mcc.svg)](https://pkg.go.dev/goported.com/opencv/mcc)
 
 Package mcc provides Macbeth/ColorChecker chart detection and color correction
-on top of the standard-library-only OpenCV port github.com/malcolmston/opencv
+on top of the standard-library-only OpenCV port goported.com/opencv
 (imported here as cv). It mirrors a useful subset of OpenCV's mcc contrib
 module: reference chart data, a CCheckerDetector-style automatic detector, and
 a ColorCorrectionModel (CCM) that learns a linear least-squares mapping from a
@@ -20,11 +20,11 @@ Mat.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/mcc"
+import "goported.com/opencv/mcc"
 ```
 
 ## Usage
@@ -225,10 +225,10 @@ channels=3
 `WhiteD65`, `WhiteD50`, `WhiteA`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/mcc).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/mcc).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

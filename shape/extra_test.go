@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/shape"
+	cv "goported.com/opencv"
+	"goported.com/opencv/shape"
 )
 
 // distinctShape is an asymmetric polygon used for shape-matching tests.

@@ -1,6 +1,6 @@
 # matching2 — implements descriptor matching and multiple-view geometry on top of the parent cv
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/matching2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/matching2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/matching2.svg)](https://pkg.go.dev/goported.com/opencv/matching2)
 
 Package matching2 implements descriptor matching and multiple-view geometry on
 top of the parent cv module, using only the Go standard library.
@@ -13,11 +13,11 @@ approximate FLANN-style kd-tree matcher (`KDTree`, `FLANNMatcher`).
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/matching2"
+import "goported.com/opencv/matching2"
 ```
 
 ## Usage
@@ -189,10 +189,10 @@ train := [][]float64{{0, 0}, {5, 0}, {10, 0}}
 `DefaultRANSACSeed`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/matching2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/matching2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -3,7 +3,7 @@ package xfeatures2d
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // toGray returns a single-channel view of img. A single-channel Mat is returned

@@ -1,7 +1,7 @@
 package matching2
 
 import (
-	"github.com/malcolmston/opencv/core"
+	"goported.com/opencv/core"
 )
 
 // FindEssentialMat estimates the 3×3 essential matrix relating two calibrated

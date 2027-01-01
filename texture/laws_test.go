@@ -4,8 +4,8 @@ import (
 	"math/rand"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/texture"
+	cv "goported.com/opencv"
+	"goported.com/opencv/texture"
 )
 
 func TestLawsMasks(t *testing.T) {

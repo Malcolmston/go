@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/videostab"
+	cv "goported.com/opencv"
+	"goported.com/opencv/videostab"
 )
 
 // Example runs the one-pass stabilization pipeline end to end: it synthesises a

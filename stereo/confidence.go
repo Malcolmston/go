@@ -1,6 +1,6 @@
 package stereo
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // ComputeConfidence estimates a per-pixel matching confidence from a cost volume
 // using the peak-ratio (PKRN) measure: the ratio between the best and the

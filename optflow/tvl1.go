@@ -3,7 +3,7 @@ package optflow
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // TVL1Params configures the duality-based TV-L1 optical-flow solver

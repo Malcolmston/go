@@ -3,7 +3,7 @@ package cudacodec
 import (
 	"image"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GpuMat mirrors OpenCV's cv::cuda::GpuMat, the device-resident matrix that the

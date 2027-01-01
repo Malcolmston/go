@@ -7,7 +7,7 @@ import (
 	"math"
 	"math/bits"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Hash is a binary perceptual fingerprint: a fixed-length bit string packed

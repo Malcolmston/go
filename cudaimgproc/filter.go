@@ -3,7 +3,7 @@ package cudaimgproc
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BilateralFilter applies an edge-preserving bilateral filter, mirroring

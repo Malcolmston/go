@@ -1,7 +1,7 @@
 package cudafeatures2d
 
 import (
-	"github.com/malcolmston/opencv/features2d"
+	"goported.com/opencv/features2d"
 )
 
 // ORB is a CPU-backed mirror of cv::cuda::ORB. It detects oriented FAST

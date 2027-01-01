@@ -4,7 +4,7 @@ import (
 	"image"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MSERRegion is a Maximally Stable Extremal Region: a connected set of pixels

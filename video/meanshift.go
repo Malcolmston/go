@@ -3,7 +3,7 @@ package video
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // clampRectToImage confines a window to the [0,cols) x [0,rows) image extent,

@@ -1,6 +1,6 @@
 # imghash — from-scratch, standard-library-only port of a useful subset of OpenCV's img_hash
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/imghash.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/imghash)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/imghash.svg)](https://pkg.go.dev/goported.com/opencv/imghash)
 
 Package imghash is a from-scratch, standard-library-only port of a useful
 subset of OpenCV's img_hash contrib module: perceptual image hashing.
@@ -16,11 +16,11 @@ detection, reverse image search and content-change monitoring.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/imghash"
+import "goported.com/opencv/imghash"
 ```
 
 ## Usage
@@ -287,10 +287,10 @@ bytes=8 distance=0
 `BlockMeanMode0`, `BlockMeanMode1`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/imghash).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/imghash).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

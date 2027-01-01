@@ -3,7 +3,7 @@ package text
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // regionFromRows builds a Region from ASCII art, one rune per pixel, '#' meaning

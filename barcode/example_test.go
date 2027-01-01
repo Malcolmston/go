@@ -3,7 +3,7 @@ package barcode_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/opencv/barcode"
+	"goported.com/opencv/barcode"
 )
 
 // ExampleQREncode shows a QR round trip: encode a string, then detect and decode

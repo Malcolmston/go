@@ -1,6 +1,6 @@
 package imghash
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // DHash implements the difference (gradient) hash of Krawetz. The image is
 // reduced to grayscale and scaled to 9×8, and each bit records the sign of the

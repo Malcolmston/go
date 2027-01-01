@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // testMat builds a deterministic channels-channel test image with a mix of

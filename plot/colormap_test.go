@@ -3,7 +3,7 @@ package plot
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // rampMat returns a 1x256 single-channel Mat whose column i holds intensity i.

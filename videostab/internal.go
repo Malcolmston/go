@@ -3,7 +3,7 @@ package videostab
 import (
 	"math"
 
-	"github.com/malcolmston/opencv/video"
+	"goported.com/opencv/video"
 )
 
 // solveLinear solves the dense linear system a·x = b by Gauss-Jordan

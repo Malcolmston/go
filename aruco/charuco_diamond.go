@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DrawCharucoDiamond renders a ChArUco "diamond": a 3x3 chessboard carrying four

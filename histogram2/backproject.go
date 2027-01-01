@@ -1,6 +1,6 @@
 package histogram2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // CalcBackProject1D projects a one-dimensional histogram back onto an image:
 // each output pixel receives the histogram weight of the bin its channel value

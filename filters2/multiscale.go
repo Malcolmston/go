@@ -1,7 +1,7 @@
 package filters2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // LaplacianOfGaussian convolves a single-channel image with a

@@ -1,10 +1,10 @@
 # stereo2 — self-contained, standard-library-only toolkit for binocular stereo vision and depth
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/stereo2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/stereo2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/stereo2.svg)](https://pkg.go.dev/goported.com/opencv/stereo2)
 
 Package stereo2 is a self-contained, standard-library-only toolkit for
 binocular stereo vision and depth reconstruction, built on top of the core
-`github.com/malcolmston/opencv` package.
+`goported.com/opencv` package.
 
 - matching cost construction (SAD/SSD/NCC block matching, census-based
 matching) and the raw per-pixel cost volume (`CostVolume`); - cost
@@ -22,11 +22,11 @@ fitting in the reconstructed cloud (`FitPlane`, `FitPlaneRANSAC`).
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/stereo2"
+import "goported.com/opencv/stereo2"
 ```
 
 ## Usage
@@ -231,10 +231,10 @@ left, right := stereoPair(24, 40, 5)
 `InvalidDepth`, `InvalidDisparity`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/stereo2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/stereo2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

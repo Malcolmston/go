@@ -1,7 +1,7 @@
 package tracking
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CalcOpticalFlowHornSchunck computes a dense optical-flow field from prev to

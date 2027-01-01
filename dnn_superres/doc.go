@@ -1,6 +1,6 @@
 // Package dnn_superres is a pure-Go, standard-library-only single-image
 // super-resolution toolkit built on top of the OpenCV port
-// github.com/malcolmston/opencv (imported here as cv). It mirrors the surface
+// goported.com/opencv (imported here as cv). It mirrors the surface
 // of OpenCV's contrib module cv::dnn_superres::DnnSuperResImpl — a small
 // stateful object configured with SetModel(algorithm, scale) and driven with
 // Upsample — but it does NOT run any trained neural network. Every algorithm

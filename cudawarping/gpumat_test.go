@@ -3,8 +3,8 @@ package cudawarping_test
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudawarping"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudawarping"
 )
 
 // gradient builds a deterministic rows×cols×channels image whose samples vary

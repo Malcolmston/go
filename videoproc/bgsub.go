@@ -3,7 +3,7 @@ package videoproc
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BackgroundSubtractor is the common interface implemented by every background

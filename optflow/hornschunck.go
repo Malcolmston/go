@@ -1,7 +1,7 @@
 package optflow
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CalcOpticalFlowDenseHS computes a dense optical-flow field from prev to next

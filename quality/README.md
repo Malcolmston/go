@@ -1,12 +1,12 @@
 # quality — from-scratch, standard-library-only port of a useful subset of OpenCV's quality module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/quality.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/quality)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/quality.svg)](https://pkg.go.dev/goported.com/opencv/quality)
 
 Package quality is a from-scratch, standard-library-only port of a useful
 subset of OpenCV's quality module: objective image-quality assessment (IQA)
 metrics.
 
-The package sits on top of the root module github.com/malcolmston/opencv
+The package sits on top of the root module goported.com/opencv
 (imported as cv) and the Go standard library (only math). It uses no cgo and
 no third-party dependencies, and it does not import any of the other cv/*
 subpackages. Every metric operates on the package's central image type,
@@ -15,11 +15,11 @@ subpackages. Every metric operates on the package's central image type,
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/quality"
+import "goported.com/opencv/quality"
 ```
 
 ## Usage
@@ -95,10 +95,10 @@ ref := ramp(32, 32)
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/quality).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/quality).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

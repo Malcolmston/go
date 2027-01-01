@@ -1,6 +1,6 @@
 package imghash
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // DHashVertical implements the vertical difference (gradient) hash, the
 // transpose of [DHash]. The image is reduced to grayscale and scaled to 8×9

@@ -3,7 +3,7 @@ package shape
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Shape-comparison methods for [MatchShapes], mirroring OpenCV's

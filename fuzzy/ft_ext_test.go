@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // gradient builds an exact linear ramp v(x,y) = a + bx*x + by*y clamped to bytes,

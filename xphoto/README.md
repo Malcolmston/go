@@ -1,10 +1,10 @@
 # xphoto — standard-library-only port of a useful subset of OpenCV's xphoto contrib module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/xphoto.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/xphoto)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/xphoto.svg)](https://pkg.go.dev/goported.com/opencv/xphoto)
 
 Package xphoto is a standard-library-only port of a useful subset of OpenCV's
 xphoto contrib module, built on top of the root cv package
-(github.com/malcolmston/opencv). It collects "extra" photo-processing
+(goported.com/opencv). It collects "extra" photo-processing
 algorithms that sit alongside the mainline photo module: automatic white
 balance, per-channel gain application, exemplar/shift-based inpainting, oil
 painting stylization and BM3D denoising. It also provides several classical
@@ -22,11 +22,11 @@ package's fail-fast style.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/xphoto"
+import "goported.com/opencv/xphoto"
 ```
 
 ## Usage
@@ -158,10 +158,10 @@ src := solid(1, 1, 100, 100, 100)
 `DctDenoisingDefaultPatch`, `InpaintDefaultRadius`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/xphoto).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/xphoto).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

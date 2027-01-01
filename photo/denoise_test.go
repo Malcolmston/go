@@ -5,7 +5,7 @@ import (
 	"math/rand"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // meanVar returns the sample mean and variance of a single-channel Mat.

@@ -1,8 +1,8 @@
 package cudaoptflow
 
 import (
-	"github.com/malcolmston/opencv/optflow"
-	"github.com/malcolmston/opencv/video"
+	"goported.com/opencv/optflow"
+	"goported.com/opencv/video"
 )
 
 // DensePyrLKOpticalFlow is the CPU-backed mirror of

@@ -3,7 +3,7 @@ package imghash2
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // defaultBlockMeanBlocks is the grid resolution used by the zero value and the

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // --- Reed-Solomon ---------------------------------------------------------

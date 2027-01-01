@@ -1,7 +1,7 @@
 package optflow
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // WarpByFlow warps img by the given flow field and returns a new image of the

@@ -1,6 +1,6 @@
 // Package cudafeatures2d is a CPU-backed, API-compatible mirror of OpenCV's
 // cudafeatures2d module for the standard-library-only OpenCV port
-// github.com/malcolmston/opencv (imported here as cv).
+// goported.com/opencv (imported here as cv).
 //
 // # Honesty note
 //
@@ -11,7 +11,7 @@
 // surface changes. Every operation runs synchronously on the CPU. [GpuMat] is a
 // thin wrapper around a host *cv.Mat, [Stream] is a no-op, and the detectors and
 // matcher delegate to the pure-Go implementations in the root cv package and its
-// sibling github.com/malcolmston/opencv/features2d.
+// sibling goported.com/opencv/features2d.
 //
 // Because the work happens on the host, "upload" and "download" are ordinary
 // copies, the Async method variants complete before they return, and passing a

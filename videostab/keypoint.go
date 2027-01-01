@@ -1,8 +1,8 @@
 package videostab
 
 import (
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/video"
+	cv "goported.com/opencv"
+	"goported.com/opencv/video"
 )
 
 // ImageMotionEstimator estimates the global 2-D motion directly from a pair of

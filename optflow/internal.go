@@ -3,7 +3,7 @@ package optflow
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // grid is a single-channel float64 image used internally for sub-pixel sampling

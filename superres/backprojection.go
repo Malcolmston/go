@@ -1,6 +1,6 @@
 package superres
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // BackProjectionParams configures [IterativeBackProjection]. Its zero value is
 // not valid; obtain a sensible starting point from [DefaultBackProjectionParams]

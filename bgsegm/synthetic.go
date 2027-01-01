@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SyntheticSequenceGenerator reproduces OpenCV's bgsegm helper of the same name:

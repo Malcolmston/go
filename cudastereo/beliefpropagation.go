@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Default parameters for [StereoBeliefPropagation], matching OpenCV's CUDA
@@ -37,7 +37,7 @@ const (
 // converge quickly and escape weak local minima.
 //
 // Unlike the block matchers, belief propagation assigns a disparity to every
-// pixel (there is no [github.com/malcolmston/opencv/stereo.InvalidDisparity]
+// pixel (there is no [goported.com/opencv/stereo.InvalidDisparity]
 // marker in the output).
 //
 // Build one with [CreateStereoBeliefPropagation].

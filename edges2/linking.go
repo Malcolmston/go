@@ -1,6 +1,6 @@
 package edges2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // Point is an integer pixel coordinate with column X and row Y.
 type Point struct {

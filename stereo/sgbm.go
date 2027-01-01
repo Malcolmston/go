@@ -3,7 +3,7 @@ package stereo
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // NumPaths is the number of aggregation paths used by [StereoSGBM]. This

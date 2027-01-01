@@ -1,6 +1,6 @@
 package connected
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // Connectivity selects the pixel neighbourhood used when deciding whether two
 // foreground pixels belong to the same component.

@@ -3,7 +3,7 @@ package stitching
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Layer is one image warped into the panorama canvas, ready for blending. Color

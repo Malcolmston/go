@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // topBottomSoftCascade builds an 8x8 soft cascade with a single top-minus-bottom

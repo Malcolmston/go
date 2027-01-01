@@ -1,13 +1,13 @@
 package cudastereo
 
 import (
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/stereo"
+	cv "goported.com/opencv"
+	"goported.com/opencv/stereo"
 )
 
 // ReprojectImageTo3D maps a disparity [GpuMat] to 3-D coordinates through the 4×4
 // reprojection matrix Q, mirroring cv::cuda::reprojectImageTo3D. It delegates to
-// [github.com/malcolmston/opencv/stereo.ReprojectImageTo3D]: for each pixel at
+// [goported.com/opencv/stereo.ReprojectImageTo3D]: for each pixel at
 // column x, row y with disparity d it forms [x, y, d, 1], multiplies by Q, and
 // divides by the resulting w component. The result is a row-major slice of length
 // Rows*Cols whose entry (y*Cols + x) holds the (X, Y, Z) coordinates.
@@ -22,7 +22,7 @@ func ReprojectImageTo3D(disparity *GpuMat, Q [4][4]float64, stream *Stream) [][3
 // DrawColorDisp renders a disparity [GpuMat] as a three-channel RGB colour image
 // for visualisation, mirroring cv::cuda::drawColorDisp. Each disparity is mapped
 // to a hue (near surfaces warm, far surfaces cool) at full saturation and value;
-// pixels holding [github.com/malcolmston/opencv/stereo.InvalidDisparity] (0) are
+// pixels holding [goported.com/opencv/stereo.InvalidDisparity] (0) are
 // drawn black. If ndisp is non-positive it is inferred from the maximum disparity
 // present.
 //

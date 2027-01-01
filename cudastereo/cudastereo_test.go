@@ -3,7 +3,7 @@ package cudastereo
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // buildPair makes a tiny rectified pair whose right half is shifted right by a

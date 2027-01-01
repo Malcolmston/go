@@ -3,7 +3,7 @@ package segmentation
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MultiOtsu computes classes-1 grey-level thresholds that partition the

@@ -3,7 +3,7 @@ package cudalegacy
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // NeedleSegment is one arrow of an optical-flow needle map: a line from Start to

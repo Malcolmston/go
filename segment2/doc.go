@@ -1,5 +1,5 @@
 // Package segment2 provides image-segmentation algorithms built on the
-// standard-library-only OpenCV port github.com/malcolmston/opencv (imported here
+// standard-library-only OpenCV port goported.com/opencv (imported here
 // as cv). Every routine consumes and produces the library's native [cv.Mat]
 // image type; no competing image representation is introduced.
 //

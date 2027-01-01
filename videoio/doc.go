@@ -1,5 +1,5 @@
 // Package videoio provides a small, standard-library-only "video" layer for the
-// cv image-processing toolkit ([github.com/malcolmston/opencv]). It reads and
+// cv image-processing toolkit ([goported.com/opencv]). It reads and
 // writes sequences of frames using codecs that ship with the Go standard
 // library, so it builds and runs anywhere the Go toolchain does — with no cgo
 // and no third-party dependencies.

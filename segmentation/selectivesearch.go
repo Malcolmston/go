@@ -3,7 +3,7 @@ package segmentation
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ssColorBins is the number of histogram bins per channel used by the colour

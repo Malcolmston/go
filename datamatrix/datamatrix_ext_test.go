@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func mustEncodeSymbol(t *testing.T, text string, opts EncodeOptions) *EncodedSymbol {

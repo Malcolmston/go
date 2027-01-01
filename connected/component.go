@@ -1,6 +1,6 @@
 package connected
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // Component holds summary statistics for one connected component, mirroring the
 // per-label output of OpenCV's connectedComponentsWithStats.

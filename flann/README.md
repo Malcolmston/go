@@ -1,6 +1,6 @@
 # flann — from-scratch, standard-library-only port of a useful subset of OpenCV's flann module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/flann.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/flann)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/flann.svg)](https://pkg.go.dev/goported.com/opencv/flann)
 
 Package flann is a from-scratch, standard-library-only port of a useful subset
 of OpenCV's flann module: FLANN, "Fast Library for Approximate Nearest
@@ -20,11 +20,11 @@ cv.Mat type.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/flann"
+import "goported.com/opencv/flann"
 ```
 
 ## Usage
@@ -205,10 +205,10 @@ nearest is index 4
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/flann).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/flann).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

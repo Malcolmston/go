@@ -1,6 +1,6 @@
 package cudawarping
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // Interpolation selects the resampling method used by the warp operations. The
 // numeric values match OpenCV's cv::InterpolationFlags so that constants copied

@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudacodec"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudacodec"
 )
 
 // gradient builds one small RGB frame whose red channel encodes the frame index,

@@ -3,7 +3,7 @@ package cudaarithm
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ramp builds a rows×cols single-channel Mat whose samples are start, start+step,

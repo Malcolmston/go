@@ -1,6 +1,6 @@
 package connected
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // Boundary returns the inner boundary of the foreground: every foreground pixel
 // that has at least one background neighbour under conn, or that lies on the

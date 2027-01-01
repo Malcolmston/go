@@ -1,11 +1,11 @@
 # xobjdetect — pure-Go port of OpenCV's xobjdetect module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/xobjdetect.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/xobjdetect)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/xobjdetect.svg)](https://pkg.go.dev/goported.com/opencv/xobjdetect)
 
 Package xobjdetect is a pure-Go port of OpenCV's xobjdetect module: a
 WaldBoost object detector built on integral-channel (ACF-style) features. It
 depends only on the Go standard library and the root
-`github.com/malcolmston/opencv` package (imported as cv); there is no cgo and
+`goported.com/opencv` package (imported as cv); there is no cgo and
 there are no third-party dependencies.
 
 The module trains a boosted ensemble of decision stumps over integral channel
@@ -17,11 +17,11 @@ machinery.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/xobjdetect"
+import "goported.com/opencv/xobjdetect"
 ```
 
 ## Usage
@@ -143,10 +143,10 @@ detections=35
 `NumChannels`, `NumOrientBins`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/xobjdetect).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/xobjdetect).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

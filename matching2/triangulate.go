@@ -1,7 +1,7 @@
 package matching2
 
 import (
-	"github.com/malcolmston/opencv/core"
+	"goported.com/opencv/core"
 )
 
 // ProjectionMatrix assembles the 3×4 camera projection matrix P = K·[R | t] from

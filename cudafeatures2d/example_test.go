@@ -3,8 +3,8 @@ package cudafeatures2d_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudafeatures2d"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudafeatures2d"
 )
 
 // scene builds a light image with dark squares whose corners are the strong

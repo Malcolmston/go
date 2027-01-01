@@ -1,7 +1,7 @@
 package text
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ProjectionProfile returns the ink projection of an image: the number of

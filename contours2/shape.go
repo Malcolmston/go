@@ -3,7 +3,7 @@ package contours2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MinAreaRect returns the minimum-area rotated rectangle enclosing the points,

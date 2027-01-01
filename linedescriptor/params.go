@@ -3,7 +3,7 @@ package linedescriptor
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BinaryDescriptorParams collects the tunables of the LBD descriptor, mirroring

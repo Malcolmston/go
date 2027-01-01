@@ -1,5 +1,5 @@
 // Package plot provides 2-D data plotting and intensity colormaps for the
-// stdlib-only OpenCV port github.com/malcolmston/opencv (imported here as cv).
+// stdlib-only OpenCV port goported.com/opencv (imported here as cv).
 //
 // It mirrors two pieces of OpenCV functionality that both render or recolour a
 // [cv.Mat]:

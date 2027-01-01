@@ -1,7 +1,7 @@
 package stitch
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MeanIntensityMasked returns the mean grayscale intensity of img over the pixels

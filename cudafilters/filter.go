@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"image"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Filter is the object interface OpenCV's cudafilters exposes: a reusable filter

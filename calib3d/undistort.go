@@ -3,7 +3,7 @@ package calib3d
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Undistort removes lens distortion from an image, returning a new [cv.Mat] of

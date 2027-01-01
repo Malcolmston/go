@@ -3,8 +3,8 @@ package segmentation_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/segmentation"
+	cv "goported.com/opencv"
+	"goported.com/opencv/segmentation"
 )
 
 func ExampleFloodFill() {

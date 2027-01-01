@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/malcolmston/opencv/saliency2"
+	"goported.com/opencv/saliency2"
 )
 
 func TestNormalizeRange(t *testing.T) {

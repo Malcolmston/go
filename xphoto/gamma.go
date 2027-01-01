@@ -3,7 +3,7 @@ package xphoto
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GammaCorrection applies a power-law (gamma) transfer function to every sample

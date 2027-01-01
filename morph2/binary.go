@@ -1,6 +1,6 @@
 package morph2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // Binarize returns a binary image in which every input sample strictly greater
 // than thresh becomes foreground (255) and every other sample becomes

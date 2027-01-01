@@ -1,6 +1,6 @@
 # morph2 — standard-library-only toolkit of advanced mathematical morphology built on top
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/morph2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/morph2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/morph2.svg)](https://pkg.go.dev/goported.com/opencv/morph2)
 
 Package morph2 is a standard-library-only toolkit of advanced mathematical
 morphology built on top of the parent package's
@@ -19,11 +19,11 @@ distance transforms, marker-controlled watershed segmentation and granulometry
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/morph2"
+import "goported.com/opencv/morph2"
 ```
 
 ## Usage
@@ -184,10 +184,10 @@ src := mat(
 `WatershedRidge`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/morph2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/morph2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

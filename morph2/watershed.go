@@ -3,7 +3,7 @@ package morph2
 import (
 	"container/heap"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // WatershedRidge is the label assigned to watershed line (ridge) pixels by

@@ -1,6 +1,6 @@
 package cudastereo
 
-import "github.com/malcolmston/opencv/stereo"
+import "goported.com/opencv/stereo"
 
 // SGMMode selects the aggregation-path layout of [StereoSGM], mirroring the CUDA
 // module's MODE_HH4 / MODE_HH flags.
@@ -17,7 +17,7 @@ const (
 
 // StereoSGM is the CPU-backed mirror of cv::cuda::StereoSGM: semi-global
 // matching over a rectified pair. It delegates to the sibling stereo package's
-// [github.com/malcolmston/opencv/stereo.StereoSGM].
+// [goported.com/opencv/stereo.StereoSGM].
 //
 // Build one with [CreateStereoSGM]; fields may then be adjusted before
 // [StereoSGM.Compute].

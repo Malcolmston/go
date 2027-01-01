@@ -2,7 +2,7 @@
 // the root cv package, mirroring a useful subset of OpenCV's video module.
 //
 // The package is written entirely against the Go standard library (only math)
-// and the root module github.com/malcolmston/opencv (imported as cv). It does
+// and the root module goported.com/opencv (imported as cv). It does
 // not depend on any sibling subpackage: the few small helpers it needs
 // (grayscale conversion, bilinear sampling, gradient computation and dense
 // linear algebra) are reimplemented locally. It reuses cv.PyrDown to build

@@ -1,7 +1,7 @@
 package face
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file exposes the learned subspace of the holistic recognizers as vectors

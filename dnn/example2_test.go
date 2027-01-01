@@ -3,7 +3,7 @@ package dnn_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/opencv/dnn"
+	"goported.com/opencv/dnn"
 )
 
 // ExampleConvTranspose2D upsamples a 2x2 map with a diagonal 2x2 kernel.

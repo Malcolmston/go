@@ -1,7 +1,7 @@
 package draw2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FontWidth is the glyph cell width in font pixels (before scaling).

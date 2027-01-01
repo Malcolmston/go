@@ -3,7 +3,7 @@ package stitching
 import (
 	"image"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Timelapser composites the warped panorama images onto a single fixed-size

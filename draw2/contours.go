@@ -3,7 +3,7 @@ package draw2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DrawContours draws each contour in contours as a closed polyline. contourIdx

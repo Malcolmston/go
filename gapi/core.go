@@ -1,7 +1,7 @@
 package gapi
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Re-exported enum types from the root package, so callers building graphs need

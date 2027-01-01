@@ -3,7 +3,7 @@ package filters2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BilateralFilter applies an edge-preserving bilateral filter. Each output

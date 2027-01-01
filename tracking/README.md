@@ -1,10 +1,10 @@
 # tracking — implements classical, CPU-only computer-vision tracking and motion-estimation
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/tracking.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/tracking)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/tracking.svg)](https://pkg.go.dev/goported.com/opencv/tracking)
 
 Package tracking implements classical, CPU-only computer-vision tracking and
 motion-estimation algorithms on top of the root cv package
-(github.com/malcolmston/opencv, imported as cv).
+(goported.com/opencv, imported as cv).
 
 The package is written entirely against the Go standard library and the root
 module. It has no third-party dependencies, no cgo and no GPU code, and every
@@ -20,11 +20,11 @@ than reaching across package boundaries.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/tracking"
+import "goported.com/opencv/tracking"
 ```
 
 ## Usage
@@ -293,10 +293,10 @@ target pixels weighted 255, background 0
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/tracking).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/tracking).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

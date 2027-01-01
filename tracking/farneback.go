@@ -3,7 +3,7 @@ package tracking
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FarnebackParams configures the dense block-matching flow estimator

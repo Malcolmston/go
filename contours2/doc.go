@@ -1,5 +1,5 @@
 // Package contours2 provides contour extraction and shape analysis for the
-// github.com/malcolmston/opencv library.
+// goported.com/opencv library.
 //
 // It operates on the library's existing image type, [cv.Mat], and its geometry
 // types [cv.Point] and [cv.Point2f]; it does not introduce a competing image

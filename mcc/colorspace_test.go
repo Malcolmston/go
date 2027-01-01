@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/malcolmston/opencv/mcc"
+	"goported.com/opencv/mcc"
 )
 
 func close3(a, b [3]float64, tol float64) bool {

@@ -3,7 +3,7 @@ package cudacore
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MatType encodes an OpenCV matrix type. Because the root package's [cv.Mat]

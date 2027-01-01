@@ -3,7 +3,7 @@ package rapid
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GOSTracker is the global-optimal-search RAPID variant. Rather than choosing

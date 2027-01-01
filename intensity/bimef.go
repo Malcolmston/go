@@ -3,7 +3,7 @@ package intensity
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Constants of the fitted camera response (brightness-transfer) function used by

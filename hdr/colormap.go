@@ -3,7 +3,7 @@ package hdr
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ColorMap selects a pseudo-colour palette for visualising a scalar field such

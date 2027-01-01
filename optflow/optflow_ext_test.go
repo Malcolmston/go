@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // valueNoiseShift builds a deterministic, non-periodic smooth texture (bilinear

@@ -3,7 +3,7 @@ package inpaint
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SolvePoisson reconstructs an image whose discrete Laplacian equals the

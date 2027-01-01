@@ -3,7 +3,7 @@ package face
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file collects the small, general dense-matrix kernels used by the newer

@@ -4,7 +4,7 @@ import (
 	"container/heap"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // IntelligentScissors implements the live-wire boundary tool of Mortensen &

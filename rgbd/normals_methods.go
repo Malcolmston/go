@@ -3,7 +3,7 @@ package rgbd
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // NormalsMethod selects the estimator used by [RgbdNormals].

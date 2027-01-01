@@ -3,7 +3,7 @@
 // module.
 //
 // The package is written entirely against the Go standard library and the root
-// module github.com/malcolmston/opencv (imported as cv). It deliberately does
+// module goported.com/opencv (imported as cv). It deliberately does
 // not depend on any sibling subpackage — in particular it is distinct from and
 // self-contained relative to cv/video, which offers only sparse pyramidal
 // Lucas-Kanade and a block-matching Farneback stand-in. Everything optflow needs

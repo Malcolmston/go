@@ -3,8 +3,8 @@ package cudalegacy_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudalegacy"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudalegacy"
 )
 
 // Example uploads a host image to a device matrix and builds a three-level

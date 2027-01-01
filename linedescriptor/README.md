@@ -1,10 +1,10 @@
 # linedescriptor — from-scratch, standard-library-only port of a useful subset of OpenCV's contrib module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/linedescriptor.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/linedescriptor)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/linedescriptor.svg)](https://pkg.go.dev/goported.com/opencv/linedescriptor)
 
 Package linedescriptor is a from-scratch, standard-library-only port of a
 useful subset of OpenCV's contrib module line_descriptor. It is built entirely
-on top of the root package github.com/malcolmston/opencv (imported here as cv)
+on top of the root package goported.com/opencv (imported here as cv)
 and the Go standard library: it uses no cgo, no third-party code and it does
 not import any of the sibling cv/* subpackages.
 
@@ -17,11 +17,11 @@ with the filters, gradients and colour conversions in the root package.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/linedescriptor"
+import "goported.com/opencv/linedescriptor"
 ```
 
 ## Usage
@@ -200,10 +200,10 @@ query 1 -> train 0 (dist 1)
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/linedescriptor).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/linedescriptor).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

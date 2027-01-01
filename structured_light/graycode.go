@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Default thresholds used by [NewGrayCodePattern]; see the [GrayCodePattern]

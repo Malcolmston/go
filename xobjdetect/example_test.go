@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/xobjdetect"
+	cv "goported.com/opencv"
+	"goported.com/opencv/xobjdetect"
 )
 
 // brightBlock builds a 24x24 patch of the toy target: a dark field with a

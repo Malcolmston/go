@@ -3,7 +3,7 @@ package quality
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // VSI similarity-map stabilisation constants (Zhang et al. 2014). C1 acts on the

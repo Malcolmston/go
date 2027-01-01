@@ -1,7 +1,7 @@
 package cudawarping
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PyrDown blurs the GpuMat with the 5-tap binomial Gaussian kernel and drops

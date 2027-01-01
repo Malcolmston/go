@@ -3,7 +3,7 @@ package texture
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // textureSlope returns the least-squares slope of ys against xs. It returns 0

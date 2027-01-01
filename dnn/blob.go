@@ -3,7 +3,7 @@ package dnn
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BlobFromImage converts a [cv.Mat] into a 4-D NCHW input blob suitable for a

@@ -1,6 +1,6 @@
 package xfeatures2d
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // agastCircle holds the 16 Bresenham-circle offsets (radius 3) scanned by the
 // segment test, in clockwise order starting at the top. It matches the ring used

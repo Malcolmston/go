@@ -3,7 +3,7 @@ package ml
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func expectPanic(t *testing.T, name string, fn func()) {

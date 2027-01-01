@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // --- XML binding for the <opencv_storage><cascade> layout ---------------------

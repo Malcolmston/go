@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	pu "github.com/malcolmston/opencv/phase_unwrapping"
+	pu "goported.com/opencv/phase_unwrapping"
 )
 
 // makeSurface builds a smooth residue-free surface spanning more than 2*pi.

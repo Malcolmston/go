@@ -3,7 +3,7 @@ package stereo
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // costInfinity is the sentinel matching cost assigned to disparities whose

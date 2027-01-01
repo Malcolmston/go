@@ -3,7 +3,7 @@ package dnn_superres
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // reflectIdx maps an index into [0,n) by mirror reflection without repeating the

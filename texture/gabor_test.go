@@ -3,8 +3,8 @@ package texture_test
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/texture"
+	cv "goported.com/opencv"
+	"goported.com/opencv/texture"
 )
 
 func TestGaborKernelShape(t *testing.T) {

@@ -1,6 +1,6 @@
 package xfeatures2d
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // TEBLID computes the Triplet-based Efficient Binary Local Image Descriptor, a
 // weight-free port of OpenCV's cv::xfeatures2d::TEBLID.

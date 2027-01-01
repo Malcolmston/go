@@ -3,7 +3,7 @@ package histogram2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // HOGDescriptor computes Histogram of Oriented Gradients feature vectors, the

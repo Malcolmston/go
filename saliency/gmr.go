@@ -3,7 +3,7 @@ package saliency
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GMRSaliency implements the Graph-based Manifold Ranking salient object

@@ -1,7 +1,7 @@
 package geom_cv
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // VoronoiEdge is a bounded edge of a Voronoi diagram, connecting the

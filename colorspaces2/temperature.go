@@ -3,7 +3,7 @@ package colorspaces2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // KelvinToRGB converts a correlated colour temperature in kelvin to an

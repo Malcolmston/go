@@ -3,7 +3,7 @@ package hfs
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // quadrantImage builds a size x size RGB image split into four solid-colour

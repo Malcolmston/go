@@ -3,8 +3,8 @@ package face_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/face"
+	cv "goported.com/opencv"
+	"goported.com/opencv/face"
 )
 
 // gradient builds a deterministic 12×12 single-channel test image: a horizontal

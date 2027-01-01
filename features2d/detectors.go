@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // FastFeatureDetector wraps the FAST-9 corner detector (cv.FASTCorners) in the

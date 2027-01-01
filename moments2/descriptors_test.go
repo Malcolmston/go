@@ -5,7 +5,7 @@ import (
 	"math/cmplx"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func TestShapeDescriptorsRectangle(t *testing.T) {

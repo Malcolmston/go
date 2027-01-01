@@ -3,7 +3,7 @@ package features2d
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DrawFlags controls how [DrawKeypointsFlags] renders keypoints, mirroring

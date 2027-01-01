@@ -1,7 +1,7 @@
 package cudawarping
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Remap resamples the GpuMat at the per-pixel source coordinates given by xmap

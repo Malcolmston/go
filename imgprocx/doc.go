@@ -1,6 +1,6 @@
 // Package imgprocx provides extended geometric and frequency-domain image
 // processing on top of the standard-library-only OpenCV port
-// github.com/malcolmston/opencv (imported here as cv). It complements the root
+// goported.com/opencv (imported here as cv). It complements the root
 // package's geometric transforms ([cv.WarpAffine], [cv.WarpPerspective],
 // [cv.Resize]) and linear filters ([cv.Filter2D], [cv.GaussianBlur]) with
 // routines OpenCV groups under imgproc's "geometric image transformations",

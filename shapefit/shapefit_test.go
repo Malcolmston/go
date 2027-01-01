@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	sf "github.com/malcolmston/opencv/shapefit"
+	cv "goported.com/opencv"
+	sf "goported.com/opencv/shapefit"
 )
 
 func pt(x, y float64) cv.Point2f { return cv.Point2f{X: x, Y: y} }

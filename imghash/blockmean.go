@@ -3,7 +3,7 @@ package imghash
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BlockMeanHash implements a block mean-value hash in the spirit of Yang et al.

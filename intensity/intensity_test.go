@@ -3,8 +3,8 @@ package intensity_test
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/intensity"
+	cv "goported.com/opencv"
+	"goported.com/opencv/intensity"
 )
 
 // grayRamp builds a single-channel image whose column x has value

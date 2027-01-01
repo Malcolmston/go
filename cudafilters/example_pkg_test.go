@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"image"
 
-	"github.com/malcolmston/opencv/cudafilters"
+	"goported.com/opencv/cudafilters"
 )
 
 // Example uploads a small gradient image, smooths it on the (CPU-backed) device

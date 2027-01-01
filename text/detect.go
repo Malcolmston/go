@@ -1,7 +1,7 @@
 package text
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // TextDetectorParams bundles the parameters of the full classical detection

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file implements Code 11 (USD-8), a numeric-plus-dash symbology used in

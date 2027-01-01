@@ -4,8 +4,8 @@ import (
 	"image"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudawarping"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudawarping"
 )
 
 // brightAt returns a black image with a single 255 pixel at (y, x).

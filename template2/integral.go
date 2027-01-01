@@ -3,7 +3,7 @@ package template2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ToGrayscale returns a single-channel copy of src. A one-channel image is

@@ -3,7 +3,7 @@ package textdet
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // SWTPolarity selects whether the Stroke-Width Transform seeks dark strokes on a

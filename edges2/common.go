@@ -3,7 +3,7 @@ package edges2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // edges2RequireGray panics unless m is a usable single-channel matrix.

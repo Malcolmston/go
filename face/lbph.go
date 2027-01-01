@@ -1,7 +1,7 @@
 package face
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // LBPHFaceRecognizer implements Local Binary Pattern Histograms face

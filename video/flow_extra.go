@@ -1,7 +1,7 @@
 package video
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // CalcOpticalFlowPyrLKF is the sub-pixel variant of [CalcOpticalFlowPyrLK]. It

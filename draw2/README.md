@@ -1,6 +1,6 @@
 # draw2 — provides a self-contained 2-D drawing and rendering toolkit for the parent
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/draw2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/draw2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/draw2.svg)](https://pkg.go.dev/goported.com/opencv/draw2)
 
 Package draw2 provides a self-contained 2-D drawing and rendering toolkit for
 the parent computer-vision library's Mat image type.
@@ -15,11 +15,11 @@ contour overlays, false-colour heatmaps and alpha compositing.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/draw2"
+import "goported.com/opencv/draw2"
 ```
 
 ## Usage
@@ -126,10 +126,10 @@ dst := cv.NewMat(4, 4, 1)
 `Filled`, `FontHeight`, `FontWidth`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/draw2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/draw2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

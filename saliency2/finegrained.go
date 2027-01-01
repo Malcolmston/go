@@ -1,6 +1,6 @@
 package saliency2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // StaticSaliencyFineGrained detects saliency with the fine-grained
 // center-surround model of Montabone & Soto, "Human detection using a mobile

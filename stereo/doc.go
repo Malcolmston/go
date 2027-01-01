@@ -1,7 +1,7 @@
 // Package stereo is a standard-library-only implementation of the classic
 // stereo-correspondence and disparity routines from OpenCV's calib3d and
 // contrib stereo modules, built on top of the root cv package
-// (github.com/malcolmston/opencv).
+// (goported.com/opencv).
 //
 // It depends only on the Go standard library and the root cv package: no cgo,
 // no third-party code, and it does not import any sibling cv/* subpackage. The

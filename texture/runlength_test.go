@@ -3,7 +3,7 @@ package texture_test
 import (
 	"testing"
 
-	"github.com/malcolmston/opencv/texture"
+	"goported.com/opencv/texture"
 )
 
 // A 2x2 image with two horizontal runs of length 2 (one per level) gives a

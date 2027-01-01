@@ -1,5 +1,5 @@
 // Package objdetect provides classic, learning-free object-detection tooling
-// for the parent [github.com/malcolmston/opencv] package: a Histogram of
+// for the parent [goported.com/opencv] package: a Histogram of
 // Oriented Gradients (HOG) descriptor with a linear-SVM sliding-window
 // detector, a Viola–Jones Haar cascade classifier that reads OpenCV's XML
 // cascade files, and a QR-code finder-pattern locator. It mirrors a useful

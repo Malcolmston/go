@@ -3,7 +3,7 @@ package photo
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // stepImage builds a single-channel image with a vertical edge: left half dark,

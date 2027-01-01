@@ -3,8 +3,8 @@ package saliency_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/saliency"
+	cv "goported.com/opencv"
+	"goported.com/opencv/saliency"
 )
 
 // brightDisk builds a small single-channel image with a flat dark background

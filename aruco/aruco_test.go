@@ -5,8 +5,8 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/aruco"
+	cv "goported.com/opencv"
+	"goported.com/opencv/aruco"
 )
 
 // pasteMarker renders marker id from dict and pastes it onto a white square

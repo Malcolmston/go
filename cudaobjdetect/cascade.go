@@ -1,8 +1,8 @@
 package cudaobjdetect
 
 import (
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/objdetect"
+	cv "goported.com/opencv"
+	"goported.com/opencv/objdetect"
 )
 
 // CascadeClassifier is a CPU-backed analogue of cv::cuda::CascadeClassifier: a

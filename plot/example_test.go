@@ -3,8 +3,8 @@ package plot_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/plot"
+	cv "goported.com/opencv"
+	"goported.com/opencv/plot"
 )
 
 // ExampleCreatePlot renders a simple line chart to an in-memory image.

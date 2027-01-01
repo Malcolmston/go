@@ -4,7 +4,7 @@ import (
 	"container/heap"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // WatershedMarker is the sentinel label written to watershed-line pixels by

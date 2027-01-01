@@ -3,7 +3,7 @@
 // matrix-reduction API — a [GpuMat] device-matrix type, a no-op async [Stream],
 // and a large family of element-wise, mathematical, channel and reduction
 // operations — implemented entirely in pure Go on top of the root module
-// github.com/malcolmston/opencv (imported as cv) and the Go standard library.
+// goported.com/opencv (imported as cv) and the Go standard library.
 //
 // # Honest scope: there is no GPU
 //

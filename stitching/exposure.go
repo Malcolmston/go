@@ -3,7 +3,7 @@ package stitching
 import (
 	"image"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ExposureCompensator removes the brightness and colour differences between the

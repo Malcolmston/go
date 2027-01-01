@@ -3,7 +3,7 @@ package segment2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // segment2offset is a signed neighbour displacement in image coordinates.

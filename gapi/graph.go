@@ -1,7 +1,7 @@
 package gapi
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // KernelContext carries the fully-resolved inputs to a single operation node at

@@ -3,7 +3,7 @@ package superres
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GradientProfileSharpen sharpens the edges of an (already upscaled) image by

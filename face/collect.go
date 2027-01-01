@@ -4,7 +4,7 @@ import (
 	"errors"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Unknown is the label returned by the threshold-aware prediction methods

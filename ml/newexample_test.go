@@ -3,7 +3,7 @@ package ml_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/opencv/ml"
+	"goported.com/opencv/ml"
 )
 
 // ExampleRTrees trains a random forest and reports its out-of-bag error.

@@ -1,9 +1,9 @@
 # segmentation — provides region-based image segmentation built on the stdlib-only OpenCV port
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/segmentation.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/segmentation)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/segmentation.svg)](https://pkg.go.dev/goported.com/opencv/segmentation)
 
 Package segmentation provides region-based image segmentation built on the
-stdlib-only OpenCV port github.com/malcolmston/opencv (imported here as cv).
+stdlib-only OpenCV port goported.com/opencv (imported here as cv).
 
 - `FloodFill` grows a connected region from a seed point, adding pixels whose
 colour lies within a tolerance of an already-filled neighbour (OpenCV's
@@ -26,11 +26,11 @@ onto the mode of its local colour distribution.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/segmentation"
+import "goported.com/opencv/segmentation"
 ```
 
 ## Usage
@@ -134,10 +134,10 @@ m := cv.NewMat(24, 30, 1)
 `GcBgd`, `GcFgd`, `GcPrBgd`, `GcPrFgd`, `WatershedMarker`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/segmentation).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/segmentation).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

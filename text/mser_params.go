@@ -3,7 +3,7 @@ package text
 import (
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // MSERParams collects the tunable parameters of the MSER region detector into one

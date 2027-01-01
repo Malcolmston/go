@@ -3,7 +3,7 @@ package bgsegm
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Mask sample values produced by every [BackgroundSubtractor]. They are chosen

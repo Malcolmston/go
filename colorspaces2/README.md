@@ -1,6 +1,6 @@
 # colorspaces2 — provides extended colour-science utilities that build on the root cv package's `cv.Mat`
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/colorspaces2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/colorspaces2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/colorspaces2.svg)](https://pkg.go.dev/goported.com/opencv/colorspaces2)
 
 Package colorspaces2 provides extended colour-science utilities that build on
 the root cv package's `cv.Mat` image type.
@@ -15,11 +15,11 @@ each type.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/colorspaces2"
+import "goported.com/opencv/colorspaces2"
 ```
 
 ## Usage
@@ -216,10 +216,10 @@ c := colorspaces2.ApplyGamma(colorspaces2.RGB{R: 0.25, G: 0.25, B: 0.25}, 2)
 `WhitePointD65`, `WhitePointD50`, `WhitePointA`, `WhitePointE`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/colorspaces2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/colorspaces2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

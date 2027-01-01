@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/contours2"
+	cv "goported.com/opencv"
+	"goported.com/opencv/contours2"
 )
 
 // buildMat builds a single-channel Mat from a rectangular pattern of 0/1 rows.

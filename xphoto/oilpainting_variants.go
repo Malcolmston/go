@@ -3,7 +3,7 @@ package xphoto
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // OilIntensity selects how the per-pixel intensity used for oil-painting

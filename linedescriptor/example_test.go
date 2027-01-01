@@ -3,8 +3,8 @@ package linedescriptor_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/linedescriptor"
+	cv "goported.com/opencv"
+	"goported.com/opencv/linedescriptor"
 )
 
 // ExampleLSDDetector_Detect detects the segments of a single drawn line. A

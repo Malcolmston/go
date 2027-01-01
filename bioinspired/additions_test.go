@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // --- Bayer mosaic / demosaic ---

@@ -3,7 +3,7 @@ package shape
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Point2D is a two-dimensional point with floating-point coordinates. Several

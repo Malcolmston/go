@@ -12,7 +12,7 @@ import (
 	"io"
 	"os"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // pngSignature is the fixed eight-byte magic that opens every PNG and APNG file.

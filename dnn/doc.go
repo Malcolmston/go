@@ -4,7 +4,7 @@
 // you assemble and weight by hand in Go — there is no model-file parsing, no
 // autodiff and no training.
 //
-// The package builds on the root cv package (github.com/malcolmston/opencv)
+// The package builds on the root cv package (goported.com/opencv)
 // only at its image boundary: [BlobFromImage] turns a [cv.Mat] into a network
 // input and [BlobToImage] turns an output back into a Mat. Everything in
 // between is plain Go and the standard library (math). It uses no cgo and no

@@ -3,7 +3,7 @@ package segmentation
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // fillRect paints a solid-colour axis-aligned rectangle [x0,x1)x[y0,y1) into m.

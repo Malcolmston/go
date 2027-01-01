@@ -3,7 +3,7 @@ package bioinspired
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // OPLandIplParvoParameters groups the parameters of the outer-plexiform-layer

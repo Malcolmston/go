@@ -10,7 +10,7 @@
 // vocabulary, this package contains no cgo, no CUDA kernels and no device
 // memory. A [GpuMat] is a thin wrapper around a host-resident [cv.Mat]; every
 // function computes its result on the CPU by delegating to the root package
-// github.com/malcolmston/opencv (imported here as cv). The device-flavoured
+// goported.com/opencv (imported here as cv). The device-flavoured
 // surface exists so that code written against OpenCV's cuda modules — which
 // upload a Mat, run a sequence of GpuMat operations, then download the result —
 // can be ported to pure Go with minimal edits. Because the maths is identical

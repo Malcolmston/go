@@ -1,7 +1,7 @@
 package face
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // EigenFaceRecognizer implements the classic Eigenfaces method (Turk &

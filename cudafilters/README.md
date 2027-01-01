@@ -1,13 +1,13 @@
 # cudafilters — pure-Go, CPU-backed, API-compatible mirror of OpenCV's cudafilters module
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/cudafilters.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/cudafilters)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/cudafilters.svg)](https://pkg.go.dev/goported.com/opencv/cudafilters)
 
 Package cudafilters is a pure-Go, CPU-backed, API-compatible mirror of
 OpenCV's cudafilters module. It reproduces the shape of that module — a
 `Filter` object interface obtained from Create* factory functions and applied
 with `Filter.Apply`, together with a `GpuMat` device-matrix wrapper and a
 no-op `Stream` — but performs every computation on the CPU using the
-standard-library-only OpenCV port github.com/malcolmston/opencv (imported here
+standard-library-only OpenCV port goported.com/opencv (imported here
 as cv). It uses no cgo, no CUDA, no GPU and no third-party code.
 
 There is NO GPU acceleration here. OpenCV's real cudafilters offloads
@@ -24,11 +24,11 @@ numerical results to the corresponding root-package call, not speed.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/cudafilters"
+import "goported.com/opencv/cudafilters"
 ```
 
 ## Usage
@@ -138,10 +138,10 @@ src := cudafilters.GpuMatFromMat(ramp(5, 5))
 `AnchorCenter`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/cudafilters).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/cudafilters).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

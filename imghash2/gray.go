@@ -1,6 +1,6 @@
 package imghash2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // ToGray returns a single-channel version of img. A one-channel image is
 // returned unchanged (no copy); a three-channel image is reduced with the

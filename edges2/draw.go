@@ -3,7 +3,7 @@ package edges2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // edges2SetIfInside writes value at (y,x) when the coordinate is inside dst.

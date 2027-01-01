@@ -3,7 +3,7 @@ package draw2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // draw2clamp8 rounds v to the nearest integer and clamps it to the 0..255

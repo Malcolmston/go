@@ -3,7 +3,7 @@ package photo2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GammaCorrection applies a power-law transfer curve out = 255*(in/255)^gamma,

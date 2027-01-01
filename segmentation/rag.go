@@ -4,7 +4,7 @@ import (
 	"math"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RAG is a Region Adjacency Graph: the nodes are the regions of a [LabelMap] and

@@ -3,7 +3,7 @@ package stereo
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // InvalidDisparity is the reserved disparity value stored for pixels with no

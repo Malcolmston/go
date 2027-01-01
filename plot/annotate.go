@@ -3,7 +3,7 @@ package plot
 import (
 	"strconv"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // Annotation collects the axis labels, title, numeric tick marks and legend that

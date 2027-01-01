@@ -1,8 +1,8 @@
 package cudafeatures2d
 
 import (
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/features2d"
+	cv "goported.com/opencv"
+	"goported.com/opencv/features2d"
 )
 
 // KeyPoint is a salient image point, aliased from the features2d package so

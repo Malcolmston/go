@@ -1,6 +1,6 @@
 package histogram2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // histogram2clampByte rounds and clamps a floating value to the [0,255] byte
 // range.

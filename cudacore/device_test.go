@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/malcolmston/opencv/cudacore"
+	"goported.com/opencv/cudacore"
 )
 
 func TestDeviceCountIsZero(t *testing.T) {

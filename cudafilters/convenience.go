@@ -3,7 +3,7 @@ package cudafilters
 import (
 	"image"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file provides one-call convenience wrappers for the case where a filter

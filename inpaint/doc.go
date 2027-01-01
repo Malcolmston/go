@@ -1,6 +1,6 @@
 // Package inpaint is a standard-library-only image inpainting, restoration and
 // gradient-domain editing toolkit built on top of the root cv package
-// (github.com/malcolmston/opencv). It reconstructs missing or corrupted image
+// (goported.com/opencv). It reconstructs missing or corrupted image
 // regions from their surroundings and blends imagery seamlessly.
 //
 // The package operates on the root package's [cv.Mat], a dense row-major matrix

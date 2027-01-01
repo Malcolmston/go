@@ -3,7 +3,7 @@
 // [Filter] object interface obtained from Create* factory functions and applied
 // with [Filter.Apply], together with a [GpuMat] device-matrix wrapper and a
 // no-op [Stream] — but performs every computation on the CPU using the
-// standard-library-only OpenCV port github.com/malcolmston/opencv (imported here
+// standard-library-only OpenCV port goported.com/opencv (imported here
 // as cv). It uses no cgo, no CUDA, no GPU and no third-party code.
 //
 // # Honesty note

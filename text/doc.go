@@ -1,6 +1,6 @@
 // Package text is a from-scratch, standard-library-only port of a useful subset
 // of OpenCV's contrib text module: classical scene-text detection on top of the
-// grayscale-and-contours machinery in github.com/malcolmston/opencv (imported
+// grayscale-and-contours machinery in goported.com/opencv (imported
 // here as cv).
 //
 // The package does not attempt optical character recognition with a trained

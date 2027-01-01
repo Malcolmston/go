@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ComputeLBP returns the Local Binary Pattern code image of img (reduced to

@@ -3,7 +3,7 @@ package superres
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BoxDownscale shrinks src by an integer factor using box (average) pooling:

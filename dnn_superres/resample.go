@@ -3,7 +3,7 @@ package dnn_superres
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // clampByte rounds v to the nearest integer and clamps it to the uint8 range

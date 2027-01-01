@@ -4,7 +4,7 @@ import (
 	"image/color"
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RGB is an sRGB colour with gamma-encoded components normalised to [0,1].

@@ -3,7 +3,7 @@ package bioinspired
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // OnOffChannels holds the two rectified halves of a centre-surround ganglion-cell

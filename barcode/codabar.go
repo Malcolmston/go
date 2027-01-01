@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // This file implements Codabar (also known as NW-7 and USD-4), a self-checking

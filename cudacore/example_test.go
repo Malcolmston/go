@@ -3,8 +3,8 @@ package cudacore_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudacore"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudacore"
 )
 
 // ExampleGpuMat_Upload shows the upload / operate / download flow that mirrors

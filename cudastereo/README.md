@@ -1,6 +1,6 @@
 # cudastereo — standard-library-only, CPU-backed mirror of OpenCV's cudastereo module (cv::cuda stereo
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/cudastereo.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/cudastereo)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/cudastereo.svg)](https://pkg.go.dev/goported.com/opencv/cudastereo)
 
 Package cudastereo is a standard-library-only, CPU-backed mirror of OpenCV's
 cudastereo module (cv::cuda stereo correspondence). It reproduces that
@@ -11,8 +11,8 @@ drawColorDisp helpers — so code written against the CUDA module ports across
 with only cosmetic changes.
 
 There is no GPU here and no CUDA. This package is pure Go: it imports only the
-Go standard library, the root cv package (github.com/malcolmston/opencv,
-aliased cv) and the sibling github.com/malcolmston/opencv/stereo package.
+Go standard library, the root cv package (goported.com/opencv,
+aliased cv) and the sibling goported.com/opencv/stereo package.
 There is no cgo, no device memory and no kernel launch. `GpuMat` is a thin
 wrapper around a host `github.com/malcolmston/opencv.Mat`; Upload and Download
 are ordinary deep copies; `Stream` is an inert placeholder whose
@@ -22,11 +22,11 @@ synchronously on the CPU. Passing a nil `Stream` is always valid.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/cudastereo"
+import "goported.com/opencv/cudastereo"
 ```
 
 ## Usage
@@ -154,10 +154,10 @@ disparity: 8
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/cudastereo).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/cudastereo).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

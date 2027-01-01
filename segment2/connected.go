@@ -1,7 +1,7 @@
 package segment2
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ComponentStat summarises one connected component of a [LabelMap].

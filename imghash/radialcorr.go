@@ -3,7 +3,7 @@ package imghash
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PeakCrossCorrelation returns the peak normalised cross-correlation between two

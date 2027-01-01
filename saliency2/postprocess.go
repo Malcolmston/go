@@ -3,7 +3,7 @@ package saliency2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GaussianSmooth returns a Gaussian-blurred copy of m. The kernel size is

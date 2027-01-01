@@ -3,7 +3,7 @@
 // implements the three canonical recognizers — Eigenfaces, Fisherfaces and
 // Local Binary Pattern Histograms — plus the underlying Local Binary Pattern
 // operator, using only the Go standard library and the root
-// [github.com/malcolmston/opencv] package. There is no cgo and there are no
+// [goported.com/opencv] package. There is no cgo and there are no
 // third-party dependencies.
 //
 // Beyond recognition the package now also provides a self-contained,

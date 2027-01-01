@@ -3,7 +3,7 @@ package dnn_superres
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // floatImage is a lightweight planar-interleaved float buffer used by the

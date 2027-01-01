@@ -1,6 +1,6 @@
 # threshold2 — implements image thresholding and binarization algorithms on top of the parent
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/threshold2.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/threshold2)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/threshold2.svg)](https://pkg.go.dev/goported.com/opencv/threshold2)
 
 Package threshold2 implements image thresholding and binarization algorithms
 on top of the parent package's `cv.Mat` image type.
@@ -14,11 +14,11 @@ image returns a `cv.Mat`, and every routine that consumes one accepts a
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/threshold2"
+import "goported.com/opencv/threshold2"
 ```
 
 ## Usage
@@ -134,10 +134,10 @@ img := bimodal(10, 10)
 `ErrEmpty`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/threshold2).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/threshold2).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

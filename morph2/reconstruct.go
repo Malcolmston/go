@@ -1,6 +1,6 @@
 package morph2
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // ReconstructByDilation performs grey-scale morphological reconstruction of the
 // mask from the marker by iterated geodesic dilation until stability. The

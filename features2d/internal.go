@@ -1,6 +1,6 @@
 package features2d
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // toGray returns a single-channel view of img. A 1-channel Mat is returned
 // unchanged (cloned); a 3-channel Mat is converted with the BT.601 luma weights

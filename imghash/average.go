@@ -1,6 +1,6 @@
 package imghash
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // AverageHash implements the average hash (aHash) of Krawetz. The image is
 // reduced to grayscale, scaled to 8×8 and each of the 64 pixels is turned into

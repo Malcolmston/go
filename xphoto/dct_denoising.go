@@ -3,7 +3,7 @@ package xphoto
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // DctDenoisingDefaultPatch is the default sliding-window edge length used by

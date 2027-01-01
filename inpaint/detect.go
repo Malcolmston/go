@@ -3,7 +3,7 @@ package inpaint
 import (
 	"image/color"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // inpaintLumaBuf returns the per-pixel BT.601 luma of img as a float64 slice in

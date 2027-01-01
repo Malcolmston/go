@@ -1,6 +1,6 @@
 package bioinspired
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // ApplyFastToneMapping is a one-shot, allocation-free convenience wrapper around
 // [RetinaFastToneMapping]: it builds a tone-mapping operator sized to the input,

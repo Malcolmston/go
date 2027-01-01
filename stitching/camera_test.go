@@ -6,7 +6,7 @@ import (
 	"math/rand"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // rotY returns a rotation of theta radians about the Y axis.

@@ -3,7 +3,7 @@ package optflow
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PCAFlowParams configures [CalcOpticalFlowPCAFlow]. The defaults from

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ImageSequenceWriter saves frames as individually numbered image files in a

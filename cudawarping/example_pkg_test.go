@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"image"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/cudawarping"
+	cv "goported.com/opencv"
+	"goported.com/opencv/cudawarping"
 )
 
 // Example uploads a host image, resizes it on the (CPU-backed) device with

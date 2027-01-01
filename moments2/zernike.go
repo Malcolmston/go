@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/cmplx"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // RadialPolynomial evaluates the Zernike radial polynomial R_n^m(rho) for a

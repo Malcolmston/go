@@ -3,8 +3,8 @@ package xfeatures2d_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/xfeatures2d"
+	cv "goported.com/opencv"
+	"goported.com/opencv/xfeatures2d"
 )
 
 // ExampleSimpleBlobDetector detects filled circles drawn on a white background.

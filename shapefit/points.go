@@ -3,7 +3,7 @@ package shapefit
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // PointsFromMat extracts the coordinates of the foreground pixels of a binary

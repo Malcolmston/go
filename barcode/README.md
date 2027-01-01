@@ -1,9 +1,9 @@
 # barcode — provides 1D and 2D barcode generation and detection on top of the standard-library-only
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/barcode.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/barcode)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/barcode.svg)](https://pkg.go.dev/goported.com/opencv/barcode)
 
 Package barcode provides 1D and 2D barcode generation and detection on top of
-the standard-library-only OpenCV port github.com/malcolmston/opencv (imported
+the standard-library-only OpenCV port goported.com/opencv (imported
 here as cv). It mirrors the spirit of OpenCV's barcode and objdetect QR
 modules while depending only on that root package and the Go standard library.
 
@@ -13,11 +13,11 @@ Error-correction level L (a single Reed-Solomon block per symbol).
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/barcode"
+import "goported.com/opencv/barcode"
 ```
 
 ## Usage
@@ -165,10 +165,10 @@ empty: barcode: Code 128 payload must not be empty
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/barcode).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/barcode).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

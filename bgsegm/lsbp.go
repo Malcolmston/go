@@ -6,7 +6,7 @@ import (
 	"math/rand"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BackgroundSubtractorLSBP is the Local SVD Binary Pattern background model of

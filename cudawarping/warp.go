@@ -3,7 +3,7 @@ package cudawarping
 import (
 	"image"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // WarpAffine applies the 2×3 affine transform m to the GpuMat, producing an

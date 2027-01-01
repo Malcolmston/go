@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // mkRGB builds a 3-channel Mat from a flat RGB slice (len rows*cols*3).

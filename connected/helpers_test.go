@@ -1,6 +1,6 @@
 package connected
 
-import cv "github.com/malcolmston/opencv"
+import cv "goported.com/opencv"
 
 // matFromRows builds a single-channel binary Mat from ASCII rows. A '#', '1' or
 // 'X' rune is foreground (255); any other rune is background (0). All rows must

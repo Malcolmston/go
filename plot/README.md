@@ -1,9 +1,9 @@
 # plot — provides 2-D data plotting and intensity colormaps for the stdlib-only OpenCV port
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/plot.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/plot)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/plot.svg)](https://pkg.go.dev/goported.com/opencv/plot)
 
 Package plot provides 2-D data plotting and intensity colormaps for the
-stdlib-only OpenCV port github.com/malcolmston/opencv (imported here as cv).
+stdlib-only OpenCV port goported.com/opencv (imported here as cv).
 
 - the cv::plot module — turning a series of numbers into a line, scatter,
 bar or histogram chart drawn onto an image canvas; and - cv2.applyColorMap —
@@ -13,11 +13,11 @@ lookup table to produce a false-colour image.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/plot"
+import "goported.com/opencv/plot"
 ```
 
 ## Usage
@@ -256,10 +256,10 @@ gray := cv.NewMat(1, 256, 1)
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/plot).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/plot).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

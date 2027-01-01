@@ -3,7 +3,7 @@ package moments2
 import (
 	"math"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // ConvexityDefect describes a concavity of a contour relative to its convex

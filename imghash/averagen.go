@@ -3,7 +3,7 @@ package imghash
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // defaultAverageHashN is the grid resolution used by the zero value of

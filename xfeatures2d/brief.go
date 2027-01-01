@@ -3,7 +3,7 @@ package xfeatures2d
 import (
 	"math/rand"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // BRIEF computes the Binary Robust Independent Elementary Features descriptor,

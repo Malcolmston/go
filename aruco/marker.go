@@ -3,7 +3,7 @@ package aruco
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // GenerateMarker renders the marker with the given id from dict into a new

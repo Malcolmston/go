@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
-	geom "github.com/malcolmston/opencv/geom_cv"
+	cv "goported.com/opencv"
+	geom "goported.com/opencv/geom_cv"
 )
 
 func approx(a, b, tol float64) bool { return math.Abs(a-b) <= tol }

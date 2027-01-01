@@ -3,8 +3,8 @@ package rapid_test
 import (
 	"fmt"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/rapid"
+	cv "goported.com/opencv"
+	"goported.com/opencv/rapid"
 )
 
 // cube returns a unit cube with consistent outward winding, used by the

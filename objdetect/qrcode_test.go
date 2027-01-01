@@ -3,7 +3,7 @@ package objdetect
 import (
 	"testing"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // drawFinderPattern paints a QR finder pattern (7x7 modules of the given module

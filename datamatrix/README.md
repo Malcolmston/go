@@ -1,6 +1,6 @@
 # datamatrix — self-contained, dependency-free ECC200 Data Matrix codec for the stdlib-only OpenCV port
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/opencv/datamatrix.svg)](https://pkg.go.dev/github.com/malcolmston/opencv/datamatrix)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/opencv/datamatrix.svg)](https://pkg.go.dev/goported.com/opencv/datamatrix)
 
 Package datamatrix is a self-contained, dependency-free ECC200 Data Matrix
 codec for the stdlib-only OpenCV port. It encodes ASCII strings into square
@@ -24,11 +24,11 @@ row and right column) frame the symbol.
 ## Install
 
 ```sh
-go get github.com/malcolmston/opencv@v0.8.0
+go get goported.com/opencv@v0.9.0
 ```
 
 ```go
-import "github.com/malcolmston/opencv/datamatrix"
+import "goported.com/opencv/datamatrix"
 ```
 
 ## Usage
@@ -117,10 +117,10 @@ found 2 symbols
 </details>
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/opencv/datamatrix).
+[pkg.go.dev](https://pkg.go.dev/goported.com/opencv/datamatrix).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/opencv`](..).
+MIT, as part of [`goported.com/opencv`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -1,7 +1,7 @@
 package xphoto
 
 import (
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 // InpaintDefaultRadius is the default exemplar patch radius used by [Inpaint];
