@@ -15,7 +15,7 @@
 //	import (
 //		"context"
 //
-//		"github.com/malcolmston/sequelize"
+//		"goported.com/sequelize"
 //		_ "modernc.org/sqlite" // registers the "sqlite" driver
 //	)
 //

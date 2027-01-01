@@ -7,7 +7,7 @@ composes instead of colliding.
 
 ## Non-negotiables
 
-- **Module path** `github.com/malcolmston/sequelize`, Go 1.24.7. Flat package
+- **Module path** `goported.com/sequelize`, Go 1.24.7. Flat package
   `sequelize` at the repo root — no `internal/` split, no subpackages in v0.1.0.
   A user writes `sequelize.Define(...)`, mirroring `sequelize.define(...)`.
 - **No cgo.** The only permitted third-party dependency is the pure-Go SQLite

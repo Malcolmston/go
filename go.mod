@@ -1,4 +1,4 @@
-module github.com/malcolmston/sequelize
+module goported.com/sequelize
 
 go 1.24.7
 

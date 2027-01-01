@@ -1,7 +1,7 @@
 # sequelize
 
 [![Release](https://img.shields.io/github/v/tag/malcolmston/sequelize?sort=semver&label=release)](https://github.com/malcolmston/sequelize/releases)
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/sequelize.svg)](https://pkg.go.dev/github.com/malcolmston/sequelize)
+[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/sequelize.svg)](https://pkg.go.dev/goported.com/sequelize)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/malcolmston/sequelize)](go.mod)
 [![License: MIT](https://img.shields.io/github/license/malcolmston/sequelize)](LICENSE)
 [![Parity](https://img.shields.io/badge/parity-100%25%20of%2058%20compared%20cases-brightgreen)](https://github.com/malcolmston/go/tree/main/parity/sequelize)
@@ -28,7 +28,7 @@ which is why it is the module's one non-stdlib requirement.)
 ## Install
 
 ```sh
-go get github.com/malcolmston/sequelize@v0.1.0
+go get goported.com/sequelize@v0.2.0
 ```
 
 ## Quick start
@@ -39,7 +39,7 @@ Register a driver, hand its DSN to `New`, define a model, sync it:
 import (
 	"context"
 
-	"github.com/malcolmston/sequelize"
+	"goported.com/sequelize"
 	_ "modernc.org/sqlite" // registers the "sqlite" driver
 )
 
@@ -171,7 +171,7 @@ migrate one deliberately).
 
 ## Docs
 
-- Full API reference: [pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/sequelize)
+- Full API reference: [pkg.go.dev](https://pkg.go.dev/goported.com/sequelize)
 - Design notes: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - Release history: [`CHANGELOG.md`](CHANGELOG.md)
 

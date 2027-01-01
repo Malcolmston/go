@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.0
+
+- Move the Go module and imports to `goported.com/sequelize`. Existing GitHub-path releases remain unchanged.
+
 All notable changes to this project are documented in this file.
 
 ## [Unreleased]
