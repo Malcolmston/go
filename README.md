@@ -46,7 +46,7 @@ here is hand-asserted.
 
 | | |
 | --- | --- |
-| **Libraries** | 56 Go modules — 53 git submodules plus 3 that live here as directories |
+| **Libraries** | 56 Go modules — 56 Git submodules |
 | **Top-level parity harnesses** | 54, each pinned to a named upstream release |
 | **Nested parity harnesses** | 36, measuring subpackages that port a *different* upstream |
 | **Cases compared, last run** | 18,250 of 18,663 checked-in cases, across all 90 harnesses (includes the 14 recent initial live reports) |
@@ -126,9 +126,9 @@ status and its license.
 | [`sharp`](sharp) | **lovell/sharp** — image resize and convert | [![release](https://img.shields.io/github/v/tag/malcolmston/sharp?sort=semver&label=)](https://github.com/malcolmston/sharp/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/sharp.svg)](https://pkg.go.dev/github.com/malcolmston/sharp) [![ci](https://github.com/malcolmston/sharp/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/sharp/actions/workflows/parity.yml) |
 | [`puppeteer`](puppeteer) | **puppeteer/puppeteer** — the DOM-and-cookies half, no CDP | [![release](https://img.shields.io/github/v/tag/malcolmston/puppeteer?sort=semver&label=)](https://github.com/malcolmston/puppeteer/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/puppeteer.svg)](https://pkg.go.dev/github.com/malcolmston/puppeteer) [![ci](https://github.com/malcolmston/puppeteer/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/puppeteer/actions/workflows/parity.yml) |
 | [`gltf`](gltf) | **donmccurdy/glTF-Transform** — glTF read, write and transform | [![release](https://img.shields.io/github/v/tag/malcolmston/gltf?sort=semver&label=)](https://github.com/malcolmston/gltf/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/gltf.svg)](https://pkg.go.dev/github.com/malcolmston/gltf) [![ci](https://github.com/malcolmston/gltf/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/gltf/actions/workflows/parity.yml) |
-| [`react`](react) | **facebook/react** — React 19, plus an RSC Flight encoder | ![in-repo](https://img.shields.io/badge/v0.1.0-in--repo-lightgrey) |
-| [`d3`](d3) | **d3/d3** — the computational modules only | ![in-repo](https://img.shields.io/badge/v0.1.0-in--repo-lightgrey) |
-| [`reactcli`](reactcli) | *(first-party tool)* — the `react` toolchain: scaffold, dev server, doctor | ![in-repo](https://img.shields.io/badge/v0.1.0-in--repo-lightgrey) |
+| [`react`](react) | **facebook/react** — React 19, plus an RSC Flight encoder | [![release](https://img.shields.io/github/v/tag/malcolmston/react?sort=semver&label=)](https://github.com/malcolmston/react/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/react.svg)](https://pkg.go.dev/github.com/malcolmston/react) [![ci](https://github.com/malcolmston/react/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/react/actions/workflows/go-test.yml) |
+| [`d3`](d3) | **d3/d3** — the computational modules only | [![release](https://img.shields.io/github/v/tag/malcolmston/d3?sort=semver&label=)](https://github.com/malcolmston/d3/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/d3.svg)](https://pkg.go.dev/github.com/malcolmston/d3) [![ci](https://github.com/malcolmston/d3/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/d3/actions/workflows/go-test.yml) |
+| [`reactcli`](reactcli) | *(first-party tool)* — the `react` toolchain: scaffold, dev server, doctor | [![release](https://img.shields.io/github/v/tag/malcolmston/reactcli?sort=semver&label=)](https://github.com/malcolmston/reactcli/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/reactcli.svg)](https://pkg.go.dev/github.com/malcolmston/reactcli) [![ci](https://github.com/malcolmston/reactcli/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/reactcli/actions/workflows/go-test.yml) |
 | [`zod`](zod) | **colinhacks/zod** — Runtime validation for JSON-compatible Go values. | [![release](https://img.shields.io/github/v/tag/malcolmston/zod?sort=semver&label=)](https://github.com/malcolmston/zod/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/zod.svg)](https://pkg.go.dev/github.com/malcolmston/zod) |
 | [`jsonpatch`](jsonpatch) | **Starcounter-Jack/JSON-Patch** — Apply, compare and validate JSON document updates. | [![release](https://img.shields.io/github/v/tag/malcolmston/jsonpatch?sort=semver&label=)](https://github.com/malcolmston/jsonpatch/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/jsonpatch.svg)](https://pkg.go.dev/github.com/malcolmston/jsonpatch) |
 | [`commander`](commander) | **tj/commander.js** — Build command-line interfaces with fluent Go commands. | [![release](https://img.shields.io/github/v/tag/malcolmston/commander?sort=semver&label=)](https://github.com/malcolmston/commander/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/commander.svg)](https://pkg.go.dev/github.com/malcolmston/commander) |
@@ -181,27 +181,11 @@ status and its license.
 | [`jq`](jq) | **jqlang/jq** — the jq language and its builtins | [![release](https://img.shields.io/github/v/tag/malcolmston/jq?sort=semver&label=)](https://github.com/malcolmston/jq/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/jq.svg)](https://pkg.go.dev/github.com/malcolmston/jq) [![ci](https://github.com/malcolmston/jq/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/jq/actions/workflows/parity.yml) [![license](https://img.shields.io/github/license/malcolmston/jq)](jq/LICENSE) |
 | [`markdown`](markdown) | **commonmark/commonmark-spec** — CommonMark 0.31.2 | [![release](https://img.shields.io/github/v/tag/malcolmston/markdown?sort=semver&label=)](https://github.com/malcolmston/markdown/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/markdown.svg)](https://pkg.go.dev/github.com/malcolmston/markdown) [![ci](https://github.com/malcolmston/markdown/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/markdown/actions/workflows/parity.yml) [![license](https://img.shields.io/github/license/malcolmston/markdown)](markdown/LICENSE) |
 
-### The 3 modules maintained in this repository
+### Standalone modules
 
-`react`, `reactcli` and `d3` are full Go modules with their own `go.mod`,
-`VERSION` and test suites, but they live in **this** repository as plain
-directories rather than as submodules with GitHub repos of their own. That has
-one practical consequence, and it is why their rows carry a grey badge instead
-of a release tag: **`go get github.com/malcolmston/react` does not resolve.**
-There is no repository behind that path and no module-proxy entry, so they are
-consumed through the committed [`go.work`](go.work), or through a `replace`:
+All 56 libraries are published standalone Git repositories and pinned as submodules. Use `go get github.com/malcolmston/react@v0.1.0`, `go get github.com/malcolmston/d3/scale@v0.1.0`, or `go install github.com/malcolmston/reactcli@v0.1.0`. The ten recent bounded ports remain scoped to their documented APIs and measured cases.
 
-```
-require github.com/malcolmston/react v0.0.0
-replace github.com/malcolmston/react => ../go/react
-```
-
-The ten newer ports are standalone Git submodules: `decimal`, `docx`, `exceljs`, `graphql`, `jsonata`, `networkx`, `scipy`, `sklearn`, `toml`, `turf`. Install each published module with e.g. `go get github.com/malcolmston/scipy@v0.1.0`; local development uses
-the workspace or `GOWORK=off` from an individual module. These are initial,
-bounded ports with measured parity only for their recorded cases. See their
-individual README and API deviation files before adoption.
-
-The other 53 are ordinary published modules and `go get` works normally.
+Use the committed workspace for local multi-module development.
 
 **d3** ports the computational half of d3 — `array`, `scale`, `shape`, `path`,
 `color`, `interpolate`, `format`, `timefmt`, `hierarchy`, `ease`, `random`,
@@ -479,7 +463,7 @@ silently picked up a pseudo-version instead of a real tag is visible.
 
 ## Developing across libraries
 
-[`go.work`](go.work) is **committed** and lists every library plus the in-repo
+[`go.work`](go.work) is **committed** and lists every library plus the collection’s internal
 tooling modules (`gendocs`, `genparity`, `parity`), so code here resolves imports
 to the local checkouts — no publishing round-trip when you change two libraries
 at once.
