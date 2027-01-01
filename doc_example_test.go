@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 
-	"github.com/malcolmston/morgan"
+	"goported.com/morgan"
 )
 
 // ExampleNew demonstrates the most common use of the package: wrapping an

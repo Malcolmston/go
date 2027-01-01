@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/morgan"
+	"goported.com/morgan"
 )
 
 func TestRegisterFormat_StringLookup(t *testing.T) {

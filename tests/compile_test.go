@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/malcolmston/morgan"
+	"goported.com/morgan"
 )
 
 func TestCompile_Literal(t *testing.T) {

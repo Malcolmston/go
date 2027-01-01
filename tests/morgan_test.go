@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/morgan"
+	"goported.com/morgan"
 )
 
 func TestNew_LogsToStream(t *testing.T) {

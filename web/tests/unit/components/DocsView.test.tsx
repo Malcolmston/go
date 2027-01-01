@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/morgan',
+  module: 'goported.com/morgan',
   packages: [
     {
-      importPath: 'github.com/malcolmston/morgan',
+      importPath: 'goported.com/morgan',
       name: 'morgan',
       synopsis: 'Package morgan is an HTTP request logger middleware.',
       doc: 'Package morgan is an HTTP request logger middleware.',

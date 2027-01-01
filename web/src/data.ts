@@ -11,7 +11,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const MORGAN: Lib = {
   id:"morgan", name:"morgan", icon:'<i class="fa-solid fa-scroll"></i>', accent:"#f778ba",
-  pkg:"github.com/malcolmston/morgan", node:"expressjs/morgan",
+  pkg:"goported.com/morgan", node:"expressjs/morgan",
   repo:"https://github.com/malcolmston/morgan", docs:"https://malcolmston.github.io/morgan/",
   tagline:"HTTP request logger middleware for net/http.",
   blurb:"Wrap any http.Handler to log every request in one of six named formats (combined, common, dev, short, tiny, json) "+
@@ -38,7 +38,7 @@ const app = express()
 app.use(morgan('dev'))
 app.listen(8080)`,
   go_code:
-`import "github.com/malcolmston/morgan"
+`import "goported.com/morgan"
 
 mux := http.NewServeMux()
 mux.HandleFunc("/", handler)

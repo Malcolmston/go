@@ -1,3 +1,3 @@
-module github.com/malcolmston/morgan
+module goported.com/morgan
 
 go 1.23

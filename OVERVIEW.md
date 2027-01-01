@@ -114,7 +114,7 @@ package main
 import (
 	"net/http"
 
-	"github.com/malcolmston/morgan"
+	"goported.com/morgan"
 )
 
 func main() {
@@ -143,7 +143,7 @@ package main
 import (
 	"net/http"
 
-	"github.com/malcolmston/morgan"
+	"goported.com/morgan"
 )
 
 func main() {
@@ -174,7 +174,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/malcolmston/morgan"
+	"goported.com/morgan"
 )
 
 func main() {

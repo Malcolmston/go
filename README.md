@@ -5,8 +5,8 @@
 [![Go Vuln](https://github.com/Malcolmston/morgan/actions/workflows/go-vuln.yml/badge.svg)](https://github.com/Malcolmston/morgan/actions/workflows/go-vuln.yml)
 [![Web Unit](https://github.com/Malcolmston/morgan/actions/workflows/web-unit.yml/badge.svg)](https://github.com/Malcolmston/morgan/actions/workflows/web-unit.yml)
 [![Web E2E](https://github.com/Malcolmston/morgan/actions/workflows/web-e2e.yml/badge.svg)](https://github.com/Malcolmston/morgan/actions/workflows/web-e2e.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/morgan.svg)](https://pkg.go.dev/github.com/malcolmston/morgan)
-[![Go Report Card](https://goreportcard.com/badge/github.com/malcolmston/morgan)](https://goreportcard.com/report/github.com/malcolmston/morgan)
+[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/morgan.svg)](https://pkg.go.dev/goported.com/morgan)
+[![Go Report Card](https://goreportcard.com/badge/goported.com/morgan)](https://goreportcard.com/report/goported.com/morgan)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/Malcolmston/morgan)](go.mod)
 [![Release](https://img.shields.io/github/v/release/Malcolmston/morgan?sort=semver)](https://github.com/Malcolmston/morgan/releases)
 [![Last Commit](https://img.shields.io/github/last-commit/Malcolmston/morgan)](https://github.com/Malcolmston/morgan/commits)
@@ -20,7 +20,7 @@ HTTP request logger middleware for Go — a port of the Node.js [morgan](https:/
 ## Installation
 
 ```sh
-go get github.com/malcolmston/morgan@latest
+go get goported.com/morgan@latest
 ```
 
 ## Quick start
@@ -30,7 +30,7 @@ package main
 
 import (
     "net/http"
-    "github.com/malcolmston/morgan"
+    "goported.com/morgan"
 )
 
 func main() {
