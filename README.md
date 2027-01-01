@@ -23,7 +23,11 @@ browser, so the output is HTML — the package renders trees to strings.
 - **Boundaries** — `Suspense`, `ErrorBoundary`, `Lazy`.
 - **SSR** — `RenderToString`, `RenderToStaticMarkup`, `RenderToWriter`.
 
-Standard library only. The [shared Go collection](https://github.com/Malcolmston/go) hosts the [live comparison harness and measured report](https://github.com/Malcolmston/go/tree/main/parity/react), along with the [online API documentation](https://go-malcolms-projects-18e573c3.vercel.app/lib/react). This repository is the standalone implementation.
+Standard library only. The [shared Go collection](https://github.com/Malcolmston/go) hosts the [live comparison harness and measured report](https://github.com/Malcolmston/go/tree/main/parity/react), along with the [online API documentation](https://go-malcolms-projects-18e573c3.vercel.app/lib/react). This repository is the standalone implementation. The optional CLI toolchain is
+tracked as the [`reactcli`](reactcli) submodule; it keeps its own Go module,
+release history and dependencies. To work on both together, run
+`git submodule update --init -- reactcli`. The published install command remains
+`go install github.com/malcolmston/reactcli@latest`.
 
 ## Install
 
