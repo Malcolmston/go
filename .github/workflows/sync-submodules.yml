@@ -38,11 +38,10 @@ jobs:
       - name: Update submodules to each library's latest main
         # Explicit library paths, no --recursive, so the cyclic web/vendor/go
         # nested submodules are never touched.
-        # Only the submodules that actually contain a Go module are bumped; the
-        # remaining entries in .gitmodules are still-empty placeholders for
-        # planned ports (see README "Planned ports"), so `--remote` on them
-        # would churn the pointer without changing anything buildable.
-        run: git submodule update --remote algebra chalk express fastmcp jose jq markdown morgan opencv passport rrule socket.io streamlit yaml
+        # Every top-level submodule now ships a Go module. Let .gitmodules
+        # drive membership so new libraries are not silently skipped.
+        run: git submodule update --init --remote
+
 
       - name: Set up Go
         uses: actions/setup-go@v7

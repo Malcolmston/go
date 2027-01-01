@@ -81,9 +81,10 @@ http.ListenAndServe(":3000", app)
 Clone the whole collection, submodules and all:
 
 ```sh
-git clone --recurse-submodules https://github.com/malcolmston/go
-# already cloned?
-git submodule update --init --recursive
+git clone https://github.com/malcolmston/go
+cd go
+# Top-level libraries only; their nested web/vendor/go points back here.
+git submodule update --init
 ```
 
 > **Naming.** Every module path is `github.com/malcolmston/<name>`, matching the

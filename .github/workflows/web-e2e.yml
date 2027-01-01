@@ -4,7 +4,7 @@ name: Web e2e
 #
 # Pull requests and pushes to main run the default device subset across 2 shards
 # to keep wall-clock low. The nightly schedule and manual dispatch opt in to the
-# full 100+ device matrix (E2E_FULL=1) across 4 shards for exhaustive coverage.
+# full 100+ device matrix (E2E_FULL=1) across 6 shards for exhaustive coverage.
 #
 # The production build is its own step, before Playwright starts. It is not
 # welded into the webServer command: that build peaks around 2.4 GB RSS and,
@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   # Compute the run shape once: scheduled and manual runs get the full device
-  # matrix + 4 shards, everything else (PRs, pushes to main) the subset + 2.
+  # matrix + 6 shards, everything else (PRs, pushes to main) the subset + 2.
   config:
     runs-on: ubuntu-latest
     outputs:
@@ -39,8 +39,8 @@ jobs:
         run: |
           case "${{ github.event_name }}" in
             schedule|workflow_dispatch)
-              echo 'shards=[1,2,3,4]' >> "$GITHUB_OUTPUT"
-              echo 'total=4' >> "$GITHUB_OUTPUT"
+              echo 'shards=[1,2,3,4,5,6]' >> "$GITHUB_OUTPUT"
+              echo 'total=6' >> "$GITHUB_OUTPUT"
               echo 'full=1' >> "$GITHUB_OUTPUT"
               ;;
             *)

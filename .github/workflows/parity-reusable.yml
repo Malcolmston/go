@@ -69,7 +69,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          submodules: recursive
+          # Libraries vendor this aggregator; nested recursion creates a cycle.
+          submodules: true
 
       - uses: actions/setup-go@v7
         with:
@@ -110,7 +111,8 @@ jobs:
       - name: Run parity against the original library
         env:
           PARITY_CROSS: "1"
-        run: go test ./... -run '${{ inputs.run }}' -v ${{ inputs.test-args }} 2>&1 | tee parity.txt
+        shell: bash
+        run: go test ./... -count=1 -run '${{ inputs.run }}' -v ${{ inputs.test-args }} 2>&1 | tee parity.txt
 
       # Assemble the report even when cases failed: a run that found gaps is
       # exactly the run whose numbers are worth publishing. -check fails the job
