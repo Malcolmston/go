@@ -16,7 +16,8 @@ type Execute = NonNullable<ReturnType<typeof makeRunCodeTool>['execute']>;
 function run(input: Parameters<Execute>[0]) {
   return makeRunCodeTool().execute!(
     input,
-    { toolCallId: 'sandbox-test', messages: [] } as Parameters<Execute>[1],
+    // The mocked tool deliberately supplies only the execution fields this test uses.
+    { toolCallId: 'sandbox-test', messages: [] } as unknown as Parameters<Execute>[1],
   );
 }
 
