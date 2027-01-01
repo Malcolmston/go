@@ -11,7 +11,7 @@
 // renamed — and the failure mode is a blank component at runtime, not a build
 // error. Deriving them from the source removes the possibility.
 //
-// # No bundler
+// # Browser ES modules
 //
 // React's browser client passes a null bundler config, and its reference
 // resolver then uses the module id and chunk list from the payload verbatim.
@@ -20,9 +20,10 @@
 // with a dynamic import, client components work as plain ES modules — no
 // webpack, no bundle step, no manifest file.
 //
-// The cost of that choice is that client components must be browser-ready
-// JavaScript. A file containing JSX needs a transform first, from any tool; this
-// package neither provides one nor pretends to.
+// The client compiler transforms JavaScript/JSX/TypeScript/TSX using embedded
+// esbuild while keeping each browser module separate. Relative source imports
+// point at their emitted browser files; bare imports stay external for the
+// browser import map. There is no npm package bundling or Fast Refresh.
 package rsccompile
 
 import (
@@ -74,10 +75,8 @@ type Export struct {
 // out rather than captured and matched.
 var clientDirective = regexp.MustCompile(`^\s*(?:'use client'|"use client")\s*;?\s*$`)
 
-// The export forms recognised. This is a lexical scan rather than a parse: a
-// full JavaScript parser would be a large dependency for a job that in practice
-// reads a handful of declaration lines, and every form it misses fails loudly
-// at generation time rather than silently.
+// Scan provides a lexical preview of named exports. Compile replaces these
+// provisional names with esbuild's runtime export metadata.
 var (
 	exportDecl        = regexp.MustCompile(`^\s*export\s+(?:async\s+)?(?:function\s*\*?|class|const|let|var)\s+([A-Za-z_$][\w$]*)`)
 	exportDefaultFunc = regexp.MustCompile(`^\s*export\s+default\s+(?:async\s+)?(?:function\s*\*?|class)\s*([A-Za-z_$][\w$]*)?`)
@@ -86,16 +85,24 @@ var (
 	exportStar        = regexp.MustCompile(`^\s*export\s*\*`)
 )
 
-// sourceExtensions are the files considered. JSX and TypeScript extensions are
-// scanned so that a project using them still gets a diagnostic rather than
-// silence; see [Scan] for what happens next.
+// sourceExtensions are the client module source extensions.
 var sourceExtensions = map[string]bool{
 	".js": true, ".mjs": true, ".jsx": true, ".ts": true, ".tsx": true,
 }
 
-// browserReady reports whether a browser can load this file without a
-// transform.
-func browserReady(ext string) bool { return ext == ".js" || ".mjs" == ext }
+// clientOutputRel keeps existing JS/MJS URLs stable; typed and JSX sources
+// emit a .js module at the same relative location.
+func clientOutputRel(rel string) string {
+	ext := strings.ToLower(filepath.Ext(rel))
+	if ext == ".ts" || ext == ".tsx" || ext == ".jsx" {
+		return strings.TrimSuffix(rel, filepath.Ext(rel)) + ".js"
+	}
+	return rel
+}
+
+func clientSource(rel string) bool {
+	return !strings.HasSuffix(strings.ToLower(rel), ".d.ts") && sourceExtensions[strings.ToLower(filepath.Ext(rel))]
+}
 
 // Result is a completed scan.
 type Result struct {
@@ -104,7 +111,7 @@ type Result struct {
 	Modules []Module
 
 	// Warnings describe things worth telling the user that did not stop the
-	// scan: a module needing a transform, an export form not understood.
+	// scan: for example, exports that cannot be statically named.
 	Warnings []string
 }
 
@@ -151,8 +158,7 @@ func Scan(root, urlPrefix string) (Result, error) {
 			return nil
 		}
 
-		ext := strings.ToLower(filepath.Ext(path))
-		if !sourceExtensions[ext] {
+		if !clientSource(path) {
 			return nil
 		}
 
@@ -170,28 +176,14 @@ func Scan(root, urlPrefix string) (Result, error) {
 		}
 		rel = filepath.ToSlash(rel)
 
-		if !browserReady(ext) {
-			result.Warnings = append(result.Warnings, fmt.Sprintf(
-				"%s is a client component but %s cannot be loaded by a browser as-is; "+
-					"compile it to .js first (esbuild, swc, tsc — any of them) and keep the "+
-					"output under the client directory", rel, ext))
-			return nil
-		}
-
 		exports, unknown := scanExports(string(source))
 		for _, u := range unknown {
 			result.Warnings = append(result.Warnings, fmt.Sprintf("%s: %s", rel, u))
 		}
-		if len(exports) == 0 {
-			result.Warnings = append(result.Warnings, fmt.Sprintf(
-				"%s is marked \"use client\" but exports nothing the scanner recognised", rel))
-			return nil
-		}
-
 		result.Modules = append(result.Modules, Module{
 			Path:    path,
 			Rel:     rel,
-			URL:     strings.TrimSuffix(urlPrefix, "/") + "/" + rel,
+			URL:     strings.TrimSuffix(urlPrefix, "/") + "/" + clientOutputRel(rel),
 			Exports: exports,
 		})
 		return nil
@@ -274,7 +266,7 @@ func scanExports(source string) (names []string, unknown []string) {
 			inner := exportList.FindStringSubmatch(line)[1]
 			for _, spec := range strings.Split(inner, ",") {
 				spec = strings.TrimSpace(spec)
-				if spec == "" {
+				if spec == "" || strings.HasPrefix(spec, "type ") {
 					continue
 				}
 				// "A as B" exports B; the local name is irrelevant here.
