@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Home } from '../../../src/components/Home';
 import { LIBS } from '../../../src/data';
+import { ecosystemOf } from '../../../src/components/EcosystemIcon';
 
 describe('Home', () => {
   beforeEach(() => {
@@ -64,8 +65,10 @@ describe('Home', () => {
 
   it('filters by the upstream ecosystem without altering the catalog', async () => {
     const { container } = render(<Home go={() => {}} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Python' }));
-    expect(container.querySelectorAll('.card.lib')).toHaveLength(LIBS.filter(l => l.source === 'Python').length);
+    const python = screen.getByRole('button', { name: 'Python' });
+    expect(python.querySelector('.fa-python')).not.toBeNull();
+    await userEvent.click(python);
+    expect(container.querySelectorAll('.card.lib')).toHaveLength(LIBS.filter(l => ecosystemOf(l) === 'Python').length);
     await userEvent.click(screen.getByRole('button', { name: 'All ecosystems' }));
     expect(container.querySelectorAll('.card.lib')).toHaveLength(LIBS.length);
   });

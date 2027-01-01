@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { ExampleProject } from '../../../src/components/ExampleProject';
 import { GoPlayground } from '../../../src/components/GoPlayground';
+import { AceCode } from '../../../src/components/AceCode';
 
 const source = 'package main\nfunc main() {}';
 const example = {
@@ -32,6 +33,30 @@ async function editor(name = 'main.go') {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Go playground', () => {
+  it('jumps to a function in editable Ace without a native select', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<ExampleProject example={{ ...example, code: source + '\nfunc helper() {}' }} />);
+    const main = await editor();
+    const jump = screen.getByRole('combobox', { name: 'Jump to function' });
+    expect(container.querySelector('select')).toBeNull();
+    await user.click(jump);
+    await user.click(screen.getByRole('option', { name: /helper/ }));
+    expect(main.getCursorPosition().row).toBe(2);
+    expect(jump).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('scrolls to the chosen function in read-only Go samples', async () => {
+    const user = userEvent.setup();
+    const code = source + '\n'.repeat(40) + 'func helper() {}';
+    const { container } = render(<AceCode numbered label="Go sample" language="golang" text={code} />);
+    const pre = container.querySelector('pre')!;
+    Object.defineProperty(pre.querySelectorAll('.lib-line')[41], 'offsetTop', { value: 625 });
+    await user.click(screen.getByRole('combobox', { name: 'Jump to function' }));
+    await user.keyboard('{End}{Enter}');
+    expect(pre.scrollTop).toBe(615);
+    expect(container.querySelector('select')).toBeNull();
+  });
+
   it('retains edits when switching files, runs only editable files and resets the project', async () => {
     const user = userEvent.setup();
     const fetch = vi.fn().mockResolvedValue(reply(success));

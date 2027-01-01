@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { withBase } from '../basePath';
 import type { ParityHarness } from './ParityData';
-import { normalizeParityData, pct } from './ParityData';
+import { caseScore, normalizeParityData, pct } from './ParityData';
 import type { ParityNestedSummary } from './ParityNested';
 import { nestedSummaries } from './ParityNested';
 import { ParityHarnessView } from './ParityHarnessView';
@@ -101,6 +101,7 @@ export function ParityLibrary({
     if (!open[key] && !bodies[key]) loadBodies();
   };
 
+  const score = caseScore(harness);
   const nestedCases = nested.reduce((s, n) => s + n.total, 0);
   const nestedSymbols = nested.reduce((s, n) => s + n.symbols, 0);
 
@@ -113,11 +114,12 @@ export function ParityLibrary({
         {name} measured against {harness.upstream.raw || 'its upstream'}
       </SecH>
       <p className="muted parity-lede">
-        Every number on this page was produced by running both implementations over the same cases:
-        the real {harness.upstream.name || 'upstream'} package{' '}
-        {harness.upstream.version ? <>pinned at <code>{harness.upstream.version}</code></> : 'as published'} answers first,
-        and its answer is the expectation the Go port is held to. Nothing is a hand-written
-        expectation, so a new upstream release re-scores the port on its own.
+        <strong>Original vs Go · {score.label}</strong>{' '}
+        {score.compared ? <>{harness.match.toLocaleString('en-US')} of {score.compared.toLocaleString('en-US')} comparable
+          cases matched in the saved report.</> : 'No comparable cases were recorded.'}
+        {score.unscored > 0 && <> {score.unscored.toLocaleString('en-US')} unscored.</>}
+        {' '}This score covers the tested behavior of {harness.upstream.name || 'the original package'}
+        {harness.upstream.version && <> at version <code>{harness.upstream.version}</code></>}.
         {libRoute && <> See <Link href={libRoute}>{name}</Link> for the port's own documentation.</>}
         {repo && <> Source: <a href={repo} target="_blank" rel="noopener">{repo.replace('https://', '')}</a>.</>}
       </p>

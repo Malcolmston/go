@@ -7,9 +7,9 @@ import { pageMetadata } from '../seo';
 import '../answers.css';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Ask about the libraries',
+  title: 'Ask GoPorted',
   description:
-    'Find answers in the indexed documentation and exported symbols of the Go ports, with direct links to source documentation.',
+    'Ask a Go question, find an example or search the documentation for a package, type or function.',
   path: '/ask',
 });
 

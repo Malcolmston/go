@@ -19,9 +19,17 @@ has a compact bundled index as a fallback. GitHub release history is fetched onl
 
 ## Security data
 
-The Security page reads the public CVE catalog sync time from MyCVE through
-`/api/security/mycve`. The page lists the port test findings from the generated
-parity manifests separately. A delayed or unavailable sync leaves those records usable.
+The Security page displays 12 published advisories inline through
+`/api/security/mycve`. They come from the shared MyCVE catalog. Go port
+test findings remain separate with their own source and filters.
+
+Store a service token scoped to `read group:cves op:listCves` in the runtime
+secret `MYCVE_CATALOG_TOKEN`. The server requests the catalog from MyCVE's
+`/api/v1/cves` endpoint. It discards workspace flags and caches public
+fields at the edge for five minutes. If the API is unavailable the page shows
+a dated snapshot. To refresh that backup with a signed-in MyCVE CLI, run
+`node --experimental-strip-types scripts/refresh-mycve.ts` and commit the
+generated `app/security/mycve-snapshot.json` with the next site update.
 
 To publish severity totals for one approved project, set `MYCVE_PUBLIC_PROJECT_ID`
 and `MYCVE_WORKSPACE_ID` on the server and provide a read-only `MYCVE_TOKEN` as

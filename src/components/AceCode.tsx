@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { copyTextAsync } from 'go-ui';
+import { ReleaseMenu } from './ReleaseMenu';
 
 // Load only the syntax rules the reader needs. The example is selectable HTML,
 // so Ace never owns the page's keyboard navigation, focus or scroll position.
@@ -97,14 +98,13 @@ export function AceCode({ text, label, language, actions, numbered = false }: Pr
       <div className="lib-code-tools">
         <span className="lib-code-label">{label}</span>
         {functions.length > 1 && (
-          <select aria-label="Jump to function" value="" onChange={event => {
-            const source = pre.current;
-            const line = source?.querySelectorAll<HTMLElement>('.lib-line')[Number(event.target.value)];
-            if (source && line) source.scrollTop = Math.max(0, line.offsetTop - 10);
-          }}>
-            <option value="" disabled>Jump to function</option>
-            {functions.map(fn => <option key={fn.index} value={fn.index}>{fn.name} · {fn.index + 1}</option>)}
-          </select>
+          <ReleaseMenu label="Jump to function" hideLabel placeholder="Jump to function" value=""
+            options={functions.map(({ name, index }) => ({ value: String(index), label: name + ' · ' + (index + 1) }))}
+            onChange={row => {
+              const source = pre.current;
+              const line = source?.querySelectorAll<HTMLElement>('.lib-line')[Number(row)];
+              if (source && line) source.scrollTop = Math.max(0, line.offsetTop - 10);
+            }} />
         )}
         {numbered && <button type="button" aria-pressed={wrap} onClick={() => setWrap(value => !value)}>
           Wrap lines

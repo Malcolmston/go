@@ -2,7 +2,9 @@
 
 import { Fragment, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { pct, scoredDenominator, type ParitySummary } from './ParityData';
+import { caseScore, type ParitySummary } from './ParityData';
+import { ReleaseMenu } from './ReleaseMenu';
+import '../../app/parity-score.css';
 
 export interface ParityProps {
   generatedAt: string;
@@ -21,6 +23,13 @@ const STAGES = [
 ];
 
 const PAGE_SIZE = 20;
+const sortOptions = [
+  { value: 'name', label: 'Name A–Z' },
+  { value: 'parity', label: 'Highest parity' },
+  { value: 'lowest', label: 'Lowest parity' },
+  { value: 'cases', label: 'Most cases' },
+  { value: 'mismatch', label: 'Most mismatches' },
+];
 const count = (n: number) => n.toLocaleString('en-US');
 const byName = (a: ParitySummary, b: ParitySummary) => a.name.localeCompare(b.name, 'en');
 
@@ -34,16 +43,18 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
 
   const totals = useMemo(() => {
     const runs = rows.flatMap(r => [r, ...r.nested]);
+    const scored = runs.filter(r => caseScore(r).compared > 0);
     return {
       runs: runs.length,
       cases: runs.reduce((n, r) => n + r.total, 0),
-      matches: runs.reduce((n, r) => n + r.match, 0),
-      mismatches: runs.reduce((n, r) => n + r.mismatch, 0),
+      matches: scored.reduce((n, r) => n + r.match, 0),
+      mismatches: scored.reduce((n, r) => n + r.mismatch, 0),
       deviations: runs.reduce((n, r) => n + r.deviations, 0),
       symbols: runs.reduce((n, r) => n + r.symbolCount, 0),
     };
   }, [rows]);
 
+  const score = caseScore({ total: totals.cases, match: totals.matches, mismatch: totals.mismatches });
   const term = query.trim().toLowerCase();
   const matches = (...values: string[]) => values.some(value => value.toLowerCase().includes(term));
   const filtered = rows.filter(r => (!eco || r.upstream.ecosystem === eco) && (
@@ -51,8 +62,13 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
     r.nested.some(n => matches(n.name, n.upstream.raw, n.goModule))
   )).sort((a, b) => {
     switch (sort) {
-      case 'parity': return b.parityPercent - a.parityPercent || byName(a, b);
-      case 'lowest': return a.parityPercent - b.parityPercent || byName(a, b);
+      case 'parity':
+      case 'lowest': {
+        const left = caseScore(a);
+        const right = caseScore(b);
+        if (!left.compared || !right.compared) return right.compared - left.compared || byName(a, b);
+        return (sort === 'parity' ? right.value - left.value : left.value - right.value) || byName(a, b);
+      }
       case 'cases': return b.total - a.total || byName(a, b);
       case 'mismatch': return b.mismatch - a.mismatch || byName(a, b);
       default: return byName(a, b);
@@ -75,6 +91,16 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
 
       {!rows.length ? <p className="status-empty">No parity dataset is available in this build. Measured scores will appear once the reports are available.</p> : (
         <>
+          <section className="parity-overall" aria-label="Original vs Go">
+            <strong>{score.label}</strong>
+            <div>
+              <h2>Original vs Go</h2>
+              {score.compared > 0 ? (
+                <p>{count(totals.matches)} of {count(score.compared)} comparable cases matched across all reports.</p>
+              ) : <p>No comparable cases were recorded.</p>}
+              <p>{count(score.unscored)} unscored. The score measures tested behavior. API coverage is tracked separately.</p>
+            </div>
+          </section>
           <div className="status-metrics">
             {[
               [rows.length, 'libraries measured'], [totals.cases, 'test cases'], [totals.matches, 'matches'],
@@ -91,26 +117,16 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
                 setQuery(e.target.value); setExpanded({}); setLimit(PAGE_SIZE);
               }} />
             </label>
-            <label>Ecosystem
-              <select value={eco} onChange={e => { setEco(e.target.value); setLimit(PAGE_SIZE); }}>
-                <option value="">All ecosystems</option>
-                {ecosystems.map(x => <option key={x} value={x}>{x}</option>)}
-              </select>
-            </label>
-            <label>Sort
-              <select value={sort} onChange={e => { setSort(e.target.value); setLimit(PAGE_SIZE); }}>
-                <option value="name">Name A–Z</option>
-                <option value="parity">Highest parity</option>
-                <option value="lowest">Lowest parity</option>
-                <option value="cases">Most cases</option>
-                <option value="mismatch">Most mismatches</option>
-              </select>
-            </label>
+            <ReleaseMenu label="Ecosystem" ecosystem value={eco}
+              options={[{ value: '', label: 'All ecosystems' }, ...ecosystems.map(x => ({ value: x, label: x }))]}
+              onChange={value => { setEco(value); setLimit(PAGE_SIZE); }} />
+            <ReleaseMenu label="Sort" value={sort} options={sortOptions}
+              onChange={value => { setSort(value); setLimit(PAGE_SIZE); }} />
           </div>
           <div className="status-results">
             <span role="status">{visible.length} of {filtered.length} libraries</span>
-            {(query || eco) && <button type="button" onClick={() => {
-              setQuery(''); setEco(''); setExpanded({}); setLimit(PAGE_SIZE);
+            {(query || eco || sort !== 'name') && <button type="button" onClick={() => {
+              setQuery(''); setEco(''); setSort('name'); setExpanded({}); setLimit(PAGE_SIZE);
             }}>Clear filters</button>}
           </div>
           <div role="group" aria-label="Measured libraries" className="status-table">
@@ -124,6 +140,7 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
               </thead>
               <tbody>
                 {visible.map(r => {
+                  const rowScore = caseScore(r);
                   const open = expanded[r.slug] ?? !matches(r.name, r.slug, r.upstream.raw, r.goModule);
                   const href = '/parity/' + encodeURIComponent(r.slug);
                   return (
@@ -139,7 +156,11 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
                           )}
                         </th>
                         <td className="status-package"><code>{r.upstream.raw || '—'}</code><small>{r.upstream.ecosystem}</small></td>
-                        <td className="status-score"><strong>{pct(r.parityPercent, scoredDenominator(r))}</strong></td>
+                        <td className="status-score">
+                          <strong>{rowScore.label}</strong>
+                          {rowScore.compared > 0 && <small>{count(r.match)} / {count(rowScore.compared)} matched</small>}
+                          {rowScore.unscored > 0 && <small>{count(rowScore.unscored)} unscored</small>}
+                        </td>
                         <td data-label="Cases">{count(r.total)}</td>
                         <td data-label="Mismatches">{count(r.mismatch)}</td>
                         <td data-label="Deviations">{count(r.deviations)}</td>
@@ -148,14 +169,16 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
                       {open && r.nested.length > 0 && (
                         <tr className="status-nested">
                           <td colSpan={7}>
-                            {r.nested.map(n => (
-                              <div key={n.key}>
+                            {r.nested.map(n => {
+                              const childScore = caseScore(n);
+                              return <div key={n.key}>
                                 <Link href={`${href}#${r.slug}-nested-${n.key}`}>{n.name}</Link>
                                 <span>ports {n.upstream.raw || 'an upstream package'}</span>
-                                <strong>{pct(n.parityPercent, scoredDenominator(n))}</strong>
-                                <span>{count(n.total)} cases · {count(n.symbolCount)} symbols</span>
-                              </div>
-                            ))}
+                                <strong>{childScore.label}</strong>
+                                <span>{childScore.compared > 0 && <>{count(n.match)} / {count(childScore.compared)} matched · </>}
+                                  {count(childScore.unscored)} unscored · {count(n.symbolCount)} symbols</span>
+                              </div>;
+                            })}
                           </td>
                         </tr>
                       )}
@@ -183,7 +206,8 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
 
       <section className="status-method" id="method">
         <h2>How every parity score is calculated</h2>
-        <p>Parity is the percentage of scored cases that produce the same result. Some harnesses exclude documented deviations from the score. Others count them as mismatches. The API gap audit covers missing and untested symbols separately.</p>
+        <p>Divide matches by the sum of matches and mismatches. The overall score combines these counts across all reports, including nested packages, so every comparable case carries equal weight. Filters only change the table.</p>
+        <p>Unscored cases have no match or mismatch in the saved totals. Some reports count deliberate differences as mismatches, while others leave them unscored. The deviations column records both kinds.</p>
         <h3>The stages of a run</h3>
         <ol>{STAGES.map(([title, body]) => <li key={title}><strong>{title}.</strong> {body}</li>)}</ol>
         <div className="status-links">

@@ -1,0 +1,36 @@
+/* One case-weighted summary, independent of the table filters. */
+#view-parity .parity-overall {
+  display: flex;
+  align-items: center;
+  gap: .65rem 1.5rem;
+  padding: 1.2rem 0;
+  border-top: 1px solid var(--edge);
+}
+.parity-overall > strong {
+  color: var(--link);
+  font-size: clamp(1.85rem, 5cqi, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+}
+.parity-overall h2 { margin: 0; font-size: 1rem; color: var(--fg); }
+.parity-overall p { margin: .18rem 0 0; font-size: .9rem; }
+.parity-overall p + p { font-size: .82rem; color: var(--fg-muted); }
+#view-parity .status-score small { font-variant-numeric: tabular-nums; }
+@container status (max-width: 580px) {
+  #view-parity .parity-overall { align-items: flex-start; flex-direction: column; }
+  #view-parity .status-filters > label { grid-column: 1 / -1; }
+}
+@container status (max-width: 355px) {
+  #view-parity .status-filters { grid-template-columns: minmax(0, 1fr); }
+}
+.parity-filters .release-menu { width: min(100%, 14rem); }
+.parity-filters.gap-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: .8rem;
+}
+.gap-filters > label { display: grid; gap: 5px; }
+.gap-filters .release-menu, .gap-filters input[type='search'] { width: 100%; min-width: 0; min-height: 40px; }
+.gap-filters .parity-count { grid-column: 1 / -1; }

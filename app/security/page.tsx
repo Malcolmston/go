@@ -18,13 +18,14 @@ import type { Metadata } from 'next';
 import '../status-pages.css';
 import { loadSecurity } from '../../api/_lib/security';
 import { Security, type SecurityData, type SecurityFinding } from '../../src/components/Security';
-import { MyCveSummary } from '../../src/components/MyCveSummary';
+import snapshot from './mycve-snapshot.json';
+import { MyCveSummary, type MyCveFeed } from '../../src/components/MyCveSummary';
 import { pageMetadata } from '../seo';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Security findings',
   description:
-    'Check the latest MyCVE catalog sync and review Go port test findings, affected versions and fixes.',
+    'Read published MyCVE advisories and review Go port test findings, affected versions and fixes.',
   path: '/security',
 });
 
@@ -92,5 +93,5 @@ function loadSecurityData(): SecurityData {
 }
 
 export default function Page() {
-  return <Security data={loadSecurityData()} myCve={<MyCveSummary />} />;
+  return <Security data={loadSecurityData()} myCve={<MyCveSummary initialFeed={snapshot as MyCveFeed} />} />;
 }

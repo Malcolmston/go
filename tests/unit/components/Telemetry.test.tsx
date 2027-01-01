@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import Telemetry from '../../../app/Telemetry';
 
 const { route, log, install } = vi.hoisted(() => ({
@@ -10,9 +10,9 @@ vi.mock('@sentry/nextjs', () => ({
   logger: { info: log }, addIntegration: install, replayIntegration: vi.fn(), getReplay: vi.fn(),
 }));
 
-const preference = 'goported-analytics-v1';
+const key = 'goported-analytics-v1';
 
-describe('Analytics preference in the shared footer', () => {
+describe('Automatic anonymous analytics', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://public@example.invalid/1');
@@ -22,48 +22,45 @@ describe('Analytics preference in the shared footer', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
-    localStorage.removeItem(preference);
-    sessionStorage.removeItem(preference);
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
   });
 
-  it('hides the entire row only on Home and leaves analytics off by default', () => {
-    const { container, rerender } = render(<Telemetry />);
-    expect(container).toBeEmptyDOMElement();
-
-    route.pathname = '/about';
-    rerender(<Telemetry />);
-    expect(screen.getByRole('button', { name: /Optional analytics: off/i })).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByText(/Anonymous usage and masked session replay/)).toBeVisible();
-
-    route.pathname = '/';
-    rerender(<Telemetry />);
-    expect(container).toBeEmptyDOMElement();
-    expect(localStorage.getItem(preference)).toBeNull();
-    expect(sessionStorage.getItem(preference)).toBeNull();
-    expect(log).not.toHaveBeenCalled();
-    expect(install).not.toHaveBeenCalled();
-  });
-
-  it('preserves an existing opt-in when the home control is hidden', () => {
-    localStorage.setItem(preference, 'yes');
+  it('records views by default without a footer control or new session replay enrollment', () => {
     const { container, rerender } = render(<Telemetry />);
     expect(container).toBeEmptyDOMElement();
     expect(log).toHaveBeenCalledWith('goported.page_view', expect.objectContaining({ route: '/' }));
     route.pathname = '/about';
     rerender(<Telemetry />);
-    expect(screen.getByRole('button', { name: /Optional analytics: on/i })).toHaveAttribute('aria-pressed', 'true');
-    expect(localStorage.getItem(preference)).toBe('yes');
+    expect(container).toBeEmptyDOMElement();
+    expect(log).toHaveBeenCalledWith('goported.page_view', expect.objectContaining({ route: '/about' }));
+    expect(localStorage.getItem(key)).toBeNull();
+    expect(install).not.toHaveBeenCalled();
   });
 
-  it.each([{ doNotTrack: '1' }, { globalPrivacyControl: true }])('respects %j even with a saved opt-in', signal => {
+  it('keeps control text and private elements out of interaction logs', () => {
+    const { getByText } = render(<><Telemetry /><button>Example user content</button>
+      <div data-private><button>Private control</button></div></>);
+    log.mockClear();
+    fireEvent.click(getByText('Example user content'));
+    fireEvent.click(getByText('Private control'));
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(log).toHaveBeenCalledWith('goported.interaction', expect.objectContaining({ kind: 'button' }));
+    expect(JSON.stringify(log.mock.calls)).not.toContain('Example user content');
+  });
+
+  it.each([{ doNotTrack: '1' }, { globalPrivacyControl: true }])('respects %j', signal => {
     vi.stubGlobal('navigator', signal);
-    route.pathname = '/about';
-    localStorage.setItem(preference, 'yes');
     const { container } = render(<Telemetry />);
     expect(container).toBeEmptyDOMElement();
     expect(install).not.toHaveBeenCalled();
     expect(log).not.toHaveBeenCalled();
-    expect(localStorage.getItem(preference)).toBe('yes');
-    expect(sessionStorage.getItem(preference)).toBeNull();
+  });
+
+  it('does nothing when Sentry is not configured', () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', '');
+    render(<Telemetry />);
+    expect(log).not.toHaveBeenCalled();
+    expect(install).not.toHaveBeenCalled();
   });
 });

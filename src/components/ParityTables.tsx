@@ -9,9 +9,11 @@ import type {
   ParityCoverageRow,
   ParityGroup,
 } from './ParityData';
-import { CASE_STATUSES, COVERAGE_STATUSES, pct } from './ParityData';
+import { CASE_STATUSES, COVERAGE_STATUSES, caseScore, pct } from './ParityData';
 import { accentVar } from './accentText';
+import { ReleaseMenu } from './ReleaseMenu';
 import './Parity.css';
+import '../../app/parity-score.css';
 import './AccentText.css';
 
 // The tables here can hold thousands of rows (16,900 cases and 9,200 upstream
@@ -287,9 +289,8 @@ export function CaseTable({ rows, idPrefix }: { rows: ParityCase[]; idPrefix: st
   return (
     <>
       <p className="parity-sec">
-        Every case the harness streamed to both runners, with the exact upstream symbol and Go symbol
-        it exercised. A deliberate, documented difference is a <b>deviation</b> and is counted apart
-        from a <b>mismatch</b>.
+        Compare each case’s original and Go symbols. The table labels documented differences as
+        {' '}<b>deviations</b>. Some reports also include those cases in their mismatch count.
       </p>
       <div className="parity-filters">
         <label htmlFor={searchId}>Find a case</label>
@@ -300,13 +301,8 @@ export function CaseTable({ rows, idPrefix }: { rows: ParityCase[]; idPrefix: st
           placeholder="case id, symbol, note"
           onChange={(e) => setQuery(e.target.value)}
         />
-        <label htmlFor={groupId}>Group</label>
-        <select id={groupId} value={group} onChange={(e) => setGroup(e.target.value)}>
-          <option value="">all groups</option>
-          {groups.map((g) => (
-            <option key={g} value={g}>{g}</option>
-          ))}
-        </select>
+        <ReleaseMenu id={groupId} label="Group" value={group} onChange={setGroup}
+          options={[{ value: '', label: 'All groups' }, ...groups.map(g => ({ value: g, label: g }))]} />
         {chipRow(CASE_STATUSES, counts, active, toggle)}
         <span className="parity-count">{filtered.length.toLocaleString()} matching</span>
       </div>
@@ -372,21 +368,18 @@ export function GroupTable({ groups, accent }: { groups: ParityGroup[]; accent: 
           </tr>
         </thead>
         <tbody>
-          {sorted.map((g) => (
-            <tr key={g.name}>
+          {sorted.map((g) => {
+            const score = caseScore(g);
+            return <tr key={g.name}>
               <td className="mono">{g.name}</td>
               <td className="num">{g.total.toLocaleString()}</td>
               <td className="num">{g.match.toLocaleString()}</td>
               <td className="num">{g.mismatch.toLocaleString()}</td>
               <td className="num">
-                <ScorePill
-                  value={g.total > 0 ? (g.match / g.total) * 100 : 0}
-                  compared={g.total}
-                  accent={accent}
-                />
+                <ScorePill value={score.value} compared={score.compared} accent={accent} />
               </td>
-            </tr>
-          ))}
+            </tr>;
+          })}
         </tbody>
       </table>
     </div>

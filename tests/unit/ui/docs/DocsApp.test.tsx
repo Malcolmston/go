@@ -109,21 +109,27 @@ describe('DocsApp inside a library tab', () => {
     expect(screen.queryByRole('main')).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Search symbols' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Search symbols and packages' })).toBeInTheDocument();
+    expect(screen.getAllByRole('combobox')).toHaveLength(1);
+    expect(document.querySelector('.gd-picker, .gd-package-name, .gd-tools select')).toBeNull();
     expect(screen.getByRole('navigation', { name: 'Package sections' })).toHaveTextContent('Functions');
     expect(screen.getByText('More package documentation')).toBeInTheDocument();
   });
 
-  it('filters packages by keyboard and keeps links qualified by import path', async () => {
+  it('finds a package through the unified search and keeps links qualified by import path', async () => {
     const user = userEvent.setup();
     render(<DocsApp embedded index={sample} />);
-    await user.click(screen.getByRole('button', { name: /Package express/ }));
-    await user.type(screen.getByRole('searchbox', { name: 'Filter packages' }), 'middle{Enter}');
+    const field = screen.getByRole('combobox');
+    await user.type(field, 'middle{Enter}');
     expect(await screen.findByRole('link', { name: 'Gzip' })).toHaveAttribute('href', middleware + '/sym-Gzip');
     expect(window.location.hash).toBe(middleware);
     expect(screen.getByRole('link', { name: 'Functions' })).toHaveAttribute('href', middleware + '/api-functions');
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Package middleware/ })).toHaveFocus();
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue('');
+    await user.click(screen.getByRole('link', { name: 'Back to main package' }));
+    expect(await screen.findByRole('link', { name: 'Static' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#api');
   });
 
   it('opens a symbol from search and restores the default package on #api', async () => {
@@ -136,7 +142,29 @@ describe('DocsApp inside a library tab', () => {
       window.location.hash = '#api';
       window.dispatchEvent(new Event('hashchange'));
     });
-    expect(screen.getByRole('button', { name: /Package express/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Static' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Back to main package' })).toBeNull();
+  });
+
+  it('opens a nested symbol deep link and respects symbol filters when searching package names', async () => {
+    const user = userEvent.setup();
+    window.location.hash = middleware + '/sym-Gzip';
+    render(<DocsApp embedded index={sample} />);
+    expect(await screen.findByRole('heading', { name: 'func Gzip' })).toBeInTheDocument();
+    await user.type(screen.getByRole('combobox'), 'middleware');
+    expect(screen.getByLabelText('package')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /function/ }));
+    expect(screen.queryByLabelText('package')).toBeNull();
+    expect(screen.getByLabelText('function')).toBeVisible();
+  });
+
+  it('finds packages with no exports by exact path without a separate picker', async () => {
+    const empty = { ...sample.packages[1], importPath: sample.module + '/nested/empty', name: '',
+      synopsis: '', doc: '', funcs: [], types: [], vars: [], consts: [], examples: [] };
+    render(<DocsApp embedded index={{ ...sample, packages: [...sample.packages, empty] }} />);
+    await userEvent.type(screen.getByRole('combobox'), empty.importPath + '{Enter}');
+    expect(await screen.findByText(/no documented exports/i)).toBeVisible();
+    expect(window.location.hash).toBe('#doc/' + encodeURIComponent(empty.importPath));
   });
 
   it('retries a failed fetch and removes the package switcher for a single package', async () => {

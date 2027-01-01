@@ -41,68 +41,26 @@
 .route-content .gd-embedded .gd-status { display: flex; align-items: center; gap: 12px; color: var(--fg-muted); }
 .route-content .gd-embedded .gd-status button { background: none; color: var(--link); font: inherit; cursor: pointer; border: 0; }
 
-/* A single control row replaces the standalone toolbar and package sidebar. */
+/* Search covers the entire library, including packages without exports. */
 .route-content .gd-embedded .gd-tools {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin: 0 0 10px;
+  margin-bottom: 16px;
 }
-.route-content .gd-embedded .gd-package-name {
-  display: flex;
-  align-items: center;
+.route-content .gd-embedded .gd-return { color: var(--link); font-size: 13px; font-weight: 600; }
+.route-content .gd-embedded .gd-search {
+  flex: 1 1 245px;
+  min-width: 0;
+  min-height: 42px;
   gap: 10px;
-  color: var(--fg-muted);
-  font-size: 13px;
-}
-.route-content .gd-embedded .gd-package-name strong { color: var(--fg); font: 650 15px var(--gd-font-mono); }
-.route-content .gd-embedded .gd-package-name strong + span { padding-left: 10px; border-left: 1px solid var(--edge); font-size: 12px; white-space: nowrap; }
-.route-content .gd-embedded .gd-package-name i { font-size: 10px; margin-left: auto; }
-.route-content .gd-embedded .gd-picker { min-width: 0; position: relative; }
-.route-content .gd-embedded :is(button.gd-package-name, .gd-search, .gd-picker input) {
-  min-height: 40px;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--edge-2);
   border-radius: 8px;
   padding: 7px 12px;
   background: var(--glass);
-  width: 100%;
 }
-.route-content .gd-embedded button.gd-package-name { cursor: pointer; }
-.route-content .gd-embedded button.gd-package-name:hover,
-.route-content .gd-embedded .gd-search:focus-within { border-color: var(--link); }
-.route-content .gd-embedded .gd-search:focus-within { box-shadow: 0 0 0 2px var(--portal-selected); }
-.route-content .gd-embedded .gd-picker-menu {
-  position: absolute;
-  inset: calc(100% + 6px) auto auto 0;
-  width: min(410px, 100vw - 48px);
-  background: var(--glass);
-  border: 1px solid var(--edge);
-  box-shadow: var(--shadow);
-  border-radius: 10px;
-  padding: 9px;
-  z-index: 10;
-}
-.route-content .gd-embedded .gd-picker input { color: var(--fg); font-size: 14px; }
-.route-content .gd-embedded .gd-picker-list { max-height: min(40vh, 350px); overflow-y: auto; margin-top: 8px; }
-.route-content .gd-embedded .gd-picker-list button {
-  width: 100%;
-  display: grid;
-  gap: 3px;
-  padding: 9px;
-  text-align: left;
-  color: var(--fg);
-  font: 13px var(--gd-font-mono);
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: 6px;
-  outline-offset: -2px;
-}
-.route-content .gd-embedded .gd-picker-list span { color: var(--fg-muted); font-size: 11px; }
-.route-content .gd-embedded .gd-picker-list button:is([aria-current], :hover, :focus-visible) { background: var(--portal-selected); }
-.route-content .gd-embedded .gd-search { flex: 1 1 245px; max-width: 420px; min-width: 0; gap: 10px; }
+.route-content .gd-embedded .gd-search:focus-within { border-color: var(--link); box-shadow: 0 0 0 2px var(--portal-selected); }
 .route-content .gd-embedded .gd-search-ico { font-size: 0; }
 .route-content .gd-embedded .gd-search-ico::before { content: "\f002"; font: var(--fa-font-solid); font-size: 13px; }
 .route-content .gd-embedded .gd-search-menu { border-radius: 9px; margin-top: 10px; min-width: 0; }
@@ -143,9 +101,7 @@
 @media (max-width: 680px) {
   .route-content .gd-embedded .gd-tools { flex-direction: column; align-items: stretch; gap: 10px; }
   .route-content .gd-embedded .gd-search { flex: none; max-width: none; }
-  .route-content .gd-embedded .gd-picker-menu { width: 100%; }
   .route-content .gd-embedded .gd-tools input { font-size: 16px; }
-  .route-content .gd-embedded .gd-package-name { gap: 7px; }
   .route-content .gd-embedded .gd-jumps { gap: 4px 14px; }
   .route-content .gd-embedded .gd-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
   .route-content .gd-embedded .gd-table :is(tbody, tr) { display: block; }

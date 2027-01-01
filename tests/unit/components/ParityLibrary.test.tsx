@@ -34,6 +34,17 @@ describe('ParityLibrary', () => {
     expect(screen.getAllByText('parity/express/go/run.go').length).toBeGreaterThan(0);
   });
 
+  it('shows the case score rather than the symbol coverage and filters groups with a custom menu', async () => {
+    const { container } = renderRecord();
+    expect(container.querySelector('select')).toBeNull();
+    expect(screen.getByText('Original vs Go · 66.7%')).toBeVisible();
+    expect(screen.getByText('2 / 3')).toBeVisible();
+    const button = screen.getByRole('combobox', { name: 'Group' });
+    await userEvent.click(button);
+    await userEvent.click(screen.getByRole('option', { name: 'router' }));
+    expect(button).toHaveTextContent('router');
+  });
+
   it('describes the stages of this run with its own artefacts', () => {
     renderRecord();
     expect(screen.getByRole('heading', { name: 'The stages this run executed' })).toBeInTheDocument();

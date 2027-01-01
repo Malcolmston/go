@@ -45,7 +45,7 @@ function Result({ hit }: { hit: SearchHit }) {
   );
 }
 
-export function DocumentationAsk() {
+export function DocumentationSearch() {
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [hits, setHits] = useState<SearchHit[]>([]);
@@ -91,11 +91,7 @@ export function DocumentationAsk() {
   const shown = kind ? hits.filter(hit => hit.kind === kind) : hits;
 
   return (
-    <section className="view active answers-view" id="view-ask">
-      <header className="portal-page-head">
-        <h1>Search the documentation</h1>
-        <p className="lead">Look up a Go package, function or type. Open a result to jump straight to its API reference.</p>
-      </header>
+    <>
       <form role="search" className="answer-form" onSubmit={e => { e.preventDefault(); void run(query); }}>
         <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
         <label className="sr-only" htmlFor="ask-doc-query">Search documentation</label>
@@ -121,12 +117,14 @@ export function DocumentationAsk() {
           <div className="answer-result-head">
             <h2>Results for “{submitted}”</h2>
             {availableKinds.length > 1 && (
-              <select aria-label="Filter results by kind" value={kind} onChange={event => setKind(event.target.value)}>
-                <option value="">All kinds ({hits.length})</option>
+              <div className="ask-filters" role="group" aria-label="Filter results by kind">
+                <button type="button" aria-pressed={!kind} onClick={() => setKind('')}>All ({hits.length})</button>
                 {availableKinds.map(k => (
-                  <option key={k} value={k}>{kinds[k]} ({hits.filter(hit => hit.kind === k).length})</option>
+                  <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>
+                    {kinds[k]} ({hits.filter(hit => hit.kind === k).length})
+                  </button>
                 ))}
-              </select>
+              </div>
             )}
           </div>
           {pending ? <p>Searching documentation…</p> : failed ? (
@@ -165,6 +163,18 @@ export function DocumentationAsk() {
           </section>
         </div>
       )}
+    </>
+  );
+}
+
+export function DocumentationAsk() {
+  return (
+    <section className="view active answers-view" id="view-ask">
+      <header className="portal-page-head">
+        <h1>Search the documentation</h1>
+        <p className="lead">Look up a Go package, function or type. Open a result to jump straight to its API reference.</p>
+      </header>
+      <DocumentationSearch />
     </section>
   );
 }

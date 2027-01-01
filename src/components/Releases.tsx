@@ -5,12 +5,13 @@ import Link from 'next/link';
 import { ghrepo } from 'go-ui';
 import { getReleases, type Release } from '../../ui/src/versions';
 import { LIBS } from '../data';
+import { EcosystemIcon, ecosystemOf } from './EcosystemIcon';
 import { Chevron, ReleaseMenu } from './ReleaseMenu';
 import { StatusMarkdown } from './StatusMarkdown';
 
 const modules = [
   ...LIBS.filter(lib => !lib.inRepo).map(lib => ({
-    id: lib.id, name: lib.name, repo: ghrepo(lib), url: lib.repo, source: lib.source || 'Node.js',
+    id: lib.id, name: lib.name, repo: ghrepo(lib), url: lib.repo, source: ecosystemOf(lib),
   })),
   { id: '', name: 'malcolmston/go', repo: 'go', url: 'https://github.com/malcolmston/go', source: 'Collection' },
 ];
@@ -67,7 +68,7 @@ function ReleaseRow({ lib }: { lib: ReleaseModule }) {
     <article className="rel-lib">
       <div className="rel-line">
         <h3>{lib.id ? <Link href={'/lib/' + lib.id} prefetch={false}>{lib.name}</Link> : lib.name}</h3>
-        <span>{lib.source}</span>
+        <span className="eco-name"><EcosystemIcon name={lib.source} />{lib.source}</span>
         <a href={lib.url + '/blob/main/CHANGELOG.md'} target="_blank" rel="noopener noreferrer" aria-label={lib.name + ' changelog'}>Changelog ↗</a>
         <button className="release-load" type="button" aria-expanded={open} aria-controls={panelId}
           aria-label={(open ? 'Hide' : 'Load') + ' release history for ' + lib.name}
@@ -121,7 +122,7 @@ export function Releases() {
         <label>Find a module
           <input type="search" value={query} placeholder="Module or repository name" onChange={e => setQuery(e.target.value)} />
         </label>
-        <ReleaseMenu label="Original ecosystem" value={source} options={sources} onChange={setSource} />
+        <ReleaseMenu ecosystem label="Original ecosystem" value={source} options={sources} onChange={setSource} />
         <ReleaseMenu label="Sort" value={sort} options={orders} onChange={setSort} />
       </div>
       <div className="status-results">

@@ -1,0 +1,40 @@
+.release-menu { min-width: 0; max-width: 100%; }
+.release-menu > label {
+  display: block; margin-bottom: 5px; font-size: .8rem; line-height: 1.6;
+  font-weight: 600; color: var(--fg-muted);
+}
+.release-menu .release-trigger[role=combobox] {
+  display: flex; align-items: center; gap: .5rem; width: 100%; min-width: 0; min-height: 40px;
+  font: inherit; font-size: .9rem; font-weight: 400; line-height: 1.4; color: var(--fg);
+  text-align: left; text-decoration: none; background: var(--glass);
+  margin: 0; padding: .35rem .65rem; border-radius: var(--radius-xs); border: 1px solid var(--edge-2);
+  cursor: pointer;
+}
+.release-menu .release-trigger[role=combobox]:is(:hover,[aria-expanded=true]) { border-color: var(--link); }
+.release-menu .release-trigger:focus-visible { outline: 2px solid var(--portal-focus); outline-offset: 3px; }
+.release-menu .release-trigger[role=combobox]:disabled { opacity: .65; cursor: default; }
+.release-menu .release-choice { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.release-chevron { flex: none; margin-left: auto; color: var(--link); }
+[aria-expanded=true] > .release-chevron { transform: rotate(180deg); }
+
+/* Portaled to the body so even overflow-clipped editor toolbars can open it. */
+ul.release-options {
+  position: fixed; z-index: 1200; width: max-content; box-sizing: border-box;
+  margin: 0; padding: 5px; list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  border: 1px solid var(--edge-2); border-radius: 10px; background: var(--glass); box-shadow: var(--shadow);
+}
+.release-options [role=option] {
+  display: flex; align-items: center; gap: .55rem; cursor: pointer; padding: .48rem .6rem;
+  border-radius: 6px; font-size: .875rem; color: var(--fg); min-height: 40px; line-height: 1.4;
+}
+.release-options .release-choice { min-width: 0; margin-right: auto; overflow-wrap: anywhere; }
+.release-options small { color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.release-options .fa-check { visibility: hidden; font-size: .75rem; }
+.release-options [aria-selected=true] { color: var(--link); font-weight: 650; }
+.release-options [aria-selected=true] .fa-check { visibility: visible; }
+.release-options [data-active=true] { background: var(--portal-selected); }
+.release-options [role=option]:hover { outline: 1px solid var(--link); outline-offset: -1px; }
+@media (pointer: coarse), (max-width: 700px) {
+  .release-menu .release-trigger[role=combobox], .release-options [role=option] { min-height: 44px; }
+  .release-menu .release-trigger[role=combobox] { gap: .28rem; padding-inline: .5rem; font-size: .84rem; }
+}

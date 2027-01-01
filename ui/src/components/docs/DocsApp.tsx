@@ -3,7 +3,7 @@
 import { memo, useEffect, useMemo, useState, useCallback } from 'react';
 import type { MouseEvent } from 'react';
 import type { DocIndex } from '../../docs/types';
-import { PackageNav, PackagePicker } from './PackageNav';
+import { PackageNav } from './PackageNav';
 import { docHref } from './SummaryTable';
 import { PackageView, type PackageViewProps } from './PackageView';
 import { SymbolSearch, buildIndex } from './SymbolSearch';
@@ -291,8 +291,9 @@ export function DocsApp({ index, url, title, hashRouting: routePackages = true, 
         ) : (
           <>
             <div className="gd-tools" id="api-packages">
-              <PackagePicker packages={packages} active={current.importPath} onSelect={navigate} />
-              <SymbolSearch packages={packages} onPick={navigate} searchEndpoint={searchEndpoint} library={library} />
+              <SymbolSearch packages={packages} includePackages={packages.length > 1}
+                onPick={navigate} searchEndpoint={searchEndpoint} library={library} />
+              {current !== packages[0] && <a href="#api" className="gd-return">Back to main package</a>}
             </div>
             <EmbeddedPackage key={current.importPath} pkg={current} embedded exampleRenderer={exampleRenderer} />
           </>

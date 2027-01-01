@@ -3,6 +3,7 @@
 import { type ReactNode, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { StatusMarkdown } from './StatusMarkdown';
+import { ReleaseMenu } from './ReleaseMenu';
 import { LIBS } from '../data';
 import { repoKey } from '../parityLookup';
 // Security — the disclosure record for the ports themselves.
@@ -153,7 +154,7 @@ export function Security({ data, myCve }: { data: SecurityData; myCve?: ReactNod
     const name = a.port.localeCompare(b.port, 'en');
     return (order === 'library' ? name || rank : rank || name) || a.id.localeCompare(b.id, 'en');
   });
-  const filtered = query || severity !== 'all' || status !== 'all' || library !== 'all';
+  const filtered = query || severity !== 'all' || status !== 'all' || library !== 'all' || order !== 'severity';
 
   return (
     <section className="view active status-page" id="view-security">
@@ -185,37 +186,30 @@ export function Security({ data, myCve }: { data: SecurityData; myCve?: ReactNod
         <label>Search findings
           <input type="search" placeholder="Summary, package or case ID" value={query} onChange={e => setQuery(e.target.value)} />
         </label>
-        <label>Severity
-          <select value={severity} onChange={e => setSeverity(e.target.value as typeof severity)}>
-            <option value="all">All severities</option>
-            {SEVERITY_ORDER.map(s => <option key={s} value={s}>{s} ({counts.bySeverity[s]})</option>)}
-          </select>
-        </label>
-        <label>Library
-          <select value={library} onChange={e => setLibrary(e.target.value)}>
-            <option value="all">All libraries</option>
-            {libraryOptions.map(([id, n]) => <option key={id} value={id}>{id} ({n})</option>)}
-          </select>
-        </label>
-        <label>Status
-          <select value={status} onChange={e => setStatus(e.target.value as typeof status)}>
-            <option value="all">All statuses</option>
-            <option value="fixed">Fixed ({counts.fixed})</option>
-            <option value="unfixed">Unfixed ({counts.unfixed})</option>
-            {counts.unknown > 0 && <option value="unknown">Unknown ({counts.unknown})</option>}
-          </select>
-        </label>
-        <label>Sort
-          <select value={order} onChange={e => setOrder(e.target.value)}>
-            <option value="severity">Severity</option>
-            <option value="library">Library A–Z</option>
-          </select>
-        </label>
+        <ReleaseMenu label="Severity" value={severity} onChange={value => setSeverity(value as typeof severity)}
+          options={[
+            { value: 'all', label: 'All severities' },
+            ...SEVERITY_ORDER.map(value => ({ value, label: value, count: counts.bySeverity[value] })),
+          ]} />
+        <ReleaseMenu label="Library" value={library} onChange={setLibrary}
+          options={[
+            { value: 'all', label: 'All libraries' },
+            ...libraryOptions.map(([value, count]) => ({ value, label: value, count })),
+          ]} />
+        <ReleaseMenu label="Status" value={status} onChange={value => setStatus(value as typeof status)}
+          options={[
+            { value: 'all', label: 'All statuses' },
+            { value: 'fixed', label: 'Fixed', count: counts.fixed },
+            { value: 'unfixed', label: 'Unfixed', count: counts.unfixed },
+            ...(counts.unknown > 0 ? [{ value: 'unknown', label: 'Unknown', count: counts.unknown }] : []),
+          ]} />
+        <ReleaseMenu label="Sort" value={order} onChange={setOrder}
+          options={[{ value: 'severity', label: 'Severity' }, { value: 'library', label: 'Library A–Z' }]} />
       </div>
       <div className="status-results">
         <span role="status">{shown.length} of {counts.total} findings</span>
         {filtered && <button type="button" onClick={() => {
-          setQuery(''); setSeverity('all'); setLibrary('all'); setStatus('all');
+          setQuery(''); setSeverity('all'); setLibrary('all'); setStatus('all'); setOrder('severity');
         }}>Clear filters</button>}
       </div>
 

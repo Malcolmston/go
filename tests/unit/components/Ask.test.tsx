@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 const chat = {
   messages: [] as unknown[],
   sendMessage: vi.fn(),
+  setMessages: vi.fn(),
   status: 'ready' as string,
   error: undefined as Error | undefined,
   regenerate: vi.fn(),
@@ -27,6 +28,28 @@ describe('Ask', () => {
     chat.regenerate.mockClear();
     chat.stop.mockClear();
     chat.clearError.mockClear();
+  });
+
+  it('preserves drafts and searches across mode changes without sending a message', async () => {
+    const user = userEvent.setup();
+    render(<Ask />);
+    await user.type(screen.getByRole('textbox'), 'Keep this draft');
+    await user.click(screen.getByRole('button', { name: 'Search docs' }));
+    await user.type(screen.getByRole('searchbox'), 'Listen');
+    await user.click(screen.getByRole('button', { name: 'Ask AI' }));
+    expect(screen.getByRole('textbox')).toHaveValue('Keep this draft');
+    await user.click(screen.getByRole('button', { name: 'Search docs' }));
+    expect(screen.getByRole('searchbox')).toHaveValue('Listen');
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('starts over without sending a second request', async () => {
+    chat.messages = [{ id: 'q', role: 'user', parts: [{ type: 'text', text: 'First question' }] }];
+    render(<Ask />);
+    await userEvent.click(screen.getByRole('button', { name: 'New chat' }));
+    expect(chat.setMessages).toHaveBeenCalledWith([]);
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+    expect(screen.getByRole('textbox')).toHaveFocus();
   });
 
   it('renders the hero, the conversation log and the composer', () => {

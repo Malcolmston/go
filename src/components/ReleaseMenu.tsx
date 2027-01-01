@@ -2,14 +2,23 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { EcosystemIcon } from './EcosystemIcon';
+import './ReleaseMenu.css';
 
 export type ReleaseOption = { value: string; label: string; count?: number };
 
 interface Props {
   label: string;
   value: string;
-  options: ReleaseOption[];
+  options: readonly ReleaseOption[];
   onChange: (value: string) => void;
+  id?: string;
+  className?: string;
+  disabled?: boolean;
+  hideLabel?: boolean;
+  ecosystem?: boolean;
+  placeholder?: string;
 }
 
 export function Chevron() {
@@ -21,21 +30,47 @@ export function Chevron() {
   );
 }
 
+// The list floats outside scrollable tables and editors. Keep it anchored and
+// within the visible viewport, including while the mobile keyboard is up.
+function positionList(anchor: DOMRect, panel: HTMLUListElement) {
+  const viewport = window.visualViewport;
+  const x = (viewport?.offsetLeft ?? 0) + 10;
+  const y = (viewport?.offsetTop ?? 0) + 10;
+  const width = (viewport?.width ?? window.innerWidth) - 20;
+  const height = (viewport?.height ?? window.innerHeight) - 20;
+  panel.style.minWidth = Math.min(width, Math.max(216, anchor.width)) + 'px';
+  panel.style.maxWidth = Math.min(width, Math.max(360, anchor.width)) + 'px';
+  panel.style.left = Math.max(x, Math.min(anchor.left, x + width - panel.offsetWidth)) + 'px';
+  const above = anchor.top - y - 6;
+  const below = y + height - anchor.bottom - 6;
+  const up = below < Math.min(320, panel.scrollHeight + 2) && above > below;
+  panel.dataset.side = up ? 'above' : 'below';
+  panel.style.maxHeight = Math.min(height, 320, Math.max(48, up ? above : below)) + 'px';
+  const top = up ? anchor.top - 6 - panel.offsetHeight : anchor.bottom + 6;
+  panel.style.top = Math.max(y, Math.min(top, y + height - panel.offsetHeight)) + 'px';
+}
+
 // Select-only combobox. Focus stays on the trigger while arrows and typeahead
 // preview an option. Only a click, Enter or Space commits the new filter.
-export function ReleaseMenu({ label, value, options, onChange }: Props) {
-  const id = useId();
+export function ReleaseMenu({
+  id: providedId, label, value, options, onChange, className, disabled, ecosystem, hideLabel, placeholder,
+}: Props) {
+  const generatedId = useId();
+  const id = providedId ?? generatedId;
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLUListElement>(null);
   const search = useRef({ text: '', time: 0 });
   const selected = options.findIndex(item => item.value === value);
-  const [active, setActive] = useState<number | null>(null);
+  const [cursor, setCursor] = useState<number | null>(null);
+  const inactive = disabled || !options.length;
+  const active = cursor === null || inactive ? null : Math.min(cursor, options.length - 1);
   const open = active !== null;
+  const current = options[selected]?.label ?? placeholder ?? label;
 
   function choose(index: number) {
-    onChange(options[index].value);
-    setActive(null);
+    setCursor(null);
     trigger.current?.focus({ preventScroll: true });
+    onChange(options[index].value);
   }
 
   useEffect(() => {
@@ -44,7 +79,8 @@ export function ReleaseMenu({ label, value, options, onChange }: Props) {
       return;
     }
     const outside = (event: PointerEvent) => {
-      if (!trigger.current?.parentElement?.contains(event.target as Node)) setActive(null);
+      const target = event.target as Node;
+      if (!trigger.current?.parentElement?.contains(target) && !menu.current?.contains(target)) setCursor(null);
     };
     document.addEventListener('pointerdown', outside);
     return () => document.removeEventListener('pointerdown', outside);
@@ -56,48 +92,47 @@ export function ReleaseMenu({ label, value, options, onChange }: Props) {
       const panel = menu.current;
       const anchor = trigger.current?.getBoundingClientRect();
       if (!anchor || !panel) return;
-      const below = window.innerHeight - anchor.bottom - 16;
-      const above = anchor.top - 16;
-      const up = below < Math.min(320, panel.scrollHeight) && above > below;
-      panel.dataset.side = up ? 'above' : 'below';
-      panel.style.maxHeight = Math.max(64, Math.min(320, up ? above : below)) + 'px';
+      if (anchor.bottom < 0 || anchor.top > window.innerHeight) { setCursor(null); return; }
+      positionList(anchor, panel);
     }
     position();
     window.addEventListener('resize', position);
     window.addEventListener('scroll', position, true);
+    window.visualViewport?.addEventListener('resize', position);
     return () => {
       window.removeEventListener('resize', position);
       window.removeEventListener('scroll', position, true);
+      window.visualViewport?.removeEventListener('resize', position);
     };
-  }, [open]);
+  }, [open, options.length]);
 
   useLayoutEffect(() => {
     if (active !== null) menu.current?.children[active]?.scrollIntoView?.({ block: 'nearest' });
   }, [active]);
 
   function keyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.metaKey || event.ctrlKey || event.altKey || event.nativeEvent.isComposing) return;
+    if (inactive || event.metaKey || event.ctrlKey || event.altKey || event.nativeEvent.isComposing) return;
     const { key } = event;
-    if (key === 'Tab') { setActive(null); return; }
+    if (key === 'Tab') { setCursor(null); return; }
     if (key === 'Escape' && !open) return;
-    if (key === 'Escape') setActive(null);
+    if (key === 'Escape') setCursor(null);
     else if (key === 'Enter' || key === ' ') {
-      if (active === null) setActive(selected);
+      if (active === null) setCursor(Math.max(selected, 0));
       else choose(active);
-    } else if (key === 'ArrowDown') setActive(active === null ? selected : Math.min(options.length - 1, active + 1));
-    else if (key === 'ArrowUp') setActive(active === null ? selected : Math.max(0, active - 1));
-    else if (key === 'Home') setActive(0);
-    else if (key === 'End') setActive(options.length - 1);
+    } else if (key === 'ArrowDown') setCursor(active === null ? Math.max(selected, 0) : Math.min(options.length - 1, active + 1));
+    else if (key === 'ArrowUp') setCursor(active === null ? (selected < 0 ? options.length - 1 : selected) : Math.max(0, active - 1));
+    else if (key === 'Home') setCursor(0);
+    else if (key === 'End') setCursor(options.length - 1);
     else if (key.length === 1) {
       const now = Date.now();
       const char = key.toLowerCase();
       const prefix = now - search.current.time < 700 ? search.current.text : '';
       const text = prefix === char ? char : prefix + char;
       search.current = { text, time: now };
-      const start = (active ?? selected) + (text.length === 1 ? 1 : 0);
+      const start = Math.max(0, (active ?? selected) + (text.length === 1 ? 1 : 0));
       for (let offset = 0; offset < options.length; offset++) {
         const index = (start + offset) % options.length;
-        if (options[index].label.toLowerCase().startsWith(text)) { setActive(index); break; }
+        if (options[index].label.toLowerCase().startsWith(text)) { setCursor(index); break; }
       }
     } else return;
     event.preventDefault();
@@ -105,28 +140,34 @@ export function ReleaseMenu({ label, value, options, onChange }: Props) {
   }
 
   return (
-    <div className="release-menu">
-      <label id={id + '-label'} htmlFor={id}>{label}</label>
-      <button type="button" role="combobox" className="release-trigger" ref={trigger}
-        id={id} aria-labelledby={id + '-label'} aria-expanded={open} aria-haspopup="listbox"
+    <div className={className ? 'release-menu ' + className : 'release-menu'}>
+      {!hideLabel && <label htmlFor={id}>{label}</label>}
+      <button type="button" role="combobox" className="release-trigger" ref={trigger} disabled={inactive}
+        id={id} aria-label={label} aria-expanded={open} aria-haspopup="listbox"
         aria-controls={open ? id + '-list' : undefined}
         aria-activedescendant={open ? id + '-' + active : undefined}
-        onClick={() => setActive(open ? null : selected)} onBlur={() => setActive(null)} onKeyDown={keyDown}>
-        <span>{options[selected].label}</span>
+        onClick={event => {
+          event.currentTarget.focus({ preventScroll: true });
+          setCursor(open ? null : Math.max(selected, 0));
+        }} onBlur={() => setCursor(null)} onKeyDown={keyDown}>
+        {ecosystem && <EcosystemIcon name={current} />}
+        <span className="release-choice">{current}</span>
         <Chevron />
       </button>
-      {open && (
-        <ul ref={menu} role="listbox" id={id + '-list'} aria-labelledby={id + '-label'}
+      {open && createPortal(
+        <ul className="release-options" ref={menu} role="listbox" id={id + '-list'} aria-label={label}
           onMouseDown={event => event.preventDefault()}>
           {options.map((item, index) => (
             <li key={item.value} id={id + '-' + index} role="option" aria-selected={index === selected}
               data-active={index === active} onClick={() => choose(index)}>
-              <span>{item.label}</span>
+              {ecosystem && <EcosystemIcon name={item.label} />}
+              <span className="release-choice">{item.label}</span>
               {item.count !== undefined && <small aria-hidden="true">{item.count}</small>}
               <i aria-hidden="true" className="fa-solid fa-check" />
             </li>
           ))}
-        </ul>
+        </ul>,
+        document.body,
       )}
     </div>
   );

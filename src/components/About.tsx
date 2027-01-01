@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { LIBS } from '../data';
+import { EcosystemIcon, ecosystemOf } from './EcosystemIcon';
+import { ReleaseMenu } from './ReleaseMenu';
 
-// A comparison snippet may use a client library from a different ecosystem.
-const ecosystemById: Record<string, string> = {
-  matplotlib: 'Python', pandas: 'Python', numpy: 'Python', sqlite: 'C', gltf: 'Khronos',
-};
 const dependencies: Record<string, string> = {
   chalk: 'x/term',
   sequelize: 'SQLite (tests)',
   reactcli: 'cobra, fsnotify, chalk',
 };
 const modules = LIBS.map(lib => {
-  const ecosystem = ecosystemById[lib.id] ?? lib.source ?? 'Node.js';
+  const ecosystem = ecosystemOf(lib);
   const search = [lib.name, lib.id, lib.pkg, lib.node, ecosystem, ...lib.tags].join(' ').toLowerCase();
   return { lib, ecosystem, search };
 });
@@ -29,9 +27,14 @@ export function About() {
   }, [notice]);
 
   const terms = query.trim().toLowerCase().split(/\s+/);
-  const filtered = modules.filter(row =>
-    (!source || row.ecosystem === source) && terms.every(term => row.search.includes(term)),
-  );
+  const matches = modules.filter(row => terms.every(term => row.search.includes(term)));
+  const filtered = source ? matches.filter(row => row.ecosystem === source) : matches;
+  const options = [
+    { value: '', label: 'All ecosystems', count: matches.length },
+    ...ecosystems.map(name => ({
+      value: name, label: name, count: matches.filter(row => row.ecosystem === name).length,
+    })),
+  ];
 
   async function copyPath(path: string) {
     try {
@@ -76,10 +79,7 @@ export function About() {
             <input type="search" value={query} onChange={event => setQuery(event.target.value)}
               aria-label="Filter modules" placeholder="Library, upstream or import path" />
           </label>
-          <select aria-label="Filter by ecosystem" value={source} onChange={event => setSource(event.target.value)}>
-            <option value="">All ecosystems</option>
-            {ecosystems.map(name => <option key={name}>{name}</option>)}
-          </select>
+          <ReleaseMenu hideLabel ecosystem label="Filter by ecosystem" value={source} options={options} onChange={setSource} />
           {(source || query) && <button type="button" onClick={() => { setQuery(''); setSource(''); }}>Reset filters</button>}
         </div>
         <span className="sr-only" aria-live="polite">
@@ -106,7 +106,7 @@ export function About() {
                     <Link prefetch={false} href={`/lib/${lib.id}`}>{lib.name}</Link>
                   </th>
                   <td data-label="Upstream">{lib.node}</td>
-                  <td data-label="Ecosystem">{ecosystem}</td>
+                  <td data-label="Ecosystem"><span className="eco-name"><EcosystemIcon name={ecosystem} />{ecosystem}</span></td>
                   <td data-label="Module path">
                     <div className="about-path">
                       <code>{lib.pkg}</code>

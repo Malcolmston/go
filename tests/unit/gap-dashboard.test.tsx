@@ -16,7 +16,9 @@ describe('portfolio API gap dashboard', () => {
   it('lists every audited library and separates missing from unknown', () => {
     dashboard();
     expect(screen.getByRole('status')).toHaveTextContent('106 of 106 libraries');
-    fireEvent.change(screen.getByLabelText('Inventory'), { target: { value: 'unknown' } });
+    expect(document.querySelector('.gap-filters select')).toBeNull();
+    fireEvent.click(screen.getByRole('combobox', { name: 'Inventory' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Not inventoried' }));
     expect(screen.getByRole('status')).toHaveTextContent('58 of 106 libraries');
     const cli = screen.getByRole('link', { name: 'reactcli' }).closest('tr')!;
     expect(within(cli).getByText('No classified API inventory')).toBeInTheDocument();
@@ -24,7 +26,8 @@ describe('portfolio API gap dashboard', () => {
   });
   it('sorts by known missing rows and filters by API name', () => {
     dashboard();
-    fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'missing' } });
+    fireEvent.click(screen.getByRole('combobox', { name: 'Sort' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Most missing rows' }));
     expect(within(screen.getAllByRole('row')[1]).getByRole('link', { name: 'pandas' })).toBeInTheDocument();
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'pandas.DataFrame.add_prefix' } });
     expect(screen.getByRole('status')).toHaveTextContent('1 of 106 libraries');
