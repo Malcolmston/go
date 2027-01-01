@@ -1,0 +1,2 @@
+import pLimit from 'p-limit';
+export async function evaluate(i){const l=pLimit(i.Limit);let release;const gate=new Promise(r=>{release=r});const jobs=Array.from({length:i.Count},(_,n)=>l(async()=>{await gate;if(n===i.Fail)throw Error("failed");return n*n}).catch(()=>"error"));const active=l.activeCount,pending=l.pendingCount;release();const results=await Promise.all(jobs);return{active,pending,results,remaining:l.activeCount+l.pendingCount}}
