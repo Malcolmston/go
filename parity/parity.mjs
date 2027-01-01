@@ -40,7 +40,7 @@ for(const [i,c] of cases.entries()){
  caseResults.push({id:c.id,status,go:actual[i],upstream:expected});
 }
 const details={
- library:"superstruct",upstream:"superstruct@2.0.2",upstreamEcosystem:'node',goModule:"github.com/malcolmston/superstruct",mode:'live',
+ library:"superstruct",upstream:"superstruct@2.0.2",upstreamEcosystem:'node',goModule:"goported.com/superstruct",mode:'live',
  ...totals,parityPercent:totals.match/(totals.match+totals.mismatch)*100,groups,mismatches,deviationCases:[],caseResults
 };
 writeFileSync(new URL('parity.json',here),JSON.stringify(details,null,2)+'\n');

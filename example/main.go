@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/superstruct"
+	"goported.com/superstruct"
 )
 
 func main() {
