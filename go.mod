@@ -1,3 +1,3 @@
-module github.com/malcolmston/humanize-duration
+module goported.com/humanize-duration
 
 go 1.24.0

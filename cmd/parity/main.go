@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	lib "github.com/malcolmston/humanize-duration"
+	lib "goported.com/humanize-duration"
 	"os"
 )
 

@@ -3,7 +3,7 @@
 English natural-language durations. Independent Go implementation of a scoped subset of [humanize-duration](https://github.com/EvanHahn/HumanizeDuration.js), compared against the published upstream release 3.36.1.
 
 ```sh
-go get github.com/malcolmston/humanize-duration@v0.1.0
+go get goported.com/humanize-duration@v0.2.0
 go run ./examples
 ```
 

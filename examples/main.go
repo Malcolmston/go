@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/humanize-duration"
+	"goported.com/humanize-duration"
 )
 
 func main() {
