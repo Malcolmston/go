@@ -1,0 +1,587 @@
+[
+  {
+    "id": "simple-scalar",
+    "result": {
+      "data": {
+        "hello": "world"
+      }
+    }
+  },
+  {
+    "id": "multiple-fields",
+    "result": {
+      "data": {
+        "hello": "world",
+        "n": 24,
+        "f": 2.5,
+        "flag": true,
+        "id": "123"
+      }
+    }
+  },
+  {
+    "id": "named-operation",
+    "result": {
+      "data": {
+        "hello": "world"
+      }
+    }
+  },
+  {
+    "id": "unnamed-query",
+    "result": {
+      "data": {
+        "hello": "world"
+      }
+    }
+  },
+  {
+    "id": "alias",
+    "result": {
+      "data": {
+        "greeting": "world"
+      }
+    }
+  },
+  {
+    "id": "nested-object",
+    "result": {
+      "data": {
+        "user": {
+          "name": "Malcolm",
+          "age": 21,
+          "active": false,
+          "id": "567"
+        }
+      }
+    }
+  },
+  {
+    "id": "nested-null",
+    "result": {
+      "data": {
+        "user": {
+          "friend": {
+            "name": "Alex",
+            "age": 20,
+            "friend": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "nested-list",
+    "result": {
+      "data": {
+        "users": [
+          {
+            "name": "Malcolm",
+            "age": 21
+          },
+          {
+            "name": "Alex",
+            "age": 20
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "list-scalars",
+    "result": {
+      "data": {
+        "values": [
+          1,
+          null,
+          3
+        ]
+      }
+    }
+  },
+  {
+    "id": "nested-lists",
+    "result": {
+      "data": {
+        "matrix": [
+          [
+            1,
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "root-typename",
+    "result": {
+      "data": {
+        "__typename": "Query"
+      }
+    }
+  },
+  {
+    "id": "nested-typename",
+    "result": {
+      "data": {
+        "subject": {
+          "__typename": "User",
+          "name": "Malcolm"
+        }
+      }
+    }
+  },
+  {
+    "id": "duplicates",
+    "result": {
+      "data": {
+        "hello": "world"
+      }
+    }
+  },
+  {
+    "id": "merge-object",
+    "result": {
+      "data": {
+        "user": {
+          "name": "Malcolm",
+          "age": 21
+        }
+      }
+    }
+  },
+  {
+    "id": "alias-same-field",
+    "result": {
+      "data": {
+        "a": "world",
+        "b": "world"
+      }
+    }
+  },
+  {
+    "id": "comma-comment",
+    "result": {
+      "data": {
+        "hello": "world",
+        "n": 24
+      }
+    }
+  },
+  {
+    "id": "whitespace",
+    "result": {
+      "data": {
+        "hello": "world",
+        "n": 24
+      }
+    }
+  },
+  {
+    "id": "null-scalar",
+    "result": {
+      "data": {
+        "hello": null
+      }
+    }
+  },
+  {
+    "id": "null-object",
+    "result": {
+      "data": {
+        "user": null
+      }
+    }
+  },
+  {
+    "id": "null-list-item",
+    "result": {
+      "data": {
+        "values": [
+          null,
+          2
+        ]
+      }
+    }
+  },
+  {
+    "id": "empty-list",
+    "result": {
+      "data": {
+        "users": []
+      }
+    }
+  },
+  {
+    "id": "null-non-null",
+    "result": {
+      "errors": [
+        {
+          "message": "Cannot return null for non-nullable field Query.required.",
+          "locations": [
+            {
+              "line": 1,
+              "column": 2
+            }
+          ],
+          "path": [
+            "required"
+          ]
+        }
+      ],
+      "data": null
+    }
+  },
+  {
+    "id": "nested-non-null",
+    "result": {
+      "errors": [
+        {
+          "message": "Cannot return null for non-nullable field User.name.",
+          "locations": [
+            {
+              "line": 1,
+              "column": 10
+            }
+          ],
+          "path": [
+            "user",
+            "name"
+          ]
+        }
+      ],
+      "data": {
+        "user": null
+      }
+    }
+  },
+  {
+    "id": "nonnull-list-item",
+    "result": {
+      "errors": [
+        {
+          "message": "Cannot return null for non-nullable field Query.users.",
+          "locations": [
+            {
+              "line": 1,
+              "column": 3
+            }
+          ],
+          "path": [
+            "users",
+            0
+          ]
+        }
+      ],
+      "data": null
+    }
+  },
+  {
+    "id": "nonnull-list-nested",
+    "result": {
+      "errors": [
+        {
+          "message": "Cannot return null for non-nullable field User.name.",
+          "locations": [
+            {
+              "line": 1,
+              "column": 11
+            }
+          ],
+          "path": [
+            "users",
+            1,
+            "name"
+          ]
+        }
+      ],
+      "data": null
+    }
+  },
+  {
+    "id": "nullable-missing-nested",
+    "result": {
+      "data": {
+        "user": {
+          "name": "a",
+          "age": null
+        }
+      }
+    }
+  },
+  {
+    "id": "int-fraction",
+    "result": {
+      "errors": [
+        {
+          "message": "Int cannot represent non-integer value: 2.5",
+          "locations": [
+            {
+              "line": 1,
+              "column": 3
+            }
+          ],
+          "path": [
+            "n"
+          ]
+        }
+      ],
+      "data": {
+        "n": null
+      }
+    }
+  },
+  {
+    "id": "int-overflow",
+    "result": {
+      "errors": [
+        {
+          "message": "Int cannot represent non 32-bit signed integer value: 2147483648",
+          "locations": [
+            {
+              "line": 1,
+              "column": 3
+            }
+          ],
+          "path": [
+            "n"
+          ]
+        }
+      ],
+      "data": {
+        "n": null
+      }
+    }
+  },
+  {
+    "id": "int-string",
+    "result": {
+      "data": {
+        "n": 42
+      }
+    }
+  },
+  {
+    "id": "string-number",
+    "result": {
+      "data": {
+        "hello": "12.5"
+      }
+    }
+  },
+  {
+    "id": "boolean-number",
+    "result": {
+      "data": {
+        "flag": false
+      }
+    }
+  },
+  {
+    "id": "id-number",
+    "result": {
+      "data": {
+        "id": "12345"
+      }
+    }
+  },
+  {
+    "id": "float-string",
+    "result": {
+      "data": {
+        "f": 3.5
+      }
+    }
+  },
+  {
+    "id": "unknown-field",
+    "result": {
+      "errors": [
+        {
+          "message": "Cannot query field \"nonsense\" on type \"Query\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "unknown-nested-field",
+    "result": {
+      "errors": [
+        {
+          "message": "Cannot query field \"unrelated\" on type \"User\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 12
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "requires-subfields",
+    "result": {
+      "errors": [
+        {
+          "message": "Field \"user\" of type \"User\" must have a selection of subfields. Did you mean \"user { ... }\"?",
+          "locations": [
+            {
+              "line": 1,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "list-requires-subfields",
+    "result": {
+      "errors": [
+        {
+          "message": "Field \"users\" of type \"[User!]!\" must have a selection of subfields. Did you mean \"users { ... }\"?",
+          "locations": [
+            {
+              "line": 1,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "leaf-subfields",
+    "result": {
+      "errors": [
+        {
+          "message": "Field \"hello\" must not have a selection since type \"String\" has no subfields.",
+          "locations": [
+            {
+              "line": 1,
+              "column": 9
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "typename-subfields",
+    "result": {
+      "errors": [
+        {
+          "message": "Field \"__typename\" must not have a selection since type \"String!\" has no subfields.",
+          "locations": [
+            {
+              "line": 1,
+              "column": 14
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "alias-conflict",
+    "result": {
+      "errors": [
+        {
+          "message": "Fields \"a\" conflict because \"hello\" and \"user\" are different fields. Use different aliases on the fields to fetch both if this was intentional.",
+          "locations": [
+            {
+              "line": 1,
+              "column": 2
+            },
+            {
+              "line": 1,
+              "column": 10
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "missing-closing-brace",
+    "result": {
+      "errors": [
+        {
+          "message": "Syntax Error: Expected Name, found <EOF>.",
+          "locations": [
+            {
+              "line": 1,
+              "column": 16
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "empty-selection",
+    "result": {
+      "errors": [
+        {
+          "message": "Syntax Error: Expected Name, found \"}\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "missing-field-eof",
+    "result": {
+      "errors": [
+        {
+          "message": "Syntax Error: Expected Name, found <EOF>.",
+          "locations": [
+            {
+              "line": 1,
+              "column": 8
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "multiline-validation",
+    "result": {
+      "errors": [
+        {
+          "message": "Cannot query field \"nonsense\" on type \"Query\".",
+          "locations": [
+            {
+              "line": 2,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "custom-query-root",
+    "result": {
+      "data": {
+        "greeting": "hello"
+      }
+    }
+  }
+]

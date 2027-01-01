@@ -1,0 +1,82 @@
+{
+  "module": "github.com/malcolmston/go/scipy",
+  "generatedAt": "2027-01-01T02:59:56Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/scipy",
+      "name": "scipy",
+      "synopsis": "Package scipy provides a focused standard-library-only numerical subset of SciPy.",
+      "doc": "Package scipy provides a focused standard-library-only numerical subset of SciPy.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Normal",
+          "signature": "type Normal struct{ Loc, Scale float64 }",
+          "doc": "Normal is a scalar normal distribution with explicit location and scale.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "CDF",
+              "recv": "Normal",
+              "signature": "func (n Normal) CDF(x float64) (float64, error)",
+              "doc": "CDF returns the probability X \u003c= x.\n"
+            },
+            {
+              "name": "PDF",
+              "recv": "Normal",
+              "signature": "func (n Normal) PDF(x float64) (float64, error)",
+              "doc": "PDF returns the density of the normal distribution.\n"
+            },
+            {
+              "name": "SF",
+              "recv": "Normal",
+              "signature": "func (n Normal) SF(x float64) (float64, error)",
+              "doc": "SF returns the direct survival probability X \u003e x, avoiding cancellation.\n"
+            }
+          ]
+        }
+      ],
+      "funcs": [
+        {
+          "name": "CumulativeTrapezoid",
+          "signature": "func CumulativeTrapezoid(y, x []float64, dx float64, initialZero bool) ([]float64, error)",
+          "doc": "CumulativeTrapezoid provides cumulative integrals; initialZero prepends a zero.\n"
+        },
+        {
+          "name": "Erf",
+          "signature": "func Erf(x float64) float64",
+          "doc": "Erf computes the scalar error function.\n"
+        },
+        {
+          "name": "Erfc",
+          "signature": "func Erfc(x float64) float64",
+          "doc": "Erfc computes the scalar complementary error function.\n"
+        },
+        {
+          "name": "Trapezoid",
+          "signature": "func Trapezoid(y, x []float64, dx float64) (float64, error)",
+          "doc": "Trapezoid integrates sampled y values in their original order. Pass nil x to use dx.\n"
+        },
+        {
+          "name": "ZScore",
+          "signature": "func ZScore(values []float64, ddof int) ([]float64, error)",
+          "doc": "ZScore returns one-dimensional standardized values, subtracting the sample mean\nand dividing by the standard deviation computed with df = n-ddof.\nDegenerate or nonfinite data return an error instead of NaN.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/go/scipy/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

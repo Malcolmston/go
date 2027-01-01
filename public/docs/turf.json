@@ -1,0 +1,145 @@
+{
+  "module": "github.com/malcolmston/go/turf",
+  "generatedAt": "2027-01-01T02:59:56Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/turf",
+      "name": "turf",
+      "synopsis": "Package turf implements scoped spherical measurements and planar GeoJSON point-in-polygon.",
+      "doc": "Package turf implements scoped spherical measurements and planar GeoJSON point-in-polygon.\n",
+      "consts": [
+        {
+          "names": [
+            "EarthRadius"
+          ],
+          "signature": "const EarthRadius = 6371008.8",
+          "doc": "EarthRadius is the mean spherical Earth radius in meters used by Turf.js.\n"
+        }
+      ],
+      "vars": [],
+      "types": [
+        {
+          "name": "Feature",
+          "signature": "type Feature[G any] struct {\n\tType       string         `json:\"type\"`\n\tProperties map[string]any `json:\"properties\"`\n\tGeometry   G              `json:\"geometry\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewMultiPolygon",
+              "signature": "func NewMultiPolygon(multi MultiPolygonCoordinates, props map[string]any) (Feature[MultiPolygonGeometry], error)",
+              "doc": "NewMultiPolygon builds a GeoJSON MultiPolygon feature.\n"
+            },
+            {
+              "name": "NewPoint",
+              "signature": "func NewPoint(p Position, props map[string]any) (Feature[PointGeometry], error)",
+              "doc": "NewPoint builds a GeoJSON Point feature from a valid position.\n"
+            },
+            {
+              "name": "NewPolygon",
+              "signature": "func NewPolygon(poly PolygonCoordinates, props map[string]any) (Feature[PolygonGeometry], error)",
+              "doc": "NewPolygon builds a GeoJSON Polygon feature; exterior ring comes first, followed by holes.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "LinearRing",
+          "signature": "type LinearRing []Position",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "MultiPolygonCoordinates",
+          "signature": "type MultiPolygonCoordinates []PolygonCoordinates",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "MultiPolygonGeometry",
+          "signature": "type MultiPolygonGeometry struct {\n\tType        string                  `json:\"type\"`\n\tCoordinates MultiPolygonCoordinates `json:\"coordinates\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "PointGeometry",
+          "signature": "type PointGeometry struct {\n\tType        string   `json:\"type\"`\n\tCoordinates Position `json:\"coordinates\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "PolygonCoordinates",
+          "signature": "type PolygonCoordinates []LinearRing",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "PolygonGeometry",
+          "signature": "type PolygonGeometry struct {\n\tType        string             `json:\"type\"`\n\tCoordinates PolygonCoordinates `json:\"coordinates\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Position",
+          "signature": "type Position []float64",
+          "doc": "Position is a GeoJSON longitude/latitude coordinate (optional altitude ignored by measurements).\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Bearing",
+          "signature": "func Bearing(from, to Position, final bool) (float64, error)",
+          "doc": "Bearing returns initial (or final) great-circle compass bearing in degrees.\n"
+        },
+        {
+          "name": "BooleanPointInMultiPolygon",
+          "signature": "func BooleanPointInMultiPolygon(p Position, multi MultiPolygonCoordinates, ignoreBoundary bool) (bool, error)",
+          "doc": "BooleanPointInMultiPolygon tests independent polygons, using the same boundary semantics.\n"
+        },
+        {
+          "name": "BooleanPointInPolygon",
+          "signature": "func BooleanPointInPolygon(p Position, poly PolygonCoordinates, ignoreBoundary bool) (bool, error)",
+          "doc": "BooleanPointInPolygon performs a planar point-in-polygon test, including holes and boundaries.\n"
+        },
+        {
+          "name": "Distance",
+          "signature": "func Distance(from, to Position, unit string) (float64, error)",
+          "doc": "Distance returns great-circle haversine distance in the requested Turf unit; empty units default to kilometers.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/go/turf/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

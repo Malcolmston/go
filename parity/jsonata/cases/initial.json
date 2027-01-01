@@ -1,0 +1,5804 @@
+{
+  "cases": [
+    {
+      "id": "root-context",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "root-variable",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$$.num",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "property",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "num",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "null-property",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "nil",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "missing",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "nothing",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "object-array",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "singleton-array",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "b",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "empty-array",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "empty",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "empty-projection",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "empty.foo",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "snapshot-single",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "single",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "nested-array",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "nested",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "singleton-property",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "b.x",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "multi-property",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a.x",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "singleton-array-prop",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "b.n",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "flattened-array-prop",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a.n",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "deep-property",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a.more.p",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "quoted",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "quoted.`some key`",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "index-zero",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a[0]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "index-positive",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a[1].x",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "index-negative",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a[-1].x",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "index-missing",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a[2]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "index-property",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a.n[0]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "index-then-property",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a[0].n",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "index-twice",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a[0].n[0]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "nested-index",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "nested[0][0]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "index-root",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "nested[0]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "context-path",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$.a.x",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "index-scalar",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "num[0]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "index-scalar-missing",
+      "group": "paths",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "num[1]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "empty-array-constructor",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "[]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "empty-object-constructor",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "{}",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "single-object-projection",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "b.{\"name\":x}",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "multi-object-projection",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a.{\"name\":x,\"values\":n}",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "omit-undefined",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "{\"name\":b.x,\"absent\":missing,\"null\":null}",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "explicit-array",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "[a.x,3]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "array-property",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "[a,3]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "array-single",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "[single]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "array-nested",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "[nested]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "array-missing",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "[missing]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "array-literal-nested",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "[[1,2],3]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "path-array-constructor",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a.[$.x,$.n]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "project-null",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a.{\"x\":x,\"value\":null}",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "project-root-context",
+      "group": "projections",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "a.{\"x\":x,\"n\":$$.num}",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "count-array",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$count(a)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "count-missing",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$count(missing)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "count-null",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$count(null)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "count-empty",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$count(empty)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "sum-array",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$sum(a.n)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "sum-empty",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$sum(empty)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "sum-missing",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$sum(missing)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "sum-scalar",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$sum(3)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "average",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$average(a.n)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "average-empty",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$average(empty)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "min",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$min(a.n)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "max",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$max(a.n)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "upper",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$uppercase(b.x)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "lower",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$lowercase(\"ABC\")",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "length-unicode",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$length(\"😀ä\")",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "length-ascii",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$length(\"hello\")",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "join-multiple",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$join(a.x,\",\")",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "join-single",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$join(b.x,\",\")",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "join-default",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$join([\"x\",\"y\"])",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "exists-null",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$exists(null)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "exists-empty",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$exists(empty)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "exists-missing",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$exists(missing)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "string-null",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$string(null)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "string-object",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$string({\"a\":1})",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "string-missing",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$string(missing)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "number-string",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$number(\"3\")",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "number-hex",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$number(\"0xFF\")",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "number-bool",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$number(true)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "boolean-false",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$boolean([0,false,\"\",null])",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "boolean-true",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$boolean([0,1])",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "boolean-object",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$boolean({\"a\":1})",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "not",
+      "group": "functions",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$not(false)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "add",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "num + 2",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "precedence",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "2*3 + 4",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "negative",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "-2 + 3",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "divide",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "6 / 2",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "subtract",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "5 - 2",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "concat",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "\"x\"&3",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "concat-missing",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "missing & \"x\"",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "equals",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "[1,2] = [1,2]",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "not-equals",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "1 != 2",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "equals-missing",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "missing = 1",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "not-equals-missing",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "missing != 1",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "equals-type",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "1 = \"1\"",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "null-equals",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "null = null",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "parentheses",
+      "group": "operators",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "(2+3)*4",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "sum-not-number",
+      "group": "errors",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$sum([\"x\"])",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "length-not-string",
+      "group": "errors",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$length(1)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "number-invalid",
+      "group": "errors",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$number(\"foo\")",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "number-null",
+      "group": "errors",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$number(null)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "join-not-string",
+      "group": "errors",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$join([\"a\",1])",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "join-invalid-separator",
+      "group": "errors",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$join([\"a\",\"b\"],null)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "arithmetic-invalid-left",
+      "group": "errors",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "null + 2",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "arithmetic-invalid-right",
+      "group": "errors",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "1+\"2\"",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "unknown-function",
+      "group": "errors",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$foo(1)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "arity-missing",
+      "group": "errors",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$count()",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "arity-extra",
+      "group": "errors",
+      "fn": "evaluate",
+      "upstreamFn": "jsonata.evaluate",
+      "goFn": "Evaluate",
+      "input": {
+        "expression": "$sum([1],2)",
+        "data": {
+          "a": [
+            {
+              "x": "a",
+              "n": [
+                1,
+                2
+              ],
+              "more": [
+                {
+                  "p": "q"
+                }
+              ]
+            },
+            {
+              "x": "b",
+              "n": [
+                3
+              ]
+            }
+          ],
+          "b": [
+            {
+              "x": "solo",
+              "n": [
+                5
+              ]
+            }
+          ],
+          "empty": [],
+          "single": [
+            1
+          ],
+          "nested": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "quoted": {
+            "some key": "value"
+          },
+          "num": 3.5,
+          "nil": null
+        }
+      }
+    }
+  ]
+}

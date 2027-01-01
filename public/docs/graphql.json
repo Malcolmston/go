@@ -1,0 +1,154 @@
+{
+  "module": "github.com/malcolmston/go/graphql",
+  "generatedAt": "2027-01-01T03:13:31Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/graphql",
+      "name": "graphql",
+      "synopsis": "Package graphql provides a bounded, local GraphQL query engine for immutable JSON-like data and schemas described by object types and built-in scalars.",
+      "doc": "Package graphql provides a bounded, local GraphQL query engine for immutable\nJSON-like data and schemas described by object types and built-in scalars.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Document",
+          "signature": "type Document struct {\n\tName       string\n\tSelections []Field\n}",
+          "doc": "Document represents one query operation.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Parse",
+              "signature": "func Parse(query string) (*Document, error)",
+              "doc": "Parse parses exactly one anonymous or named query containing fields, aliases\nand nested selections. It returns a location-bearing Error for syntax issues.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "Error",
+          "signature": "type Error struct {\n\tMessage   string     `json:\"message\"`\n\tLocations []Location `json:\"locations,omitempty\"`\n\tPath      []any      `json:\"path,omitempty\"`\n}",
+          "doc": "Error is a GraphQL-style error, optionally annotated with response path.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Validate",
+              "signature": "func Validate(schema *Schema, doc *Document) []Error",
+              "doc": "Validate checks field availability and required/forbidden sub-selections for\nthe supported query subset. Unknown-field suggestions are not implemented.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "*Error",
+              "signature": "func (e *Error) Error() string",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Field",
+          "signature": "type Field struct {\n\tName, Alias       string\n\tLocation          Location\n\tSelectionLocation Location\n\tSelections        []Field\n}",
+          "doc": "Field is the parsed selection of a field with an optional response alias.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "ResponseKey",
+              "recv": "Field",
+              "signature": "func (f Field) ResponseKey() string",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Location",
+          "signature": "type Location struct {\n\tLine   int `json:\"line\"`\n\tColumn int `json:\"column\"`\n}",
+          "doc": "Location is a one-based source line and column.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "ObjectType",
+          "signature": "type ObjectType map[string]TypeRef",
+          "doc": "ObjectType stores field types in a schema.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Result",
+          "signature": "type Result struct {\n\tData    any\n\tHasData bool\n\tErrors  []Error\n}",
+          "doc": "Result is a GraphQL response. HasData distinguishes execution (whose data may\nbe null) from parsing/validation errors (which have no data key).\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Execute",
+              "signature": "func Execute(schema *Schema, query string, root map[string]any) Result",
+              "doc": "Execute parses, validates and resolves a query against static JSON-like root\ndata. It never invokes functions, opens files, contacts a network or changes\nthe supplied root map.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "MarshalJSON",
+              "recv": "Result",
+              "signature": "func (r Result) MarshalJSON() ([]byte, error)",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Schema",
+          "signature": "type Schema struct {\n\tQueryType string\n\tTypes     map[string]ObjectType\n}",
+          "doc": "Schema maps type names to object fields and identifies its query root.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "BuildSchema",
+              "signature": "func BuildSchema(sdl string) (*Schema, error)",
+              "doc": "BuildSchema parses SDL object types, root query declaration and list/non-null\ntype references. Arguments, descriptions, directives, interfaces, unions,\nenums and custom scalar definitions are outside this initial subset.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "TypeRef",
+          "signature": "type TypeRef struct {\n\tName    string\n\tList    *TypeRef\n\tNonNull bool\n}",
+          "doc": "TypeRef describes a named type or list, optionally non-null.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Named",
+              "recv": "TypeRef",
+              "signature": "func (t TypeRef) Named() string",
+              "doc": ""
+            },
+            {
+              "name": "String",
+              "recv": "TypeRef",
+              "signature": "func (t TypeRef) String() string",
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "funcs": [],
+      "examples": [
+        {
+          "name": "Execute",
+          "code": "schema, _ := BuildSchema(\"type Query { hello: String }\")\nresult := Execute(schema, \"{greeting: hello}\", map[string]any{\"hello\": \"world\"})\nb, _ := json.Marshal(result)\nfmt.Println(string(b))",
+          "output": "{\"data\":{\"greeting\":\"world\"}}"
+        }
+      ]
+    }
+  ]
+}

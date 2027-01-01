@@ -1,0 +1,132 @@
+{
+  "module": "github.com/malcolmston/go/sklearn",
+  "generatedAt": "2027-01-01T02:59:56Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/sklearn",
+      "name": "sklearn",
+      "synopsis": "Package sklearn offers a small, dense-data subset of scikit-learn estimators.",
+      "doc": "Package sklearn offers a small, dense-data subset of scikit-learn estimators.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "LinearRegression",
+          "signature": "type LinearRegression struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "LinearRegression implements ordinary least squares for a single numeric feature.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewLinearRegression",
+              "signature": "func NewLinearRegression(fitIntercept bool) *LinearRegression",
+              "doc": "NewLinearRegression creates a one-feature regression model.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Coefficient",
+              "recv": "*LinearRegression",
+              "signature": "func (m *LinearRegression) Coefficient() (float64, error)",
+              "doc": "Coefficient returns the fitted slope.\n"
+            },
+            {
+              "name": "Fit",
+              "recv": "*LinearRegression",
+              "signature": "func (m *LinearRegression) Fit(x, y []float64) error",
+              "doc": "Fit estimates slope and optional intercept. Input slices are not changed.\n"
+            },
+            {
+              "name": "Intercept",
+              "recv": "*LinearRegression",
+              "signature": "func (m *LinearRegression) Intercept() (float64, error)",
+              "doc": "Intercept returns the fitted intercept.\n"
+            },
+            {
+              "name": "Predict",
+              "recv": "*LinearRegression",
+              "signature": "func (m *LinearRegression) Predict(x []float64) ([]float64, error)",
+              "doc": "Predict predicts one target per feature value.\n"
+            },
+            {
+              "name": "Score",
+              "recv": "*LinearRegression",
+              "signature": "func (m *LinearRegression) Score(x, y []float64) (float64, error)",
+              "doc": "Score returns R² using sklearn's finite constant-target convention.\n"
+            }
+          ]
+        },
+        {
+          "name": "StandardScaler",
+          "signature": "type StandardScaler struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "StandardScaler estimates per-feature population mean and variance.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewStandardScaler",
+              "signature": "func NewStandardScaler(withMean, withStd bool) *StandardScaler",
+              "doc": "NewStandardScaler configures centering and scaling independently.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Fit",
+              "recv": "*StandardScaler",
+              "signature": "func (s *StandardScaler) Fit(x [][]float64) error",
+              "doc": "Fit fits feature statistics. An invalid fit leaves the current estimator unchanged.\n"
+            },
+            {
+              "name": "FitTransform",
+              "recv": "*StandardScaler",
+              "signature": "func (s *StandardScaler) FitTransform(x [][]float64) ([][]float64, error)",
+              "doc": "FitTransform fits the model and transforms the training matrix.\n"
+            },
+            {
+              "name": "InverseTransform",
+              "recv": "*StandardScaler",
+              "signature": "func (s *StandardScaler) InverseTransform(x [][]float64) ([][]float64, error)",
+              "doc": "InverseTransform reverses fitted centering and scaling.\n"
+            },
+            {
+              "name": "Mean",
+              "recv": "*StandardScaler",
+              "signature": "func (s *StandardScaler) Mean() []float64",
+              "doc": "Mean returns a defensive copy of the fitted feature means, or nil if disabled.\n"
+            },
+            {
+              "name": "Scale",
+              "recv": "*StandardScaler",
+              "signature": "func (s *StandardScaler) Scale() []float64",
+              "doc": "Scale returns a defensive copy of the fitted scaling factors.\n"
+            },
+            {
+              "name": "Transform",
+              "recv": "*StandardScaler",
+              "signature": "func (s *StandardScaler) Transform(x [][]float64) ([][]float64, error)",
+              "doc": "Transform centers and/or scales according to the fitted statistics.\n"
+            },
+            {
+              "name": "Variance",
+              "recv": "*StandardScaler",
+              "signature": "func (s *StandardScaler) Variance() []float64",
+              "doc": "Variance returns a defensive copy of the fitted population variances.\n"
+            }
+          ]
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/go/sklearn/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

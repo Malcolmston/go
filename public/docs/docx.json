@@ -1,0 +1,153 @@
+{
+  "module": "github.com/malcolmston/go/docx",
+  "generatedAt": "2027-01-01T02:59:56Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/docx",
+      "name": "docx",
+      "synopsis": "Package docx builds editable Office Open XML Word documents using a small docx.js-inspired paragraph and text-run API, with no external dependencies.",
+      "doc": "Package docx builds editable Office Open XML Word documents using a small\ndocx.js-inspired paragraph and text-run API, with no external dependencies.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Alignment",
+          "signature": "type Alignment string",
+          "doc": "Alignment is paragraph alignment.\n",
+          "consts": [
+            {
+              "names": [
+                "Left",
+                "Center",
+                "Right",
+                "Justified"
+              ],
+              "signature": "const (\n\tLeft      Alignment = \"left\"\n\tCenter    Alignment = \"center\"\n\tRight     Alignment = \"right\"\n\tJustified Alignment = \"both\"\n)",
+              "doc": ""
+            }
+          ],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Document",
+          "signature": "type Document struct {\n\tParagraphs  []Paragraph `json:\"paragraphs\"`\n\tTitle       string      `json:\"title,omitempty\"`\n\tCreator     string      `json:\"creator,omitempty\"`\n\tDescription string      `json:\"description,omitempty\"`\n}",
+          "doc": "Document holds the body paragraphs and optional core metadata.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewDocument",
+              "signature": "func NewDocument(paragraphs ...Paragraph) *Document",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "AddParagraph",
+              "recv": "*Document",
+              "signature": "func (d *Document) AddParagraph(p Paragraph)",
+              "doc": ""
+            },
+            {
+              "name": "Bytes",
+              "recv": "*Document",
+              "signature": "func (d *Document) Bytes() ([]byte, error)",
+              "doc": ""
+            },
+            {
+              "name": "Validate",
+              "recv": "*Document",
+              "signature": "func (d *Document) Validate() error",
+              "doc": "Validate checks text, style options and simple resource bounds.\n"
+            },
+            {
+              "name": "Write",
+              "recv": "*Document",
+              "signature": "func (d *Document) Write(writer io.Writer) error",
+              "doc": "Write writes a DOCX ZIP containing actual editable WordprocessingML XML.\n"
+            },
+            {
+              "name": "WriteFile",
+              "recv": "*Document",
+              "signature": "func (d *Document) WriteFile(file string) error",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Heading",
+          "signature": "type Heading string",
+          "doc": "Heading accepts the standard paragraph heading/style IDs.\n",
+          "consts": [
+            {
+              "names": [
+                "Title",
+                "Heading1",
+                "Heading2",
+                "Heading3",
+                "Heading4",
+                "Heading5",
+                "Heading6"
+              ],
+              "signature": "const (\n\tTitle    Heading = \"Title\"\n\tHeading1 Heading = \"Heading1\"\n\tHeading2 Heading = \"Heading2\"\n\tHeading3 Heading = \"Heading3\"\n\tHeading4 Heading = \"Heading4\"\n\tHeading5 Heading = \"Heading5\"\n\tHeading6 Heading = \"Heading6\"\n)",
+              "doc": ""
+            }
+          ],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Paragraph",
+          "signature": "type Paragraph struct {\n\tText            string    `json:\"text,omitempty\"`\n\tRuns            []TextRun `json:\"runs,omitempty\"`\n\tHeading         Heading   `json:\"heading,omitempty\"`\n\tAlignment       Alignment `json:\"alignment,omitempty\"`\n\tSpacingAfter    int       `json:\"spacingAfter,omitempty\"`\n\tPageBreakBefore bool      `json:\"pageBreakBefore,omitempty\"`\n}",
+          "doc": "Paragraph holds ordered runs, or a single plain Text as shorthand.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewParagraph",
+              "signature": "func NewParagraph(text string) Paragraph",
+              "doc": ""
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "TextRun",
+          "signature": "type TextRun struct {\n\tText      string `json:\"text\"`\n\tBold      bool   `json:\"bold,omitempty\"`\n\tItalic    bool   `json:\"italic,omitempty\"`\n\tUnderline bool   `json:\"underline,omitempty\"`\n\tColor     string `json:\"color,omitempty\"`\n\tFont      string `json:\"font,omitempty\"`\n\tSize      int    `json:\"size,omitempty\"`\n\tBreak     int    `json:\"break,omitempty\"`\n}",
+          "doc": "TextRun is a sequence of editable text with optional direct formatting.\nSize is in half-points; Break inserts line breaks before Text.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewTextRun",
+              "signature": "func NewTextRun(text string) TextRun",
+              "doc": ""
+            }
+          ],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "ToBuffer",
+          "signature": "func ToBuffer(d *Document) ([]byte, error)",
+          "doc": "ToBuffer packs a document as a DOCX byte slice.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/go/docx/cmd/parity",
+      "name": "main",
+      "synopsis": "Command parity creates DOCX packages for external OOXML comparison.",
+      "doc": "Command parity creates DOCX packages for external OOXML comparison.\n",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

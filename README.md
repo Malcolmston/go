@@ -4,7 +4,7 @@
 
 **The Node.js — and Python, Java, Ruby, Rust, Elixir and C — ecosystems, rebuilt in Go.**
 
-46 Go libraries that recreate the most-loved building blocks of other
+56 Go libraries that recreate the most-loved building blocks of other
 ecosystems, each one **scored against the real original** rather than against
 someone's memory of it.
 
@@ -16,8 +16,8 @@ someone's memory of it.
 [![Pages](https://github.com/malcolmston/go/actions/workflows/pages.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/pages.yml)
 
 [![Release](https://img.shields.io/github/v/tag/malcolmston/go?sort=semver&label=release)](https://github.com/malcolmston/go/releases)
-[![Libraries](https://img.shields.io/badge/libraries-46-blue)](#the-libraries)
-[![Parity harnesses](https://img.shields.io/badge/parity%20harnesses-80-blue)](#measured-parity)
+[![Libraries](https://img.shields.io/badge/libraries-56-blue)](#the-libraries)
+[![Parity harnesses](https://img.shields.io/badge/parity%20harnesses-90-blue)](#measured-parity)
 [![License: MIT](https://img.shields.io/github/license/malcolmston/go)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Docs](https://img.shields.io/badge/docs-vercel-2f9bff)](https://go-malcolms-projects-18e573c3.vercel.app)
@@ -32,11 +32,11 @@ someone's memory of it.
 
 Each library here is an independent, from-scratch Go module that reproduces the
 API of a well-known library from another language: `express` for
-`expressjs/express`, `algebra` for `sympy`, `jq` for `jqlang/jq`, and 39 more.
+`expressjs/express`, `algebra` for `sympy`, `jq` for `jqlang/jq`, and many more.
 They are ordinary Go modules — `go get` one and use it; you do not need this
 repo.
 
-What makes the collection unusual is the second half of it. Every port is
+What makes the collection unusual is the second half of it. Most ports are
 paired with a **parity harness** that installs the *real* upstream library,
 starts it in its own runtime, feeds it and the Go port the same cases, and
 compares both answers — and both failures, because returning a value where
@@ -46,10 +46,10 @@ here is hand-asserted.
 
 | | |
 | --- | --- |
-| **Libraries** | 46 Go modules — 43 git submodules plus 3 that live here as directories |
-| **Top-level parity harnesses** | 44, each pinned to a named upstream release |
+| **Libraries** | 56 Go modules — 43 git submodules plus 13 that live here as directories |
+| **Top-level parity harnesses** | 54, each pinned to a named upstream release |
 | **Nested parity harnesses** | 36, measuring subpackages that port a *different* upstream |
-| **Cases compared, last run** | 17,449 of 17,848 checked-in cases, across all 80 harnesses (includes the four initial live reports) |
+| **Cases compared, last run** | 18,250 of 18,663 checked-in cases, across all 90 harnesses (includes the 14 recent initial live reports) |
 | **Dependencies** | standard library only, with three recorded exceptions |
 
 ---
@@ -88,7 +88,7 @@ git submodule update --init
 ```
 
 > **Naming.** Standalone libraries generally use `github.com/malcolmston/<name>`.
-> The four initial ports have moved from `github.com/malcolmston/go/<name>` to standalone module paths (tagged `v0.1.0`); update imports and install the new paths. For standalone libraries, the `socket.io/` directory is
+> The four phase-one ports have moved from `github.com/malcolmston/go/<name>` to standalone module paths (tagged `v0.1.0`); update imports and install the new paths. The phase-two in-repo ports use `github.com/malcolmston/go/<name>` (install with `@main` until tagged). For standalone libraries, the `socket.io/` directory is
 > **`github.com/malcolmston/socketio`**, because a module path cannot carry the
 > dot. `go.mod` is always the authority.
 
@@ -100,7 +100,7 @@ Grouped by the ecosystem they port from. Each row links to the library, names
 its upstream, and carries its released tag, its pkg.go.dev reference, its CI
 status and its license.
 
-### Node.js & npm (29)
+### Node.js & npm (35)
 
 | Library | Ports | |
 | --- | --- | --- |
@@ -129,13 +129,18 @@ status and its license.
 | [`react`](react) | **facebook/react** — React 19, plus an RSC Flight encoder | ![in-repo](https://img.shields.io/badge/v0.1.0-in--repo-lightgrey) |
 | [`d3`](d3) | **d3/d3** — the computational modules only | ![in-repo](https://img.shields.io/badge/v0.1.0-in--repo-lightgrey) |
 | [`reactcli`](reactcli) | *(first-party tool)* — the `react` toolchain: scaffold, dev server, doctor | ![in-repo](https://img.shields.io/badge/v0.1.0-in--repo-lightgrey) |
-
 | [`zod`](zod) | **colinhacks/zod** — Runtime validation for JSON-compatible Go values. | [![release](https://img.shields.io/github/v/tag/malcolmston/zod?sort=semver&label=)](https://github.com/malcolmston/zod/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/zod.svg)](https://pkg.go.dev/github.com/malcolmston/zod) |
 | [`jsonpatch`](jsonpatch) | **Starcounter-Jack/JSON-Patch** — Apply, compare and validate JSON document updates. | [![release](https://img.shields.io/github/v/tag/malcolmston/jsonpatch?sort=semver&label=)](https://github.com/malcolmston/jsonpatch/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/jsonpatch.svg)](https://pkg.go.dev/github.com/malcolmston/jsonpatch) |
 | [`commander`](commander) | **tj/commander.js** — Build command-line interfaces with fluent Go commands. | [![release](https://img.shields.io/github/v/tag/malcolmston/commander?sort=semver&label=)](https://github.com/malcolmston/commander/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/commander.svg)](https://pkg.go.dev/github.com/malcolmston/commander) |
 | [`xmlparser`](xmlparser) | **NaturalIntelligence/fast-xml-parser** — Parse, build and validate XML documents in Go. | [![release](https://img.shields.io/github/v/tag/malcolmston/xmlparser?sort=semver&label=)](https://github.com/malcolmston/xmlparser/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/xmlparser.svg)](https://pkg.go.dev/github.com/malcolmston/xmlparser) |
+| [`decimal`](decimal) | **MikeMcl/decimal.js** — Finite decimal arithmetic with configurable precision and rounding. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
+| [`exceljs`](exceljs) | **exceljs/exceljs** — Create and read a bounded subset of XLSX workbooks. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
+| [`graphql`](graphql) | **graphql/graphql-js** — Local query parsing, validation and execution over static data. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
+| [`docx`](docx) | **dolanmiu/docx** — Generate editable DOCX documents from text and paragraphs. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
+| [`turf`](turf) | **Turfjs/turf** — GeoJSON helpers, distance, bearing and planar point-in-polygon. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
+| [`jsonata`](jsonata) | **jsonata-js/jsonata** — Evaluate a bounded subset of JSON query and transformation expressions. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
 
-### Python (8)
+### Python (12)
 
 | Library | Ports | |
 | --- | --- | --- |
@@ -147,6 +152,10 @@ status and its license.
 | [`streamlit`](streamlit) | **streamlit/streamlit** — script-shaped web apps | [![release](https://img.shields.io/github/v/tag/malcolmston/streamlit?sort=semver&label=)](https://github.com/malcolmston/streamlit/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/streamlit.svg)](https://pkg.go.dev/github.com/malcolmston/streamlit) [![ci](https://github.com/malcolmston/streamlit/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/streamlit/actions/workflows/go-test.yml) [![license](https://img.shields.io/github/license/malcolmston/streamlit)](streamlit/LICENSE) |
 | [`fastmcp`](fastmcp) | **jlowin/fastmcp** — Model Context Protocol server and client | [![release](https://img.shields.io/github/v/tag/malcolmston/fastmcp?sort=semver&label=)](https://github.com/malcolmston/fastmcp/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/fastmcp.svg)](https://pkg.go.dev/github.com/malcolmston/fastmcp) [![ci](https://github.com/malcolmston/fastmcp/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/fastmcp/actions/workflows/go-test.yml) [![license](https://img.shields.io/github/license/malcolmston/fastmcp)](fastmcp/LICENSE) |
 | [`rrule`](rrule) | **dateutil/dateutil** — RFC 5545 recurrence rules | [![release](https://img.shields.io/github/v/tag/malcolmston/rrule?sort=semver&label=)](https://github.com/malcolmston/rrule/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/rrule.svg)](https://pkg.go.dev/github.com/malcolmston/rrule) [![ci](https://github.com/malcolmston/rrule/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/rrule/actions/workflows/parity.yml) [![license](https://img.shields.io/github/license/malcolmston/rrule)](rrule/LICENSE) |
+| [`networkx`](networkx) | **networkx/networkx** — Directed and undirected graphs, unweighted paths and components. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
+| [`scipy`](scipy) | **scipy/scipy** — Selected statistical, special-function and integration routines. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
+| [`sklearn`](sklearn) | **scikit-learn/scikit-learn** — Dense data scaling and single-feature linear regression. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
+| [`toml`](toml) | **python/cpython (tomllib)** — Parse a bounded subset of TOML 1.0 configuration. | ![in-repo](https://img.shields.io/badge/initial-in--repo-lightgrey) |
 
 ### Java (2)
 
@@ -172,7 +181,7 @@ status and its license.
 | [`jq`](jq) | **jqlang/jq** — the jq language and its builtins | [![release](https://img.shields.io/github/v/tag/malcolmston/jq?sort=semver&label=)](https://github.com/malcolmston/jq/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/jq.svg)](https://pkg.go.dev/github.com/malcolmston/jq) [![ci](https://github.com/malcolmston/jq/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/jq/actions/workflows/parity.yml) [![license](https://img.shields.io/github/license/malcolmston/jq)](jq/LICENSE) |
 | [`markdown`](markdown) | **commonmark/commonmark-spec** — CommonMark 0.31.2 | [![release](https://img.shields.io/github/v/tag/malcolmston/markdown?sort=semver&label=)](https://github.com/malcolmston/markdown/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/markdown.svg)](https://pkg.go.dev/github.com/malcolmston/markdown) [![ci](https://github.com/malcolmston/markdown/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/markdown/actions/workflows/parity.yml) [![license](https://img.shields.io/github/license/malcolmston/markdown)](markdown/LICENSE) |
 
-### The three that are not submodules
+### The 13 modules maintained in this repository
 
 `react`, `reactcli` and `d3` are full Go modules with their own `go.mod`,
 `VERSION` and test suites, but they live in **this** repository as plain
@@ -186,6 +195,14 @@ consumed through the committed [`go.work`](go.work), or through a `replace`:
 require github.com/malcolmston/react v0.0.0
 replace github.com/malcolmston/react => ../go/react
 ```
+
+The ten newer in-repository ports use nested paths under
+`github.com/malcolmston/go/`: `decimal`, `exceljs`, `networkx`, `graphql`, `docx`, `scipy`, `sklearn`,
+`turf`, `jsonata` and `toml`. Once their changes are on main, install them
+with e.g. `go get github.com/malcolmston/go/scipy@main`; local development uses
+the workspace or `GOWORK=off` from an individual module. These are initial,
+bounded ports with measured parity only for their recorded cases. See their
+individual README and API deviation files before adoption.
 
 The other 43 are ordinary published modules and `go get` works normally.
 
@@ -240,11 +257,12 @@ cannot be installed, the suite replays upstream's *recorded* answers and the
 report says so (`"mode": "golden"`) rather than passing a replay off as a
 measurement. See [`parity/HARNESS.md`](parity/HARNESS.md).
 
-Alongside each score, `parity/<lib>/COVERAGE.md` enumerates **every** upstream
-symbol — derived mechanically by reflection, `javap`, `jq -n builtins`,
+For the older standalone harnesses, `parity/<lib>/COVERAGE.md` enumerates upstream
+symbols — derived mechanically by reflection, `javap`, `jq -n builtins`,
 `COMMAND LIST` or `dir()`, with the command recorded — and marks it `match`,
 `differs`, `missing`, `extra` or `untested`. A symbol with no case is
-`untested`, never `match`.
+`untested`, never `match`. The fourteen recent port reports document their
+bounded measured symbol coverage instead of claiming a full upstream inventory.
 
 ### How to read these tables
 
@@ -270,9 +288,9 @@ symbol — derived mechanically by reflection, `javap`, `jq -n builtins`,
   target, so part of the gap is upstream drift rather than port defect. Each
   `COVERAGE.md` says which is which.
 
-### All 44 top-level harnesses
+### All 54 top-level harnesses
 
-Regenerate a standalone harness with `go test ./parity/<lib>/`. For Zod, JSON Patch, Commander and XML Parser, run the pinned npm oracle documented in the module README, then `node scripts/sync-inrepo-parity.mjs <lib>`. The shared reports are in `parity/<lib>/parity.json`.
+Regenerate a standalone harness with `go test ./parity/<lib>/`. For Zod, JSON Patch, Commander and XML Parser, run the pinned npm oracle documented in the module README, then `node scripts/sync-inrepo-parity.mjs <lib>`. For the next ten in-repo ports, run the pinned oracle documented in each module README, then `node scripts/sync-phase-two-parity.mjs <lib>` and `node scripts/sync-inrepo-parity.mjs --projection-only`. The shared reports are in `parity/<lib>/parity.json`. These ten contain 815 cases, 801 compared, 14 declared deviations, and zero observed mismatches; that is not whole-library equivalence.
 
 | Library | Measured against | Parity | Compared | Case files | Declared deviations |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -280,6 +298,16 @@ Regenerate a standalone harness with `go test ./parity/<lib>/`. For Zod, JSON Pa
 | [jsonpatch](jsonpatch) | `fast-json-patch@3.1.1` | **100%** | 124 | 146 | 22 |
 | [commander](commander) | `commander@14.0.3` | **100%** | 78 | 78 | — |
 | [xmlparser](xmlparser) | `fast-xml-parser@5.12.2` | **100%** | 71 | 78 | 7 |
+| [decimal](decimal) | `decimal.js@10.6.0` | **100%** | 231 | 232 | 1 |
+| [exceljs](exceljs) | `exceljs@4.4.0` | **100%** | 42 | 42 | — |
+| [networkx](networkx) | `networkx@3.4.2` | **100%** | 49 | 49 | — |
+| [graphql](graphql) | `graphql@16.11.0` | **100%** | 45 | 45 | — |
+| [docx](docx) | `docx@9.24.0` | **100%** | 58 | 58 | — |
+| [scipy](scipy) | `scipy@1.17.0` | **100%** | 75 | 81 | 6 |
+| [sklearn](sklearn) | `scikit-learn@1.8.0` | **100%** | 47 | 48 | 1 |
+| [turf](turf) | `@turf/turf@7.5.1` | **100%** | 77 | 78 | 1 |
+| [jsonata](jsonata) | `jsonata@2.2.1` | **100%** | 100 | 100 | — |
+| [toml](toml) | `Python tomllib 3.12.16` | **100%** | 77 | 82 | 5 |
 | [axios](axios) | `axios@1.7.9` | **100%** | 149 | 151 | 2 |
 | [passport](passport) | `passport@0.7.0+passport-local@1.0.0+p…` | **100%** | 72 | 74 | 2 |
 | [sequelize](sequelize) | `sequelize@6.37.8` | **100%** | 58 | 61 | 3 |
@@ -430,7 +458,7 @@ Three places, in increasing depth:
 The site renders each library's Go API reference **inline** — package-by-package
 types, functions, methods, constants and runnable examples — generated from
 source by a stdlib-only `go/doc` tool ([`gendocs`](gendocs)) into
-`public/docs/<lib>.json`. Coverage there includes **all 46 libraries**, including the four new standalone ports.
+`public/docs/<lib>.json`. Coverage there includes **all 56 libraries**, including the four recent standalone ports and the ten new in-repo ports.
 
 ---
 
@@ -484,7 +512,8 @@ straight at the suite that broke:
 
 | Workflow | What it does |
 | --- | --- |
-| [Library Tests](.github/workflows/library-tests.yml) | a matrix over the submodules, each checked out at its latest commit, asserted to contain a Go module, then `go build ./... && go test -race ./...` |
+| [Library Tests](.github/workflows/library-tests.yml) | sharded build and race-test coverage of top-level workspace libraries, plus example modules; scheduled runs also check the latest upstream submodule commits |
+| [Phase-two Ports](.github/workflows/phase-two-ports.yml) | isolated build, vet, race tests, pinned real-upstream oracle and shared parity consistency for the next ten in-repo modules |
 | [Go Workspace](.github/workflows/go-workspace.yml) | verifies every `go.work` member is checked out and builds |
 | [Cross-compile](.github/workflows/cross-compile.yml) | builds across a GOOS/GOARCH matrix |
 | [Web Unit](.github/workflows/web-unit.yml) | Vitest component tests plus a TypeScript type-check for the site |

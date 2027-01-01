@@ -59,6 +59,16 @@ on:
       - "jsonpatch/parity/parity.json"
       - "commander/parity.json"
       - "xmlparser/parity.json"
+      - "decimal/parity/parity.json"
+      - "exceljs/parity/parity.json"
+      - "networkx/parity/parity.json"
+      - "graphql/parity/parity.json"
+      - "docx/parity/parity.json"
+      - "scipy/parity/parity.json"
+      - "sklearn/parity/parity.json"
+      - "turf/parity/parity.json"
+      - "jsonata/parity/parity.json"
+      - "toml/parity/parity.json"
       - "data/**"
       - "examples/**"
       - "package.json"
@@ -114,6 +124,11 @@ jobs:
         uses: pnpm/action-setup@v4
         with:
           version: 10.33.0
+
+      - name: Verify shared parity artifacts
+        run: |
+          node scripts/sync-phase-two-parity.mjs --check
+          node scripts/sync-inrepo-parity.mjs --projection-only --check
 
       - name: Install Vercel CLI
         run: npm install -g vercel@latest

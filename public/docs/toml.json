@@ -1,0 +1,58 @@
+{
+  "module": "github.com/malcolmston/go/toml",
+  "generatedAt": "2027-01-01T03:20:10Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/toml",
+      "name": "toml",
+      "synopsis": "Package toml parses a bounded subset of TOML 1.0 into Go values.",
+      "doc": "Package toml parses a bounded subset of TOML 1.0 into Go values.\nIt uses only the standard library and is inspired by Python's tomllib.\n",
+      "consts": [
+        {
+          "names": [
+            "MaxDocumentBytes"
+          ],
+          "signature": "const MaxDocumentBytes = 1 \u003c\u003c 20",
+          "doc": "MaxDocumentBytes limits parser resource use.\n"
+        }
+      ],
+      "vars": [],
+      "types": [
+        {
+          "name": "ParseError",
+          "signature": "type ParseError struct {\n\tLine    int\n\tMessage string\n}",
+          "doc": "ParseError identifies a malformed or unsupported construct.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "*ParseError",
+              "signature": "func (e *ParseError) Error() string",
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Parse",
+          "signature": "func Parse(input string) (map[string]any, error)",
+          "doc": "Parse translates a UTF-8 document into maps, arrays and scalar values.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/go/toml/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

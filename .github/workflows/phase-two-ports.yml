@@ -1,0 +1,172 @@
+name: Phase two library tests
+
+# These modules live in this repository rather than submodules. Build each
+# independently, compare it with its pinned upstream oracle, and verify the
+# committed canonical parity artifacts before checking the browser projection.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'decimal/**'
+      - 'exceljs/**'
+      - 'docx/**'
+      - 'networkx/**'
+      - 'graphql/**'
+      - 'jsonata/**'
+      - 'scipy/**'
+      - 'sklearn/**'
+      - 'turf/**'
+      - 'toml/**'
+      - 'parity/decimal/**'
+      - 'parity/exceljs/**'
+      - 'parity/docx/**'
+      - 'parity/networkx/**'
+      - 'parity/graphql/**'
+      - 'parity/jsonata/**'
+      - 'parity/scipy/**'
+      - 'parity/sklearn/**'
+      - 'parity/turf/**'
+      - 'parity/toml/**'
+      - 'scripts/sync-phase-two-parity.mjs'
+      - 'scripts/sync-inrepo-parity.mjs'
+      - 'src/inrepoParity.ts'
+      - 'go.work'
+      - '.github/workflows/phase-two-ports.yml'
+  pull_request:
+    paths:
+      - 'decimal/**'
+      - 'exceljs/**'
+      - 'docx/**'
+      - 'networkx/**'
+      - 'graphql/**'
+      - 'jsonata/**'
+      - 'scipy/**'
+      - 'sklearn/**'
+      - 'turf/**'
+      - 'toml/**'
+      - 'parity/decimal/**'
+      - 'parity/exceljs/**'
+      - 'parity/docx/**'
+      - 'parity/networkx/**'
+      - 'parity/graphql/**'
+      - 'parity/jsonata/**'
+      - 'parity/scipy/**'
+      - 'parity/sklearn/**'
+      - 'parity/turf/**'
+      - 'parity/toml/**'
+      - 'scripts/sync-phase-two-parity.mjs'
+      - 'scripts/sync-inrepo-parity.mjs'
+      - 'src/inrepoParity.ts'
+      - 'go.work'
+      - '.github/workflows/phase-two-ports.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.port }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - port: decimal
+            oracle: npm
+          - port: exceljs
+            oracle: npm
+          - port: docx
+            oracle: npm
+          - port: networkx
+            oracle: go-python
+          - port: graphql
+            oracle: go-node
+          - port: jsonata
+            oracle: go-node
+          - port: scipy
+            oracle: python
+          - port: sklearn
+            oracle: python
+          - port: turf
+            oracle: python-npm
+          - port: toml
+            oracle: python-stdlib
+    defaults:
+      run:
+        working-directory: ${{ matrix.port }}
+    env:
+      GOWORK: "off"
+      PORT: ${{ matrix.port }}
+      ORACLE: ${{ matrix.oracle }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.work
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
+        if: contains(matrix.oracle, 'python')
+        with:
+          python-version: '3.12.16'
+      - name: Build, vet, test and race
+        run: |
+          go build ./...
+          go vet ./...
+          go test -race -count=1 ./...
+      - name: Live upstream parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$ORACLE" in
+            npm)
+              (cd parity && npm ci --ignore-scripts --no-audit --no-fund && npm run parity)
+              ;;
+            go-python)
+              python -m pip install --disable-pip-version-check -r parity/requirements.txt
+              PARITY_LIVE=1 PARITY_REPORT=1 go test -run '^TestParityLive$' -count=1 .
+              ;;
+            go-node)
+              (cd parity && npm ci --ignore-scripts --no-audit --no-fund)
+              PARITY_LIVE=1 PARITY_REPORT=1 go test -run '^TestParityLive$' -count=1 .
+              ;;
+            python)
+              python -m pip install --disable-pip-version-check -r parity/requirements.txt
+              python parity/run.py
+              ;;
+            python-npm)
+              (cd parity && npm ci --ignore-scripts --no-audit --no-fund)
+              python parity/run.py
+              ;;
+            python-stdlib)
+              python parity/run.py
+              ;;
+            *)
+              echo "Unknown oracle configuration: $ORACLE" >&2
+              exit 1
+              ;;
+          esac
+      - name: Verify canonical parity report and cases
+        working-directory: .
+        run: node scripts/sync-phase-two-parity.mjs "$PORT" --check
+
+  projection:
+    name: Verify browser parity projection
+    runs-on: ubuntu-latest
+    # All ten module jobs must independently regenerate and verify their
+    # canonical artifacts before the shared browser projection is checked.
+    needs: test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Verify canonical artifact inventory
+        run: node scripts/sync-phase-two-parity.mjs --check
+      - name: Verify browser projection
+        run: node scripts/sync-inrepo-parity.mjs --projection-only --check
