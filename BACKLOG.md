@@ -38,6 +38,8 @@ all of it. What is left is the long tail:
       that would consume them. The adjacent-text separator has landed, so
       `RenderToString` and `RenderToStaticMarkup` already differ; everything
       above is what would make them differ *usefully*.
+- [x] All-ready [server streams](STREAMING-SSR.md): cancellable, backpressured
+      readable/pipeable SSR with completed Suspense boundaries.
 - [ ] Streaming render with a real shell/fallback protocol
       (`renderToPipeableStream`-equivalent), including out-of-order flushing of
       resolved Suspense boundaries.

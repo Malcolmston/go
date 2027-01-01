@@ -20,6 +20,10 @@ import (
 type Root struct {
 	mu sync.Mutex
 
+	// serverStream is immutable: an all-ready server stream owns its retry
+	// loop instead of spawning client-style Suspense wakeups.
+	serverStream bool
+
 	// container is a synthetic fragment fiber that owns the tree. Having a real
 	// fiber above the user's element means the top-level element is reconciled
 	// by exactly the same code path as every other child — no special case for

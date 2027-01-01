@@ -220,6 +220,10 @@ type ssrEmitter struct {
 	// which is where every rule that reads them lives.
 	staticMarkup bool
 	lastText     bool
+
+	// streamCompleted marks completed Suspense boundaries for the all-ready
+	// streaming path; the legacy string/static renderers retain their bytes.
+	streamCompleted bool
 }
 
 // portalBuffer returns the buffer collecting output for a container, creating
@@ -305,6 +309,16 @@ func (e *ssrEmitter) fiber(f *fiber) {
 	}
 
 	switch t := f.typ.(type) {
+	case suspenseTag:
+		if e.streamCompleted {
+			e.write("<!--$-->")
+			e.lastText = false
+			e.children(f)
+			e.write("<!--/$-->")
+			e.lastText = false
+		} else {
+			e.children(f)
+		}
 	case string:
 		e.host(f, t)
 	case textTag:

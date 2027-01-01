@@ -97,7 +97,8 @@ with React's `Object.is`.
 | Tests query DOM nodes (`container.querySelector`) | `Root.Tree()` returns an `Instance` view, with `Find`, `FindAll`, `FindByTag`, `FindByProp`, `TextContent` | An `Instance` is this port's stand-in for the node a browser test would assert against. |
 | `act(async () => …)` awaits | `Act(fn)` takes no root and settles synchronous work only | `Act` is `Batch` with a purpose-built name; it cannot know about a goroutine `fn` started. Wait for that goroutine with a channel, then call `Act` again. Note that the tree does not change *during* `fn` — read it after `Act` returns. |
 | Synthetic event system: `onClick` and friends fire | Handler props are inert data | There is nothing to dispatch an event. Props named `onClick` are carried but never invoked by the runtime. |
-| `hydrateRoot`, streaming SSR, selective hydration, `renderToPipeableStream`, `bootstrapScripts` | Not ported | All are client/server coordination features. `RenderToWriter` streams bytes but implements no part of React's streaming protocol or out-of-order shell flushing — and a tree that can hoist is buffered rather than streamed. See *Document metadata and resource hoisting* below. |
+| `renderToPipeableStream`, `renderToReadableStream` | [All-ready SSR streams](STREAMING-SSR.md) | Go streams wait for Suspense to settle, emit completed boundary comments, support cancellation and backpressure, and do not run commit effects. Early shell/fallback flushing, Fizz patch scripts and client hydration remain unimplemented. Hoistable trees may buffer. |
+| `hydrateRoot`, selective hydration, `bootstrapScripts`, resume/prerender | Not ported | No browser/client coordination or resumable protocol. |
 | React 19 Float: `<title>`/`<meta>`/`<link>` hoisted out of the body, synthesized resource hints | Hoisting is reproduced in its static-markup shape; image preloads are decided but not yet flushed | See *Document metadata and resource hoisting* below for the four limits and the exceptions. |
 | React Server Components, `use server`, server actions | Partial Flight encoder in [rsc](rsc/README.md); server actions and streaming are not ported | Go-rendered nodes and client references can be decoded by a real React client. The transport is version-coupled and has no server-action or streaming protocol. |
 | React DevTools | Not ported; `UseDebugValue` values are read through `DebugValues(root)` | There is no browser extension protocol to speak. |
@@ -146,9 +147,10 @@ not React's:
   document across containers produces markup no client can hydrate as one tree,
   so the separator would be pure noise.
 
-What still does not exist is the *rest* of hydration: no `data-reactroot`, no
-Suspense boundary comments, no bootstrap scripts, no `hydrateRoot` to consume
-any of it. `RenderToString` is byte-compatible with React on the text-separator
+What still does not exist is client hydration: no bootstrap scripts or
+`hydrateRoot`. The legacy string/writer path has no Suspense boundary comments;
+the separate [all-ready stream](STREAMING-SSR.md) writes completed boundary
+comments without claiming that a React client can hydrate this port's trees. `RenderToString` is byte-compatible with React on the text-separator
 axis and on nothing further, because there is nothing further to be compatible
 with.
 
