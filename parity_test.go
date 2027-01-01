@@ -2,7 +2,7 @@ package mitt_test
 
 import (
 	"encoding/json"
-	"github.com/malcolmston/mitt/internal/paritycase"
+	"goported.com/mitt/internal/paritycase"
 	"os"
 	"reflect"
 	"testing"

@@ -5,7 +5,7 @@ Scoped, independent Go port of [`mitt@3.0.1`](https://www.npmjs.com/package/mitt
 ## Install
 
 ```sh
-go get github.com/malcolmston/mitt@v0.1.0
+go get goported.com/mitt@v0.2.0
 ```
 
 ## Features
