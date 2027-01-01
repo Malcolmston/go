@@ -5,6 +5,8 @@ import { DurableObject } from 'cloudflare:workers';
 import examples from '../api/_data/examples.json';
 export { PlaygroundSandbox } from './playground.mjs';
 import { verifyCorpusBatch, corpusBatchSize } from './playground.mjs';
+export { LiveParitySandbox } from './parity.mjs';
+import { publicParityCatalog } from './parity.mjs';
 
 const decoder = new TextDecoder();
 const env = {
@@ -108,6 +110,12 @@ export class PlaygroundVerification extends DurableObject {
 
 export default {
   async fetch(request, env) {
+    const path=new URL(request.url).pathname;
+    if(request.method==='GET'&&path==='/parity/catalog') return Response.json({runners:publicParityCatalog()},{headers:{'Cache-Control':'no-store'}});
+    if(request.method==='POST'&&(path==='/parity/run'||path.startsWith('/parity/verify/'))) {
+      if(!env.PARITY)return new Response('Not found',{status:404});
+      return env.PARITY.get(env.PARITY.idFromName('fixed-parity-single-slot')).fetch(request);
+    }
     if (request.method === 'POST' && new URL(request.url).pathname === '/run') {
       return env.PLAYGROUND.get(env.PLAYGROUND.idFromName('go-playground-single-slot')).fetch(request);
     }
