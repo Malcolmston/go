@@ -13,8 +13,9 @@
 - Unsupported cell types fail rather than silently inventing values.
   Reading and rewriting a workbook with features outside this scope is not
   lossless. Workbook input is bounded to 64 MiB compressed, 32 MiB per XML
-  part and 128 MiB total extracted XML. Invalid coordinates and names are
-  rejected.
+  part and 128 MiB total extracted XML. Decoded shared strings are validated
+  once, and logical cell/formula text is capped at 128 MiB across a read.
+  Invalid coordinates and names are rejected.
 - Output ZIP layout, styles, internal XML IDs, and metadata are not expected to
   be byte-identical to upstream. The intended compatibility contract is the
   supported worksheet/cell model. No independent Microsoft Excel application

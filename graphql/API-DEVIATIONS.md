@@ -18,7 +18,8 @@ Reference: graphql@16.11.0 pinned by parity/package-lock.json.
   same-level basic alias conflicts. Typo suggestions, all overlapping field
   merge conflicts, variable/argument checking and fragment rules are absent.
   Parsing and execution are bounded to ordinary finite JSON-like input. The
-  implementation limits nesting; all complete GraphQL language/validation
+  implementation limits nesting and merges repeated selections using
+  independently owned, amortized-linear sequence storage; all complete GraphQL language/validation
   errors and exact formatting are not claimed.
 - Built-in scalar coercion and non-null propagation cover the committed
   ordinary cases. Non-standard Go numeric objects/edge-case JavaScript

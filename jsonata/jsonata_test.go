@@ -56,3 +56,37 @@ func ExampleEvaluate() {
 	fmt.Println(string(b))
 	// Output: ["a","b"]
 }
+
+func TestEvaluationBudgetSharedAcrossProjection(t *testing.T) {
+	budget := &evaluationBudget{work: 4, bytes: 100}
+	data := defined([]any{"a", "b", "c"})
+	_, err := projection(data, func(c context) (value, error) {
+		if err := c.budget.take(1); err != nil {
+			return value{}, err
+		}
+		return c.current, nil
+	}, context{current: data, root: data, budget: budget})
+	if e, ok := err.(*Error); !ok || e.Code != "D9001" {
+		t.Fatalf("expected bounded evaluation error, got %v", err)
+	}
+}
+
+func TestBudgetAccountsForLogicalResultSize(t *testing.T) {
+	budget := &evaluationBudget{work: 100, bytes: 6}
+	if err := budget.inspect([]any{"ok", "fine"}, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := budget.inspect("more", 0); err == nil {
+		t.Fatal("expected exhausted data budget")
+	}
+	e, err := Compile("items.name")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		r, err := e.Evaluate(map[string]any{"items": []any{map[string]any{"name": "normal"}}})
+		if err != nil || !r.Defined || r.Value != "normal" {
+			t.Fatalf("independent evaluation failed: %#v %v", r, err)
+		}
+	}
+}

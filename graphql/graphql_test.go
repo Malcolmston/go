@@ -58,3 +58,24 @@ func ExampleExecute() {
 	fmt.Println(string(b))
 	// Output: {"data":{"greeting":"world"}}
 }
+
+func TestMergeFieldsOwnsSelectionsAndPreservesOrder(t *testing.T) {
+	first := make([]Field, 1, 4)
+	first[0] = Field{Name: "name"}
+	backing := first[:cap(first)]
+	backing[1] = Field{Name: "unchanged"}
+	fields := []Field{
+		{Name: "person", Selections: first},
+		{Name: "other"},
+		{Name: "person", Selections: []Field{{Name: "age"}}},
+		{Name: "person", Selections: []Field{{Name: "id"}}},
+	}
+	got := mergeFields(fields)
+	if len(got) != 2 || got[0].Name != "person" || got[1].Name != "other" ||
+		!reflect.DeepEqual(got[0].Selections, []Field{{Name: "name"}, {Name: "age"}, {Name: "id"}}) {
+		t.Fatalf("unexpected merged selections: %#v", got)
+	}
+	if len(fields[0].Selections) != 1 || backing[1].Name != "unchanged" {
+		t.Fatal("merging mutated source selection storage")
+	}
+}

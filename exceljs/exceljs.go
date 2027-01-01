@@ -23,6 +23,7 @@ const MaxColumns = 16384
 const maxArchiveBytes = 64 << 20
 const maxXMLPart = 32 << 20
 const maxExtractedXML = 128 << 20
+const maxLogicalCellText = 128 << 20
 
 type Formula struct {
 	Formula string `json:"formula"`
@@ -140,11 +141,18 @@ func (s *Worksheet) SetCell(address string, value any) error {
 	if err != nil {
 		return err
 	}
+	return s.setParsedCell(address, normalized)
+}
+
+// The caller must supply an already normalized, validated value. Coordinates
+// are still checked for every cell. This is private to avoid bypassing the
+// public SetCell validation.
+func (s *Worksheet) setParsedCell(address string, value any) error {
 	c, err := s.GetCell(address)
 	if err != nil {
 		return err
 	}
-	c.Value = normalized
+	c.Value = value
 	return nil
 }
 func (s *Worksheet) AddRow(values []any) (int, error) {
@@ -439,7 +447,7 @@ type sheetXML struct {
 
 func readScalar(kind string, value *string, inline stringItem, shared []string) (any, error) {
 	if kind == "inlineStr" {
-		return inline.text(), nil
+		return normalize(inline.text(), false)
 	}
 	if value == nil {
 		return nil, nil
@@ -453,7 +461,7 @@ func readScalar(kind string, value *string, inline stringItem, shared []string) 
 		}
 		return shared[idx], nil
 	case "str":
-		return v, nil
+		return normalize(v, false)
 	case "b":
 		if v == "0" || v == "false" {
 			return false, nil
@@ -486,6 +494,14 @@ func relationshipTarget(target string) (string, error) {
 		return "", fmt.Errorf("relationship outside workbook directory")
 	}
 	return resolved, nil
+}
+
+func consumeCellText(remaining *int, text string) error {
+	if len(text) > *remaining {
+		return fmt.Errorf("XLSX logical cell text exceeds limit")
+	}
+	*remaining -= len(text)
+	return nil
 }
 
 // Read loads the workbook and supported cell values from an XLSX stream.
@@ -563,11 +579,16 @@ func Read(reader io.Reader) (*Workbook, error) {
 				return nil, err
 			}
 			for _, s := range stringsPart.Items {
-				shared = append(shared, s.text())
+				text := s.text()
+				if !validXML(text) {
+					return nil, fmt.Errorf("invalid XML shared string")
+				}
+				shared = append(shared, text)
 			}
 		}
 	}
 	w := NewWorkbook()
+	textBudget := maxLogicalCellText
 	for _, s := range book.Sheets {
 		ws, err := w.AddWorksheet(s.Name)
 		if err != nil {
@@ -587,13 +608,24 @@ func Read(reader io.Reader) (*Workbook, error) {
 				if err != nil {
 					return nil, err
 				}
+				// Shared strings have already been validated once when their table
+				// was read. Charge logical text length (constant time) for each
+				// cell without walking the same UTF-8 string again.
+				if text, ok := value.(string); ok {
+					if err = consumeCellText(&textBudget, text); err != nil {
+						return nil, err
+					}
+				}
 				if cell.Formula != nil {
-					if cell.Formula.Text == "" || cell.Formula.Type == "shared" || cell.Formula.Type == "array" {
+					if cell.Formula.Text == "" || !validXML(cell.Formula.Text) || cell.Formula.Type == "shared" || cell.Formula.Type == "array" {
 						return nil, fmt.Errorf("unsupported shared or array formula")
+					}
+					if err = consumeCellText(&textBudget, cell.Formula.Text); err != nil {
+						return nil, err
 					}
 					value = Formula{Formula: cell.Formula.Text, Result: value}
 				}
-				if err = ws.SetCell(cell.Address, value); err != nil {
+				if err = ws.setParsedCell(cell.Address, value); err != nil {
 					return nil, err
 				}
 			}

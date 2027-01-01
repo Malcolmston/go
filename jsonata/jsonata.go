@@ -363,9 +363,68 @@ type value struct {
 
 func defined(v any) value { return value{data: v, defined: true} }
 
+// A fresh budget is shared by all evaluation branches, never by compiled
+// expressions. It limits both computation and materialized data.
+const maxEvaluationWork = 1_000_000
+const maxEvaluationBytes = 16 << 20
+const maxInputBytes = 8 << 20
+const maxValueDepth = 256
+
+type evaluationBudget struct {
+	work, bytes int
+}
+
+func (b *evaluationBudget) take(work int) error {
+	if work < 0 || work > b.work {
+		return failure("D9001", "evaluation work limit exceeded")
+	}
+	b.work -= work
+	return nil
+}
+
+func (b *evaluationBudget) takeBytes(size int) error {
+	if size < 0 || size > b.bytes {
+		return failure("D9001", "evaluation data limit exceeded")
+	}
+	b.bytes -= size
+	return nil
+}
+
+// Check logical value size before traversing, comparing, serializing or
+// returning it. Shared subtrees count each time they would be visited.
+func (b *evaluationBudget) inspect(v any, depth int) error {
+	if depth > maxValueDepth {
+		return failure("D9001", "evaluation value depth limit exceeded")
+	}
+	if err := b.take(1); err != nil {
+		return err
+	}
+	switch x := v.(type) {
+	case string:
+		return b.takeBytes(len(x))
+	case []any:
+		for _, item := range x {
+			if err := b.inspect(item, depth+1); err != nil {
+				return err
+			}
+		}
+	case map[string]any:
+		for key, item := range x {
+			if err := b.takeBytes(len(key)); err != nil {
+				return err
+			}
+			if err := b.inspect(item, depth+1); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 type context struct {
 	current value
 	root    value
+	budget  *evaluationBudget
 }
 
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
@@ -379,12 +438,19 @@ func (e *Expression) Evaluate(data any) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
+	if len(b) > maxInputBytes {
+		return Result{}, failure("D9001", "input data limit exceeded")
+	}
 	var normalized any
 	if err = json.Unmarshal(b, &normalized); err != nil {
 		return Result{}, err
 	}
-	v, err := e.root.eval(context{defined(normalized), defined(normalized)})
+	budget := &evaluationBudget{work: maxEvaluationWork, bytes: maxEvaluationBytes}
+	v, err := e.root.eval(context{defined(normalized), defined(normalized), budget})
 	if err != nil {
+		return Result{}, err
+	}
+	if err := budget.inspect(v.data, 0); err != nil {
 		return Result{}, err
 	}
 	return Result{v.defined, v.data}, nil
@@ -399,37 +465,46 @@ func Evaluate(source string, data any) (Result, error) {
 	return e.Evaluate(data)
 }
 
-func sequence(values []value) value {
+func sequence(values []value, budget *evaluationBudget) (value, error) {
 	if len(values) == 0 {
-		return value{}
+		return value{}, nil
 	}
 	if len(values) == 1 {
-		return values[0]
+		return values[0], nil
 	}
 	out := []any{}
 	for _, v := range values {
 		if a, ok := v.data.([]any); ok && !v.constructed {
+			if err := budget.take(len(a)); err != nil {
+				return value{}, err
+			}
 			out = append(out, a...)
 		} else {
+			if err := budget.take(1); err != nil {
+				return value{}, err
+			}
 			out = append(out, v.data)
 		}
 	}
 	if len(out) == 0 {
-		return value{}
+		return value{}, nil
 	}
 	if len(out) == 1 {
-		return defined(out[0])
+		return defined(out[0]), nil
 	}
-	return defined(out)
+	return defined(out), nil
 }
 func projection(base value, eval func(context) (value, error), ctx context) (value, error) {
 	if !base.defined {
 		return value{}, nil
 	}
 	if arr, ok := base.data.([]any); ok {
+		if err := ctx.budget.take(len(arr)); err != nil {
+			return value{}, err
+		}
 		values := []value{}
 		for _, item := range arr {
-			v, err := eval(context{defined(item), ctx.root})
+			v, err := eval(context{defined(item), ctx.root, ctx.budget})
 			if err != nil {
 				return value{}, err
 			}
@@ -437,11 +512,14 @@ func projection(base value, eval func(context) (value, error), ctx context) (val
 				values = append(values, v)
 			}
 		}
-		return sequence(values), nil
+		return sequence(values, ctx.budget)
 	}
-	return eval(context{base, ctx.root})
+	return eval(context{base, ctx.root, ctx.budget})
 }
 func property(ctx context, name string) (value, error) {
+	if err := ctx.budget.take(1); err != nil {
+		return value{}, err
+	}
 	if obj, ok := ctx.current.data.(map[string]any); ok {
 		if v, exists := obj[name]; exists {
 			return defined(v), nil
@@ -455,6 +533,9 @@ func property(ctx context, name string) (value, error) {
 }
 func numeric(v value) (float64, bool) { n, ok := v.data.(float64); return n, ok && v.defined }
 func (e *expr) eval(ctx context) (value, error) {
+	if err := ctx.budget.take(1); err != nil {
+		return value{}, err
+	}
 	switch e.kind {
 	case "literal":
 		return defined(e.literal), nil
@@ -507,6 +588,9 @@ func (e *expr) eval(ctx context) (value, error) {
 				continue
 			}
 			if xs, ok := v.data.([]any); ok && !v.constructed {
+				if err := ctx.budget.take(len(xs)); err != nil {
+					return value{}, err
+				}
 				arr = append(arr, xs...)
 			} else {
 				arr = append(arr, v.data)
@@ -544,7 +628,7 @@ func (e *expr) eval(ctx context) (value, error) {
 		if err != nil {
 			return value{}, err
 		}
-		return binary(e.text, a, b)
+		return binary(e.text, a, b, ctx.budget)
 	case "function":
 		args := []value{}
 		for _, node := range e.args {
@@ -570,7 +654,14 @@ func jsonString(v any) string {
 	}
 	return strings.TrimSuffix(buf.String(), "\n")
 }
-func binary(op string, a, b value) (value, error) {
+func binary(op string, a, b value, budget *evaluationBudget) (value, error) {
+	if op == "=" || op == "!=" || op == "&" {
+		for _, v := range []value{a, b} {
+			if err := budget.inspect(v.data, 0); err != nil {
+				return value{}, err
+			}
+		}
+	}
 	if op == "=" || op == "!=" {
 		if !a.defined || !b.defined {
 			return defined(false), nil
@@ -588,6 +679,9 @@ func binary(op string, a, b value) (value, error) {
 		}
 		if b.defined {
 			right = jsonString(b.data)
+		}
+		if err := budget.takeBytes(len(left) + len(right)); err != nil {
+			return value{}, err
 		}
 		return defined(left + right), nil
 	}
@@ -675,6 +769,13 @@ func call(name string, args []value, ctx context) (value, error) {
 		return value{}, failure("T0410", "function expects one argument")
 	}
 	v := args[0]
+	// Built-ins can traverse or serialize their arguments; charge these
+	// traversals before invoking them, including repeated logical subtrees.
+	for _, arg := range args {
+		if err := ctx.budget.inspect(arg.data, 0); err != nil {
+			return value{}, err
+		}
+	}
 	switch name {
 	case "$exists":
 		return defined(v.defined), nil
@@ -754,6 +855,16 @@ func call(name string, args []value, ctx context) (value, error) {
 			ss[i], ok = item.(string)
 			if !ok {
 				return value{}, failure("T0412", "join requires strings")
+			}
+		}
+		for i, item := range ss {
+			if err := ctx.budget.takeBytes(len(item)); err != nil {
+				return value{}, err
+			}
+			if i > 0 {
+				if err := ctx.budget.takeBytes(len(sep)); err != nil {
+					return value{}, err
+				}
 			}
 		}
 		return defined(strings.Join(ss, sep)), nil

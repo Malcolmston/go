@@ -24,7 +24,10 @@ Reference: jsonata@2.1.0, pinned in parity/package-lock.json.
   expand all multi-codepoint uppercase/lowercase mappings in the same way as
   JavaScript. Stringifying objects uses Go's deterministic key ordering.
 - Inputs and expression nesting are bounded for parsing. Unsupported syntax
-  produces errors; it is not executed as JavaScript.
+  produces errors; it is not executed as JavaScript. Each evaluation has
+  a shared work/data budget (1,000,000 work units, 16 MiB accounted data,
+  8 MiB normalized-input cap, 256 value-depth limit). Exhaustion returns
+  the Go port's D9001 diagnostic instead of an unbounded result.
 - The harness compares undefined separately from null, defined values as JSON,
   and error codes (rather than upstream message wording).
 - The report's 100/100 live matches measure a specific initial corpus, not

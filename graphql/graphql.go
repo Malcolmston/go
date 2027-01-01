@@ -457,9 +457,12 @@ func mergeFields(fields []Field) []Field {
 	for _, field := range fields {
 		key := field.ResponseKey()
 		if i, ok := index[key]; ok {
-			merged[i].Selections = append(append([]Field{}, merged[i].Selections...), field.Selections...)
+			merged[i].Selections = append(merged[i].Selections, field.Selections...)
 		} else {
 			index[key] = len(merged)
+			// Own each group's slice once so later appends are amortized
+			// linear and cannot overwrite the parsed document.
+			field.Selections = append([]Field(nil), field.Selections...)
 			merged = append(merged, field)
 		}
 	}

@@ -143,3 +143,42 @@ func TestInlineStringRead(t *testing.T) {
 		t.Fatal(cells)
 	}
 }
+
+func TestRepeatedSharedTextRoundTrip(t *testing.T) {
+	w := NewWorkbook()
+	s, err := w.AddWorksheet("Data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, address := range []string{"A1", "B1", "C1"} {
+		if err := s.SetCell(address, "repeated text"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.SetCell("D1", Formula{Formula: "A1", Result: "repeated text"}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := w.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := Read(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got.GetWorksheet("Data").Cells(), s.Cells()) {
+		t.Fatal("shared text round trip changed cell values")
+	}
+}
+
+func TestLogicalCellTextAccounting(t *testing.T) {
+	remaining := 4
+	for _, text := range []string{"ab", "cd"} {
+		if err := consumeCellText(&remaining, text); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := consumeCellText(&remaining, "e"); err == nil {
+		t.Fatal("expected exhausted logical text budget")
+	}
+}
