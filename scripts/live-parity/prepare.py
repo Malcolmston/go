@@ -65,8 +65,10 @@ def pack(m,entry,target,init):
   with tarfile.open(archive,'w:gz',compresslevel=6,format=tarfile.PAX_FORMAT) as out:
    for f in sorted(files):out.add(f,arcname=str(f.relative_to(stage)),recursive=False)
   if archive.stat().st_size>MAX_ARCHIVE:archive.unlink();raise ValueError('runner exceeds compressed size budget')
+ case_doc=json.loads((p/'cases.json').read_text()); cases=case_doc.get('cases') if isinstance(case_doc,dict) else case_doc
+ if not isinstance(cases,list) or not cases:raise ValueError('invalid pinned case corpus')
  meta=dict(id=m,group=group,upstream=entry['upstream'],goModule='github.com/malcolmston/'+m,gitSha=sha,
-     cases=entry['cases'],entry=invocation[1],archiveBytes=archive.stat().st_size,rawBytes=raw,
+     cases=len(cases),entry=invocation[1],archiveBytes=archive.stat().st_size,rawBytes=raw,
      sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),mode='live',target=target)
  return meta
 def main():
