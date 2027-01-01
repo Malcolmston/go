@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const PUPPETEER: Lib = {
   id:"puppeteer", name:"puppeteer", icon:'<i class="fa-solid fa-masks-theater"></i>', accent:"#40b5a4",
-  pkg:"github.com/malcolmston/puppeteer", node:"puppeteer/puppeteer",
+  pkg:"goported.com/puppeteer", node:"puppeteer/puppeteer",
   repo:"https://github.com/malcolmston/puppeteer", docs:"https://malcolmston.github.io/puppeteer/",
   tagline:"Puppeteer-style page automation for Go, standard library only.",
   blurb:"A from-scratch, standard-library-only Go toolkit inspired by the Node.js Puppeteer API. It fetches "+
@@ -23,7 +23,7 @@ export const PUPPETEER: Lib = {
     "links, submitting forms and managing cookies and headers. Launch returns a Browser (cookie jar, shared "+
     "headers, user agent, per-navigation timeout); Browser.NewPage returns a Page whose Goto fetches and parses "+
     "a URL, and from which you select nodes, enumerate resolved Links and discover, fill and submit Forms. "+
-    "The import path is github.com/malcolmston/puppeteer and the package is named puppeteer.",
+    "The import path is goported.com/puppeteer and the package is named puppeteer.",
   tags:["net/http","no JavaScript","no rendering","cookie jar","HTML tokenizer","DOM builder","CSS selectors",":nth-child(An+B)","Links","forms","zero deps"],
   features:[
     "<code>Launch</code> a <code>Browser</code> with a <code>LaunchOptions</code> cookie jar, shared headers, user agent, per-navigation timeout and custom transport",
@@ -55,7 +55,7 @@ for (const [href, text] of links) console.log("link:", href, "->", text);
 
 await browser.close();`,
   go_code:
-`import "github.com/malcolmston/puppeteer"
+`import "goported.com/puppeteer"
 
 browser, _ := puppeteer.Launch(nil)
 defer browser.Close()

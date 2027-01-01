@@ -27,7 +27,7 @@ is **not** a substitute for headless Chromium when a site depends on JavaScript.
 ## Install
 
 ```sh
-go get github.com/malcolmston/puppeteer
+go get goported.com/puppeteer
 ```
 
 Requires Go 1.24+.
@@ -41,7 +41,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/puppeteer"
+	"goported.com/puppeteer"
 )
 
 func main() {

@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/puppeteer',
+  module: 'goported.com/puppeteer',
   packages: [
     {
-      importPath: 'github.com/malcolmston/puppeteer',
+      importPath: 'goported.com/puppeteer',
       name: 'puppeteer',
       synopsis: 'Package puppeteer is a standard-library-only page-automation toolkit for Go.',
       doc: 'Package puppeteer is a standard-library-only page-automation toolkit for Go.',

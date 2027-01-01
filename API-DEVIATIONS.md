@@ -1,7 +1,7 @@
 # API deviations
 
 This file records the deliberate, documented behavioural differences between
-`github.com/malcolmston/puppeteer` and the oracle it is measured against in the
+`goported.com/puppeteer` and the oracle it is measured against in the
 cross-language parity harness (`parity/puppeteer/`, oracle `cheerio@1.0.0`).
 Each entry is a case where the port and the oracle disagree **and the port is
 the more defensible of the two** — so the harness counts them as `deviation`,

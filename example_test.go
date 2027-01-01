@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"github.com/malcolmston/puppeteer"
+	"goported.com/puppeteer"
 )
 
 // Example demonstrates launching a browser, navigating to a page served by
