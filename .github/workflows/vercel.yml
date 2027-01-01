@@ -110,6 +110,11 @@ jobs:
           # Vercel CLI, and the reindex step's install is a single cold install.
           package-manager-cache: false
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
       - name: Install Vercel CLI
         run: npm install -g vercel@latest
 
@@ -120,6 +125,8 @@ jobs:
           policy: pol_18842d98-9cf3-4ff6-99c7-83965e0a55f2
 
       - name: Pull production configuration and build
+        env:
+          FONTAWESOME_PACKAGE_TOKEN: ${{ secrets.FONTAWESOME_PACKAGE_TOKEN }}
         run: |
           set -euo pipefail
           vercel pull --yes --environment=production
@@ -162,7 +169,6 @@ jobs:
             echo "Upstash Search secrets not set — skipping reindex (search falls back to in-memory BM25)."
             exit 0
           fi
-          corepack enable
           pnpm install --frozen-lockfile
           pnpm build:graph      # regenerates api/_data/symbols.json (gitignored)
           pnpm index:symbols
