@@ -68,6 +68,17 @@ const nextConfig = {
   // There is no second, static target any more: the GitHub Pages export (which
   // forced `output: 'export'`, a '/go' basePath and unoptimised images) has been
   // removed, so nothing here is conditional on the deploy target.
+  async rewrites() {
+    return {
+      beforeFiles: [{
+        source: '/:segments+',
+        has: [{ type: 'query', key: 'go-get', value: '1' }],
+        destination: '/api/module-discovery/:segments+',
+      }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return staticDataHeaders();
   },
