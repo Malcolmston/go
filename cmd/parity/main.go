@@ -3,7 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	p "github.com/malcolmston/he"
+	p "goported.com/he"
 	"os"
 )
 
