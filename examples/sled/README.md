@@ -1,4 +1,4 @@
-# sled example — validating `github.com/malcolmston/sled`
+# sled example — validating `goported.com/sled`
 
 A single runnable program that exercises the published `sled` Go module (a port of the
 Rust `sled` embedded key/value database) the way an outside consumer would: plain
@@ -8,7 +8,7 @@ Rust `sled` embedded key/value database) the way an outside consumer would: plai
 ## Resolved module version
 
 ```
-github.com/malcolmston/sled v0.0.0-20260719021433-e796e0b0b783
+goported.com/sled v0.4.0
 ```
 
 The repo carries no semver tags, so `@latest` resolves to a pseudo-version.

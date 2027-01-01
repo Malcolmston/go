@@ -11,7 +11,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/express/pluralize"
+	"goported.com/express/pluralize"
 )
 
 type request struct {

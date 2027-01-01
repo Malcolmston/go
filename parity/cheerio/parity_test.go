@@ -1,5 +1,5 @@
 // Package cheerioparity drives the upstream (Node) cheerio@1.0.0 runner and the
-// github.com/malcolmston/cheerio runner over identical cases and compares their
+// goported.com/cheerio runner over identical cases and compares their
 // answers. Upstream is the oracle; no expectation is hand-written.
 package cheerioparity
 
@@ -234,9 +234,9 @@ type score struct {
 }
 
 func goModuleVersion() string {
-	out, err := exec.Command("go", "list", "-m", "-f", "{{.Path}} {{.Version}}", "github.com/malcolmston/cheerio").Output()
+	out, err := exec.Command("go", "list", "-m", "-f", "{{.Path}} {{.Version}}", "goported.com/cheerio").Output()
 	if err != nil {
-		return "github.com/malcolmston/cheerio (version unknown)"
+		return "goported.com/cheerio (version unknown)"
 	}
 	return strings.TrimSpace(string(out))
 }

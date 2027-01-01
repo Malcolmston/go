@@ -1,4 +1,4 @@
-// Package parity drives the upstream (Elixir Oban) and Go (github.com/malcolmston/oban)
+// Package parity drives the upstream (Elixir Oban) and Go (goported.com/oban)
 // runners over the same cases and compares their answers.
 //
 // Both runners are subprocesses speaking JSON Lines on stdio; each is started
@@ -532,12 +532,12 @@ func goModuleVersion(t *testing.T, root string) string {
 	}
 	for _, line := range strings.Split(string(raw), "\n") {
 		line = strings.TrimSpace(line)
-		if strings.HasPrefix(line, "require github.com/malcolmston/oban ") ||
-			strings.HasPrefix(line, "github.com/malcolmston/oban ") {
+		if strings.HasPrefix(line, "require goported.com/oban ") ||
+			strings.HasPrefix(line, "goported.com/oban ") {
 			fields := strings.Fields(line)
 			for i, f := range fields {
-				if f == "github.com/malcolmston/oban" && i+1 < len(fields) {
-					return "github.com/malcolmston/oban@" + fields[i+1]
+				if f == "goported.com/oban" && i+1 < len(fields) {
+					return "goported.com/oban@" + fields[i+1]
 				}
 			}
 		}

@@ -1,11 +1,11 @@
 # gltf example
 
-A single runnable program that exercises [`github.com/malcolmston/gltf`](https://github.com/Malcolmston/gltf)
+A single runnable program that exercises [`goported.com/gltf`](https://github.com/Malcolmston/gltf)
 — a dependency-free glTF 2.0 reader/writer/inspector — as an outside consumer
 would: the dependency is the published module, with no `replace` directive.
 
 **Module version under test:
-`github.com/malcolmston/gltf v0.0.0-20260719012632-d6d42aa8bd54`**
+`goported.com/gltf v0.4.0`**
 (the repo has no semver tags, so `@latest` resolves to this pseudo-version).
 
 ## Run

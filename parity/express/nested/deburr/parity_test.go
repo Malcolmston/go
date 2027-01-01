@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Node/lodash (deburr)) runner and the Go
-// (github.com/malcolmston/express/deburr) runner over an identical set of
+// (goported.com/express/deburr) runner over an identical set of
 // cases and compares their answers. See ../../../HARNESS.md.
 //
 // This is a NESTED harness: the oracle is lodash@4.17.21 (its `deburr` method), the utility the Go
@@ -242,7 +242,7 @@ type gp struct {
 }
 
 func goModuleVersion() string {
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/express")
+	cmd := exec.Command("go", "list", "-m", "goported.com/express")
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
 	out, err := cmd.Output()
 	if err != nil {
@@ -289,7 +289,7 @@ func TestParity(t *testing.T) {
 		Library:   "express/deburr",
 		Upstream:  upstream,
 		GoModule:  goModuleVersion(),
-		GoPackage: "github.com/malcolmston/express/deburr",
+		GoPackage: "goported.com/express/deburr",
 		GoVersion: strings.TrimSpace(runOut("go", "version")),
 		Generated: "GOWORK=off go test ./parity/express/nested/deburr/",
 		Groups:    map[string]*gp{},

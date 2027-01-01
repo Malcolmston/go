@@ -1,4 +1,4 @@
-// Command cheerio-example exercises github.com/malcolmston/cheerio: parsing,
+// Command cheerio-example exercises goported.com/cheerio: parsing,
 // CSS selectors, accessors, traversal, manipulation, forms and serialization.
 package main
 
@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/cheerio"
+	"goported.com/cheerio"
 )
 
 const page = `<!DOCTYPE html>

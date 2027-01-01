@@ -2,7 +2,7 @@
 
 Nested harness: the oracle is the npm **`statuses`** package, not express.
 Upstream pinned at `statuses@2.0.1` in [`node/package.json`](node/package.json);
-Go port is `github.com/malcolmston/express/statuses` in the `express` submodule.
+Go port is `goported.com/express/statuses` in the `express` submodule.
 
 ## How the upstream inventory was derived
 

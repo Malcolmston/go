@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/nanoid"
+	"goported.com/nanoid"
 )
 
 func main() {

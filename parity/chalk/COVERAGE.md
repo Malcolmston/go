@@ -1,7 +1,7 @@
 # chalk parity coverage
 
 - upstream oracle: **chalk@5.3.0** (`parity/chalk/node/package.json`, pinned exactly, installed under `parity/chalk/node/node_modules/`)
-- Go port under test: **github.com/malcolmston/chalk** at standalone commit `b62577389fb732c061b8cbdf84b1a1712f5794bb`; the parity module uses a relative replacement to the aggregator's Chalk gitlink instead of the historical published module v0.4.0. The generated report records the actual checkout revision
+- Go port under test: **goported.com/chalk** at standalone commit `b62577389fb732c061b8cbdf84b1a1712f5794bb`; the parity module uses a relative replacement to the aggregator's Chalk gitlink instead of the historical published module v0.4.0. The generated report records the actual checkout revision
 - cases: **680** across 14 files in `cases/`; **657** match, **17** differ, **6** documented deviations
 - case-level parity: **97.48%** (657/674 compared cases; deviations excluded from the denominator)
 - every case is run at a *forced* colour level (0, 1, 2 and/or 3) on both sides -- upstream via `new Chalk({level})`, Go via `chalk.SetLevel` -- so no result depends on terminal detection.
@@ -29,7 +29,7 @@ Result: **13** module exports (`Chalk`, `backgroundColorNames`, `backgroundColor
 The Go side was enumerated with:
 
 ```sh
-GOWORK=off go doc -all github.com/malcolmston/chalk
+GOWORK=off go doc -all goported.com/chalk
 ```
 
 ## Upstream symbols

@@ -1,11 +1,11 @@
 # algebra example
 
 A single runnable program that exercises the published
-[`github.com/malcolmston/algebra`](https://pkg.go.dev/github.com/malcolmston/algebra)
+[`goported.com/algebra`](https://pkg.go.dev/goported.com/algebra)
 computer-algebra system and a representative slice of its subpackages.
 
-**Resolved module version: `github.com/malcolmston/algebra v0.8.0`**
-(`go get github.com/malcolmston/algebra@latest` resolved to the real semver tag
+**Resolved module version: `goported.com/algebra v0.9.0`**
+(`go get goported.com/algebra@latest` resolved to the real semver tag
 `v0.8.0`, not a pseudo-version.) There is no `replace` directive; the example
 consumes the module from the proxy exactly as an outside user would.
 

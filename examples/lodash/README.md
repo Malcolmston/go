@@ -1,12 +1,12 @@
 # lodash example
 
 A runnable, self-terminating program that exercises
-[`github.com/malcolmston/lodash`](https://github.com/malcolmston/lodash)
+[`goported.com/lodash`](https://github.com/malcolmston/lodash)
 (a generics-based port of lodash) as an **external consumer of the published
 module** — there is no `replace` directive; the dependency is resolved from the
 module proxy.
 
-**Resolved module version:** `github.com/malcolmston/lodash v0.0.0-20260719133131-96017314187c`
+**Resolved module version:** `goported.com/lodash v0.4.0`
 (pseudo-version; the repo has no semver tags.)
 
 ## Run

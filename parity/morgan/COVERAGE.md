@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | upstream oracle | `morgan@1.10.0` (driven through `express@4.21.2`) |
-| Go module under test | `github.com/malcolmston/morgan v1.2.0` (published module, no `replace`) |
+| Go module under test | `goported.com/morgan v1.3.0` (published module, no `replace`) |
 | cases | 98 |
 | compared | 98 (`match` + `mismatch`) |
 | match | 66 |
@@ -91,7 +91,7 @@ The port's registered tokens and formats, enumerated from the published module
 source:
 
 ```sh
-D=$(GOWORK=off go env GOMODCACHE)/github.com/malcolmston/morgan@v1.2.0
+D=$(GOWORK=off go env GOMODCACHE)/goported.com/morgan@v1.3.0
 ls $D/*.go | grep -v _test.go | xargs grep -ho 'Token("[a-z-]*"' | sort -u
 ls $D/*.go | grep -v _test.go | xargs grep -ho 'RegisterFormat\(Func\)\?("[a-z]*"' | sort -u
 ```
@@ -106,7 +106,7 @@ formats: combined common short tiny dev json
 The port's exported Go API:
 
 ```sh
-cd parity/morgan && GOWORK=off go doc -all github.com/malcolmston/morgan
+cd parity/morgan && GOWORK=off go doc -all goported.com/morgan
 ```
 
 ## Tokens
@@ -165,7 +165,7 @@ cd parity/morgan && GOWORK=off go doc -all github.com/malcolmston/morgan
 
 ## Go-only exported API
 
-Mechanically listed with `go doc -all github.com/malcolmston/morgan`. These have
+Mechanically listed with `go doc -all goported.com/morgan`. These have
 no upstream counterpart (upstream exposes only the middleware factory plus
 `compile`/`format`/`token`), so they are `extra`.
 

@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/networkx"
+	"goported.com/networkx"
 )
 
 func check(err error) {

@@ -1,6 +1,6 @@
 # `express/ms` vs npm `ms` — API coverage
 
-Nested parity harness for `github.com/malcolmston/express/ms`, a port of the npm
+Nested parity harness for `goported.com/express/ms`, a port of the npm
 package [`ms`](https://github.com/vercel/ms). Scored by
 `GOWORK=off go test .` in this directory, which regenerates `parity.json`.
 

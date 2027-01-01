@@ -1,11 +1,11 @@
 # streamlit example
 
 A runnable validation program for the published Go module
-[`github.com/malcolmston/streamlit`](https://github.com/Malcolmston/streamlit) —
+[`goported.com/streamlit`](https://github.com/Malcolmston/streamlit) —
 a Streamlit-style data-app framework whose public API lives in the `st`
 subpackage.
 
-- **Resolved module version: `github.com/malcolmston/streamlit v0.3.0`**
+- **Resolved module version: `goported.com/streamlit v0.5.0`**
 - Consumed as a published module: no `replace` directive, no reference to the
   sibling `../../streamlit` working tree.
 

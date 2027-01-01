@@ -1,7 +1,7 @@
 # nodemailer example
 
 A runnable validation program for the **published** module
-`github.com/malcolmston/nodemailer`, consumed exactly as an outside user would
+`goported.com/nodemailer`, consumed exactly as an outside user would
 (no `replace` directive).
 
 Resolved version: **`v0.0.0-20260719012648-105dba31a04d`** (pseudo-version — the
@@ -16,7 +16,7 @@ signs it with DKIM and delivers it through every transport the library ships —
 
 ```sh
 cd examples/nodemailer
-GOWORK=off go get github.com/malcolmston/nodemailer@latest
+GOWORK=off go get goported.com/nodemailer@latest
 GOWORK=off go mod tidy
 GOWORK=off go build ./...
 GOWORK=off go run .

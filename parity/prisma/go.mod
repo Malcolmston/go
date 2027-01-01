@@ -3,7 +3,7 @@ module github.com/malcolmston/go-parity/prisma
 go 1.26.5
 
 require (
-	github.com/malcolmston/prisma v0.3.0
+	goported.com/prisma v0.4.0
 	modernc.org/sqlite v1.56.0
 )
 

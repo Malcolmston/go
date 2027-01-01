@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 func check(err error) {

@@ -37,7 +37,7 @@ const (
 	pinnedJQ       = "jq-1.7.1"
 	pinnedUpstream = "jq@1.7.1"
 
-	goModulePath = "github.com/malcolmston/jq"
+	goModulePath = "goported.com/jq"
 )
 
 // ------------------------------------------------------------------ case files

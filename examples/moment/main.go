@@ -1,4 +1,4 @@
-// Command moment-example exercises the github.com/malcolmston/moment port:
+// Command moment-example exercises the goported.com/moment port:
 // parsing, token formatting, immutable manipulation, diffing, start/end of
 // unit, relative-time humanization, durations, time zones and invalid input.
 //
@@ -11,7 +11,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/malcolmston/moment"
+	"goported.com/moment"
 )
 
 var (

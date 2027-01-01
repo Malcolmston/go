@@ -1,4 +1,4 @@
-// Package parity drives the upstream (Phoenix LiveView) and Go (github.com/malcolmston/liveview)
+// Package parity drives the upstream (Phoenix LiveView) and Go (goported.com/liveview)
 // runners over the same cases and compares their answers.
 //
 // Both runners are subprocesses speaking JSON Lines on stdio; each is started
@@ -533,12 +533,12 @@ func goModuleVersion(t *testing.T, root string) string {
 	}
 	for _, line := range strings.Split(string(raw), "\n") {
 		line = strings.TrimSpace(line)
-		if strings.HasPrefix(line, "require github.com/malcolmston/liveview ") ||
-			strings.HasPrefix(line, "github.com/malcolmston/liveview ") {
+		if strings.HasPrefix(line, "require goported.com/liveview ") ||
+			strings.HasPrefix(line, "goported.com/liveview ") {
 			fields := strings.Fields(line)
 			for i, f := range fields {
-				if f == "github.com/malcolmston/liveview" && i+1 < len(fields) {
-					return "github.com/malcolmston/liveview@" + fields[i+1]
+				if f == "goported.com/liveview" && i+1 < len(fields) {
+					return "goported.com/liveview@" + fields[i+1]
 				}
 			}
 		}

@@ -1,13 +1,13 @@
 # moment example
 
 A single runnable program that exercises the real API of the **published**
-`github.com/malcolmston/moment` module (the moment.js port) against fixed
+`goported.com/moment` module (the moment.js port) against fixed
 reference timestamps, so its output is fully deterministic.
 
-Resolved module version (from `go get github.com/malcolmston/moment@latest`):
+Resolved module version (from `go get goported.com/moment@latest`):
 
 ```
-github.com/malcolmston/moment v0.0.0-20260719133128-52105fccbcf9
+goported.com/moment v0.4.0
 ```
 
 There is no `replace` directive: the example consumes the module exactly as an

@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Node/express) runner and the Go
-// (github.com/malcolmston/express) runner over an identical set of cases and
+// (goported.com/express) runner over an identical set of cases and
 // compares their answers. See ../HARNESS.md.
 package parity
 
@@ -229,7 +229,7 @@ type gp struct {
 
 func goModuleVersion(t *testing.T) string {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/express")
+	cmd := exec.Command("go", "list", "-m", "goported.com/express")
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
 	out, err := cmd.Output()
 	if err != nil {

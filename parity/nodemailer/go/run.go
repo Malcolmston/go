@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/nodemailer"
+	"goported.com/nodemailer"
 )
 
 // Pinned so the output is byte-stable: the encoder would otherwise stamp the

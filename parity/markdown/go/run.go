@@ -18,7 +18,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/markdown"
+	"goported.com/markdown"
 )
 
 type request struct {
@@ -183,7 +183,7 @@ func handle(req request) (value any, err error) {
 	// No sanitising option exists in v0.1.0. Reported as a failure rather than
 	// silently falling back to Render, so the gap is scored, not hidden.
 	case "render_safe":
-		return nil, errors.New("github.com/malcolmston/markdown v0.1.0 has no safe/sanitising mode: " +
+		return nil, errors.New("goported.com/markdown v0.1.0 has no safe/sanitising mode: " +
 			"no link-scheme allowlist and no way to strip raw HTML while keeping links")
 
 	case "render_nohtml":

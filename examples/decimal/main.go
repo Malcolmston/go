@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/decimal"
+	"goported.com/decimal"
 )
 
 func check(err error) {

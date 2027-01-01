@@ -2,6 +2,6 @@ module github.com/malcolmston/go-parity/chalk
 
 go 1.26.5
 
-require github.com/malcolmston/chalk v0.4.0
+require goported.com/chalk v0.7.0
 
-replace github.com/malcolmston/chalk => ../../chalk
+replace goported.com/chalk => ../../chalk

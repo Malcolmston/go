@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/scipy"
+	"goported.com/scipy"
 )
 
 func check(err error) {

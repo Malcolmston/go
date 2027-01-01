@@ -405,7 +405,7 @@ func goModuleVersion(t *testing.T, dir string) string {
 	for _, line := range strings.Split(string(raw), "\n") {
 		f := strings.Fields(strings.TrimSpace(line))
 		for i := 0; i+1 < len(f); i++ {
-			if f[i] == "github.com/malcolmston/quartz" {
+			if f[i] == "goported.com/quartz" {
 				return f[i] + "@" + f[i+1]
 			}
 		}

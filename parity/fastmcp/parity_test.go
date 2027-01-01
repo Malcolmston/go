@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Python fastmcp@3.4.6) and Go
-// (github.com/malcolmston/fastmcp) runners over the same case files and compares
+// (goported.com/fastmcp) runners over the same case files and compares
 // their answers. The comparable artefact is Model Context Protocol *wire
 // behaviour*: each case builds an equivalent server on both sides and asks it a
 // JSON-RPC question in-process. Upstream is the oracle; nothing here hand-writes
@@ -302,7 +302,7 @@ func goModuleVersion() string {
 		return "unknown"
 	}
 	if m := modLine.FindSubmatch(raw); m != nil {
-		return "github.com/malcolmston/fastmcp " + string(m[1])
+		return "goported.com/fastmcp " + string(m[1])
 	}
 	return "unknown"
 }

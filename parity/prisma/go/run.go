@@ -38,7 +38,7 @@ import (
 	"sort"
 	"strings"
 
-	prisma "github.com/malcolmston/prisma"
+	prisma "goported.com/prisma"
 	_ "modernc.org/sqlite"
 )
 

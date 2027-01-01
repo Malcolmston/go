@@ -1,7 +1,7 @@
 # `algebra` vs sympy — API inventory and parity score
 
-- **Go module under test:** `github.com/malcolmston/algebra v0.8.0` (published module, resolved with
-  `GOWORK=off go get github.com/malcolmston/algebra@latest`; no `replace` directive).
+- **Go module under test:** `goported.com/algebra v0.9.0` (published module, resolved with
+  `GOWORK=off go get goported.com/algebra@latest`; no `replace` directive).
   Packages exercised: `algebra`, `algebra/matrix`, `algebra/ntheory`.
 - **Upstream oracle:** sympy **1.14.0** (`python3 -c "import sympy; print(sympy.__version__)"`),
   the system interpreter; nothing was installed and no virtualenv was needed.

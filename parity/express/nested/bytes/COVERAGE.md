@@ -4,7 +4,7 @@ Upstream oracle: **bytes@3.1.2** (npm `latest`; `npm view bytes version` → `3.
 That is also the revision the port was written against — `express/bytes/bytes_parity_test.go`
 cites this tag's `index.js`, `test/bytes.js` and `Readme.md` by URL.
 
-Port: `github.com/malcolmston/express/bytes` (local submodule, via the `replace` in `go.mod`).
+Port: `goported.com/express/bytes` (local submodule, via the `replace` in `go.mod`).
 
 ## How the two inventories were produced
 

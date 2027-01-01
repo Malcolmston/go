@@ -1,6 +1,6 @@
 # Mitt runnable example
 
-Small synchronous event bus with wildcard listeners. Consumes the published `github.com/malcolmston/mitt@v0.1.0` module, without a replacement.
+Small synchronous event bus with wildcard listeners. Consumes the published `goported.com/mitt@v0.2.0` module, without a replacement.
 
 ```sh
 GOWORK=off go mod tidy

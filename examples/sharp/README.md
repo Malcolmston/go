@@ -1,7 +1,7 @@
 # sharp example
 
 A runnable example program that exercises
-[`github.com/malcolmston/sharp`](https://github.com/malcolmston/sharp) — a pure-Go
+[`goported.com/sharp`](https://github.com/malcolmston/sharp) — a pure-Go
 port of the Node.js [sharp](https://sharp.pixelplumbing.com/) image processing
 library — as an ordinary outside consumer of the published module.
 
@@ -11,7 +11,7 @@ directive** and no reference to the sibling `../../sharp` working tree.
 ## Resolved module version
 
 ```
-github.com/malcolmston/sharp v0.0.0-20260719012951-f1ec4ac1cf25
+goported.com/sharp v0.4.0
 ```
 
 The repository publishes no semver tags, so `go get ...@latest` resolves to a

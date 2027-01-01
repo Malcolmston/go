@@ -1,4 +1,4 @@
-// Command run is the Go (github.com/malcolmston/liveview) side of the
+// Command run is the Go (goported.com/liveview) side of the
 // cross-language parity harness.
 //
 // It speaks JSON Lines on stdio: one request object per line in, one response
@@ -19,7 +19,7 @@ import (
 	"sort"
 	"strings"
 
-	liveview "github.com/malcolmston/liveview"
+	liveview "goported.com/liveview"
 )
 
 // ------------------------------------------------------------- templates ----

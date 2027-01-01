@@ -1,6 +1,6 @@
 # examples/jq
 
-A runnable program that exercises the **published** `github.com/malcolmston/jq`
+A runnable program that exercises the **published** `goported.com/jq`
 module — the standard-library-only port of the jq JSON query language — against
 an in-memory JSON document.
 
@@ -8,11 +8,11 @@ an in-memory JSON document.
 
 The example consumes the module exactly as an outside user would: there is no
 `replace` directive and no reference to the local working tree. The dependency
-was added with `GOWORK=off go get github.com/malcolmston/jq@latest`, which
+was added with `GOWORK=off go get goported.com/jq@latest`, which
 resolved to the pseudo-version
 
 ```
-github.com/malcolmston/jq v0.0.0-20260725030912-6bc45a301980
+goported.com/jq v0.2.0
 ```
 
 The repository has no semver tags, hence the pseudo-version. Everything below

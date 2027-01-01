@@ -29,7 +29,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/malcolmston/yaml"
+	"goported.com/yaml"
 )
 
 // isoMillis matches JavaScript's Date.prototype.toISOString: UTC, always three

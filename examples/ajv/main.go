@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/ajv"
+	"goported.com/ajv"
 )
 
 func main() {

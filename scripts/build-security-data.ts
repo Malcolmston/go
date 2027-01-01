@@ -334,9 +334,9 @@ function main(): void {
     }
     const repo = str(m.raw.repo) || m.library;
     // `module` is the Go module the finding is against: for a nested port the
-    // manifest's `package` (github.com/malcolmston/express/sanitizehtml) is more
+    // manifest's `package` (goported.com/express/sanitizehtml) is more
     // precise than the parent module.
-    const module = str(m.raw.package) || str(m.raw.module) || `github.com/malcolmston/${repo}`;
+    const module = str(m.raw.package) || str(m.raw.module) || `goported.com/${repo}`;
     if (!versionByLib.has(m.library)) versionByLib.set(m.library, releasedVersionFor(m.library));
     const released = versionByLib.get(m.library) ?? null;
     const { upstream, ecosystem } = upstreamFor(m.harnessDir);

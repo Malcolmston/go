@@ -1,6 +1,6 @@
 // Package parity drives the upstream (jaredhanson/passport plus passport-local,
 // passport-http and passport-http-bearer) and Go
-// (github.com/malcolmston/passport) runners over an identical set of cases and
+// (goported.com/passport) runners over an identical set of cases and
 // compares their answers. Upstream is the oracle: nothing here hand-writes an
 // expectation.
 //
@@ -462,7 +462,7 @@ func goModuleVersion(t *testing.T) string {
 	for _, line := range strings.Split(string(b), "\n") {
 		f := strings.Fields(line)
 		for i, w := range f {
-			if w == "github.com/malcolmston/passport" && i+1 < len(f) {
+			if w == "goported.com/passport" && i+1 < len(f) {
 				return w + "@" + f[i+1]
 			}
 		}

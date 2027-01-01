@@ -1,10 +1,10 @@
 # fastmcp example
 
-A single runnable program that exercises [`github.com/malcolmston/fastmcp`](https://github.com/Malcolmston/fastmcp)
+A single runnable program that exercises [`goported.com/fastmcp`](https://github.com/Malcolmston/fastmcp)
 — a standard-library-only Go port of Python's FastMCP — as an outside consumer
 would: the dependency is the published module, with no `replace` directive.
 
-**Module version under test: `github.com/malcolmston/fastmcp v0.4.0`**
+**Module version under test: `goported.com/fastmcp v0.5.0`**
 (a real semver tag, not a pseudo-version).
 
 ## Run

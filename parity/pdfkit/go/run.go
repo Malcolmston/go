@@ -34,7 +34,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/malcolmston/pdfkit"
+	"goported.com/pdfkit"
 )
 
 type request struct {

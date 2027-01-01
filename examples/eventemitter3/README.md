@@ -1,6 +1,6 @@
 # EventEmitter3 runnable example
 
-Synchronous event emission and ordered subscriptions. Consumes the published `github.com/malcolmston/eventemitter3@v0.1.0` module, without a replacement.
+Synchronous event emission and ordered subscriptions. Consumes the published `goported.com/eventemitter3@v0.2.0` module, without a replacement.
 
 ```sh
 GOWORK=off go mod tidy

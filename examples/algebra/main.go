@@ -1,4 +1,4 @@
-// Command algebra-example exercises the github.com/malcolmston/algebra
+// Command algebra-example exercises the goported.com/algebra
 // computer-algebra system and a representative slice of its subpackages.
 //
 // It is deliberately breadth-first: each section drives one area of the
@@ -13,15 +13,15 @@ import (
 	"math/rand"
 	"strings"
 
-	"github.com/malcolmston/algebra"
-	"github.com/malcolmston/algebra/autodiff"
-	"github.com/malcolmston/algebra/combin"
-	"github.com/malcolmston/algebra/crypto"
-	"github.com/malcolmston/algebra/graph"
-	"github.com/malcolmston/algebra/matrix"
-	"github.com/malcolmston/algebra/ntheory"
-	"github.com/malcolmston/algebra/physics"
-	"github.com/malcolmston/algebra/stats"
+	"goported.com/algebra"
+	"goported.com/algebra/autodiff"
+	"goported.com/algebra/combin"
+	"goported.com/algebra/crypto"
+	"goported.com/algebra/graph"
+	"goported.com/algebra/matrix"
+	"goported.com/algebra/ntheory"
+	"goported.com/algebra/physics"
+	"goported.com/algebra/stats"
 )
 
 func section(title string) {

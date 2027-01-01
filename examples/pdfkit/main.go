@@ -1,5 +1,5 @@
 // Command pdfkit-example builds a multi-page PDF report exercising the
-// github.com/malcolmston/pdfkit API: metadata, several page sizes, the standard
+// goported.com/pdfkit API: metadata, several page sizes, the standard
 // fonts, text alignment/wrapping/measurement, vector paths, gradients,
 // transparency, transforms, an in-memory PNG and JPEG image, links, outlines and
 // form fields. It then re-parses the produced bytes and prints sanity checks.
@@ -17,7 +17,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/malcolmston/pdfkit"
+	"goported.com/pdfkit"
 )
 
 const outName = "example.pdf"
@@ -38,7 +38,7 @@ func main() {
 	doc.SetSubject("Validating the Go port of PDFKit")
 	doc.SetKeywords("pdf, go, vector, text, images")
 	doc.SetCreator("examples/pdfkit/main.go")
-	doc.SetProducer("github.com/malcolmston/pdfkit")
+	doc.SetProducer("goported.com/pdfkit")
 	fmt.Println("[metadata] Title/Author/Subject/Keywords/Creator/Producer set")
 
 	cover := buildCoverPage(doc)

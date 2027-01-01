@@ -1,4 +1,4 @@
-// Command migrate-example exercises github.com/malcolmston/migrate end to end
+// Command migrate-example exercises goported.com/migrate end to end
 // against a real, throwaway SQLite database created in a temp directory. No
 // external database server and no network access are required.
 package main
@@ -15,7 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/malcolmston/migrate"
+	"goported.com/migrate"
 	_ "modernc.org/sqlite" // pure-Go, cgo-free SQLite driver
 )
 

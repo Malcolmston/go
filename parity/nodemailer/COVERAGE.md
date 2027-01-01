@@ -1,9 +1,9 @@
 # nodemailer — parity coverage
 
 - **Upstream oracle:** `nodemailer@6.9.16` (pinned in `node/package.json`, installed under `node/node_modules`).
-- **Go port under test:** `github.com/malcolmston/nodemailer v0.0.0-20260810111553-311143ed3171`
+- **Go port under test:** `goported.com/nodemailer v0.5.0`
   (consumed as a published module, no `replace` directive; the repository publishes no
-  semver tags, so `GOWORK=off go get github.com/malcolmston/nodemailer@latest` resolves
+  semver tags, so `GOWORK=off go get goported.com/nodemailer@latest` resolves
   to that pseudo-version).
 - **Comparable artefact:** the generated MIME message. Upstream produces it with its own
   `streamTransport` (`buffer: true`, `newline: 'windows'`); the Go side produces it with
@@ -120,7 +120,7 @@ sed -n '61p' node_modules/nodemailer/lib/mail-composer/index.js
 The Go side was enumerated with:
 
 ```sh
-cd parity/nodemailer && GOWORK=off go doc -all github.com/malcolmston/nodemailer
+cd parity/nodemailer && GOWORK=off go doc -all goported.com/nodemailer
 ```
 
 Status is graded on the canonical fields the symbol governs, not on whether the whole
@@ -225,7 +225,7 @@ Those two defects are graded on their own rows (`subject`, `textEncoding`).
 
 ## Table E — Go-only surface (`extra` / `untested`)
 
-Derived from `GOWORK=off go doc -all github.com/malcolmston/nodemailer`. None of these has
+Derived from `GOWORK=off go doc -all goported.com/nodemailer`. None of these has
 an upstream counterpart in the message-composition path.
 
 | Go symbol | status | cases | note |

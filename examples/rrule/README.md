@@ -1,13 +1,13 @@
 # rrule example
 
 A single runnable program that exercises the real API of the **published**
-`github.com/malcolmston/rrule` module (RFC 5545 recurrence rules) against fixed
+`goported.com/rrule` module (RFC 5545 recurrence rules) against fixed
 reference timestamps, so its output is deterministic.
 
-Resolved module version (from `go get github.com/malcolmston/rrule@latest`):
+Resolved module version (from `go get goported.com/rrule@latest`):
 
 ```
-github.com/malcolmston/rrule v0.0.0-20260725030041-05426c3367ad
+goported.com/rrule v0.2.0
 ```
 
 There is no `replace` directive: the example consumes the module exactly as an

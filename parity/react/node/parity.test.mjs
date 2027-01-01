@@ -139,7 +139,7 @@ afterAll(() => {
   const version = (goMod.match(/github\.com\/malcolmston\/react\s+(v\S+)/) || [, 'unknown'])[1];
   const score = {
     library: 'react',
-    goModule: `github.com/malcolmston/react@${version}`,
+    goModule: `goported.com/react@${version}`,
     upstream,
     generated: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
     total: result.total,

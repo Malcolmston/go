@@ -14,7 +14,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/express/htmlentities"
+	"goported.com/express/htmlentities"
 )
 
 type request struct {

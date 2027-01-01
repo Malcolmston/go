@@ -1,11 +1,11 @@
 # handlebars example
 
-A runnable program that exercises [`github.com/malcolmston/handlebars`](https://github.com/malcolmston/handlebars)
+A runnable program that exercises [`goported.com/handlebars`](https://github.com/malcolmston/handlebars)
 — a dependency-free Handlebars/Mustache templating engine for Go — as an
 outside consumer would: the dependency is a **published module**, there is no
 `replace` directive.
 
-Resolved module version: **`github.com/malcolmston/handlebars v0.0.0-20260719133134-9a6c0576bd42`**
+Resolved module version: **`goported.com/handlebars v0.4.0`**
 (pseudo-version; the repo has no semver tags).
 
 ## Run

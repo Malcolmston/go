@@ -6,7 +6,7 @@
   `python3 -c "import matplotlib; print(matplotlib.__version__)"`.
   numpy 2.2.6 is used only to reproduce `Axes.hist`'s binning
   (`numpy.histogram`, which is what `hist` delegates to).
-- Go port: **`github.com/malcolmston/matplotlib@v0.0.0-20260810111548-1b42add03764`**,
+- Go port: **`goported.com/matplotlib@v0.3.0`**,
   consumed as a published module (no `replace` directive).
 - Run with `GOWORK=off go test ./parity/matplotlib/`. Machine-readable totals
   land in `parity.json`.
@@ -95,7 +95,7 @@ which reports, for 3.10.0:
 | named colours | 1163 |
 
 The Go side was enumerated with
-`GOWORK=off go doc -all github.com/malcolmston/matplotlib`: **105 exported
+`GOWORK=off go doc -all goported.com/matplotlib`: **105 exported
 functions/methods** across 20 exported types.
 
 **matplotlib's surface vastly exceeds the port's** — on the order of 900 public
@@ -176,7 +176,7 @@ only over the symbols actually compared.
 ### Not ported (`missing`)
 
 Aggregated by area, because listing ~900 individual names would be noise. Each
-row was confirmed absent from `go doc -all github.com/malcolmston/matplotlib`.
+row was confirmed absent from `go doc -all goported.com/matplotlib`.
 
 | upstream symbol / area | Go symbol | status | cases | note |
 | --- | --- | --- | --- | --- |

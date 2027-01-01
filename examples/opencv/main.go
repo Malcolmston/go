@@ -1,5 +1,5 @@
 // Command opencv-example exercises the pure-Go OpenCV port
-// (github.com/malcolmston/opencv) end to end without touching the network or
+// (goported.com/opencv) end to end without touching the network or
 // requiring any input image: every input is synthesised in memory.
 //
 // Run with:
@@ -16,18 +16,18 @@ import (
 	"path/filepath"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/aruco"
-	"github.com/malcolmston/opencv/barcode"
-	"github.com/malcolmston/opencv/features2d"
-	"github.com/malcolmston/opencv/imghash"
-	"github.com/malcolmston/opencv/ml"
-	"github.com/malcolmston/opencv/objdetect"
-	"github.com/malcolmston/opencv/photo"
-	"github.com/malcolmston/opencv/plot"
-	"github.com/malcolmston/opencv/quality"
-	"github.com/malcolmston/opencv/segmentation"
-	"github.com/malcolmston/opencv/ximgproc"
+	cv "goported.com/opencv"
+	"goported.com/opencv/aruco"
+	"goported.com/opencv/barcode"
+	"goported.com/opencv/features2d"
+	"goported.com/opencv/imghash"
+	"goported.com/opencv/ml"
+	"goported.com/opencv/objdetect"
+	"goported.com/opencv/photo"
+	"goported.com/opencv/plot"
+	"goported.com/opencv/quality"
+	"goported.com/opencv/segmentation"
+	"goported.com/opencv/ximgproc"
 )
 
 var outDir string

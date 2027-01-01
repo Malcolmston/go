@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/zod"
+	"goported.com/zod"
 )
 
 func check(err error) {

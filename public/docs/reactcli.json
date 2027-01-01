@@ -1,9 +1,9 @@
 {
-  "module": "github.com/malcolmston/reactcli",
+  "module": "goported.com/reactcli",
   "generatedAt": "2027-01-01T04:08:58Z",
   "packages": [
     {
-      "importPath": "github.com/malcolmston/reactcli",
+      "importPath": "goported.com/reactcli",
       "name": "main",
       "synopsis": "Command react is the toolchain for the Go port of React 19.",
       "doc": "Command react is the toolchain for the Go port of React 19.\n\nIt scaffolds projects, wires in ecosystem tooling as pinned standalone\nbinaries, rebuilds and serves on save, generates components, and checks for\nthe react-specific mistakes the Go compiler cannot catch.\n\n\treactcli new blog\n\treactcli add tailwind\n\treactcli dev\n\treactcli doctor\n\nA project is an ordinary Go module with a main package, so the CLI is a\nconvenience rather than a dependency: go run . produces the same output that\nreactcli build does.\n",
@@ -14,7 +14,7 @@
       "funcs": []
     },
     {
-      "importPath": "github.com/malcolmston/reactcli/internal/analyze",
+      "importPath": "goported.com/reactcli/internal/analyze",
       "name": "analyze",
       "synopsis": "Package analyze implements `reactcli doctor`: static checks for the mistakes this port makes easy to write and hard to notice.",
       "doc": "Package analyze implements `reactcli doctor`: static checks for the mistakes\nthis port makes easy to write and hard to notice.\n\nThe checks are deliberately specific to the react library rather than being\ngeneral Go lint. Everything here is something `go vet` will never flag, that\ncompiles cleanly, and that fails at run time — or worse, produces a subtly\nwrong tree — with a message far from the cause:\n\n  - a hook called conditionally, which hands the next hook another hook's\n    state, because a hook slot is identified by call index and nothing else;\n  - a component written as a bare func(Props) Node, which the runtime\n    dispatches past because it matches on the named Component type;\n  - a keyless element built in a loop, which makes state follow list\n    positions instead of list items.\n\nAnalysis is syntactic. It parses with go/parser and never type-checks, which\nkeeps `reactcli doctor` instant and dependency-free at the cost of reasoning\nabout names rather than types — the trade-off is called out on each check\nwhere it can produce a false positive.\n",
@@ -81,7 +81,7 @@
       "funcs": []
     },
     {
-      "importPath": "github.com/malcolmston/reactcli/internal/cli",
+      "importPath": "goported.com/reactcli/internal/cli",
       "name": "cli",
       "synopsis": "Package cli assembles the command tree.",
       "doc": "Package cli assembles the command tree.\n",
@@ -105,7 +105,7 @@
       ]
     },
     {
-      "importPath": "github.com/malcolmston/reactcli/internal/integration",
+      "importPath": "goported.com/reactcli/internal/integration",
       "name": "integration",
       "synopsis": "Package integration wires ecosystem tooling that the React world takes for granted — Tailwind first — into a Go react project.",
       "doc": "Package integration wires ecosystem tooling that the React world takes for\ngranted — Tailwind first — into a Go react project.\n\nThe guiding constraint is that a react project must stay a Go project. None\nof these integrations introduce package.json, node_modules or a JavaScript\ntoolchain; each one is a self-contained binary the CLI fetches, pins and runs.\nThat is only possible for tools that ship a standalone build, which is the\nhonest boundary of what this package can offer: an npm-only tool cannot be\nwired up this way, and the registry says so rather than shelling out to npx\nbehind the user's back.\n",
@@ -168,7 +168,7 @@
       ]
     },
     {
-      "importPath": "github.com/malcolmston/reactcli/internal/project",
+      "importPath": "goported.com/reactcli/internal/project",
       "name": "project",
       "synopsis": "Package project models a react project on disk: the react.json manifest, the conventions around it, and the discovery walk that lets every command be run from anywhere inside the tree.",
       "doc": "Package project models a react project on disk: the react.json manifest, the\nconventions around it, and the discovery walk that lets every command be run\nfrom anywhere inside the tree.\n",
@@ -260,7 +260,7 @@
       "funcs": []
     },
     {
-      "importPath": "github.com/malcolmston/reactcli/internal/rsccompile",
+      "importPath": "goported.com/reactcli/internal/rsccompile",
       "name": "rsccompile",
       "synopsis": "Package rsccompile is the \"use client\" compiler: it finds the JavaScript modules a project marks as client components and generates the two things that have to agree about them — the Go declarations the server references them by, and the browser entry that loads them.",
       "doc": "Package rsccompile is the \"use client\" compiler: it finds the JavaScript\nmodules a project marks as client components and generates the two things\nthat have to agree about them — the Go declarations the server references\nthem by, and the browser entry that loads them.\n\n# Why a compiler is needed at all\n\nThe Go server has to name a client component in a way the browser can later\nresolve: a module id, the chunks to load first, and the export to pick. Written\nby hand, those strings live in two places and drift the moment a file is\nrenamed — and the failure mode is a blank component at runtime, not a build\nerror. Deriving them from the source removes the possibility.\n\n# No bundler\n\nReact's browser client passes a null bundler config, and its reference\nresolver then uses the module id and chunk list from the payload verbatim.\nNothing consults a webpack manifest. So if the id and the chunk are both just\nthe module's URL, and the two functions React calls to load it are shimmed\nwith a dynamic import, client components work as plain ES modules — no\nwebpack, no bundle step, no manifest file.\n\nThe cost of that choice is that client components must be browser-ready\nJavaScript. A file containing JSX needs a transform first, from any tool; this\npackage neither provides one nor pretends to.\n",
@@ -338,7 +338,7 @@
       ]
     },
     {
-      "importPath": "github.com/malcolmston/reactcli/internal/scaffold",
+      "importPath": "goported.com/reactcli/internal/scaffold",
       "name": "scaffold",
       "synopsis": "Package scaffold holds the file templates the CLI writes: new projects, generated components, and the one file the CLI owns inside a user's project.",
       "doc": "Package scaffold holds the file templates the CLI writes: new projects,\ngenerated components, and the one file the CLI owns inside a user's project.\n\nEverything here is plain text/template over small parameter structs. There is\nno embedded binary asset and no network fetch, so `reactcli new` works offline\nand the generated code is reviewable in this file rather than downloaded from\nsomewhere.\n",
@@ -415,7 +415,7 @@
       ]
     },
     {
-      "importPath": "github.com/malcolmston/reactcli/internal/ui",
+      "importPath": "goported.com/reactcli/internal/ui",
       "name": "ui",
       "synopsis": "Package ui is the CLI's output layer: every byte the user sees goes through here, styled with chalk.",
       "doc": "Package ui is the CLI's output layer: every byte the user sees goes through\nhere, styled with chalk.\n\nIt exists so that colour is decided in exactly one place. chalk already\ndisables itself when stdout is not a terminal or NO_COLOR is set, so the\nhelpers below are safe to use unconditionally — piping the CLI into a file\nyields clean, unstyled text with no flag to remember.\n",

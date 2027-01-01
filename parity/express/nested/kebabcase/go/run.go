@@ -11,7 +11,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/express/kebabcase"
+	"goported.com/express/kebabcase"
 )
 
 type request struct {

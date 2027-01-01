@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/malcolmston/lucene"
+	"goported.com/lucene"
 )
 
 // indexArg is the shape of the single argument object used by every case that

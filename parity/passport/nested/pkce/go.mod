@@ -2,6 +2,6 @@ module github.com/malcolmston/go-parity/passport-pkce
 
 go 1.24.7
 
-require github.com/malcolmston/passport v0.3.0
+require goported.com/passport v0.5.0
 
-replace github.com/malcolmston/passport => ../../../../passport
+replace goported.com/passport => ../../../../passport

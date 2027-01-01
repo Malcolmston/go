@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/malcolmston/sequelize"
+	"goported.com/sequelize"
 	_ "modernc.org/sqlite"
 )
 

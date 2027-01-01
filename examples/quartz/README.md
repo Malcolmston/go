@@ -1,11 +1,11 @@
 # quartz example
 
 A single runnable program that exercises the public API of
-[`github.com/malcolmston/quartz`](https://github.com/malcolmston/quartz), a
+[`goported.com/quartz`](https://github.com/malcolmston/quartz), a
 Quartz-style in-process job scheduler.
 
-**Module under test:** `github.com/malcolmston/quartz v0.0.0-20260719012946-caf334802f9e`
-(resolved by `go get github.com/malcolmston/quartz@latest`; the repo has no
+**Module under test:** `goported.com/quartz v0.4.0`
+(resolved by `go get goported.com/quartz@latest`; the repo has no
 semver tags, so `@latest` yields a pseudo-version). The example consumes the
 published module — there is no `replace` directive.
 

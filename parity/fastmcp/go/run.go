@@ -1,4 +1,4 @@
-// Command run is the Go (github.com/malcolmston/fastmcp) side of the fastmcp
+// Command run is the Go (goported.com/fastmcp) side of the fastmcp
 // parity harness.
 //
 // It reads one JSON object per line on stdin and writes exactly one JSON object
@@ -30,7 +30,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/fastmcp"
+	"goported.com/fastmcp"
 )
 
 const (

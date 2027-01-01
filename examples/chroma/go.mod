@@ -2,4 +2,4 @@ module github.com/malcolmston/go-examples/chroma
 
 go 1.24.0
 
-require github.com/malcolmston/chroma v0.1.0
+require goported.com/chroma v0.2.0

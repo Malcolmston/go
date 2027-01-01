@@ -14,7 +14,7 @@ module sandbox
 
 go 1.24.7
 
-require github.com/malcolmston/reactcli v0.1.1
+require goported.com/reactcli v0.2.0
 
-tool github.com/malcolmston/reactcli
+tool goported.com/reactcli
 ```

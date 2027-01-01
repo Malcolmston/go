@@ -2,6 +2,6 @@ module github.com/malcolmston/go-parity/jose
 
 go 1.26.5
 
-require github.com/malcolmston/jose v0.0.0-20260810111536-aa9e56a9a81b
+require goported.com/jose v0.3.0
 
-replace github.com/malcolmston/jose => ../../jose
+replace goported.com/jose => ../../jose

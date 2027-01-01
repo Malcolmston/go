@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/ini"
+	"goported.com/ini"
 )
 
 func main() {

@@ -5,7 +5,7 @@ export const quickStarts: Record<string, string> = {
 import (
 	"log"
 
-	"github.com/malcolmston/express"
+	"goported.com/express"
 )
 
 func main() {
@@ -26,8 +26,8 @@ import (
 	"net/http/httptest"
 	"strings"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/local"
+	"goported.com/passport"
+	"goported.com/passport/strategies/local"
 )
 
 func main() {
@@ -63,7 +63,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/socketio"
+	"goported.com/socketio"
 )
 
 func main() {
@@ -86,7 +86,7 @@ func main() {
 import (
 	"fmt"
 
-	"github.com/malcolmston/chalk"
+	"goported.com/chalk"
 )
 
 func main() {
@@ -102,7 +102,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/malcolmston/morgan"
+	"goported.com/morgan"
 )
 
 func main() {
@@ -121,7 +121,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/malcolmston/fastmcp"
+	"goported.com/fastmcp"
 )
 
 type AddArgs struct {
@@ -146,7 +146,7 @@ func main() {
 import (
 	"log"
 
-	"github.com/malcolmston/streamlit/st"
+	"goported.com/streamlit/st"
 )
 
 func app(s *st.Session) {
@@ -167,7 +167,7 @@ func main() {
 import (
 	"fmt"
 
-	"github.com/malcolmston/algebra"
+	"goported.com/algebra"
 )
 
 func main() {
@@ -183,7 +183,7 @@ func main() {
 import (
 	"log"
 
-	cv "github.com/malcolmston/opencv"
+	cv "goported.com/opencv"
 )
 
 func main() {
@@ -208,7 +208,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/malcolmston/oban"
+	"goported.com/oban"
 )
 
 func main() {
@@ -260,7 +260,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/gltf"
+	"goported.com/gltf"
 )
 
 func main() {
@@ -296,7 +296,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/malcolmston/sled"
+	"goported.com/sled"
 )
 
 func demo(path string) error {
@@ -340,7 +340,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/migrate"
+	"goported.com/migrate"
 	_ "modernc.org/sqlite"
 )
 
@@ -378,7 +378,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/lucene"
+	"goported.com/lucene"
 )
 
 func main() {
@@ -409,7 +409,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/malcolmston/quartz"
+	"goported.com/quartz"
 )
 
 func main() {
@@ -433,7 +433,7 @@ import (
 	"fmt"
 	"log"
 
-	_ "github.com/malcolmston/sqlite"
+	_ "goported.com/sqlite"
 )
 
 func main() {
@@ -466,7 +466,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/redis"
+	"goported.com/redis"
 )
 
 func main() {
@@ -489,7 +489,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/prisma"
+	"goported.com/prisma"
 )
 
 type User struct {
@@ -523,7 +523,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/pandas"
+	"goported.com/pandas"
 )
 
 func main() {
@@ -551,7 +551,7 @@ func main() {
 import (
 	"fmt"
 
-	np "github.com/malcolmston/numpy"
+	np "goported.com/numpy"
 )
 
 func main() {
@@ -571,7 +571,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/matplotlib"
+	"goported.com/matplotlib"
 )
 
 func main() {
@@ -601,7 +601,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/pdfkit"
+	"goported.com/pdfkit"
 )
 
 func main() {
@@ -628,7 +628,7 @@ import (
 	"image/draw"
 	"log"
 
-	"github.com/malcolmston/sharp"
+	"goported.com/sharp"
 )
 
 func main() {
@@ -656,7 +656,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"github.com/malcolmston/puppeteer"
+	"goported.com/puppeteer"
 )
 
 func main() {
@@ -693,7 +693,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/liveview"
+	"goported.com/liveview"
 )
 
 var template = liveview.MustParse(\`<p>Clicks: {{ count }}</p>\`)
@@ -735,7 +735,7 @@ func main() {
 import (
 	"fmt"
 
-	"github.com/malcolmston/cheerio"
+	"goported.com/cheerio"
 )
 
 func main() {
@@ -762,7 +762,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/handlebars"
+	"goported.com/handlebars"
 )
 
 func main() {
@@ -783,7 +783,7 @@ import (
 	"log"
 	"net/url"
 
-	"github.com/malcolmston/axios"
+	"goported.com/axios"
 )
 
 func main() {
@@ -802,7 +802,7 @@ func main() {
 import (
 	"fmt"
 
-	lodash "github.com/malcolmston/lodash"
+	lodash "goported.com/lodash"
 )
 
 func main() {
@@ -822,7 +822,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/moment"
+	"goported.com/moment"
 )
 
 func main() {
@@ -839,7 +839,7 @@ func main() {
 import (
 	"fmt"
 
-	"github.com/malcolmston/jest"
+	"goported.com/jest"
 )
 
 func main() {
@@ -858,7 +858,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/malcolmston/jwt"
+	"goported.com/jwt"
 )
 
 func main() {
@@ -894,7 +894,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/nodemailer"
+	"goported.com/nodemailer"
 )
 
 func main() {
@@ -917,7 +917,7 @@ func main() {
 import (
 	"fmt"
 
-	"github.com/malcolmston/markdown"
+	"goported.com/markdown"
 )
 
 func main() {
@@ -931,7 +931,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/yaml"
+	"goported.com/yaml"
 )
 
 func main() {
@@ -954,7 +954,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/jose"
+	"goported.com/jose"
 )
 
 func main() {
@@ -984,7 +984,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/malcolmston/rrule"
+	"goported.com/rrule"
 )
 
 func main() {
@@ -1008,7 +1008,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/jq"
+	"goported.com/jq"
 )
 
 func main() {
@@ -1037,7 +1037,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/sequelize"
+	"goported.com/sequelize"
 	_ "modernc.org/sqlite"
 )
 
@@ -1063,7 +1063,7 @@ func main() {
 import (
 	"fmt"
 
-	"github.com/malcolmston/d3/scale"
+	"goported.com/d3/scale"
 )
 
 func main() {
@@ -1077,7 +1077,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 func Greeting(props react.Props) react.Node {
@@ -1098,7 +1098,7 @@ func main() {
 import (
 	"fmt"
 
-	"github.com/malcolmston/zod"
+	"goported.com/zod"
 )
 
 func main() {
@@ -1120,7 +1120,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/jsonpatch"
+	"goported.com/jsonpatch"
 )
 
 func main() {
@@ -1144,7 +1144,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/malcolmston/commander"
+	"goported.com/commander"
 )
 
 func main() {
@@ -1164,7 +1164,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/xmlparser"
+	"goported.com/xmlparser"
 )
 
 func main() {
@@ -1182,7 +1182,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/decimal"
+	"goported.com/decimal"
 )
 
 func main() {
@@ -1204,7 +1204,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/exceljs"
+	"goported.com/exceljs"
 )
 
 func main() {
@@ -1227,7 +1227,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/networkx"
+	"goported.com/networkx"
 )
 
 func main() {
@@ -1247,7 +1247,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/graphql"
+	"goported.com/graphql"
 )
 
 func main() {
@@ -1270,7 +1270,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/docx"
+	"goported.com/docx"
 )
 
 func main() {
@@ -1287,7 +1287,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/scipy"
+	"goported.com/scipy"
 )
 
 func main() {
@@ -1310,7 +1310,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/sklearn"
+	"goported.com/sklearn"
 )
 
 func main() {
@@ -1330,7 +1330,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/turf"
+	"goported.com/turf"
 )
 
 func main() {
@@ -1350,7 +1350,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/jsonata"
+	"goported.com/jsonata"
 )
 
 func main() {
@@ -1378,7 +1378,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/toml"
+	"goported.com/toml"
 )
 
 func main() {

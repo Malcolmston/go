@@ -1,9 +1,9 @@
 # matplotlib example
 
-A runnable exercise of the Go port `github.com/malcolmston/matplotlib`, consumed
+A runnable exercise of the Go port `goported.com/matplotlib`, consumed
 as a published module (no `replace` directive).
 
-**Resolved module version:** `github.com/malcolmston/matplotlib
+**Resolved module version:** `goported.com/matplotlib
 v0.0.0-20260719012643-a56acf6c9b5f` — the repo publishes no semver tags, so
 `go get ...@latest` yields a pseudo-version (`go list -m -versions` lists none,
 and `@v0.1.0` / `@v0.2.0` fail with "unknown revision" even though the repo's

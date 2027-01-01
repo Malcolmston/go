@@ -144,7 +144,7 @@ describe('GET', () => {
     expect(body.hits[0].name).toBe('Marshal');
   });
   it('finds newly deployed library symbols directly in the bundled corpus', async () => {
-    mockGetSymbols.mockReturnValue([bmHit({ library: 'uuid', name: 'UUID', kind: 'type', packageImportPath: 'github.com/malcolmston/uuid' })]);
+    mockGetSymbols.mockReturnValue([bmHit({ library: 'uuid', name: 'UUID', kind: 'type', packageImportPath: 'goported.com/uuid' })]);
     const body = await (await get('q=uuid&library=uuid')).json();
     expect(body).toMatchObject({ backend: 'memory', total: 1, reranked: false });
     expect(body.hits[0]).toMatchObject({ library: 'uuid', name: 'UUID' });

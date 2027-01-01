@@ -1,6 +1,6 @@
 // Command run is the Go side of the express/qs nested parity harness. It speaks
 // the same JSON Lines protocol as node/run.js (see parity/HARNESS.md) against
-// github.com/malcolmston/express/qs.
+// goported.com/express/qs.
 //
 // Case options arrive as the JSON object upstream qs would take (`{"depth":1}`,
 // `{"arrayFormat":"brackets"}`, …) and are mapped onto qs.ParseOptions /
@@ -23,7 +23,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/malcolmston/express/qs"
+	"goported.com/express/qs"
 )
 
 type request struct {

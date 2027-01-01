@@ -1,6 +1,6 @@
 # glTF parity coverage
 
-`github.com/malcolmston/gltf` ported to Go against the glTF 2.0 specification.
+`goported.com/gltf` ported to Go against the glTF 2.0 specification.
 
 ## Why these oracles
 
@@ -19,8 +19,8 @@ Exact pins live in `node/package.json` (all three are pinned to exact versions,
 no ranges) and are re-asserted at test start by `assertUpstreamVersions`, so a
 score can never be attributed to the wrong oracle.
 
-Go module under test: `github.com/malcolmston/gltf v0.0.0-20260810111530-84677d83f157`
-(resolved by `GOWORK=off go get github.com/malcolmston/gltf@latest`).
+Go module under test: `goported.com/gltf v0.4.0`
+(resolved by `GOWORK=off go get goported.com/gltf@latest`).
 
 ## Fixtures
 
@@ -129,7 +129,7 @@ node -e "…Object.getOwnPropertyNames(core.<Class>.prototype)
 node -e "console.log(require('gltf-validator').supportedExtensions())"   # Khronos-ratified
 node -e "import('@gltf-transform/extensions').then(e =>
            console.log(e.ALL_EXTENSIONS.map(x => x.EXTENSION_NAME)))"    # oracle-modelled
-GOWORK=off go doc github.com/malcolmston/gltf | grep '^\s*Ext'           # port-modelled
+GOWORK=off go doc goported.com/gltf | grep '^\s*Ext'           # port-modelled
 ```
 
 The property list is cross-checked against `@gltf-transform`'s `Root.list*`

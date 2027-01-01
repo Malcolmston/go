@@ -15,7 +15,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/malcolmston/express/escaperegexp"
+	"goported.com/express/escaperegexp"
 )
 
 type request struct {

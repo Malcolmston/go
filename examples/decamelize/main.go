@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/decamelize"
+	"goported.com/decamelize"
 )
 
 func main() { fmt.Println(decamelize.Convert("someURLThing", decamelize.Options{})) }

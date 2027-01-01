@@ -1,6 +1,6 @@
 # Filesize runnable example
 
-Configurable human-readable file-size formatting. Consumes the published `github.com/malcolmston/filesize@v0.1.0` module, without a replacement.
+Configurable human-readable file-size formatting. Consumes the published `goported.com/filesize@v0.2.0` module, without a replacement.
 
 ```sh
 GOWORK=off go mod tidy

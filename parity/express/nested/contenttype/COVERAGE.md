@@ -2,7 +2,7 @@
 
 Nested harness: the oracle is the npm **`content-type`** package, not express.
 Upstream pinned at `content-type@1.0.5` in [`node/package.json`](node/package.json);
-Go port is `github.com/malcolmston/express/contenttype` in the `express`
+Go port is `goported.com/express/contenttype` in the `express`
 submodule.
 
 ## How the upstream inventory was derived

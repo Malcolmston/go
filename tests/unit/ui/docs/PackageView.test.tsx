@@ -11,7 +11,7 @@ describe('PackageView', () => {
   it('renders the package title and import path', () => {
     render(<PackageView pkg={express} />);
     expect(screen.getByRole('heading', { level: 1, name: /package express/ })).toBeInTheDocument();
-    expect(screen.getByText('import "github.com/malcolmston/express"')).toBeInTheDocument();
+    expect(screen.getByText('import "goported.com/express"')).toBeInTheDocument();
   });
 
   it('renders summary section headings for consts, vars, types and funcs', () => {

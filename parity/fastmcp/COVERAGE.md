@@ -4,7 +4,7 @@
   2.13), installed into a project-local virtualenv at
   [`python/.venv`](python/) — never globally. The harness pins it as
   `fastmcp==3.4.6` and refuses to score a venv holding any other version.
-- **Go port**: `github.com/malcolmston/fastmcp` **v0.4.0**, consumed as a
+- **Go port**: `goported.com/fastmcp` **v0.4.0**, consumed as a
   published module (no `replace` directive); `go.mod` in this directory is the
   only place it is required.
 - **Harness**: `GOWORK=off go test ./parity/fastmcp/` — **110 cases** in
@@ -80,7 +80,7 @@ That yields **31** MCP methods and **51** public `FastMCP` members. The Go side
 was enumerated with:
 
 ```sh
-M=$(GOWORK=off go list -m -f '{{.Dir}}' github.com/malcolmston/fastmcp)
+M=$(GOWORK=off go list -m -f '{{.Dir}}' goported.com/fastmcp)
 grep -h '^func (s \*Server) [A-Z]\|^func [A-Z]\|^type [A-Z]' $M/*.go | grep -v '_test'
 ls -d $M/*/          # sub-packages: auth client elicit jsonschema mcperror mcplog
                      # middleware mount openapi proxy transport uritemplate web

@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/querystring"
+	"goported.com/querystring"
 )
 
 func main() {

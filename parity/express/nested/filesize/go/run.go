@@ -12,7 +12,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/express/filesize"
+	"goported.com/express/filesize"
 )
 
 type request struct {

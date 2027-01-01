@@ -18,7 +18,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/malcolmston/express/negotiator"
+	"goported.com/express/negotiator"
 )
 
 type request struct {

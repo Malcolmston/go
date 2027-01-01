@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/express/jsonwebtoken"
+	"goported.com/express/jsonwebtoken"
 )
 
 var fixtures = "fixtures"

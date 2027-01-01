@@ -1,6 +1,6 @@
 # LRU Cache runnable example
 
-Bounded generic cache with least-recently-used eviction. Consumes the published `github.com/malcolmston/lrucache@v0.1.0` module, without a replacement.
+Bounded generic cache with least-recently-used eviction. Consumes the published `goported.com/lrucache@v0.2.0` module, without a replacement.
 
 ```sh
 GOWORK=off go mod tidy

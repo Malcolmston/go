@@ -1,9 +1,9 @@
-# COVERAGE — `foliojs/pdfkit` vs `github.com/malcolmston/pdfkit`
+# COVERAGE — `foliojs/pdfkit` vs `goported.com/pdfkit`
 
 | | |
 | --- | --- |
 | upstream (oracle) | `pdfkit@0.15.1` (`parity/pdfkit/node/package.json`, installed under `node/node_modules`) |
-| Go module | `github.com/malcolmston/pdfkit v0.0.0-20260810111600-857c462c84f5` |
+| Go module | `goported.com/pdfkit v0.4.0` |
 | harness | `go test ./parity/pdfkit/` — 119 cases, regenerating `parity.json` |
 | case parity | **6.72%** (8/119 compared cases) strict; **43.70%** (52/119) with the six systematic divergences masked |
 | symbol parity | **45.45%** (30 match / 66 compared) — see the counts at the bottom |

@@ -1,5 +1,5 @@
 // Package parity drives the upstream Node (negotiator) runner and the Go
-// (github.com/malcolmston/express/negotiator) runner over an identical set of
+// (goported.com/express/negotiator) runner over an identical set of
 // cases and compares their answers. See ../../../HARNESS.md.
 //
 // This is a *nested* harness: the oracle is the nested package's own upstream
@@ -235,7 +235,7 @@ type gp struct {
 }
 
 func goModuleVersion() string {
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/express")
+	cmd := exec.Command("go", "list", "-m", "goported.com/express")
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
 	out, err := cmd.Output()
 	if err != nil {
@@ -280,7 +280,7 @@ func TestParity(t *testing.T) {
 		Library:   library,
 		Upstream:  upstream,
 		GoModule:  goModuleVersion(),
-		GoPackage: "github.com/malcolmston/express/negotiator",
+		GoPackage: "goported.com/express/negotiator",
 		GoVersion: strings.TrimSpace(runOut("go", "version")),
 		Generated: "GOWORK=off go test ./parity/express/nested/negotiator/",
 		Groups:    map[string]*gp{},

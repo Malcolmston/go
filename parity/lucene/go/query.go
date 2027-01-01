@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/malcolmston/lucene"
+	"goported.com/lucene"
 )
 
 // queryDesc mirrors the JSON query descriptions in cases/query.json. The same

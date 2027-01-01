@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Upstream parity runner for prompts@2.4.2 (terkelg/prompts, the npm package
-// that github.com/malcolmston/chalk/prompts ports).
+// that goported.com/chalk/prompts ports).
 //
 // Speaks JSON Lines on stdio: one request object per line in, exactly one
 // response object per line out, in the same order. Never exits on a failing

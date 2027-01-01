@@ -1,5 +1,5 @@
 // Command run is the Go side of the prompts parity harness: the same JSON Lines
-// protocol as node/run.mjs, answered by github.com/malcolmston/chalk/prompts.
+// protocol as node/run.mjs, answered by goported.com/chalk/prompts.
 //
 // Every prompt is driven by a scripted keyboard rather than a TTY: the case's key
 // tokens become the same raw bytes as on the Node side and are handed to the
@@ -17,7 +17,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/chalk/prompts"
+	"goported.com/chalk/prompts"
 )
 
 type request struct {

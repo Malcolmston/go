@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Node/figlet@1.11.4) and Go
-// (github.com/malcolmston/chalk/figlet) runners over the same case files and
+// (goported.com/chalk/figlet) runners over the same case files and
 // compares their answers. Upstream is the oracle: nothing here hand-writes an
 // expected value.
 //
@@ -279,7 +279,7 @@ func goModuleVersion() string {
 		return "unknown"
 	}
 	if m := modLine.FindSubmatch(raw); m != nil {
-		return "github.com/malcolmston/chalk/figlet " + string(m[1])
+		return "goported.com/chalk/figlet " + string(m[1])
 	}
 	return "unknown"
 }

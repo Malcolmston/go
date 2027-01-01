@@ -18,7 +18,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/malcolmston/chalk"
+	"goported.com/chalk"
 )
 
 type request struct {

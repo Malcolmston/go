@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | upstream | `jsonwebtoken@9.0.2` (`auth0/node-jsonwebtoken`), installed in `parity/jwt/node/` |
-| port | `github.com/malcolmston/jwt@v0.3.0` (published module, no `replace`) |
+| port | `goported.com/jwt@v0.5.0` (published module, no `replace`) |
 | harness | `GOWORK=off go test ./parity/jwt/` |
 | cases | 155 (152 compared + 3 deviations) — see `parity.json` |
 | case parity | **141 / 152 = 92.76 %** |
@@ -63,7 +63,7 @@ handles explicitly in `verify.js` but `jws.ALGORITHMS` omits). The Go side was e
 with:
 
 ```sh
-GOWORK=off go doc -all github.com/malcolmston/jwt
+GOWORK=off go doc -all goported.com/jwt
 ```
 
 ## Security findings

@@ -1,4 +1,4 @@
-// Command quartz-example exercises the github.com/malcolmston/quartz job
+// Command quartz-example exercises the goported.com/quartz job
 // scheduler: cron parsing and next-fire-time arithmetic against fixed
 // reference timestamps, simple/calendar/daily-time-interval triggers, the
 // fluent builders, calendars, deterministic firing through an injected clock,
@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/malcolmston/quartz"
+	"goported.com/quartz"
 )
 
 // ---------------------------------------------------------------------------

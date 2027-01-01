@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/jsonpatch"
+	"goported.com/jsonpatch"
 )
 
 func check(err error) {

@@ -1,11 +1,11 @@
 # jest example
 
-Runnable programs that exercise [`github.com/malcolmston/jest`](https://github.com/malcolmston/jest)
+Runnable programs that exercise [`goported.com/jest`](https://github.com/malcolmston/jest)
 — a Jest-style assertion/mocking layer over Go's `testing` package — as an
 outside consumer would: the dependency is a **published module**, there is no
 `replace` directive.
 
-Resolved module version: **`github.com/malcolmston/jest v0.0.0-20260719012634-e4d6de7846e6`**
+Resolved module version: **`goported.com/jest v0.4.0`**
 (pseudo-version; the repo has no semver tags).
 
 ## Layout

@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Node/prisma@5.22.0 over SQLite) and Go
-// (github.com/malcolmston/prisma) runners over the same case files and compares
+// (goported.com/prisma) runners over the same case files and compares
 // their answers. Upstream is the oracle: nothing here hand-writes an expected
 // value.
 //
@@ -326,7 +326,7 @@ func goModuleVersion() string {
 		return "unknown"
 	}
 	if m := modLine.FindSubmatch(raw); m != nil {
-		return "github.com/malcolmston/prisma " + string(m[1])
+		return "goported.com/prisma " + string(m[1])
 	}
 	return "unknown"
 }

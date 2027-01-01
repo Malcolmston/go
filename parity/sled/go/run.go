@@ -21,7 +21,7 @@ import (
 	"path/filepath"
 	"sort"
 
-	sled "github.com/malcolmston/sled"
+	sled "goported.com/sled"
 )
 
 // ------------------------------------------------------------------ protocol

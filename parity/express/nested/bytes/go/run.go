@@ -1,6 +1,6 @@
 // Command run is the Go side of the express/bytes nested parity harness. It
 // speaks the same JSON Lines protocol as node/run.js (see parity/HARNESS.md)
-// against github.com/malcolmston/express/bytes.
+// against goported.com/express/bytes.
 package main
 
 import (
@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	gobytes "github.com/malcolmston/express/bytes"
+	gobytes "goported.com/express/bytes"
 )
 
 type request struct {

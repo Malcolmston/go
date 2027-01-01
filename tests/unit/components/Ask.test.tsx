@@ -94,7 +94,7 @@ describe('messageSources', () => {
     name: 'Sign',
     kind: 'func',
     library: 'jwt',
-    package: 'github.com/malcolmston/jwt',
+    package: 'goported.com/jwt',
     url: '/lib/jwt',
   };
 

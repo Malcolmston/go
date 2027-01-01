@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Go port | `github.com/malcolmston/passport` **v0.3.0** (resolved by `GOWORK=off go get github.com/malcolmston/passport@latest`; available tags are `v0.1.0 v0.2.0 v0.3.0`) |
+| Go port | `goported.com/passport` **v0.3.0** (resolved by `GOWORK=off go get goported.com/passport@latest`; available tags are `v0.1.0 v0.2.0 v0.3.0`) |
 | Upstream oracle | `passport@0.7.0`, `passport-local@1.0.0`, `passport-http@0.3.0`, `passport-http-bearer@1.0.1` |
 | Upstream host app | `express@4.21.2` + `express-session@1.18.1` (transitively `body-parser@1.20.3`) |
 | Runners | `node/run.js` (upstream), `go/run.go` (port) — JSON Lines on stdio, see `../HARNESS.md` |
@@ -81,9 +81,9 @@ grep -nE 'strategy\.(success|fail|redirect|pass|error) =' node_modules/passport/
 The Go side was enumerated with
 
 ```sh
-GOWORK=off go doc -short github.com/malcolmston/passport
-GOWORK=off go doc -short github.com/malcolmston/passport/strategies/{local,basic,digest,bearer}
-GOWORK=off go doc -all github.com/malcolmston/passport   # for struct fields
+GOWORK=off go doc -short goported.com/passport
+GOWORK=off go doc -short goported.com/passport/strategies/{local,basic,digest,bearer}
+GOWORK=off go doc -all goported.com/passport   # for struct fields
 ```
 
 ## Inventory — `passport@0.7.0` core

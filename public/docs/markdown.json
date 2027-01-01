@@ -1,9 +1,9 @@
 {
-  "module": "github.com/malcolmston/markdown",
+  "module": "goported.com/markdown",
   "generatedAt": "2026-08-05T11:13:34Z",
   "packages": [
     {
-      "importPath": "github.com/malcolmston/markdown",
+      "importPath": "goported.com/markdown",
       "name": "markdown",
       "synopsis": "Package markdown is a standard-library-only CommonMark 0.31.2 parser and HTML renderer, in the spirit of markdown-it.",
       "doc": "Package markdown is a standard-library-only CommonMark 0.31.2 parser and\nHTML renderer, in the spirit of markdown-it.\n\n# Overview\n\nRendering is a two-phase process, the same one the CommonMark reference\nparsers use. The block phase walks the input line by line, matching the\ncontinuation prefixes of the currently open container blocks (block quotes,\nlist items), trying new block starts, and buffering leaf-block text. The\ninline phase then re-scans each paragraph and heading, resolving code spans,\nlinks, images, autolinks, raw HTML, character references, and — with the\ndelimiter-stack algorithm from the specification appendix — emphasis and\nstrong emphasis. There are no third-party dependencies and no cgo.\n\n# Rendering\n\nThe package-level helpers use CommonMark-strict settings:\n\n\thtml := markdown.Render(\"# Title\\n\\nSome *emphasis*.\\n\")\n\terr := markdown.RenderTo(os.Stdout, src)\n\nThe output is an HTML fragment, not a whole document: no \u003chtml\u003e, \u003chead\u003e or\n\u003cbody\u003e wrapper is generated.\n\n# Options\n\nNew returns a reusable, concurrency-safe renderer:\n\n\tmd := markdown.New(markdown.Options{\n\t        HTML:        true,   // pass raw HTML through (CommonMark default)\n\t        Typographer: true,   // smart quotes, en/em dashes, ellipses\n\t        LineBreaks:  true,   // soft breaks become \u003cbr /\u003e\n\t        LinkTarget:  \"_blank\",\n\t})\n\thtml := md.Render(src)\n\nDefaultOptions reports the configuration the package-level functions use:\nOptions{HTML: true}. With HTML set to false, raw HTML blocks and inline tags\nare escaped rather than passed through.\n\n# The AST\n\nParse exposes the document tree, which Node.Walk traverses:\n\n\tdoc := markdown.Parse(src)\n\tdoc.Walk(func(n *markdown.Node) bool {\n\t        if n.Type == markdown.Link {\n\t                fmt.Println(n.Destination)\n\t        }\n\t        return true\n\t})\n\nNodeType names the eighteen CommonMark node kinds; NodeType.IsBlock\ndistinguishes block-level from inline nodes. Which Node fields carry meaning\ndepends on the node type — see the Node documentation.\n\n# Conformance\n\nEvery one of the 652 examples in the CommonMark 0.31.2 specification\nrenders byte for byte identically to the reference output, including tab\nexpansion to four-column tab stops, the left- and right-flanking delimiter\nrun rules, link reference label case folding (full Unicode folding, so that\n\"ẞ\" and \"SS\" name the same reference), percent-encoding of link\ndestinations, and the full WHATWG HTML5 named character reference table.\n\n# Security\n\nRendering untrusted Markdown produces untrusted HTML. Two defences are built\nin, and one deliberate hole is left open:\n\n  - Link destinations and image sources are sanitized by ValidateLink, the Go\n    form of markdown-it's md.validateLink. The javascript:, vbscript:, file:\n    and data: schemes are rejected — data: only for the inert\n    data:image/{gif,png,jpeg,webp} payloads — and a rejected destination is\n    replaced with the empty string. Matching is case-insensitive and ignores\n    ASCII control characters, so \"JaVaScRiPt:\", \" javascript:\" and\n    \"java\\tscript:\" are all caught, as is \"\u0026#x6a;avascript:\" (character\n    references in a destination are decoded before validation). Sanitizing\n    happens at parse time, so the destinations on the Parse AST are already\n    safe. Options.ValidateLink replaces the policy.\n  - Text, attribute values (title, alt, the info string's language class,\n    LinkTarget) and URL destinations are escaped so nothing in the document\n    can break out of the attribute it lands in.\n  - Options.HTML, when true, passes raw HTML blocks and inline tags through\n    verbatim. That is what CommonMark requires and it is what the\n    package-level Render does, but it means a document can emit any HTML it\n    likes — including \u003cscript\u003e. Set HTML to false for untrusted input (raw\n    HTML is then escaped, as in markdown-it), or run the output through a\n    sanitizer.\n\n# Errors\n\nOnly RenderTo can fail, and only because the underlying io.Writer failed.\nIts error wraps both ErrWrite and the writer's own error, so either can be\nmatched with errors.Is.\n\nThis package is an independent re-implementation, not affiliated with or\nendorsed by markdown-it or the CommonMark project.\n",
@@ -188,38 +188,38 @@
       "examples": [
         {
           "name": "Render",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/markdown\"\n)\n\nfunc main() {\n\tfmt.Print(markdown.Render(\"# Title\\n\\nSome *emphasis* and a [link](/url).\\n\"))\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/markdown\"\n)\n\nfunc main() {\n\tfmt.Print(markdown.Render(\"# Title\\n\\nSome *emphasis* and a [link](/url).\\n\"))\n}",
           "output": "\u003ch1\u003eTitle\u003c/h1\u003e\n\u003cp\u003eSome \u003cem\u003eemphasis\u003c/em\u003e and a \u003ca href=\"/url\"\u003elink\u003c/a\u003e.\u003c/p\u003e"
         },
         {
           "name": "RenderTo",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n\n\t\"github.com/malcolmston/markdown\"\n)\n\nfunc main() {\n\tif err := markdown.RenderTo(os.Stdout, \"- a\\n- b\\n\"); err != nil {\n\t\tfmt.Println(\"error:\", err)\n\t}\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n\n\t\"goported.com/markdown\"\n)\n\nfunc main() {\n\tif err := markdown.RenderTo(os.Stdout, \"- a\\n- b\\n\"); err != nil {\n\t\tfmt.Println(\"error:\", err)\n\t}\n}",
           "output": "\u003cul\u003e\n\u003cli\u003ea\u003c/li\u003e\n\u003cli\u003eb\u003c/li\u003e\n\u003c/ul\u003e"
         },
         {
           "name": "ValidateLink",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/markdown\"\n)\n\nfunc main() {\n\tfmt.Print(markdown.Render(\"[click](javascript:alert(1))\\n\"))\n\tfmt.Print(markdown.Render(\"![logo](data:image/png;base64,iVBORw0KGgo=)\\n\"))\n\tfmt.Println(markdown.ValidateLink(\"https://example.com\"), markdown.ValidateLink(\"vbscript:x\"))\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/markdown\"\n)\n\nfunc main() {\n\tfmt.Print(markdown.Render(\"[click](javascript:alert(1))\\n\"))\n\tfmt.Print(markdown.Render(\"![logo](data:image/png;base64,iVBORw0KGgo=)\\n\"))\n\tfmt.Println(markdown.ValidateLink(\"https://example.com\"), markdown.ValidateLink(\"vbscript:x\"))\n}",
           "output": "\u003cp\u003e\u003ca href=\"\"\u003eclick\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003e\u003cimg src=\"data:image/png;base64,iVBORw0KGgo=\" alt=\"logo\" /\u003e\u003c/p\u003e\ntrue false",
           "doc": "Link destinations using an executable scheme are sanitized by default, the\nway markdown-it's validateLink does it: the link is still rendered, with an\nempty destination.\n"
         },
         {
           "name": "New",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/markdown\"\n)\n\nfunc main() {\n\tmd := markdown.New(markdown.Options{\n\t\tHTML:        true,\n\t\tTypographer: true,\n\t\tLinkTarget:  \"_blank\",\n\t})\n\tfmt.Print(md.Render(`He said \"hi\" -- then [left](/away).` + \"\\n\"))\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/markdown\"\n)\n\nfunc main() {\n\tmd := markdown.New(markdown.Options{\n\t\tHTML:        true,\n\t\tTypographer: true,\n\t\tLinkTarget:  \"_blank\",\n\t})\n\tfmt.Print(md.Render(`He said \"hi\" -- then [left](/away).` + \"\\n\"))\n}",
           "output": "\u003cp\u003eHe said “hi” – then \u003ca href=\"/away\" target=\"_blank\"\u003eleft\u003c/a\u003e.\u003c/p\u003e"
         },
         {
           "name": "Parse",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/markdown\"\n)\n\nfunc main() {\n\tdoc := markdown.Parse(\"See [the spec](https://spec.commonmark.org) and [RFC](/rfc).\\n\")\n\tdoc.Walk(func(n *markdown.Node) bool {\n\t\tif n.Type == markdown.Link {\n\t\t\tfmt.Println(n.Destination)\n\t\t}\n\t\treturn true\n\t})\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/markdown\"\n)\n\nfunc main() {\n\tdoc := markdown.Parse(\"See [the spec](https://spec.commonmark.org) and [RFC](/rfc).\\n\")\n\tdoc.Walk(func(n *markdown.Node) bool {\n\t\tif n.Type == markdown.Link {\n\t\t\tfmt.Println(n.Destination)\n\t\t}\n\t\treturn true\n\t})\n}",
           "output": "https://spec.commonmark.org\n/rfc"
         },
         {
           "name": "Node (Walk)",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/markdown\"\n)\n\nfunc main() {\n\tdoc := markdown.Parse(\"# One\\n\\n## Two\\n\\n### Three\\n\")\n\tdoc.Walk(func(n *markdown.Node) bool {\n\t\tif n.Type == markdown.Heading {\n\t\t\tfmt.Printf(\"h%d\\n\", n.Level)\n\t\t}\n\t\treturn true\n\t})\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/markdown\"\n)\n\nfunc main() {\n\tdoc := markdown.Parse(\"# One\\n\\n## Two\\n\\n### Three\\n\")\n\tdoc.Walk(func(n *markdown.Node) bool {\n\t\tif n.Type == markdown.Heading {\n\t\t\tfmt.Printf(\"h%d\\n\", n.Level)\n\t\t}\n\t\treturn true\n\t})\n}",
           "output": "h1\nh2\nh3"
         },
         {
           "name": "Options (validateLink)",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\n\t\"github.com/malcolmston/markdown\"\n)\n\nfunc main() {\n\tmd := markdown.New(markdown.Options{\n\t\tHTML: true,\n\t\tValidateLink: func(u string) bool {\n\t\t\treturn strings.HasPrefix(u, \"https://\") || strings.HasPrefix(u, \"#\")\n\t\t},\n\t})\n\tfmt.Print(md.Render(\"[a](https://ok/) [b](http://no/) [c](#here)\\n\"))\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\n\t\"goported.com/markdown\"\n)\n\nfunc main() {\n\tmd := markdown.New(markdown.Options{\n\t\tHTML: true,\n\t\tValidateLink: func(u string) bool {\n\t\t\treturn strings.HasPrefix(u, \"https://\") || strings.HasPrefix(u, \"#\")\n\t\t},\n\t})\n\tfmt.Print(md.Render(\"[a](https://ok/) [b](http://no/) [c](#here)\\n\"))\n}",
           "output": "\u003cp\u003e\u003ca href=\"https://ok/\"\u003ea\u003c/a\u003e \u003ca href=\"\"\u003eb\u003c/a\u003e \u003ca href=\"#here\"\u003ec\u003c/a\u003e\u003c/p\u003e",
           "doc": "Options.ValidateLink replaces the default sanitizer — here with an allowlist\nthat only permits https and same-document fragments.\n"
         }

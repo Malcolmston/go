@@ -17,7 +17,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/malcolmston/oban"
+	"goported.com/oban"
 )
 
 type request struct {

@@ -1,5 +1,5 @@
 // Command markdown-example exercises the published
-// github.com/malcolmston/markdown module: it renders a document covering every
+// goported.com/markdown module: it renders a document covering every
 // CommonMark block and inline construct, checks a batch of renderings against
 // the expected CommonMark 0.31.2 output, walks the AST, demonstrates the
 // renderer options, and probes the HTML escaping and link-destination handling.
@@ -13,7 +13,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/markdown"
+	"goported.com/markdown"
 )
 
 // doc is a single document exercising headings, emphasis, lists (tight, loose,

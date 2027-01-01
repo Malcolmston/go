@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | upstream (oracle) | `moment@2.30.1` — pinned in `node/package.json` |
-| Go module under test | `github.com/malcolmston/moment` `v0.0.0-20260810111552-e5d96a99ef23` (published module, no `replace`) |
+| Go module under test | `goported.com/moment` `v0.0.0-20260810111552-e5d96a99ef23` (published module, no `replace`) |
 | cases | 1731 across `cases/*.json` |
 | case-level parity | **93.92%** (1621 match / 1726 compared, 5 declared deviations) |
 | symbol-level parity | **78.13%** (75 match / 96 compared symbols) |
@@ -31,7 +31,7 @@ TZ=UTC node -e '
 The Go side was enumerated with:
 
 ```sh
-GOWORK=off go doc -all github.com/malcolmston/moment
+GOWORK=off go doc -all goported.com/moment
 GOWORK=off go run <<< 'moment.SupportedTokens()'   # the format-token table
 ```
 

@@ -1,4 +1,4 @@
-// Command matplotlib-example exercises the github.com/malcolmston/matplotlib
+// Command matplotlib-example exercises the goported.com/matplotlib
 // port: the Figure/Axes model, every chart type it offers, axis labelling,
 // titles, legends, grids and explicit limits, the extra plot kinds (step,
 // fill-between, stem, error bars, reference lines, annotations), subplots, the
@@ -21,7 +21,7 @@ import (
 	"sort"
 	"strings"
 
-	plt "github.com/malcolmston/matplotlib"
+	plt "goported.com/matplotlib"
 )
 
 const outDir = "out"
@@ -39,7 +39,7 @@ func section(name string) {
 }
 
 func main() {
-	fmt.Println("matplotlib port example — github.com/malcolmston/matplotlib")
+	fmt.Println("matplotlib port example — goported.com/matplotlib")
 
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		fmt.Fprintln(os.Stderr, "cannot create out dir:", err)

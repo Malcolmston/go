@@ -28,9 +28,9 @@ import (
 	"sync"
 	"time"
 
-	socketio "github.com/malcolmston/socketio"
-	"github.com/malcolmston/socketio/client"
-	"github.com/malcolmston/socketio/engineio"
+	socketio "goported.com/socketio"
+	"goported.com/socketio/client"
+	"goported.com/socketio/engineio"
 )
 
 const (

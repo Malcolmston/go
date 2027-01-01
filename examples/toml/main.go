@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/toml"
+	"goported.com/toml"
 )
 
 func check(err error) {

@@ -1,9 +1,9 @@
 {
-  "module": "github.com/malcolmston/pandas",
+  "module": "goported.com/pandas",
   "generatedAt": "2026-08-05T11:13:34Z",
   "packages": [
     {
-      "importPath": "github.com/malcolmston/pandas",
+      "importPath": "goported.com/pandas",
       "name": "pandas",
       "synopsis": "Package pandas provides pandas-style data structures for Go: a typed, one-dimensional Series and a two-dimensional DataFrame, built entirely on the Go standard library.",
       "doc": "Package pandas provides pandas-style data structures for Go: a typed,\none-dimensional Series and a two-dimensional DataFrame, built entirely on the\nGo standard library.\n\n# Series\n\nA Series is a named, typed column of values with an associated index and\nfirst-class support for missing values (NA). The supported element types\n(see DType) are Float64, Int64, String and Bool, plus a fallback Object type\nfor anything else. Values are coerced to the column dtype on construction; a\nnil input or a value that cannot be coerced becomes NA.\n\n\ts := pandas.NewSeries(\"price\", []any{10.0, 20.0, nil, 40.0})\n\tmean, ok := s.Mean() // 23.333..., true (NA is skipped)\n\nSeries offers element access (At, Values, IsNA), transformation (Apply, Map,\nFillNA, DropNA, Sort, Filter, Head, Tail), set operations (Unique,\nValueCounts) and reductions (Sum, Mean, Min, Max, Std, Count).\n\n# DataFrame\n\nA DataFrame is an ordered set of equal-length named columns sharing one row\nindex. Construct one from Series (NewDataFrame), a map of column to values\n(FromMap), a slice of structs (FromRecords) or CSV data (ReadCSV,\nReadCSVFile). Write it back out with WriteCSV and WriteCSVFile.\n\n\tdf, _ := pandas.FromMap(map[string][]any{\n\t    \"city\": {\"NYC\", \"LA\", \"NYC\"},\n\t    \"temp\": {31.0, 28.0, 33.0},\n\t}, []string{\"city\", \"temp\"})\n\n# Selection and indexing\n\nColumns are selected by name (Select, Col, Drop). Rows are selected by\nposition range (ILoc, Head, Tail), by index label (Loc), by explicit\npositions (Take) or by a boolean mask (Filter, FilterFunc). The Row type\ngives a keyed, read-only view of a single row.\n\n# Transformation\n\nDataFrames support adding and replacing columns (WithColumn), dropping and\nrenaming (Drop, Rename), sorting by one or more keys (SortBy), and missing\nvalue handling (FillNA, DropNA).\n\n# GroupBy and aggregation\n\nGroupBy partitions a DataFrame by one or more key columns, with deterministic\ngroup ordering. Aggregate with the AggFunc set — Sum, Mean, Min, Max, Count,\nStd — either through the typed convenience methods or the general Agg method,\nwhich computes several aggregations at once.\n\n\tgb, _ := df.GroupBy(\"city\")\n\tmeans, _ := gb.Mean(\"temp\") // one row per city\n\n# Join and merge\n\nMerge joins two DataFrames on a shared key column with inner or left join\nsemantics (InnerJoin, LeftJoin). Colliding non-key columns are disambiguated\nwith _left and _right suffixes.\n\n# Describe\n\nDescribe returns count, mean, std, min and max for every numeric column.\n\n# Determinism\n\nEvery operation produces a stable, reproducible ordering: grouping,\nvalue_counts and sorting all break ties deterministically, and missing\nvalues sort last.\n",
@@ -922,22 +922,22 @@
       "examples": [
         {
           "name": "",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/pandas\"\n)\n\nfunc main() {\n\t// Build a DataFrame from column data.\n\tdf, _ := pandas.FromMap(map[string][]any{\n\t\t\"city\":  {\"NYC\", \"LA\", \"NYC\", \"LA\"},\n\t\t\"month\": {\"Jan\", \"Jan\", \"Feb\", \"Feb\"},\n\t\t\"sales\": {100.0, 80.0, 120.0, 90.0},\n\t}, []string{\"city\", \"month\", \"sales\"})\n\n\t// Group by city and take the mean of sales.\n\tgb, _ := df.GroupBy(\"city\")\n\tmeans, _ := gb.Mean(\"sales\")\n\tfmt.Print(means.String())\n\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/pandas\"\n)\n\nfunc main() {\n\t// Build a DataFrame from column data.\n\tdf, _ := pandas.FromMap(map[string][]any{\n\t\t\"city\":  {\"NYC\", \"LA\", \"NYC\", \"LA\"},\n\t\t\"month\": {\"Jan\", \"Jan\", \"Feb\", \"Feb\"},\n\t\t\"sales\": {100.0, 80.0, 120.0, 90.0},\n\t}, []string{\"city\", \"month\", \"sales\"})\n\n\t// Group by city and take the mean of sales.\n\tgb, _ := df.GroupBy(\"city\")\n\tmeans, _ := gb.Mean(\"sales\")\n\tfmt.Print(means.String())\n\n}",
           "output": "city  sales_mean\nLA    85\nNYC   110"
         },
         {
           "name": "ReadCSV",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\n\t\"github.com/malcolmston/pandas\"\n)\n\nfunc main() {\n\tdata := \"name,age,active\\nAlice,30,true\\nBob,25,false\\n\"\n\tdf, _ := pandas.ReadCSV(strings.NewReader(data), nil)\n\tfmt.Printf(\"rows=%d cols=%d\\n\", df.NumRows(), df.NumCols())\n\n\tage := df.MustCol(\"age\")\n\tmean, _ := age.Mean()\n\tfmt.Printf(\"mean age=%.1f dtype=%s\\n\", mean, age.DType())\n\n\tvar b strings.Builder\n\t_ = df.WriteCSV(\u0026b, nil)\n\tfmt.Print(b.String())\n\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\n\t\"goported.com/pandas\"\n)\n\nfunc main() {\n\tdata := \"name,age,active\\nAlice,30,true\\nBob,25,false\\n\"\n\tdf, _ := pandas.ReadCSV(strings.NewReader(data), nil)\n\tfmt.Printf(\"rows=%d cols=%d\\n\", df.NumRows(), df.NumCols())\n\n\tage := df.MustCol(\"age\")\n\tmean, _ := age.Mean()\n\tfmt.Printf(\"mean age=%.1f dtype=%s\\n\", mean, age.DType())\n\n\tvar b strings.Builder\n\t_ = df.WriteCSV(\u0026b, nil)\n\tfmt.Print(b.String())\n\n}",
           "output": "rows=2 cols=3\nmean age=27.5 dtype=int64\nname,age,active\nAlice,30,true\nBob,25,false"
         },
         {
           "name": "DataFrame (Describe)",
-          "code": "package main\n\nimport (\n\t\"os\"\n\n\t\"github.com/malcolmston/pandas\"\n)\n\nfunc main() {\n\tdf, _ := pandas.FromMap(map[string][]any{\n\t\t\"x\": {1.0, 2.0, 3.0, 4.0},\n\t}, []string{\"x\"})\n\tdesc := df.Describe()\n\t// Write to stdout via CSV for a compact, stable rendering.\n\t_ = desc.WriteCSV(os.Stdout, nil)\n\n}",
+          "code": "package main\n\nimport (\n\t\"os\"\n\n\t\"goported.com/pandas\"\n)\n\nfunc main() {\n\tdf, _ := pandas.FromMap(map[string][]any{\n\t\t\"x\": {1.0, 2.0, 3.0, 4.0},\n\t}, []string{\"x\"})\n\tdesc := df.Describe()\n\t// Write to stdout via CSV for a compact, stable rendering.\n\t_ = desc.WriteCSV(os.Stdout, nil)\n\n}",
           "output": "stat,x\ncount,4\nmean,2.5\nstd,1.2909944487358056\nmin,1\nmax,4"
         },
         {
           "name": "DataFrame (Merge)",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/pandas\"\n)\n\nfunc main() {\n\tleft, _ := pandas.FromMap(map[string][]any{\n\t\t\"id\":   {int64(1), int64(2), int64(3)},\n\t\t\"name\": {\"a\", \"b\", \"c\"},\n\t}, []string{\"id\", \"name\"})\n\tright, _ := pandas.FromMap(map[string][]any{\n\t\t\"id\":  {int64(1), int64(2)},\n\t\t\"qty\": {int64(10), int64(20)},\n\t}, []string{\"id\", \"qty\"})\n\n\tinner, _ := left.Merge(right, \"id\", pandas.InnerJoin)\n\tfmt.Print(inner.String())\n\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/pandas\"\n)\n\nfunc main() {\n\tleft, _ := pandas.FromMap(map[string][]any{\n\t\t\"id\":   {int64(1), int64(2), int64(3)},\n\t\t\"name\": {\"a\", \"b\", \"c\"},\n\t}, []string{\"id\", \"name\"})\n\tright, _ := pandas.FromMap(map[string][]any{\n\t\t\"id\":  {int64(1), int64(2)},\n\t\t\"qty\": {int64(10), int64(20)},\n\t}, []string{\"id\", \"qty\"})\n\n\tinner, _ := left.Merge(right, \"id\", pandas.InnerJoin)\n\tfmt.Print(inner.String())\n\n}",
           "output": "id  name  qty\n1   a     10\n2   b     20"
         }
       ]

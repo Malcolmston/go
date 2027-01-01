@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/csstree"
+	"goported.com/csstree"
 )
 
 func main() {

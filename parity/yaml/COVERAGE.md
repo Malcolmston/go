@@ -1,7 +1,7 @@
 # `yaml` parity coverage
 
-Port under test: **`github.com/malcolmston/yaml v0.1.0`** (resolved by
-`GOWORK=off go get github.com/malcolmston/yaml@latest`; consumed as a published
+Port under test: **`goported.com/yaml v0.2.0`** (resolved by
+`GOWORK=off go get goported.com/yaml@latest`; consumed as a published
 module, no `replace`).
 
 Two upstreams, because the thing being ported is a *specification with a
@@ -211,12 +211,12 @@ schemas, a pair type) that the port deliberately does not have, and the port's
 API is modelled on `gopkg.in/yaml.v3` instead. Every `differs` above is a real
 defect listed in the sections above, not a shape difference.
 
-## Port API inventory — `github.com/malcolmston/yaml v0.1.0`
+## Port API inventory — `goported.com/yaml v0.2.0`
 
 Derived mechanically:
 
 ```
-GOWORK=off go doc -all github.com/malcolmston/yaml
+GOWORK=off go doc -all goported.com/yaml
 ```
 
 | Go symbol | status | cases | note |
@@ -342,7 +342,7 @@ parity/yaml/
 │   ├── gen-cases.mjs          # the generator: suite checkout -> cases/*.json
 │   ├── run.mjs                # oracle runner (yaml@2.6.1)
 │   └── package.json           # pins yaml@2.6.1
-├── go/run.go                  # port runner (github.com/malcolmston/yaml v0.1.0)
+├── go/run.go                  # port runner (goported.com/yaml v0.2.0)
 ├── parity_test.go             # drives both, compares, writes parity.json
 ├── COVERAGE.md
 └── parity.json

@@ -13,7 +13,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/malcolmston/express/slugify"
+	"goported.com/express/slugify"
 )
 
 type request struct {

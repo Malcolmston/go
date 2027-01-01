@@ -19,7 +19,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/malcolmston/express/accepts"
+	"goported.com/express/accepts"
 )
 
 type request struct {

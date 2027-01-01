@@ -15,10 +15,10 @@ and `_`). The Go side of each row comes from
 
 ```
 cd parity/lodash
-GOWORK=off go doc -all github.com/malcolmston/lodash
+GOWORK=off go doc -all goported.com/lodash
 ```
 
-against `github.com/malcolmston/lodash v0.0.0-20260810111543-820ef3866dc9`,
+against `goported.com/lodash v0.4.0`,
 which exports **296 top-level functions** and **12 top-level types**.
 
 Statuses:

@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/express/jwtdecode"
+	"goported.com/express/jwtdecode"
 )
 
 type request struct {

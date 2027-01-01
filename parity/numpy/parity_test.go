@@ -1,5 +1,5 @@
 // Package parity drives the upstream (numpy) runner and the Go
-// (github.com/malcolmston/numpy) runner over the same cases and compares their
+// (goported.com/numpy) runner over the same cases and compares their
 // answers. See ../HARNESS.md.
 //
 // Float comparison uses a combined relative + absolute epsilon of 1e-12:
@@ -355,7 +355,7 @@ func TestParity(t *testing.T) {
 
 func goModuleVersion(t *testing.T) string {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/numpy")
+	cmd := exec.Command("go", "list", "-m", "goported.com/numpy")
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err := cmd.Output()
 	if err != nil {

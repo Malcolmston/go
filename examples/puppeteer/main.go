@@ -1,4 +1,4 @@
-// Command puppeteer-example exercises github.com/malcolmston/puppeteer end to
+// Command puppeteer-example exercises goported.com/puppeteer end to
 // end without a real browser and without any outbound network access.
 //
 // Everything below runs against in-process net/http/httptest servers bound to
@@ -19,7 +19,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/malcolmston/puppeteer"
+	"goported.com/puppeteer"
 )
 
 const shortTimeout = 5 * time.Second

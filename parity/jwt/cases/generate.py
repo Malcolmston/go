@@ -272,7 +272,7 @@ for alg, (_sk, vk, _wk) in ALGS.items():
         "id": "cross-go-signed-%s" % alg.lower(), "fn": "verify",
         "args": [go_toks[k], vk, vo(algorithms=[alg])],
         "upstreamFn": "jwt.verify", "goFn": "jwt.Parse",
-        "note": "token minted by github.com/malcolmston/jwt; both sides must verify it",
+        "note": "token minted by goported.com/jwt; both sides must verify it",
     })
 cases.append({
     "id": "cross-go-signed-eddsa", "fn": "verify",

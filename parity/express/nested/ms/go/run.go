@@ -1,6 +1,6 @@
 // Command run is the Go side of the express/ms nested parity harness. It speaks
 // the same JSON Lines protocol as node/run.js (see parity/HARNESS.md) against
-// github.com/malcolmston/express/ms.
+// goported.com/express/ms.
 package main
 
 import (
@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/express/ms"
+	"goported.com/express/ms"
 )
 
 type request struct {

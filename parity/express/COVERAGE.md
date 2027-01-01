@@ -1,7 +1,7 @@
 # express — parity coverage
 
 - **Upstream oracle:** `express@4.21.2` (npm, pinned in [`node/package.json`](node/package.json); express 4 was chosen because the Go port's routing syntax — `:id?`, `:id(\d+)`, bare `*` — is express 4 / `path-to-regexp@0.1.x` syntax, not express 5).
-- **Go port under test:** `github.com/malcolmston/express v0.4.0`, consumed as a published module (no `replace` directive). Note that `v0.4.0` is the newest tag and lags the working tree in this repo, so working-tree fixes are not reflected here.
+- **Go port under test:** `goported.com/express v0.6.0`, consumed as a published module (no `replace` directive). Note that `v0.4.0` is the newest tag and lags the working tree in this repo, so working-tree fixes are not reflected here.
 - **Toolchain:** `go version go1.26.5 darwin/arm64`, node v24.18.0 / npm 11.16.0.
 
 ## What is compared

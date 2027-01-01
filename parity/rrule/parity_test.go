@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Python/python-dateutil) and Go
-// (github.com/malcolmston/rrule) runners over the same case files and compares
+// (goported.com/rrule) runners over the same case files and compares
 // their answers. Upstream is the oracle: nothing here hand-writes an expected
 // occurrence list.
 //
@@ -290,7 +290,7 @@ func goModuleVersion() string {
 		return "unknown"
 	}
 	if m := modLine.FindSubmatch(raw); m != nil {
-		return "github.com/malcolmston/rrule " + string(m[1])
+		return "goported.com/rrule " + string(m[1])
 	}
 	return "unknown"
 }

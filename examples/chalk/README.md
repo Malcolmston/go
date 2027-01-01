@@ -1,10 +1,10 @@
 # chalk example
 
 A runnable program that exercises the **published** module
-`github.com/malcolmston/chalk` (Go port of Node [chalk](https://github.com/chalk/chalk)).
+`goported.com/chalk` (Go port of Node [chalk](https://github.com/chalk/chalk)).
 
 - **Resolved version: `v0.4.0`** (a real semver tag, not a pseudo-version — `go get
-  github.com/malcolmston/chalk@latest` reported `v0.0.0 => v0.4.0`).
+  goported.com/chalk@latest` reported `v0.0.0 => v0.4.0`).
 - No `replace` directive: the module is consumed exactly as an outside user would.
 
 ## What it demonstrates

@@ -31,7 +31,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/malcolmston/streamlit/st"
+	"goported.com/streamlit/st"
 )
 
 // ------------------------------------------------------------------- protocol

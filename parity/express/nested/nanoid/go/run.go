@@ -17,7 +17,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/malcolmston/express/nanoid"
+	"goported.com/express/nanoid"
 )
 
 type request struct {

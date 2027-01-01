@@ -1,12 +1,12 @@
 # numpy example
 
-A runnable validation program for the Go port `github.com/malcolmston/numpy`,
+A runnable validation program for the Go port `goported.com/numpy`,
 consumed as a published module (no `replace` directive).
 
-**Resolved module version:** `github.com/malcolmston/numpy
+**Resolved module version:** `goported.com/numpy
 v0.0.0-20260719012649-e8b2190ec447` — the repo has no semver tags, so
 `go get ...@latest` yields a pseudo-version. (Its `VERSION` file claims `0.2.0`,
-but no `v0.2.0` tag is published, so `go get github.com/malcolmston/numpy@v0.2.0`
+but no `v0.2.0` tag is published, so `go get goported.com/numpy@v0.3.0`
 does not work.) The published tree is byte-identical to the local `numpy/`
 working copy for all `.go` files.
 

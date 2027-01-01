@@ -1,6 +1,6 @@
 # jwt example
 
-A single runnable program that exercises `github.com/malcolmston/jwt` (the Go
+A single runnable program that exercises `goported.com/jwt` (the Go
 port of `jsonwebtoken`) end to end. All keys are generated in-process; there are
 no network calls at runtime and the program terminates on its own.
 
@@ -11,7 +11,7 @@ would — there is no `replace` directive and no reference to the local
 ## Resolved version
 
 ```
-github.com/malcolmston/jwt v0.0.0-20260719021428-b82d380034e3
+goported.com/jwt v0.5.0
 ```
 
 The repository carries no semver tags, so `@latest` resolves to that
@@ -23,7 +23,7 @@ file, so nothing in this example is affected by uncommitted local changes.
 
 ```sh
 cd examples/jwt
-GOWORK=off go get github.com/malcolmston/jwt@latest
+GOWORK=off go get goported.com/jwt@latest
 GOWORK=off go mod tidy && GOWORK=off go build ./... && GOWORK=off go run .
 ```
 

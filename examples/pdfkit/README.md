@@ -1,13 +1,13 @@
 # pdfkit example — feature tour
 
 A single runnable program that builds a 6-page PDF with
-[`github.com/malcolmston/pdfkit`](https://github.com/malcolmston/pdfkit), then
+[`goported.com/pdfkit`](https://github.com/malcolmston/pdfkit), then
 re-parses the bytes it produced and prints structural sanity checks.
 
 Consumed as a published module (no `replace` directive, no local path):
 
 ```
-github.com/malcolmston/pdfkit v0.0.0-20260719012937-9781bf83a2b1
+goported.com/pdfkit v0.4.0
 ```
 
 (The repo has no semver tags, so `@latest` resolves to that pseudo-version.

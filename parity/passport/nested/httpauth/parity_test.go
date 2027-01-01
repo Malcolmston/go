@@ -1,5 +1,5 @@
 // Package parity drives the upstream (http-auth-utils) and Go
-// (github.com/malcolmston/passport/httpauth) runners over an identical set of
+// (goported.com/passport/httpauth) runners over an identical set of
 // cases and compares their answers. Upstream is the oracle: nothing here
 // hand-writes an expectation.
 //
@@ -35,7 +35,7 @@ const (
 	library = "passport/httpauth"
 	// goPkg is the Go import path under test, used to read its version out of
 	// go.mod.
-	goPkg = "github.com/malcolmston/passport"
+	goPkg = "goported.com/passport"
 	// caseTimeout bounds one request/reply exchange, so a hung runner fails
 	// that case rather than the suite.
 	caseTimeout = 30 * time.Second

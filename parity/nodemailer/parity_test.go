@@ -335,7 +335,7 @@ func writeScore(t *testing.T, sc score) {
 
 func goModuleVersion(t *testing.T) string {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/nodemailer")
+	cmd := exec.Command("go", "list", "-m", "goported.com/nodemailer")
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err := cmd.Output()
 	if err != nil {

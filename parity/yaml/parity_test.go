@@ -1,5 +1,5 @@
 // Package parity drives the upstream JavaScript implementation (yaml@2.6.1) and
-// the Go port (github.com/malcolmston/yaml) over the same cases and compares
+// the Go port (goported.com/yaml) over the same cases and compares
 // their answers.
 //
 // The corpus comes from yaml/yaml-test-suite, which is a *conformance corpus*
@@ -410,7 +410,7 @@ func goModuleVersion() string {
 		return "unknown"
 	}
 	if m := modLine.FindSubmatch(raw); m != nil {
-		return "github.com/malcolmston/yaml " + string(m[1])
+		return "goported.com/yaml " + string(m[1])
 	}
 	return "unknown"
 }

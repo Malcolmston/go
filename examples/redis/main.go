@@ -1,4 +1,4 @@
-// Command redis-example exercises github.com/malcolmston/redis, an embeddable
+// Command redis-example exercises goported.com/redis, an embeddable
 // in-memory Redis-style store that also ships a RESP TCP server.
 //
 // It needs no external redis-server: the embedded Store is used directly for the
@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/redis"
+	"goported.com/redis"
 )
 
 func section(name string) {

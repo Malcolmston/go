@@ -2,6 +2,6 @@ module github.com/malcolmston/go-parity/socketio-client
 
 go 1.24.7
 
-require github.com/malcolmston/socketio v0.4.0
+require goported.com/socketio v0.6.0
 
-replace github.com/malcolmston/socketio => ../../../../socket.io
+replace goported.com/socketio => ../../../../socket.io

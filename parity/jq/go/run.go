@@ -20,7 +20,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/jq"
+	"goported.com/jq"
 )
 
 // fixedEnv is the environment view both runners share so that `env` / `$ENV`

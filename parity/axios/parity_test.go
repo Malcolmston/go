@@ -1,4 +1,4 @@
-// Package parity drives the upstream (node/axios) and Go (github.com/malcolmston/axios)
+// Package parity drives the upstream (node/axios) and Go (goported.com/axios)
 // runners over the same case files and compares their answers.
 //
 // axios is an HTTP client, so the harness starts exactly one local echo/fixture
@@ -583,10 +583,10 @@ func goModuleVersion() string {
 		return "unknown"
 	}
 	for _, line := range strings.Split(string(b), "\n") {
-		if strings.Contains(line, "github.com/malcolmston/axios") {
+		if strings.Contains(line, "goported.com/axios") {
 			f := strings.Fields(line)
 			for i, w := range f {
-				if w == "github.com/malcolmston/axios" && i+1 < len(f) {
+				if w == "goported.com/axios" && i+1 < len(f) {
 					return w + "@" + f[i+1]
 				}
 			}

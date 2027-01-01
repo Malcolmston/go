@@ -1,6 +1,6 @@
 'use strict';
 // Upstream (Node) parity runner for the *real* surface of
-// github.com/malcolmston/puppeteer: HTML parsing, CSS selector semantics and
+// goported.com/puppeteer: HTML parsing, CSS selector semantics and
 // net/http navigation + form serialisation.
 //
 // The oracle is deliberately NOT puppeteer: the Go port contains no CDP, no

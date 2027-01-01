@@ -16,7 +16,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/malcolmston/cheerio"
+	"goported.com/cheerio"
 )
 
 var fixtures map[string]string

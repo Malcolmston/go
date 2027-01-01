@@ -247,11 +247,11 @@ type report struct {
 
 func goModuleVersion(t *testing.T) string {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/lucene")
+	cmd := exec.Command("go", "list", "-m", "goported.com/lucene")
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err := cmd.Output()
 	if err != nil {
-		return "github.com/malcolmston/lucene (version unknown)"
+		return "goported.com/lucene (version unknown)"
 	}
 	return strings.TrimSpace(string(out))
 }

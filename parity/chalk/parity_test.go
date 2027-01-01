@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Node/chalk@5.3.0) and Go
-// (github.com/malcolmston/chalk) runners over the same case files and compares
+// (goported.com/chalk) runners over the same case files and compares
 // their answers. Upstream is the oracle: nothing here hand-writes an expected
 // value.
 //
@@ -266,7 +266,7 @@ type score struct {
 // checkout selected via go.mod or a live runner's replacement. A require-line
 // version alone is not proof of which implementation was exercised.
 func goModuleVersion() string {
-	const modulePath = "github.com/malcolmston/chalk"
+	const modulePath = "goported.com/chalk"
 	type moduleInfo struct {
 		Path, Version, Dir string
 		Replace            *moduleInfo

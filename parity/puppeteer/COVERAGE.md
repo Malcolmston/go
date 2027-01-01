@@ -1,4 +1,4 @@
-# COVERAGE — `github.com/malcolmston/puppeteer` v0.2.0
+# COVERAGE — `goported.com/puppeteer` v0.2.0
 
 ## 0. The headline: puppeteer's browser-automation surface is entirely absent
 
@@ -9,12 +9,12 @@ tokenizer/DOM builder and an original CSS selector engine. Verified
 mechanically against the module cache:
 
 ```console
-$ M=$(GOWORK=off go env GOMODCACHE)/github.com/malcolmston/puppeteer@v0.2.0
+$ M=$(GOWORK=off go env GOMODCACHE)/goported.com/puppeteer@v0.4.0
 $ grep -rilE 'websocket|\bCDP\b|devtools|Evaluate|Screenshot' --include='*.go' $M
 .../puppeteer@v0.2.0/doc.go     # the only hit, and it is the disclaimer:
                                 # "no rendering, layout, or painting: … no screenshots"
 $ GOWORK=off go list -m all | grep -v go-parity
-github.com/malcolmston/puppeteer v0.2.0   # zero dependencies: stdlib only
+goported.com/puppeteer v0.4.0   # zero dependencies: stdlib only
 ```
 
 The library's own README agrees: *"A dependency-free Go library cannot run a
@@ -540,7 +540,7 @@ Every member of every public class in `puppeteer-core@24.18.0`'s
 
 ## 6. The port's own exported API (81 funcs/methods)
 
-Produced with `GOWORK=off go doc -all github.com/malcolmston/puppeteer`.
+Produced with `GOWORK=off go doc -all goported.com/puppeteer`.
 "GO-ONLY" in the note means there is no puppeteer counterpart (`extra` in
 harness terms); such a symbol is scored against the *oracle for what it does*
 (cheerio/fetch/tough-cookie), not against puppeteer.

@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/express/contenttype"
+	"goported.com/express/contenttype"
 )
 
 type request struct {

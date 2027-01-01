@@ -26,7 +26,7 @@ export function HowTo() {
       </div>
       <SecH id="howto-install">Install a Go module</SecH>
       <p>Choose a Go toolchain compatible with the target module’s go.mod. Start in a new project directory:</p>
-      <CodeBlock lang="shell" text={'go mod init example\ngo get github.com/malcolmston/express@v0.4.0\ngo doc github.com/malcolmston/express'}/>
+      <CodeBlock lang="shell" text={'go mod init example\ngo get goported.com/express@v0.6.0\ngo doc goported.com/express'}/>
       <p>To reproduce a committed example exactly, clone the collection without initializing submodules and run the example’s standalone module.</p>
       <CodeBlock lang="shell" text={'git clone --depth 1 https://github.com/Malcolmston/go.git\ncd go/examples/express\nGOWORK=off go mod download\nGOWORK=off go run .'}/>
       <SecH>Examples by category</SecH>

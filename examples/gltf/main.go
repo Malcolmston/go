@@ -1,5 +1,5 @@
 // Command gltf-example builds a non-trivial glTF 2.0 asset entirely in memory
-// with github.com/malcolmston/gltf — a two-triangle quad with normals, UVs,
+// with goported.com/gltf — a two-triangle quad with normals, UVs,
 // indices, an embedded PNG texture, a PBR material carrying KHR extensions, a
 // morph target, a two-joint skin, a perspective camera, a punctual light and a
 // translation animation — then validates it, round-trips it through both the
@@ -21,7 +21,7 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/malcolmston/gltf"
+	"goported.com/gltf"
 )
 
 // quad geometry, shared between the builder and the round-trip checks.

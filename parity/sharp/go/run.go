@@ -23,7 +23,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/malcolmston/sharp"
+	"goported.com/sharp"
 )
 
 type request struct {

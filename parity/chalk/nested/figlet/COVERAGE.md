@@ -2,7 +2,7 @@
 
 - **Upstream oracle:** `figlet@1.11.4` (npm, patorjk/figlet.js), pinned in
   `node/package.json`.
-- **Port:** `github.com/malcolmston/chalk/figlet` — a nested package inside the
+- **Port:** `goported.com/chalk/figlet` — a nested package inside the
   `chalk` sub-repo that ports a *different* npm package, so it is scored here and
   not by `parity/chalk/`.
 - **Score:** see `parity.json`, rewritten by `GOWORK=off go test .`

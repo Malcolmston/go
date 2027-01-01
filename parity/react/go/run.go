@@ -1,6 +1,6 @@
 // Command run is the Go side of the react parity harness: the same JSON-Lines
 // stdio contract as ../node/run.mjs (see parity/HARNESS.md), answering each case
-// with github.com/malcolmston/react's server renderer instead of
+// with goported.com/react's server renderer instead of
 // react-dom/server.
 //
 // The tree encoding it accepts is defined in ../COVERAGE.md and mirrored by
@@ -18,7 +18,7 @@ import (
 	"sort"
 	"strings"
 
-	react "github.com/malcolmston/react"
+	react "goported.com/react"
 )
 
 type request struct {

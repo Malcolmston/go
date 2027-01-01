@@ -170,7 +170,7 @@ Instead, write the finding into `parity/<lib>/security.json`:
 ```jsonc
 {
   "repo": "socketio",                       // GitHub repo under malcolmston/ (optional; defaults to the dir name)
-  "module": "github.com/malcolmston/socketio",
+  "module": "goported.com/socketio",
   "findings": [
     {
       "id": "namespace-middleware-silent",  // stable key

@@ -15,7 +15,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/express/statuses"
+	"goported.com/express/statuses"
 )
 
 type request struct {

@@ -1,4 +1,4 @@
-// Command numpy-example exercises the github.com/malcolmston/numpy port:
+// Command numpy-example exercises the goported.com/numpy port:
 // array creation, shapes/reshape, views and slicing, broadcasting, element-wise
 // and matrix ops, axis reductions, sorting/searching, statistics, comparison
 // masking and the linear-algebra helpers.
@@ -13,7 +13,7 @@ import (
 	"os"
 	"strings"
 
-	np "github.com/malcolmston/numpy"
+	np "goported.com/numpy"
 )
 
 var (
@@ -86,7 +86,7 @@ func checkBool(what string, got, want bool) {
 }
 
 func main() {
-	fmt.Println("numpy port example — github.com/malcolmston/numpy")
+	fmt.Println("numpy port example — goported.com/numpy")
 
 	creation()
 	shapes()

@@ -1,4 +1,4 @@
-// Example program exercising github.com/malcolmston/chalk.
+// Example program exercising goported.com/chalk.
 //
 // It demonstrates: chained immutable styles, package-level shortcuts, the
 // 256/truecolor/hex/HSL-HSV-HWB color models, level degradation via
@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/malcolmston/chalk"
+	"goported.com/chalk"
 )
 
 func section(title string) {

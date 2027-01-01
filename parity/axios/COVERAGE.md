@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | upstream oracle | `axios@1.7.9` (pinned in `node/package.json`) |
-| Go port | `github.com/malcolmston/axios@v0.3.0` (published module, no `replace`) |
+| Go port | `goported.com/axios@v0.5.0` (published module, no `replace`) |
 | harness | `go test ./parity/axios/` — one local echo server, two long-lived JSON-Lines runners |
 | cases | 151 (`cases/*.json`) — 149 match, 0 differ, 2 declared deviations = **100.0 %** |
 
@@ -27,7 +27,7 @@ excluded.
 The Go side was enumerated with:
 
 ```sh
-GOWORK=off go doc -all github.com/malcolmston/axios
+GOWORK=off go doc -all goported.com/axios
 ```
 
 ## Inventory

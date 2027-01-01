@@ -12,15 +12,15 @@ at a different one:
 
 | | value |
 | --- | --- |
-| `module` line in `socket.io/go.mod` | `github.com/malcolmston/socketio` (no dot) |
+| `module` line in `socket.io/go.mod` | `goported.com/socketio` (no dot) |
 | `git remote -v` | `https://github.com/malcolmston/socket.io.git` (with a dot) |
 
 Because Go derives the repository URL from the module path, **neither path can be
 fetched**. Verified in an empty scratch module (`GOWORK=off go mod init probe`):
 
 ```console
-$ GOWORK=off go get github.com/malcolmston/socketio@latest
-go: github.com/malcolmston/socketio@latest: module github.com/malcolmston/socketio:
+$ GOWORK=off go get goported.com/socketio@latest
+go: goported.com/socketio@latest: module goported.com/socketio:
 	git ls-remote -q --end-of-options origin in .../cache/vcs/0383...: exit status 128:
 	remote: Repository not found.
 	fatal: repository 'https://github.com/malcolmston/socketio/' not found
@@ -30,7 +30,7 @@ go: github.com/malcolmston/socketio@latest: module github.com/malcolmston/socket
 $ GOWORK=off go get github.com/malcolmston/socket.io@latest
 go: github.com/malcolmston/socket.io@latest (v0.4.0) requires github.com/malcolmston/socket.io@v0.4.0:
 	parsing go.mod:
-	module declares its path as: github.com/malcolmston/socketio
+	module declares its path as: goported.com/socketio
 	        but was required as: github.com/malcolmston/socket.io
 ```
 
@@ -60,7 +60,7 @@ them is unfetchable for the reason above.
 Both candidate fixes work, and they are mutually exclusive. Pick one.
 
 **(a) Rename the GitHub repository to `socketio`.** Makes the existing
-`module github.com/malcolmston/socketio` line correct. This is the smaller
+`module goported.com/socketio` line correct. This is the smaller
 change: no Go source is touched, the existing `v0.1.0`–`v0.4.0` tags become
 fetchable retroactively, and GitHub keeps redirecting the old `socket.io` URL.
 It is also the only fix that does **not** invalidate the already-published tags.
@@ -72,7 +72,7 @@ Empirically confirmed to be the only thing standing between the current repo and
 a successful `go get`: the probe above already resolved the path, fetched the
 tag, and parsed the `go.mod` — the mismatch was the sole error. Note it is
 **not** a one-line change: 31 files in the library reference
-`github.com/malcolmston/socketio` (all the internal imports of
+`goported.com/socketio` (all the internal imports of
 `.../engineio`, `.../internal/ws`, `.../client`, plus the README badges and the
 install instruction), and every one has to change with it. It also requires a
 new tag, because `v0.4.0` will forever declare the old path.
@@ -84,7 +84,7 @@ Note that the library's own README currently tells users to run the command that
 cannot work:
 
 ```sh
-go get github.com/malcolmston/socketio   # README.md line 60 — always fails
+go get goported.com/socketio   # README.md line 60 — always fails
 ```
 
 ## Running the example
@@ -194,7 +194,7 @@ registering each client handler exactly once up front.
 
 ### 5. README-vs-reality mismatches
 
-- `README.md` line 60 documents `go get github.com/malcolmston/socketio`, which
+- `README.md` line 60 documents `go get goported.com/socketio`, which
   is precisely the command that fails. The `pkg.go.dev` and Go Report Card
   badges (lines 8–9) point at the same non-existent module.
 - The "Status & scope" section understates binary support: "Binary attachments

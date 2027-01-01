@@ -1,6 +1,6 @@
 # Fraction.js runnable example
 
-Exact rational fraction arithmetic. Consumes the published `github.com/malcolmston/fractionjs@v0.1.0` module, without a replacement.
+Exact rational fraction arithmetic. Consumes the published `goported.com/fractionjs@v0.2.0` module, without a replacement.
 
 ```sh
 GOWORK=off go mod tidy

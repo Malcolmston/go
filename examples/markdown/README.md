@@ -1,6 +1,6 @@
 # markdown example
 
-A single runnable program that exercises `github.com/malcolmston/markdown` — a
+A single runnable program that exercises `goported.com/markdown` — a
 CommonMark 0.31.2 parser and HTML renderer — over a document that uses every
 block and inline construct, plus a conformance spot-check table, AST walking,
 options, escaping probes and edge cases.
@@ -12,12 +12,12 @@ Resolved module version (the repo has no semver tags, so `@latest` yields a
 pseudo-version):
 
 ```
-github.com/malcolmston/markdown v0.0.0-20260725030040-36a3ae1bcadc
+goported.com/markdown v0.2.0
 ```
 
 ```sh
-GOWORK=off go get github.com/malcolmston/markdown@latest
-# go: downloading github.com/malcolmston/markdown v0.0.0-20260725030040-36a3ae1bcadc
+GOWORK=off go get goported.com/markdown@latest
+# go: downloading goported.com/markdown v0.2.0
 ```
 
 > **Important:** the published module is *older and smaller* than the local

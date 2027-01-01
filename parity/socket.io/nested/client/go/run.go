@@ -25,8 +25,8 @@ import (
 	"sort"
 	"time"
 
-	socketio "github.com/malcolmston/socketio"
-	"github.com/malcolmston/socketio/client"
+	socketio "goported.com/socketio"
+	"goported.com/socketio/client"
 )
 
 type request struct {

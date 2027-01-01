@@ -10,7 +10,7 @@
 **Upstream oracle:** `pandas==2.3.3` (CPython 3.13, importable system install — no
 virtualenv was needed; `python3 -c "import pandas"` already worked, so nothing
 was installed for this harness).
-**Go port under test:** `github.com/malcolmston/pandas v0.2.0` (consumed as a published module; no
+**Go port under test:** `goported.com/pandas v0.3.0` (consumed as a published module; no
 `replace` directive).
 **Float tolerance:** absolute-or-relative `1e-09` — two numbers match when
 `abs(a-b) <= tol` or `abs(a-b)/max(abs(a),abs(b)) <= tol`. Every JSON number is

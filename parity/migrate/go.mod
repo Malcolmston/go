@@ -3,7 +3,7 @@ module github.com/malcolmston/go-parity/migrate
 go 1.25.0
 
 require (
-	github.com/malcolmston/migrate v0.3.0
+	goported.com/migrate v0.4.0
 	modernc.org/sqlite v1.56.0
 )
 

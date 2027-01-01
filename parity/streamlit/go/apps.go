@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/malcolmston/streamlit/st"
+	"goported.com/streamlit/st"
 )
 
 // appCtx is the side channel through which a Go app publishes what it observed.

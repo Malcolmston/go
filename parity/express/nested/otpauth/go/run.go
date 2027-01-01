@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/express/otpauth"
+	"goported.com/express/otpauth"
 )
 
 type request struct {

@@ -258,7 +258,7 @@ func goModuleVersion(t *testing.T) string {
 	}
 	for _, line := range strings.Split(string(b), "\n") {
 		line = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "require "))
-		if strings.HasPrefix(line, "github.com/malcolmston/lodash ") {
+		if strings.HasPrefix(line, "goported.com/lodash ") {
 			f := strings.Fields(line)
 			if len(f) >= 2 {
 				return f[1]
@@ -317,7 +317,7 @@ func TestParity(t *testing.T) {
 
 	sc := score{
 		Library:   "lodash",
-		GoModule:  "github.com/malcolmston/lodash",
+		GoModule:  "goported.com/lodash",
 		GoVersion: goModuleVersion(t),
 		Upstream:  upstream,
 		Ecosystem: "node",

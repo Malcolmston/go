@@ -3,7 +3,7 @@
 - **Upstream**: [`sorentwo/oban`](https://github.com/sorentwo/oban), Elixir, pinned to
   **oban 2.23.1** (declared `{:oban, "~> 2.18"}`, resolved and locked by
   `elixir/mix.lock`; the runner is an escript built from `elixir/`).
-- **Port**: `github.com/malcolmston/oban@v0.0.0-20260810111557-dd5f0675354a`,
+- **Port**: `goported.com/oban@v0.4.0`,
   consumed as a published module (no `replace` directive).
 - **Toolchain used**: Elixir 1.20.3 / Erlang OTP 29, Go 1.26.5.
 - **Score**: see `parity.json`, rewritten by `go test`.
@@ -89,7 +89,7 @@ noise (`module_info`, `__info__`, `__struct__`, anonymous-function stubs) is
 filtered out; Ecto-generated schema reflection (`__changeset__/0`,
 `__schema__/1,2`) is kept in the table but marked `n/a`.
 
-The Go side was enumerated with `GOWORK=off go doc -all github.com/malcolmston/oban`
+The Go side was enumerated with `GOWORK=off go doc -all goported.com/oban`
 over the same module version that `go.mod` pins.
 
 A note on hidden modules: `Oban.Cron.Expression` and `Oban.Backoff` are both

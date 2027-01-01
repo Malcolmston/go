@@ -3,7 +3,7 @@
 - **Upstream oracle**: crates.io `sled` **0.34.7**, pinned as `sled = "=0.34.7"` in
   [`rust/Cargo.toml`](rust/Cargo.toml) (`Cargo.lock` in the same directory pins the
   full graph). Built with `rustc 1.91.1` / `cargo 1.91.1`.
-- **Go port**: `github.com/malcolmston/sled v0.0.0-20260810111611-e90aa95364ed`,
+- **Go port**: `goported.com/sled v0.4.0`,
   consumed as a published module (no `replace` directive).
 - **Harness**: `GOWORK=off go test ./parity/sled/` — 70 cases in `cases/*.json`,
   each a *script* of operations against a fresh database in a temp directory. The

@@ -1,6 +1,6 @@
 # lucene example
 
-A single runnable program that exercises `github.com/malcolmston/lucene`
+A single runnable program that exercises `goported.com/lucene`
 end to end against a six-document corpus of programming-book records
 (fields: `title`, `body`, `lang`, `year`).
 
@@ -11,14 +11,14 @@ Resolved module version (the repo has no semver tags, so `@latest` yields a
 pseudo-version):
 
 ```
-github.com/malcolmston/lucene v0.0.0-20260719012641-dfa60563d0ba
+goported.com/lucene v0.3.0
 ```
 
 Fetching it worked on the first try:
 
 ```sh
-GOWORK=off go get github.com/malcolmston/lucene@latest
-# go: downloading github.com/malcolmston/lucene v0.0.0-20260719012641-dfa60563d0ba
+GOWORK=off go get goported.com/lucene@latest
+# go: downloading goported.com/lucene v0.3.0
 ```
 
 For the record, the published module's exported API is byte-for-byte identical

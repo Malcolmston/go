@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/liquidjs"
+	"goported.com/liquidjs"
 )
 
 func main() {

@@ -27,8 +27,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/malcolmston/express"
-	"github.com/malcolmston/express/httperrors"
+	"goported.com/express"
+	"goported.com/express/httperrors"
 )
 
 var pub = func() string {

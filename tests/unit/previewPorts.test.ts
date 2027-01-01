@@ -8,7 +8,7 @@ describe('integrated standalone ports', () => {
     for (const [id, [cases, match, deviations]] of Object.entries(expected)) {
       const lib = LIBS.find(l => l.id === id)!;
       expect(lib.inRepo).not.toBe(true);
-      expect(lib.pkg).toBe('github.com/malcolmston/'+id);
+      expect(lib.pkg).toBe('goported.com/'+id);
       expect(lib.repo).toBe('https://github.com/malcolmston/'+id);
       expect(measuredParityFor(lib)).toMatchObject({cases, match, deviations, mismatch:0, parityPercent:100});
     }

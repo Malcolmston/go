@@ -15,7 +15,7 @@ import (
 	"os"
 	"sort"
 
-	"github.com/malcolmston/lucene"
+	"goported.com/lucene"
 )
 
 type caseIn struct {

@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/icaljs"
+	"goported.com/icaljs"
 )
 
 func main() {

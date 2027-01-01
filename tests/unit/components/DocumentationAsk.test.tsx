@@ -10,7 +10,7 @@ describe('DocumentationAsk', () => {
   it('searches without a model and links to the exact package and symbol', async () => {
     lookup.mockResolvedValue({ backend: 'memory', hits: [{
       id: 's1', library: 'express', kind: 'func', name: 'Listen',
-      packageImportPath: 'github.com/malcolmston/express/router',
+      packageImportPath: 'goported.com/express/router',
       signature: 'func Listen()', doc: 'Starts a server.', anchor: 'sym-Listen', score: 1,
     }] });
     render(<DocumentationAsk />);
@@ -18,7 +18,7 @@ describe('DocumentationAsk', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Search' }));
     expect(lookup).toHaveBeenCalledWith('listen', 12);
     expect(await screen.findByRole('link', { name: 'Listen' })).toHaveAttribute(
-      'href', '/lib/express#doc/github.com%2Fmalcolmston%2Fexpress%2Frouter/sym-Listen',
+      'href', '/lib/express#doc/goported.com%2Fexpress%2Frouter/sym-Listen',
     );
     expect(screen.getByText('Starts a server.')).toBeInTheDocument();
   });

@@ -1,12 +1,12 @@
 # passport example
 
 A single runnable program that exercises
-[`github.com/malcolmston/passport`](https://github.com/Malcolmston/passport)
+[`goported.com/passport`](https://github.com/Malcolmston/passport)
 against an in-process `net/http/httptest` server.
 
-- **Module under test:** `github.com/malcolmston/passport`
+- **Module under test:** `goported.com/passport`
 - **Resolved version:** `v0.3.0` (a real semver tag, not a pseudo-version;
-  `go get github.com/malcolmston/passport@latest` selected it)
+  `go get goported.com/passport@latest` selected it)
 - No `replace` directive: the library is consumed exactly as a published module.
 - No outbound network calls, no external identity provider, and the program
   terminates on its own (exit 0 when every assertion holds).
@@ -50,16 +50,10 @@ program currently prints `65 checks, 0 failed, 5 library bugs recorded`.
 
 ### Security
 
-1. **`Options.Session` does not default to `true`, contrary to its own
-   documentation.** `Authenticate` does
-   `o := defaultOptions(); if len(opts) > 0 { merged := opts[0]; o = &merged }`,
-   which throws the defaults away, so any `Options{...}` literal that does not
-   spell out `Session: true` silently creates **no** login session — the user
-   appears authenticated for that one request and is anonymous afterwards. The
-   library's own `doc.go` and `example_test.go` login routes pass only
-   `SuccessRedirect`/`FailureRedirect` and therefore never log anybody in.
-   Scenario 18 demonstrates it; every session route in this example must say
-   `Session: true` explicitly.
+1. **Session defaults (fixed in the current release).** A nil
+   `Options.Session` now defaults to session creation. Use
+   `passport.WithSession()` or `passport.NoSession()` for explicit behavior.
+   Scenario 18 checks the default session flow.
 2. **HTTP Digest has no replay protection.** `strategies/digest` in v0.3.0 has no
    hook for remembering issued nonces or `(nonce, nc)` pairs, so a captured
    `Authorization: Digest ...` header can be replayed forever by anyone who

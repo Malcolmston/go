@@ -11,7 +11,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/express/camelcase"
+	"goported.com/express/camelcase"
 )
 
 type request struct {

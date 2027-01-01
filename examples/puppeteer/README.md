@@ -1,10 +1,10 @@
 # puppeteer example
 
 A single runnable program that exercises the public API of
-[`github.com/malcolmston/puppeteer`](https://github.com/malcolmston/puppeteer)
+[`goported.com/puppeteer`](https://github.com/malcolmston/puppeteer)
 end to end.
 
-- **Module under test:** `github.com/malcolmston/puppeteer`
+- **Module under test:** `goported.com/puppeteer`
 - **Resolved version:** `v0.0.0-20260719012943-3386099480be` (pseudo-version;
   the repo has no semver tags). Consumed as a published module — this example
   has **no** `replace` directive and does not reference the sibling source tree.

@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/simple-statistics"
+	"goported.com/simple-statistics"
 )
 
 func main() {

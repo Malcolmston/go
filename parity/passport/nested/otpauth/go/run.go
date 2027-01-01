@@ -1,6 +1,6 @@
 // Command run is the Go half of parity/passport/nested/otpauth: the same JSON
 // Lines protocol as node/run.js, answered by
-// github.com/malcolmston/passport/otpauth.
+// goported.com/passport/otpauth.
 //
 // Conventions shared with the upstream runner: a key is the object {type,
 // issuer, account, secret, algorithm, digits, period, counter} with a base32
@@ -21,7 +21,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/passport/otpauth"
+	"goported.com/passport/otpauth"
 )
 
 type request struct {

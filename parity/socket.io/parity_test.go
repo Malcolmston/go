@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Node/socket.io) runner and the Go
-// (github.com/malcolmston/socketio) runner over an identical set of cases and
+// (goported.com/socketio) runner over an identical set of cases and
 // compares their answers. See ../HARNESS.md.
 //
 // Three phases, all scored into parity.json:
@@ -257,7 +257,7 @@ type gp struct {
 
 func goModuleVersion(t *testing.T) string {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/socketio")
+	cmd := exec.Command("go", "list", "-m", "goported.com/socketio")
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
 	out, err := cmd.Output()
 	if err != nil {

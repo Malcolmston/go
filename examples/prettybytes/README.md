@@ -1,6 +1,6 @@
 # Pretty Bytes runnable example
 
-Human-readable byte count formatting. Consumes the published `github.com/malcolmston/prettybytes@v0.1.0` module, without a replacement.
+Human-readable byte count formatting. Consumes the published `goported.com/prettybytes@v0.2.0` module, without a replacement.
 
 ```sh
 GOWORK=off go mod tidy

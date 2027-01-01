@@ -1,4 +1,4 @@
-// Command passport-example exercises github.com/malcolmston/passport v0.3.0 end
+// Command passport-example exercises goported.com/passport v0.3.0 end
 // to end against an in-process httptest server. It makes no outbound network
 // calls and terminates on its own.
 //
@@ -28,17 +28,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/httpauth"
-	"github.com/malcolmston/passport/pwhash"
-	"github.com/malcolmston/passport/strategies/anonymous"
-	"github.com/malcolmston/passport/strategies/basic"
-	"github.com/malcolmston/passport/strategies/bearer"
-	"github.com/malcolmston/passport/strategies/digest"
-	"github.com/malcolmston/passport/strategies/jwt"
-	"github.com/malcolmston/passport/strategies/local"
-	"github.com/malcolmston/passport/strategies/totp"
-	"github.com/malcolmston/passport/token"
+	"goported.com/passport"
+	"goported.com/passport/httpauth"
+	"goported.com/passport/pwhash"
+	"goported.com/passport/strategies/anonymous"
+	"goported.com/passport/strategies/basic"
+	"goported.com/passport/strategies/bearer"
+	"goported.com/passport/strategies/digest"
+	"goported.com/passport/strategies/jwt"
+	"goported.com/passport/strategies/local"
+	"goported.com/passport/strategies/totp"
+	"goported.com/passport/token"
 )
 
 // ---------------------------------------------------------------------------
@@ -90,14 +90,11 @@ const digestRealm = "example"
 
 // sessionOpts is the options value used for session-creating routes.
 //
-// BUG (see README): Session must be set explicitly. passport.Options.Session is
-// documented as "default true", but Authenticate replaces the whole default
-// struct with the caller's literal, so any Options{...} that omits Session
-// silently disables the login session.
-var sessionOpts = passport.Options{Session: true, FailureMessage: true}
+// Session creation is the default; WithSession explicitly enables it.
+var sessionOpts = passport.Options{Session: passport.WithSession(), FailureMessage: true}
 
 // statelessOpts authenticates without creating a session.
-var statelessOpts = passport.Options{Session: false}
+var statelessOpts = passport.Options{Session: passport.NoSession()}
 
 func buildApp(db *store) (*passport.Passport, *jwt.Strategy, http.Handler) {
 	p := passport.New()
@@ -222,9 +219,8 @@ func buildApp(db *store) (*passport.Passport, *jwt.Strategy, http.Handler) {
 	// Session login: on success passport.LogIn runs and sets the cookie.
 	mux.Handle("/login", p.Authenticate("local", sessionOpts)(whoami))
 	mux.Handle("/login-email", p.Authenticate("local-email", sessionOpts)(whoami))
-	// Same strategy, but with an Options literal that forgets Session: true —
-	// used below to demonstrate the default-Session bug.
-	mux.Handle("/login-nosession", p.Authenticate("local", passport.Options{FailureMessage: true})(whoami))
+	// Same strategy with the default session setting.
+	mux.Handle("/login-default-session", p.Authenticate("local", passport.Options{FailureMessage: true})(whoami))
 
 	// Protected routes: only a request carrying a logged-in session gets in.
 	mux.Handle("/profile", p.RequireLogin("")(whoami))
@@ -531,20 +527,14 @@ func main() {
 	check(status == http.StatusForbidden && strings.Contains(body, "Invalid credentials"),
 		"callback failure carries the challenge => %d %q", status, strings.TrimSpace(body))
 
-	section("18. Options.Session does NOT default to true")
+	section("18. Options.Session defaults to true")
 	nsJar, err := cookiejar.New(nil)
 	must(err)
 	nsClient := &http.Client{Jar: nsJar, CheckRedirect: noRedirect}
-	_, _, hdr = do(nsClient, form(srv.URL+"/login-nosession", url.Values{"username": {"ada"}, "password": {"s3cr3t-pw"}}))
+	_, _, hdr = do(nsClient, form(srv.URL+"/login-default-session", url.Values{"username": {"ada"}, "password": {"s3cr3t-pw"}}))
 	status, _, _ = do(nsClient, get(srv.URL+"/profile"))
-	bug("login through Authenticate(\"local\", Options{FailureMessage:true}) set "+
-		"Set-Cookie=%q and a later GET /profile returned %d: because the caller's "+
-		"Options literal left Session at its zero value, no session was created "+
-		"even though the field is documented as defaulting to true. Every route "+
-		"in this example that needs a session must say Session: true explicitly, "+
-		"and the library's own doc.go/example_test.go login route (which passes "+
-		"only SuccessRedirect) silently never logs the user in",
-		hdr.Get("Set-Cookie"), status)
+	check(status == http.StatusOK && hdr.Get("Set-Cookie") != "",
+		"default session login creates a cookie and permits /profile => %d", status)
 
 	section("19. helper packages: pwhash and token")
 	h, err := pwhash.Hash("hunter2")

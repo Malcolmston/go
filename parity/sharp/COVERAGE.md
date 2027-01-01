@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | upstream oracle | `sharp@0.33.5` (npm, prebuilt libvips 8.15.3 — no system libvips needed) |
-| Go port | `github.com/malcolmston/sharp v0.0.0-20260810111610-e874a7b0b3f8` |
+| Go port | `goported.com/sharp v0.4.0` |
 | harness | `GOWORK=off go test ./parity/sharp/` |
 | cases | 327 in 14 groups |
 | case parity | **213 / 327 = 65.14 %** (0 deviations — no difference here is sanctioned) |
@@ -133,7 +133,7 @@ node -e "const fs=require('fs');
   }"
 ```
 
-The Go side came from `GOWORK=off go doc -all github.com/malcolmston/sharp`
+The Go side came from `GOWORK=off go doc -all goported.com/sharp`
 against the resolved module version, so the "extra" rows are the port's real
 exported surface and not a guess.
 
