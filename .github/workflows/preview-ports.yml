@@ -1,13 +1,12 @@
-name: In-repo library tests
+name: Phase-one library parity
 
-# In-repository modules are not git submodules. Test each in isolation,
-# then run the pinned npm oracle, so no production or submodule credentials are needed.
+# Test the four public standalone submodules in isolation and verify the pinned upstream reports.
 on:
   push:
     branches: [main]
-    paths: [zod/**, jsonpatch/**, commander/**, xmlparser/**, parity/zod/**, parity/jsonpatch/**, parity/commander/**, parity/xmlparser/**, scripts/sync-inrepo-parity.mjs, .github/workflows/preview-ports.yml]
+    paths: [.gitmodules, zod/**, jsonpatch/**, commander/**, xmlparser/**, parity/zod/**, parity/jsonpatch/**, parity/commander/**, parity/xmlparser/**, scripts/sync-inrepo-parity.mjs, .github/workflows/preview-ports.yml]
   pull_request:
-    paths: [zod/**, jsonpatch/**, commander/**, xmlparser/**, parity/zod/**, parity/jsonpatch/**, parity/commander/**, parity/xmlparser/**, scripts/sync-inrepo-parity.mjs, .github/workflows/preview-ports.yml]
+    paths: [.gitmodules, zod/**, jsonpatch/**, commander/**, xmlparser/**, parity/zod/**, parity/jsonpatch/**, parity/commander/**, parity/xmlparser/**, scripts/sync-inrepo-parity.mjs, .github/workflows/preview-ports.yml]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +27,8 @@ jobs:
       GOWORK: "off"
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.work
@@ -77,8 +78,7 @@ jobs:
           import { execFileSync } from 'node:child_process';
           import assert from 'node:assert/strict';
           const file = process.argv[2];
-          const dir = process.cwd().split('/').at(-1);
-          const previous = JSON.parse(execFileSync('git', ['show', 'HEAD:' + dir + '/' + file], {encoding: 'utf8'}));
+          const previous = JSON.parse(execFileSync('git', ['show', 'HEAD:' + file], {encoding: 'utf8'}));
           const measured = JSON.parse(fs.readFileSync(file, 'utf8'));
           const keys = ['library', 'upstream', 'cases', 'match', 'mismatch', 'deviations', 'parityPercent', 'groups'];
           for (const key of keys) assert.deepEqual(measured[key], previous[key], 'Stale parity report field: ' + key);

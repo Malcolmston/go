@@ -62,7 +62,7 @@ for (const port of requested.length ? requested : ports) {
   for (const [k,v] of Object.entries(totals)) assert.equal(v,source[k],port+' '+k);
   assert.deepEqual(groups,source.groups,port+' group totals');
   const report = {library:port,upstream:source.upstream,upstreamEcosystem:'node',
-    goModule:'github.com/malcolmston/go/'+port,...totals,parityPercent:source.parityPercent,
+    goModule:'github.com/malcolmston/'+port,...totals,parityPercent:source.parityPercent,
     groups,mismatches:caseResults.filter(c=>c.status==='mismatch').map(c=>c.id),
     deviationCases:caseResults.filter(c=>c.status==='deviation').map(c=>c.id),caseResults};
   const dir = 'parity/'+port;
