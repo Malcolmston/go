@@ -3,7 +3,7 @@
 RGB/HSL color transformation and mixing. Independent Go implementation of a scoped subset of [color](https://github.com/Qix-/color), compared against the published upstream release 5.0.3.
 
 ```sh
-go get github.com/malcolmston/color@v0.1.0
+go get goported.com/color@v0.2.0
 go run ./examples
 ```
 

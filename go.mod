@@ -1,3 +1,3 @@
-module github.com/malcolmston/color
+module goported.com/color
 
 go 1.24.0
