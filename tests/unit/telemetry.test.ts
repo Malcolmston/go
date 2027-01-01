@@ -27,14 +27,14 @@ describe('Sentry signal privacy and correlation', () => {
   it('preserves fixed agent fields and profile links while dropping model content and scope data', () => {
     const attrs = {
       'sentry.op': 'gen_ai.chat', 'gen_ai.operation.name': 'chat',
-      'gen_ai.request.model': '@cf/openai/gpt-oss-20b', 'gen_ai.provider.name': 'cloudflare',
+      'gen_ai.request.model': 'claude-sonnet-5-6', 'gen_ai.provider.name': 'anthropic',
       'gen_ai.usage.input_tokens': 45, 'sentry.profiler_id': 'b'.repeat(32), 'sentry.replay_id': 'c'.repeat(32),
     };
     const result = scrubSpan({ name: 'private', links: [{ value: 'private' }], attributes: {
       ...attrs, 'gen_ai.input.messages': 'private', 'gen_ai.output.messages': 'private',
       'gen_ai.tool.name': 'private', 'gen_ai.usage.output_tokens': -2, 'sentry.profile_id': 'private',
     } });
-    expect(result.name).toBe('chat @cf/openai/gpt-oss-20b');
+    expect(result.name).toBe('chat claude-sonnet-5-6');
     expect(result.attributes).toEqual(attrs);
     expect(JSON.stringify(result)).not.toContain('private');
     expect(scrubSpan({ name: 'private', attributes: { 'sentry.op': 'gen_ai.invoke_agent' } }).name).toBe('invoke_agent GoPorted Ask');

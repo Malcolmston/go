@@ -2,6 +2,8 @@
 import type { Metadata } from 'next';
 import HowtoClient from './HowtoClient';
 import { pageMetadata } from '../seo';
+import '../developers/developers.css';
+import './howto.css';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Getting started',

@@ -1,3 +1,4 @@
+import { CLAUDE_MODEL } from './claudeConfig';
 import type { Event, Breadcrumb } from '@sentry/nextjs';
 
 export const analyticsEvents = new Set(['goported.page_view', 'goported.page_dwell', 'goported.interaction', 'goported.session_heartbeat', 'goported.component_dwell']);
@@ -54,9 +55,9 @@ const spanKeys = new Set([
 const aiValues = new Map<string, readonly string[]>([
   ['gen_ai.operation.name', ['invoke_agent', 'chat', 'execute_tool']],
   ['gen_ai.agent.name', ['GoPorted Ask']],
-  ['gen_ai.provider.name', ['cloudflare', 'vercel.ai_gateway']],
-  ['gen_ai.request.model', ['@cf/openai/gpt-oss-20b', 'gateway']],
-  ['gen_ai.response.model', ['@cf/openai/gpt-oss-20b', 'gateway']],
+  ['gen_ai.provider.name', ['anthropic']],
+  ['gen_ai.request.model', [CLAUDE_MODEL]],
+  ['gen_ai.response.model', [CLAUDE_MODEL]],
   ['gen_ai.tool.name', ['findLibraries', 'getConnections', 'searchSymbols', 'getExample', 'getSecurityNotes', 'runCode', 'unknown']],
 ]);
 const apiPath = /^\/api\/(?:chat|search|repository|git|health|graphql|versions|playground|module-discovery|security\/mycve|parity(?:\/live\/(?:node[0-4]|catalog|sandbox))?)$/;
@@ -88,7 +89,7 @@ export function scrubSpan<T extends { name: string; attributes: Record<string, u
     : typeof op === 'string' && /^[a-z.0-9_-]{1,60}$/.test(op) ? op : 'operation';
   // Derive AI span names only from bounded metadata, never from prompt text.
   if (op === 'gen_ai.invoke_agent') safeName = 'invoke_agent GoPorted Ask';
-  if (op === 'gen_ai.chat') safeName = 'chat ' + (attributes['gen_ai.request.model'] ?? 'gateway');
+  if (op === 'gen_ai.chat') safeName = 'chat ' + (attributes['gen_ai.request.model'] ?? 'unknown');
   if (op === 'gen_ai.execute_tool') safeName = 'execute_tool ' + (attributes['gen_ai.tool.name'] ?? 'unknown');
   const result = { ...span, name: safeName, attributes };
   delete result.links;

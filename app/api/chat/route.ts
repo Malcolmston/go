@@ -1,6 +1,6 @@
 import { monitorAsk } from './agentTelemetry';
 import { observeRoute } from '../../../src/operationalTelemetry';
-// Ask streams a grounded reply through Workers AI or the configured gateway.
+// Ask streams a grounded reply directly through Anthropic Claude.
 // Documentation searches use the same D1 index and local fallback as the website.
 
 import {
@@ -13,6 +13,8 @@ import {
   type UIMessage,
 } from 'ai';
 import { z } from 'zod';
+import { createAnthropic } from '@ai-sdk/anthropic';
+import { CLAUDE_MODEL } from '../../../src/claudeConfig';
 import { searchDocumentation } from '../../../api/_lib/search';
 import { getExample, type SymbolDoc } from '../../../api/_lib/data';
 import { getSecurityFindings } from '../../../api/_lib/security';
@@ -166,40 +168,39 @@ async function handlePOST(req: Request): Promise<Response> {
 
 
   const modelName = process.env.CHAT_MODEL?.trim();
-  if (!modelName) return errorResponse(503, 'assistant_not_configured');
+  if (modelName !== CLAUDE_MODEL) return errorResponse(503, 'assistant_not_configured');
 
-  // Cloudflare Workers AI is authenticated by a binding, rather than a
-  // Vercel gateway credential. Fail closed if production cost controls are
-  // not configured. An unconfigured model must never trigger a paid call.
-  let model: Parameters<typeof streamText>[0]['model'] = modelName;
-  const isCloudflareModel = modelName.startsWith('@cf/');
-  if (isCloudflareModel) {
-    if (modelName !== '@cf/openai/gpt-oss-20b') return errorResponse(503, 'assistant_not_configured');
-    try {
-      const [{ getCloudflareContext }, { createAI }] = await Promise.all([
-        import('@opennextjs/cloudflare'),
-        import('agents/models/ai-sdk'),
-      ]);
-      const { env } = getCloudflareContext();
-      type Limiter = { limit(input: { key: string }): Promise<{ success: boolean }> };
-      const bindings = env as typeof env & {
-        AI?: NonNullable<Extract<Parameters<typeof createAI>[0], { binding: unknown }>['binding']>;
-        CHAT_IP_LIMIT?: Limiter;
-        CHAT_TOTAL_LIMIT?: Limiter;
-      };
-      if (!bindings.AI || !bindings.CHAT_IP_LIMIT || !bindings.CHAT_TOTAL_LIMIT) {
-        return errorResponse(503, 'assistant_not_configured');
-      }
-      const ip = req.headers.get('cf-connecting-ip') || 'unknown';
-      if (!(await bindings.CHAT_IP_LIMIT.limit({ key: ip })).success ||
-          !(await bindings.CHAT_TOTAL_LIMIT.limit({ key: 'chat' })).success) {
-        return errorResponse(429, 'rate_limited');
-      }
-      model = createAI({ binding: bindings.AI })(modelName);
-    } catch {
+  // The provider credential is a server-only Worker secret. All deployed
+  // calls must pass both existing budget controls; no other provider is used.
+  let apiKey: string | undefined;
+  try {
+    const { getCloudflareContext } = await import('@opennextjs/cloudflare');
+    const { env } = getCloudflareContext();
+    type Limiter = { limit(input: { key: string }): Promise<{ success: boolean }> };
+    const bindings = env as typeof env & {
+      ANTHROPIC_API_KEY?: string;
+      CHAT_IP_LIMIT?: Limiter;
+      CHAT_TOTAL_LIMIT?: Limiter;
+    };
+    apiKey = bindings.ANTHROPIC_API_KEY?.trim();
+    if (!apiKey || !bindings.CHAT_IP_LIMIT || !bindings.CHAT_TOTAL_LIMIT) {
       return errorResponse(503, 'assistant_not_configured');
     }
+    const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+    if (!(await bindings.CHAT_IP_LIMIT.limit({ key: ip })).success ||
+        !(await bindings.CHAT_TOTAL_LIMIT.limit({ key: 'chat' })).success) {
+      return errorResponse(429, 'rate_limited');
+    }
+  } catch {
+    // Only explicit local development can run outside a Cloudflare Worker.
+    if (process.env.NODE_ENV !== 'development' ||
+        process.env.NEXT_PUBLIC_DEPLOY_ENV === 'cloudflare-production') {
+      return errorResponse(503, 'assistant_not_configured');
+    }
+    apiKey = process.env.ANTHROPIC_API_KEY?.trim();
   }
+  if (!apiKey) return errorResponse(503, 'assistant_not_configured');
+  const model = createAnthropic({ apiKey })(CLAUDE_MODEL);
 
   // The runCode tool is opt-in: it is mounted only when sandbox execution is
   // explicitly enabled by env. When it is off, we still tell the model so that,
@@ -224,7 +225,7 @@ async function handlePOST(req: Request): Promise<Response> {
     // A missing or incomplete deployment asset must not break the conversation.
   }
 
-  const monitor = monitorAsk(isCloudflareModel, req.signal);
+  const monitor = monitorAsk(req.signal);
   const result = monitor.setup(() => streamText({
     ...monitor.callbacks,
     abortSignal: req.signal,
@@ -237,7 +238,8 @@ async function handlePOST(req: Request): Promise<Response> {
     prepareStep: ({ stepNumber }) => stepNumber >= (sandboxOn ? 6 : 3)
       ? { activeTools: [], toolChoice: 'none' }
       : {},
-    ...(isCloudflareModel ? { maxOutputTokens: 2048 } : {}),
+    maxOutputTokens: 2048,
+    maxRetries: 0,
     tools: {
       ...(sandboxOn ? { runCode: makeRunCodeTool() } : {}),
       findLibraries: tool({
@@ -362,7 +364,7 @@ async function handlePOST(req: Request): Promise<Response> {
   return monitor.setup(() => createUIMessageStreamResponse({
     stream: toUIMessageStream({
       stream: result.stream,
-      // Errors raised mid-stream (gateway auth failure, provider outage, rate
+      // Errors raised mid-stream (provider auth failure, provider outage, rate
       // limit) are reported without any provider details or request data.
       onError: () => {
         monitor.fail();

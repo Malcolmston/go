@@ -1,3 +1,4 @@
+import { claudeConfigured } from '../../src/claudeConfig';
 // /ai — how the ports were written with AI in the loop.
 import type { Metadata } from 'next';
 import { getParityFor } from '../../api/_lib/data';
@@ -18,5 +19,5 @@ export default function Page() {
   const decimal = report?.cases.some(c => c.id === 'division-by-zero' && c.status === 'deviation')
     ? { upstream: report.upstream.raw, matched: report.match, scored: scoredDenominator(report) }
     : undefined;
-  return <AI assistant={!!process.env.CHAT_MODEL?.trim()} decimal={decimal} />;
+  return <AI assistant={claudeConfigured()} decimal={decimal} />;
 }
