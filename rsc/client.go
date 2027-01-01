@@ -97,10 +97,14 @@ func Client(id, name string, chunks ...string) *ClientRef {
 	return &ClientRef{ID: id, Name: name, Chunks: chunks}
 }
 
-// propNamesKey is reserved on a client element's props. Nothing sets it today;
-// it is skipped when serializing so that the name stays available for future
-// encoder metadata without becoming a prop the client sees.
+// propNamesKey stores encoder-only metadata when element-valued props are
+// moved into the rendered child list. It is never transmitted.
 const propNamesKey = "$rsc:propNames"
+
+type clientPropChildren struct {
+	authored any
+	present  bool
+}
 
 // El builds an element that renders this client component on the client.
 //
@@ -141,11 +145,17 @@ func (c *ClientRef) El(props react.Props, children ...react.Node) *react.Element
 	// payload — stable across runs.
 	sort.Strings(elementProps)
 
-	// Declared children come first so that moving a prop never reorders them.
+	// Preserve the original authored children independently of synthetic
+	// fragments. The encoder must not walk those fragments as ordinary
+	// children or a slot is either duplicated or the cursor runs out.
 	kids := make([]react.Node, 0, len(children)+len(elementProps)+1)
-	if declared, ok := kept[react.ChildrenKey]; ok && len(children) == 0 {
-		kids = append(kids, declared)
+	authored, present := kept[react.ChildrenKey]
+	if len(children) > 0 {
+		authored, present = children, true
+	} else if present {
+		kids = append(kids, authored)
 	}
+	kept[propNamesKey] = clientPropChildren{authored: authored, present: present}
 	delete(kept, react.ChildrenKey)
 	kids = append(kids, children...)
 
@@ -159,29 +169,34 @@ func (c *ClientRef) El(props react.Props, children ...react.Node) *react.Element
 // holdsElement reports whether a prop value contains elements and therefore has
 // to be rendered rather than serialized directly.
 func holdsElement(v any) bool {
-	switch t := v.(type) {
-	case nil:
-		return false
-	case *react.Element:
-		return true
-	case []react.Node:
-		for _, n := range t {
-			if holdsElement(n) {
-				return true
-			}
-		}
-		return false
-	}
+	found, cyclic := holdsElementSeen(v, map[modelVisit]bool{})
+	// Do not move a cyclic prop into the authored tree, even if it also holds
+	// an element. The ordinary model encoder can reject it without asking the
+	// runtime to reconcile a cyclic set of children.
+	return found && !cyclic
+}
 
+func holdsElementSeen(v any, active map[modelVisit]bool) (found, cyclic bool) {
+	if el, ok := v.(*react.Element); ok {
+		return el != nil, false
+	}
 	rv := reflect.ValueOf(v)
+	if rv.Kind() == reflect.Slice && rv.Len() > 0 {
+		visit := modelVisit{typ: rv.Type(), ptr: uintptr(rv.UnsafePointer()), length: rv.Len()}
+		if active[visit] {
+			return false, true
+		}
+		active[visit] = true
+		defer delete(active, visit)
+	}
 	if rv.Kind() == reflect.Slice || rv.Kind() == reflect.Array {
 		for i := range rv.Len() {
-			if holdsElement(rv.Index(i).Interface()) {
-				return true
-			}
+			element, cycle := holdsElementSeen(rv.Index(i).Interface(), active)
+			found = found || element
+			cyclic = cyclic || cycle
 		}
 	}
-	return false
+	return found, cyclic
 }
 
 // String renders the reference the way React's manifest keys it, which is the

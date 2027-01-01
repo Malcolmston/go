@@ -18,8 +18,8 @@ import { Readable } from 'node:stream';
 // render with the props it was given.
 const modules = {
   'client-button': {
-    Button: ({ label, count, children }) =>
-      React.createElement('button', { 'data-count': count }, label, children),
+    Button: ({ label, count, children, slot, slots }) =>
+      React.createElement('button', { 'data-count': count }, label, children, slot, slots),
   },
 };
 globalThis.__webpack_require__ = (id) => modules[id];
@@ -34,4 +34,19 @@ const serverConsumerManifest = {
 
 const stream = Readable.from([fs.readFileSync(process.argv[2])]);
 const element = await createFromNodeStream(stream, serverConsumerManifest);
-process.stdout.write(renderToStaticMarkup(element));
+if (process.argv[3] === 'inspect-model') {
+  const p = element.props;
+  process.stdout.write(JSON.stringify({
+    key: element.key,
+    nullChildren: Object.hasOwn(p, 'children') && p.children === null,
+    big: typeof p.Big === 'bigint' ? p.Big.toString() : null,
+    component: typeof p.C,
+    sameReference: p.C === p.D,
+    escaped: p.escaped,
+    data: p.data,
+    namedBool: p.namedBool,
+    negZero: Object.is(p.namedFloat, -0),
+  }));
+} else {
+  process.stdout.write(renderToStaticMarkup(element));
+}
