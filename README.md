@@ -306,7 +306,7 @@ Regenerate a standalone harness with `go test ./parity/<lib>/`. For Zod, JSON Pa
 | [scipy](scipy) | `scipy@1.17.0` | **100%** | 75 | 81 | 6 |
 | [sklearn](sklearn) | `scikit-learn@1.8.0` | **100%** | 47 | 48 | 1 |
 | [turf](turf) | `@turf/turf@7.5.1` | **100%** | 77 | 78 | 1 |
-| [jsonata](jsonata) | `jsonata@2.1.0` | **100%** | 100 | 100 | — |
+| [jsonata](jsonata) | `jsonata@2.2.1` | **100%** | 100 | 100 | — |
 | [toml](toml) | `Python tomllib 3.12.16` | **100%** | 77 | 82 | 5 |
 | [axios](axios) | `axios@1.7.9` | **100%** | 149 | 151 | 2 |
 | [passport](passport) | `passport@0.7.0+passport-local@1.0.0+p…` | **100%** | 72 | 74 | 2 |

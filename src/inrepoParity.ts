@@ -97,7 +97,7 @@ export const IN_REPO_PARITY = {
     "parityPercent": 100
   },
   "jsonata": {
-    "upstream": "jsonata@2.1.0",
+    "upstream": "jsonata@2.2.1",
     "cases": 100,
     "match": 100,
     "mismatch": 0,

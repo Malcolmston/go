@@ -1,6 +1,6 @@
 # Upstream coverage
 
-Pinned reference: jsonata@2.1.0, executed by the Node oracle for each expression
+Pinned reference: jsonata@2.2.1, executed by the Node oracle for each expression
 and data fixture. Undefined values have a separate result tag from JSON null;
 errors are compared by upstream error code.
 

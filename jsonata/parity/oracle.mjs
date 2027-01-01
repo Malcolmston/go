@@ -1,7 +1,7 @@
 import jsonata from "jsonata";
 import { readFileSync } from "node:fs";
 const pkg=JSON.parse(readFileSync(new URL("node_modules/jsonata/package.json",import.meta.url),"utf8"));
-if(pkg.version!=="2.1.0")throw new Error("unexpected JSONata version "+pkg.version);
+if(pkg.version!=="2.2.1")throw new Error("unexpected JSONata version "+pkg.version);
 const cases=JSON.parse(readFileSync(new URL("cases.json",import.meta.url),"utf8"));
 const results=[];
 for(const c of cases){

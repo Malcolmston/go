@@ -6,7 +6,7 @@ import (
 )
 
 const libraryName = "jsonata"
-const upstreamName = "jsonata@2.1.0"
+const upstreamName = "jsonata@2.2.1"
 const upstreamEcosystem = "node"
 
 func oracleCommand() *exec.Cmd { return exec.Command("node", "parity/oracle.mjs") }

@@ -1,6 +1,6 @@
 # Scope and API deviations
 
-Reference: jsonata@2.1.0, pinned in parity/package-lock.json.
+Reference: jsonata@2.2.1, pinned in parity/package-lock.json.
 
 - Only local, finite JSON-compatible data is supported. Input is normalized
   with encoding/json, so numbers use float64 and objects are string-keyed Go

@@ -50,7 +50,7 @@ GOWORK=off go vet ./...
 PARITY_LIVE=1 PARITY_REPORT=1 GOWORK=off go test -run TestParityLive -count=1 -v
 ```
 
-The Node differential runner executes the real pinned jsonata@2.1.0 library.
+The Node differential runner executes the real pinned jsonata@2.2.1 library.
 The initial corpus compares 100 expressions and records all 100 as live
 matches in [parity.json](parity/parity.json), without skipped cases.
 The pure Go suite also compares against the recorded upstream observations.
