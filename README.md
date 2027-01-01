@@ -5,7 +5,7 @@ Scoped, independent Go port of [`nanoid@6.0.2`](https://www.npmjs.com/package/na
 ## Install
 
 ```sh
-go get github.com/malcolmston/nanoid@v0.1.0
+go get goported.com/nanoid@v0.2.0
 ```
 
 ## Features
