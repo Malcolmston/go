@@ -1,3 +1,3 @@
-module github.com/malcolmston/csstree
+module goported.com/csstree
 
 go 1.24.0

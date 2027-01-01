@@ -3,7 +3,7 @@
 Scoped CSS stylesheet parsing and compact generation. Independent Go implementation of a scoped subset of [css-tree](https://github.com/csstree/csstree), compared against the published upstream release 3.2.1.
 
 ```sh
-go get github.com/malcolmston/csstree@v0.1.0
+go get goported.com/csstree@v0.2.0
 go run ./examples
 ```
 

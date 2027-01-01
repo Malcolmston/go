@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	lib "github.com/malcolmston/csstree"
+	lib "goported.com/csstree"
 	"os"
 )
 
