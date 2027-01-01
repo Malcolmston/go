@@ -1,6 +1,6 @@
 # decimal
 
-Install: `go get github.com/malcolmston/decimal@v0.1.0`.
+Install: `go get goported.com/decimal@v0.2.0`.
 
 An original, standard-library-only Go implementation of the finite decimal
 arithmetic surface of [decimal.js](https://github.com/MikeMcl/decimal.js).
@@ -8,7 +8,7 @@ The initial implementation preserves constructor accuracy and rounds arithmetic
 to a configurable significant-digit precision.
 
 ```go
-import "github.com/malcolmston/decimal"
+import "goported.com/decimal"
 
 a, err := decimal.New("0.1")
 if err != nil { return err }

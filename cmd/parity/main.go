@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/malcolmston/decimal"
+	"goported.com/decimal"
 	"os"
 )
 
