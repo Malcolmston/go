@@ -19,6 +19,26 @@ def git(root, *args):
 
 def gitlinks(root):
     links = {}
+    manifest = read_json(root / "docs" / "monorepo-inventory.json")
+    if manifest:
+        for entry in manifest["libraries"]:
+            subpath = entry["path"]
+            name = "reactcli" if subpath == "react/reactcli" else subpath
+            # Use the original commit identity only while its exact source tree
+            # is still present. React differs only by the imported CLI tree.
+            original = entry["sha"]
+            if not (root / subpath / "go.mod").is_file():
+                links[name] = (subpath, None)
+                continue
+            if subpath == "react":
+                before = entry["sourceTreeEntries"]
+                after = git(root, "ls-tree", "HEAD:react").splitlines()
+                unchanged = ([x for x in before if not x.endswith("\treactcli")] ==
+                             [x for x in after if not x.endswith("\treactcli")])
+            else:
+                unchanged = git(root, "rev-parse", "HEAD:"+subpath) == entry["sourceTree"]
+            links[name] = (subpath, original if unchanged else git(root, "rev-parse", "HEAD"))
+        return links
     for line in git(root, "ls-tree", "HEAD").splitlines():
         meta, name = line.split("\t", 1)
         mode, _, sha = meta.split()
@@ -125,7 +145,7 @@ def row(root, name, subpath, pin, baseline):
         flags.append("check-port-pin")
     if name in baseline and pin != baseline[name].get("pin"):
         flags.append("pin-changed-since-baseline")
-    if not (root / subpath / ".git").exists():
+    if not (root / subpath / "go.mod").is_file():
         flags.append("submodule-not-initialized")
         has_deviations = None
     else:
@@ -151,7 +171,7 @@ def main():
     baseline = {r["library"]: r for r in baseline_data.get("libraries", [])}
     rows = [row(root, name, path, pin, baseline) for name, (path, pin) in gitlinks(root).items()]
     if not rows:
-        raise SystemExit("No submodule gitlinks found")
+        raise SystemExit("No library sources found")
     rows.sort(key=lambda r: (r["priority"], -(r["inventory"] or {}).get("missing", -1),
                             -(r["reportedMismatches"] if r["reportedMismatches"] is not None else -1),
                             r["library"]))
