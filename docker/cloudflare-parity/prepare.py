@@ -28,6 +28,12 @@ if not offline:
     run(['git','checkout','--detach',commit],cwd=root)
     run(['git','submodule','update','--init','--depth','1','--jobs','2','--',*expected],cwd=root)
     # Never recursively initialize the cyclic submodule graph.
+    # Tooling belongs to the image build revision; oracle and Go source remain
+    # pinned to the manifest revision. Neither parity corpus nor Go code is overlaid.
+    driver=root/'scripts/live-parity/sandbox_driver.py'
+    driver.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile('/opt/parity-tools/sandbox_driver.py', driver)
+    shutil.copyfile('/opt/parity-tools/run-live-parity.py', root/'scripts/run-live-parity.py')
 if git('rev-parse','HEAD') != commit: raise SystemExit('Parent source pin mismatch')
 for id, entry in expected.items():
     child=root/id

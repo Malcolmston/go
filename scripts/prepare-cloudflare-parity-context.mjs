@@ -20,6 +20,10 @@ const verified=Object.fromEntries(Object.entries(row.verified).map(([id,m])=>{
 const context=resolve(process.argv[3]||'.cloudflare-parity-'+runtime);
 await mkdir(context,{recursive:true});
 await copyFile('docker/cloudflare-parity/prepare.py',join(context,'prepare.py'));
+// The pinned source predates the sandbox driver. Build with the current reviewed tooling,
+// without replacing any library or oracle files in the pinned checkout.
+await copyFile('scripts/live-parity/sandbox_driver.py',join(context,'sandbox_driver.py'));
+await copyFile('scripts/run-live-parity.py',join(context,'run-live-parity.py'));
 await writeFile(join(context,'manifest.json'),JSON.stringify({runtime,sourceCommit:row.sourceCommit,verified},null,2)+'\n');
 const packages={
  node:'python3 git ca-certificates build-essential',
@@ -53,6 +57,7 @@ ENV PATH=/usr/local/go/bin:$PATH GOPATH=/go GOWORK=off GOMAXPROCS=2
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ${packages[runtime]} && rm -rf /var/lib/apt/lists/*
 ${extras[runtime]||''}COPY manifest.json /opt/ported-manifest.json
 COPY prepare.py /opt/prepare.py
+COPY sandbox_driver.py run-live-parity.py /opt/parity-tools/
 WORKDIR /opt
 RUN python3 /opt/prepare.py
 RUN --network=none python3 /opt/prepare.py --offline
