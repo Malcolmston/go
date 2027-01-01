@@ -1,0 +1,2 @@
+import * as u from 'uuid';
+export function evaluate(i){switch(i.Op){case 'validate':return u.validate(i.S);case 'version':return u.version(i.S);case 'parse':return Array.from(u.parse(i.S));case 'stringify':return u.stringify(i.Bytes);case 'v3':return u.v3(i.Name,i.Namespace);case 'v5':return u.v5(i.Name,i.Namespace);case 'v4':return u.v4({random:Uint8Array.from(i.Bytes)});default:throw Error('unknown operation')}}
