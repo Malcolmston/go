@@ -3,7 +3,7 @@
 Synchronous interoperable deflate, zlib, and gzip compression. Independent Go implementation of a scoped subset of [fflate](https://github.com/101arrowz/fflate), compared against the published upstream release 0.8.4.
 
 ```sh
-go get github.com/malcolmston/fflate@v0.1.0
+go get goported.com/fflate@v0.2.0
 go run ./examples
 ```
 

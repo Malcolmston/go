@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	lib "github.com/malcolmston/fflate"
+	lib "goported.com/fflate"
 	"os"
 )
 import "encoding/base64"
