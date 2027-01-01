@@ -19,7 +19,7 @@ top of `database/sql`.
 ## Install
 
 ```sh
-go get github.com/malcolmston/prisma
+go get goported.com/prisma
 ```
 
 Requires Go 1.24+.
@@ -34,7 +34,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/malcolmston/prisma"
+	"goported.com/prisma"
 )
 
 type User struct {

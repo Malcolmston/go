@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const PRISMA: Lib = {
   id:"prisma", name:"Prisma", icon:'<i class="fa-solid fa-database"></i>', accent:"#5a67d8",
-  pkg:"github.com/malcolmston/prisma", node:"prisma/prisma",
+  pkg:"goported.com/prisma", node:"prisma/prisma",
   repo:"https://github.com/malcolmston/prisma", docs:"https://malcolmston.github.io/prisma/",
   tagline:"Type-safe, stdlib-only ORM and query builder for Go.",
   blurb:"A small, type-safe query builder and lightweight ORM over the standard database/sql package, "+
@@ -20,7 +20,7 @@ export const PRISMA: Lib = {
     "bound as arguments and never concatenated into the statement. Every terminal operation has a matching "+
     "*SQL twin that returns the exact (sql, args) without touching the database, and a pluggable Dialect "+
     "switches placeholder style between ? (MySQL/SQLite) and $1, $2, … (PostgreSQL). The import path is "+
-    "github.com/malcolmston/prisma and the package is named prisma.",
+    "goported.com/prisma and the package is named prisma.",
   tags:["type-safe","query builder","ORM","database/sql","generic Query[T]","parameterized SQL","struct tags","pluggable dialects"],
   features:[
     "Plain-struct models — annotate fields with <code>prisma:\"col=…,pk,auto\"</code> tags; reflection compiles them into a <code>Model</code> held by a <code>Registry</code>",
@@ -48,7 +48,7 @@ await prisma.user.create({
   data: { name: 'Ada', email: 'ada@example.com' },
 })`,
   go_code:
-`import "github.com/malcolmston/prisma"
+`import "goported.com/prisma"
 
 client := prisma.NewClient(db) // any *sql.DB driver
 client.Register(User{})

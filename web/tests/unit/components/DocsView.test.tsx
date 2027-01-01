@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/prisma',
+  module: 'goported.com/prisma',
   packages: [
     {
-      importPath: 'github.com/malcolmston/prisma',
+      importPath: 'goported.com/prisma',
       name: 'prisma',
       synopsis: 'Package prisma is a standard-library-only, type-safe query builder and ORM over database/sql.',
       doc: 'Package prisma is a standard-library-only, type-safe query builder and ORM over database/sql.',

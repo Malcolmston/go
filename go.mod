@@ -1,3 +1,3 @@
-module github.com/malcolmston/prisma
+module goported.com/prisma
 
 go 1.24
