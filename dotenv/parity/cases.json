@@ -1,0 +1,372 @@
+[
+  {
+    "id": "assign-001",
+    "group": "assign",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=1"
+    }
+  },
+  {
+    "id": "assign-002",
+    "group": "assign",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=1\nB=2"
+    }
+  },
+  {
+    "id": "assign-003",
+    "group": "assign",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "export A=1"
+    }
+  },
+  {
+    "id": "assign-004",
+    "group": "assign",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": " A = two words "
+    }
+  },
+  {
+    "id": "assign-005",
+    "group": "assign",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "KEY: value"
+    }
+  },
+  {
+    "id": "assign-006",
+    "group": "assign",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "DOT.NAME=x\nDASH-KEY=y"
+    }
+  },
+  {
+    "id": "assign-007",
+    "group": "assign",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "X=\nY=z"
+    }
+  },
+  {
+    "id": "assign-008",
+    "group": "assign",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=first\nA=second"
+    }
+  },
+  {
+    "id": "assign-009",
+    "group": "assign",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A = false\nB = null"
+    }
+  },
+  {
+    "id": "assign-010",
+    "group": "assign",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=10.2"
+    }
+  },
+  {
+    "id": "assign-011",
+    "group": "assign",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=0"
+    }
+  },
+  {
+    "id": "assign-012",
+    "group": "assign",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=https://x.test/a?b=c"
+    }
+  },
+  {
+    "id": "comments-013",
+    "group": "comments",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "# comment\nA=abc # note"
+    }
+  },
+  {
+    "id": "comments-014",
+    "group": "comments",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=hash#tail"
+    }
+  },
+  {
+    "id": "comments-015",
+    "group": "comments",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=\t # comment"
+    }
+  },
+  {
+    "id": "comments-016",
+    "group": "comments",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "ignored line\nX=v"
+    }
+  },
+  {
+    "id": "comments-017",
+    "group": "comments",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=\n# hi\nB=ok"
+    }
+  },
+  {
+    "id": "comments-018",
+    "group": "comments",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "exported=yes"
+    }
+  },
+  {
+    "id": "comments-019",
+    "group": "comments",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "\tA=1\n  B=2"
+    }
+  },
+  {
+    "id": "quotes-020",
+    "group": "quotes",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=\"hello world\""
+    }
+  },
+  {
+    "id": "quotes-021",
+    "group": "quotes",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A='hello # there'"
+    }
+  },
+  {
+    "id": "quotes-022",
+    "group": "quotes",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=`hello # there`"
+    }
+  },
+  {
+    "id": "quotes-023",
+    "group": "quotes",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=\"line\\nnext\""
+    }
+  },
+  {
+    "id": "quotes-024",
+    "group": "quotes",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=\"line\\rnext\""
+    }
+  },
+  {
+    "id": "quotes-025",
+    "group": "quotes",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A='literal\\n'"
+    }
+  },
+  {
+    "id": "quotes-026",
+    "group": "quotes",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=\"\""
+    }
+  },
+  {
+    "id": "quotes-027",
+    "group": "quotes",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=''"
+    }
+  },
+  {
+    "id": "quotes-028",
+    "group": "quotes",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=\" spaced \" # comment"
+    }
+  },
+  {
+    "id": "quotes-029",
+    "group": "quotes",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=\"two\nlines\"\nB=ok"
+    }
+  },
+  {
+    "id": "quotes-030",
+    "group": "quotes",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A='two\nlines'"
+    }
+  },
+  {
+    "id": "quotes-031",
+    "group": "quotes",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=\"\"not an escape\"\""
+    }
+  },
+  {
+    "id": "line-endings-032",
+    "group": "line-endings",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=x\r\nB=y\r\n"
+    }
+  },
+  {
+    "id": "line-endings-033",
+    "group": "line-endings",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=x\rB=y"
+    }
+  },
+  {
+    "id": "line-endings-034",
+    "group": "line-endings",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "\n\nA=x\n"
+    }
+  },
+  {
+    "id": "line-endings-035",
+    "group": "line-endings",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "\tA=x\r\n\tB=y"
+    }
+  },
+  {
+    "id": "line-endings-036",
+    "group": "line-endings",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=日本語\nB=café"
+    }
+  },
+  {
+    "id": "line-endings-037",
+    "group": "line-endings",
+    "fn": "parse",
+    "goFn": "Parse",
+    "upstreamFn": "parse",
+    "input": {
+      "text": "A=😀"
+    }
+  }
+]
