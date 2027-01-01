@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	"github.com/malcolmston/lrucache/internal/paritycase"
+	"goported.com/lrucache/internal/paritycase"
 	"os"
 )
 

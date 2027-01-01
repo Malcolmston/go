@@ -2,7 +2,7 @@ package lrucache_test
 
 import (
 	"encoding/json"
-	"github.com/malcolmston/lrucache/internal/paritycase"
+	"goported.com/lrucache/internal/paritycase"
 	"os"
 	"reflect"
 	"testing"

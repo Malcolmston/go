@@ -5,7 +5,7 @@ Scoped, independent Go port of [`lru-cache@11.6.9`](https://www.npmjs.com/packag
 ## Install
 
 ```sh
-go get github.com/malcolmston/lrucache@v0.1.0
+go get goported.com/lrucache@v0.2.0
 ```
 
 ## Features
