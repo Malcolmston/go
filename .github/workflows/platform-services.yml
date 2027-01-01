@@ -42,6 +42,8 @@ jobs:
           GOWORK: 'off'
       - run: npm test
         working-directory: services/git-edge
+      - run: npm test
+        working-directory: services/repository-edge
       - run: go test ./...
         working-directory: services/git-edge/demo
         env:
@@ -74,6 +76,9 @@ jobs:
       - name: Deploy Git and registry independently
         working-directory: services/git-edge
         run: npx --yes wrangler@4.177.0 deploy --config wrangler.toml
+      - name: Deploy package repository independently
+        working-directory: services/repository-edge
+        run: npx --yes wrangler@4.177.0 deploy --config wrangler.toml
       - name: Deploy MCP independently
         working-directory: services/mcp
         run: npx --yes wrangler@4.177.0 deploy --config wrangler.toml
@@ -83,4 +88,5 @@ jobs:
           curl --fail --retry 8 --retry-all-errors --retry-delay 5 https://mcp.goported.com/health
           curl --fail --retry 8 --retry-all-errors --retry-delay 5 https://git.goported.com/health
           curl --fail --retry 8 --retry-all-errors --retry-delay 5 https://registry.goported.com/health
+          curl --fail --retry 8 --retry-all-errors --retry-delay 5 https://repository.goported.com/health
           node services/smoke-platform.mjs
