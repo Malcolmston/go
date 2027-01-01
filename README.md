@@ -4,8 +4,8 @@
 
 **The Node.js — and Python, Java, Ruby, Rust, Elixir and C — ecosystems, rebuilt in Go.**
 
-89 standalone Go libraries and tools that recreate building blocks of other
-ecosystems, with **87 top-level and 36 nested parity harnesses** measuring
+106 standalone Go libraries and tools that recreate building blocks of other
+ecosystems, with **104 top-level and 36 nested parity harnesses** measuring
 implemented behavior against real upstream releases.
 
 [![Library Tests](https://github.com/malcolmston/go/actions/workflows/library-tests.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/library-tests.yml)
@@ -18,9 +18,9 @@ implemented behavior against real upstream releases.
 [![Playground image](https://github.com/malcolmston/go/actions/workflows/playground-image.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/playground-image.yml)
 
 [![Release](https://img.shields.io/github/v/tag/malcolmston/go?sort=semver&label=release)](https://github.com/malcolmston/go/releases)
-[![Libraries](https://img.shields.io/badge/libraries-89-blue)](#the-libraries)
-[![Runnable examples](https://img.shields.io/badge/runnable%20examples-89-blue)](#examples)
-[![Parity harnesses](https://img.shields.io/badge/parity%20harnesses-123-blue)](#measured-parity)
+[![Libraries](https://img.shields.io/badge/libraries-106-blue)](#the-libraries)
+[![Runnable examples](https://img.shields.io/badge/runnable%20examples-106-blue)](#examples)
+[![Parity harnesses](https://img.shields.io/badge/parity%20harnesses-140-blue)](#measured-parity)
 [![License: MIT](https://img.shields.io/github/license/malcolmston/go)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Docs](https://img.shields.io/badge/docs-vercel-2f9bff)](https://go-malcolms-projects-18e573c3.vercel.app)
@@ -37,7 +37,7 @@ Each library here is an independent, from-scratch Go module that reproduces the
 API of a well-known library from another language: `express` for
 `expressjs/express`, `algebra` for `sympy`, `jq` for `jqlang/jq`, and many more.
 They are ordinary Go modules — `go get` one and use it; you do not need this
-repo. The collection stores only pinned Git links to the 89 standalone
+repo. The collection stores only pinned Git links to the 106 standalone
 repositories through [`.gitmodules`](.gitmodules), not duplicate library source
 directories. Its own code is the documentation site, examples, parity harnesses,
 and shared tooling.
@@ -52,12 +52,12 @@ here is hand-asserted.
 
 | | |
 | --- | --- |
-| **Libraries** | 89 standalone Go modules — 89 Git submodules, no embedded library source trees |
-| **Documentation & examples** | 89 library pages, 89 API references, 89 independently runnable examples |
-| **Top-level parity harnesses** | 87, each pinned to a named upstream release |
+| **Libraries** | 106 standalone Go modules — 106 Git submodules, no embedded library source trees |
+| **Documentation & examples** | 106 library pages, 106 API references, 106 independently runnable examples |
+| **Top-level parity harnesses** | 104, each pinned to a named upstream release |
 | **Nested parity harnesses** | 36, measuring subpackages that port a *different* upstream |
-| **Cases compared, recorded reports** | 20,810 of 21,230 checked-in cases across 123 harnesses |
-| **Next 50 expansion** | 33 published and integrated; 2,560 matching, 7 declared deviations, 0 mismatches in 2,567 scoped live cases |
+| **Cases compared, recorded reports** | 22,049 of 22,469 checked-in cases across 140 harnesses |
+| **Next 50 expansion** | 50 published and integrated; 3,799 matching, 7 declared deviations, 0 mismatches in 3,806 scoped live cases |
 | **Recent ten ports** | 801 matching comparisons, 14 documented deviations, 0 observed mismatches across 815 cases |
 | **Dependencies** | mostly Go standard library; individual module dependencies are recorded in their go.mod files |
 
@@ -111,10 +111,27 @@ Grouped by the ecosystem they port from. Each row links to the library, names
 its upstream, and carries its released tag, its pkg.go.dev reference, its CI
 status and its license.
 
-### Node.js & npm (68)
+### Node.js & npm (85)
 
 | Library | Ports | |
 | --- | --- | --- |
+| [`turndown`](turndown) | **mixmark-io/turndown** — Convert selected HTML elements into Markdown | [![release](https://img.shields.io/github/v/tag/malcolmston/turndown?sort=semver&label=)](https://github.com/malcolmston/turndown/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/turndown.svg)](https://pkg.go.dev/github.com/malcolmston/turndown) [![ci](https://github.com/malcolmston/turndown/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/turndown/actions/workflows/go-test.yml) |
+| [`csstree`](csstree) | **csstree/csstree** — Parse and generate supported CSS syntax | [![release](https://img.shields.io/github/v/tag/malcolmston/csstree?sort=semver&label=)](https://github.com/malcolmston/csstree/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/csstree.svg)](https://pkg.go.dev/github.com/malcolmston/csstree) [![ci](https://github.com/malcolmston/csstree/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/csstree/actions/workflows/parity.yml) |
+| [`jszip`](jszip) | **Stuk/jszip** — Create and read ZIP archives | [![release](https://img.shields.io/github/v/tag/malcolmston/jszip?sort=semver&label=)](https://github.com/malcolmston/jszip/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/jszip.svg)](https://pkg.go.dev/github.com/malcolmston/jszip) [![ci](https://github.com/malcolmston/jszip/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/jszip/actions/workflows/parity.yml) |
+| [`tar`](tar) | **isaacs/node-tar** — Create and read TAR archives | [![release](https://img.shields.io/github/v/tag/malcolmston/tar?sort=semver&label=)](https://github.com/malcolmston/tar/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/tar.svg)](https://pkg.go.dev/github.com/malcolmston/tar) [![ci](https://github.com/malcolmston/tar/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/tar/actions/workflows/parity.yml) |
+| [`micromatch`](micromatch) | **micromatch/micromatch** — Match and filter pathname strings with glob patterns | [![release](https://img.shields.io/github/v/tag/malcolmston/micromatch?sort=semver&label=)](https://github.com/malcolmston/micromatch/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/micromatch.svg)](https://pkg.go.dev/github.com/malcolmston/micromatch) [![ci](https://github.com/malcolmston/micromatch/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/micromatch/actions/workflows/parity.yml) |
+| [`glob`](glob) | **isaacs/node-glob** — Find files matching glob patterns | [![release](https://img.shields.io/github/v/tag/malcolmston/glob?sort=semver&label=)](https://github.com/malcolmston/glob/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/glob.svg)](https://pkg.go.dev/github.com/malcolmston/glob) [![ci](https://github.com/malcolmston/glob/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/glob/actions/workflows/parity.yml) |
+| [`luxon`](luxon) | **moment/luxon** — Date and time arithmetic and formatting | [![release](https://img.shields.io/github/v/tag/malcolmston/luxon?sort=semver&label=)](https://github.com/malcolmston/luxon/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/luxon.svg)](https://pkg.go.dev/github.com/malcolmston/luxon) [![ci](https://github.com/malcolmston/luxon/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/luxon/actions/workflows/go-test.yml) |
+| [`datefns`](datefns) | **date-fns/date-fns** — Date arithmetic and calendar utilities | [![release](https://img.shields.io/github/v/tag/malcolmston/datefns?sort=semver&label=)](https://github.com/malcolmston/datefns/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/datefns.svg)](https://pkg.go.dev/github.com/malcolmston/datefns) [![ci](https://github.com/malcolmston/datefns/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/datefns/actions/workflows/go-test.yml) |
+| [`dayjs`](dayjs) | **iamkun/dayjs** — Date parsing, arithmetic and formatting | [![release](https://img.shields.io/github/v/tag/malcolmston/dayjs?sort=semver&label=)](https://github.com/malcolmston/dayjs/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/dayjs.svg)](https://pkg.go.dev/github.com/malcolmston/dayjs) [![ci](https://github.com/malcolmston/dayjs/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/dayjs/actions/workflows/go-test.yml) |
+| [`cronparser`](cronparser) | **harrisiirak/cron-parser** — Parse cron schedules and calculate occurrences | [![release](https://img.shields.io/github/v/tag/malcolmston/cronparser?sort=semver&label=)](https://github.com/malcolmston/cronparser/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/cronparser.svg)](https://pkg.go.dev/github.com/malcolmston/cronparser) [![ci](https://github.com/malcolmston/cronparser/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/cronparser/actions/workflows/go-test.yml) |
+| [`icaljs`](icaljs) | **kewisch/ical.js** — Parse and serialize calendar data | [![release](https://img.shields.io/github/v/tag/malcolmston/icaljs?sort=semver&label=)](https://github.com/malcolmston/icaljs/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/icaljs.svg)](https://pkg.go.dev/github.com/malcolmston/icaljs) [![ci](https://github.com/malcolmston/icaljs/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/icaljs/actions/workflows/go-test.yml) |
+| [`mustache`](mustache) | **janl/mustache.js** — Logic-light text templates | [![release](https://img.shields.io/github/v/tag/malcolmston/mustache?sort=semver&label=)](https://github.com/malcolmston/mustache/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/mustache.svg)](https://pkg.go.dev/github.com/malcolmston/mustache) [![ci](https://github.com/malcolmston/mustache/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/mustache/actions/workflows/go-test.yml) |
+| [`ejs`](ejs) | **mde/ejs** — Scoped static and interpolated templates | [![release](https://img.shields.io/github/v/tag/malcolmston/ejs?sort=semver&label=)](https://github.com/malcolmston/ejs/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/ejs.svg)](https://pkg.go.dev/github.com/malcolmston/ejs) [![ci](https://github.com/malcolmston/ejs/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/ejs/actions/workflows/go-test.yml) |
+| [`fflate`](fflate) | **101arrowz/fflate** — Compress and decompress supported formats | [![release](https://img.shields.io/github/v/tag/malcolmston/fflate?sort=semver&label=)](https://github.com/malcolmston/fflate/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/fflate.svg)](https://pkg.go.dev/github.com/malcolmston/fflate) [![ci](https://github.com/malcolmston/fflate/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/fflate/actions/workflows/parity.yml) |
+| [`pako`](pako) | **nodeca/pako** — Deflate and inflate data | [![release](https://img.shields.io/github/v/tag/malcolmston/pako?sort=semver&label=)](https://github.com/malcolmston/pako/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/pako.svg)](https://pkg.go.dev/github.com/malcolmston/pako) [![ci](https://github.com/malcolmston/pako/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/pako/actions/workflows/parity.yml) |
+| [`nunjucks`](nunjucks) | **mozilla/nunjucks** — Scoped template rendering | [![release](https://img.shields.io/github/v/tag/malcolmston/nunjucks?sort=semver&label=)](https://github.com/malcolmston/nunjucks/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/nunjucks.svg)](https://pkg.go.dev/github.com/malcolmston/nunjucks) [![ci](https://github.com/malcolmston/nunjucks/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/nunjucks/actions/workflows/go-test.yml) |
+| [`liquidjs`](liquidjs) | **harttle/liquidjs** — Scoped Liquid template rendering | [![release](https://img.shields.io/github/v/tag/malcolmston/liquidjs?sort=semver&label=)](https://github.com/malcolmston/liquidjs/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/liquidjs.svg)](https://pkg.go.dev/github.com/malcolmston/liquidjs) [![ci](https://github.com/malcolmston/liquidjs/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/liquidjs/actions/workflows/go-test.yml) |
 | [`json5`](json5) | **json5/json5** — Parse JSON5 configuration values | [![release](https://img.shields.io/github/v/tag/malcolmston/json5?sort=semver&label=)](https://github.com/malcolmston/json5/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/json5.svg)](https://pkg.go.dev/github.com/malcolmston/json5) [![ci](https://github.com/malcolmston/json5/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/json5/actions/workflows/go-test.yml) |
 | [`jsonc`](jsonc) | **microsoft/node-jsonc-parser** — Read JSON with comments and optional trailing commas | [![release](https://img.shields.io/github/v/tag/malcolmston/jsonc?sort=semver&label=)](https://github.com/malcolmston/jsonc/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/jsonc.svg)](https://pkg.go.dev/github.com/malcolmston/jsonc) [![ci](https://github.com/malcolmston/jsonc/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/jsonc/actions/workflows/go-test.yml) |
 | [`querystring`](querystring) | **sindresorhus/query-string** — Parse and encode URL queries with repeated keys | [![release](https://img.shields.io/github/v/tag/malcolmston/querystring?sort=semver&label=)](https://github.com/malcolmston/querystring/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/querystring.svg)](https://pkg.go.dev/github.com/malcolmston/querystring) [![ci](https://github.com/malcolmston/querystring/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/querystring/actions/workflows/go-test.yml) |
@@ -227,7 +244,7 @@ status and its license.
 
 ### Standalone modules
 
-All 89 libraries are published standalone Git repositories and pinned as
+All 106 libraries are published standalone Git repositories and pinned as
 submodules. The 17 recently published or migrated modules include:
 
 - Zod, JSON Patch, Commander and XML Parser.
@@ -333,12 +350,29 @@ bounded measured symbol coverage instead of claiming a full upstream inventory.
   target, so part of the gap is upstream drift rather than port defect. Each
   `COVERAGE.md` says which is which.
 
-### All 87 top-level harnesses
+### All 104 top-level harnesses
 
 Regenerate a standalone harness with `go test ./parity/<lib>/`. For Zod, JSON Patch, Commander and XML Parser, run the pinned npm oracle documented in the module README, then `node scripts/sync-inrepo-parity.mjs <lib>`. For the next ten standalone ports, run the pinned oracle documented in each module README, then `node scripts/sync-phase-two-parity.mjs <lib>` and `node scripts/sync-inrepo-parity.mjs --projection-only`. The shared reports are in `parity/<lib>/parity.json`. These ten contain 815 cases, 801 compared, 14 declared deviations, and zero observed mismatches; that is not whole-library equivalence.
 
 | Library | Measured against | Parity | Compared | Case files | Declared deviations |
 | --- | --- | ---: | ---: | ---: | ---: |
+| [turndown](turndown) | `turndown@7.2.5` | **100%** | 53 | 53 | — |
+| [csstree](csstree) | `css-tree@3.2.1` | **100%** | 96 | 96 | — |
+| [jszip](jszip) | `jszip@3.10.2` | **100%** | 48 | 48 | — |
+| [tar](tar) | `tar@8.2.4` | **100%** | 24 | 24 | — |
+| [micromatch](micromatch) | `micromatch@4.0.8` | **100%** | 36 | 36 | — |
+| [glob](glob) | `glob@15.0.21` | **100%** | 28 | 28 | — |
+| [luxon](luxon) | `luxon@3.7.2` | **100%** | 112 | 112 | — |
+| [datefns](datefns) | `date-fns@4.4.0` | **100%** | 112 | 112 | — |
+| [dayjs](dayjs) | `dayjs@1.11.23` | **100%** | 112 | 112 | — |
+| [cronparser](cronparser) | `cron-parser@5.12.1` | **100%** | 48 | 48 | — |
+| [icaljs](icaljs) | `ical.js@2.2.1` | **100%** | 31 | 31 | — |
+| [mustache](mustache) | `mustache@4.2.0` | **100%** | 38 | 38 | — |
+| [ejs](ejs) | `ejs@7.0.2` | **100%** | 33 | 33 | — |
+| [fflate](fflate) | `fflate@0.8.4` | **100%** | 191 | 191 | — |
+| [pako](pako) | `pako@3.0.3` | **100%** | 182 | 182 | — |
+| [nunjucks](nunjucks) | `nunjucks@3.2.5` | **100%** | 47 | 47 | — |
+| [liquidjs](liquidjs) | `liquidjs@10.31.2` | **100%** | 48 | 48 | — |
 | [json5](json5) | `json5@2.2.3` | **100%** | 54 | 54 | — |
 | [jsonc](jsonc) | `jsonc-parser@3.3.1` | **100%** | 37 | 44 | 7 |
 | [querystring](querystring) | `query-string@10.0.1` | **100%** | 36 | 36 | — |
@@ -538,13 +572,13 @@ Three places, in increasing depth:
 The site renders each library's Go API reference **inline** — package-by-package
 types, functions, methods, constants and runnable examples — generated from
 source by a stdlib-only `go/doc` tool ([`gendocs`](gendocs)) into
-`public/docs/<lib>.json`. All 89 library API references are published on the production site.
+`public/docs/<lib>.json`. All 106 library API references are published on the production site.
 
 ---
 
 ## Examples
 
-[`examples/`](examples) holds **89 standalone, runnable programs — one per
+[`examples/`](examples) holds **106 standalone, runnable programs — one per
 library** — and each is a module of its own that consumes the library **from the
 proxy, with no `replace` directive**, exactly as an outside user would. That is
 the point: they prove the *published* module works, not just the working tree.
@@ -557,7 +591,7 @@ GOWORK=off go run .
 
 Each example's README records the module version it resolved to, so a run that
 silently picked up a pseudo-version instead of a real tag is visible. The
-18 earlier examples and 33 expansion examples were individually resolved, built and executed.
+18 earlier examples and 50 expansion examples were individually resolved, built and executed.
 
 Examples also feed the site's searchable example corpus and documentation
 assistant. View the current deployed corpus count via

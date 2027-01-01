@@ -1,0 +1,102 @@
+{
+  "module": "github.com/malcolmston/fflate",
+  "generatedAt": "2027-01-01T04:18:45Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/fflate",
+      "name": "fflate",
+      "synopsis": "Package fflate supplies interoperable synchronous compression helpers.",
+      "doc": "Package fflate supplies interoperable synchronous compression helpers.\n",
+      "consts": [
+        {
+          "names": [
+            "MaxDecodedBytes"
+          ],
+          "signature": "const MaxDecodedBytes = 64 \u003c\u003c 20",
+          "doc": "MaxDecodedBytes bounds memory usage for convenience decompression helpers.\n"
+        },
+        {
+          "names": [
+            "MaxInputBytes"
+          ],
+          "signature": "const MaxInputBytes = 64 \u003c\u003c 20",
+          "doc": "MaxInputBytes bounds the in-memory compression input.\n"
+        }
+      ],
+      "vars": [],
+      "types": [],
+      "funcs": [
+        {
+          "name": "Compress",
+          "signature": "func Compress(data []byte, level int) ([]byte, error)",
+          "doc": ""
+        },
+        {
+          "name": "Decompress",
+          "signature": "func Decompress(data []byte) ([]byte, error)",
+          "doc": ""
+        },
+        {
+          "name": "Deflate",
+          "signature": "func Deflate(data []byte, level int) ([]byte, error)",
+          "doc": ""
+        },
+        {
+          "name": "Gunzip",
+          "signature": "func Gunzip(data []byte) ([]byte, error)",
+          "doc": ""
+        },
+        {
+          "name": "Gzip",
+          "signature": "func Gzip(data []byte, level int) ([]byte, error)",
+          "doc": ""
+        },
+        {
+          "name": "Inflate",
+          "signature": "func Inflate(data []byte) ([]byte, error)",
+          "doc": ""
+        },
+        {
+          "name": "Unzlib",
+          "signature": "func Unzlib(data []byte) ([]byte, error)",
+          "doc": ""
+        },
+        {
+          "name": "Zlib",
+          "signature": "func Zlib(data []byte, level int) ([]byte, error)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/fflate/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tFn    string\n\tInput Input\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tMode, Data, Compressed string\n\tLevel                  int\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    }
+  ]
+}

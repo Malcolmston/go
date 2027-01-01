@@ -3831,6 +3831,431 @@ err = q.RunFunc(payload, func(v any) error {
     "node_code": "import pLimit from \"p-limit\";\nconst limit=pLimit(2); console.log(await Promise.all([1,2,3].map(x=>limit(()=>x*2))));",
     "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/plimit\"\n)\n\nfunc main() {\n\tl, e := plimit.New(2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tr := <-l.Submit(func() (any, error) { return \"done\", nil })\n\tif r.Err != nil {\n\t\tpanic(r.Err)\n\t}\n\tfmt.Println(r.Value)\n}\n",
     "integrate": "go get github.com/malcolmston/plimit@v0.1.0"
+  },
+  {
+    "id": "micromatch",
+    "name": "Micromatch",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/micromatch",
+    "node": "micromatch/micromatch",
+    "repo": "https://github.com/malcolmston/micromatch",
+    "docs": "https://github.com/malcolmston/micromatch",
+    "tagline": "Match and filter pathname strings with glob patterns.",
+    "blurb": "Match and filter pathname strings with glob patterns. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "micromatch",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Match and filter pathname strings with glob patterns.",
+      "Pinned upstream comparison against micromatch@4.0.8",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import micromatch from \"micromatch\";\nconsole.log(micromatch([\"a.go\",\"b.js\"],\"*.go\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/micromatch\"\n)\n\nfunc main() {\n\tfmt.Println(micromatch.Match([]string{\"a.go\", \"b.js\", \"test.go\"}, []string{\"*.go\", \"!test.go\"}, micromatch.Options{}))\n}\n",
+    "integrate": "go get github.com/malcolmston/micromatch@v0.1.0"
+  },
+  {
+    "id": "glob",
+    "name": "Glob",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/glob",
+    "node": "isaacs/node-glob",
+    "repo": "https://github.com/malcolmston/glob",
+    "docs": "https://github.com/malcolmston/glob",
+    "tagline": "Find files matching glob patterns.",
+    "blurb": "Find files matching glob patterns. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "glob",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Find files matching glob patterns.",
+      "Pinned upstream comparison against glob@15.0.21",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import {globSync} from \"glob\";\nconsole.log(globSync(\"*.go\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/glob\"\n\t\"testing/fstest\"\n)\n\nfunc main() {\n\troot := fstest.MapFS{\"a.go\": &fstest.MapFile{}, \"src/b.go\": &fstest.MapFile{}, \"notes.txt\": &fstest.MapFile{}}\n\tmatches, e := glob.GlobFS(root, \"**/*.go\", glob.Options{NoDir: true})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(matches)\n}\n",
+    "integrate": "go get github.com/malcolmston/glob@v0.1.0"
+  },
+  {
+    "id": "luxon",
+    "name": "Luxon",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/luxon",
+    "node": "moment/luxon",
+    "repo": "https://github.com/malcolmston/luxon",
+    "docs": "https://github.com/malcolmston/luxon",
+    "tagline": "Date and time arithmetic and formatting.",
+    "blurb": "Date and time arithmetic and formatting. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "luxon",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Date and time arithmetic and formatting.",
+      "Pinned upstream comparison against luxon@3.7.2",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import {DateTime} from \"luxon\";\nconsole.log(DateTime.fromISO(\"2026-01-01\",{zone:\"utc\"}).plus({days:1}).toISODate());",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/luxon\"\n)\n\nfunc main() {\n\td, e := luxon.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
+    "integrate": "go get github.com/malcolmston/luxon@v0.1.0"
+  },
+  {
+    "id": "datefns",
+    "name": "date-fns",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/datefns",
+    "node": "date-fns/date-fns",
+    "repo": "https://github.com/malcolmston/datefns",
+    "docs": "https://github.com/malcolmston/datefns",
+    "tagline": "Date arithmetic and calendar utilities.",
+    "blurb": "Date arithmetic and calendar utilities. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "date-fns",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Date arithmetic and calendar utilities.",
+      "Pinned upstream comparison against date-fns@4.4.0",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import {addDays,format} from \"date-fns\";\nconsole.log(format(addDays(new Date(2026,0,1),1),\"yyyy-MM-dd\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/datefns\"\n)\n\nfunc main() {\n\td, e := datefns.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
+    "integrate": "go get github.com/malcolmston/datefns@v0.1.0"
+  },
+  {
+    "id": "dayjs",
+    "name": "Day.js",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/dayjs",
+    "node": "iamkun/dayjs",
+    "repo": "https://github.com/malcolmston/dayjs",
+    "docs": "https://github.com/malcolmston/dayjs",
+    "tagline": "Date parsing, arithmetic and formatting.",
+    "blurb": "Date parsing, arithmetic and formatting. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "dayjs",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Date parsing, arithmetic and formatting.",
+      "Pinned upstream comparison against dayjs@1.11.23",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import dayjs from \"dayjs\";\nconsole.log(dayjs(\"2026-01-01\").add(1,\"day\").format(\"YYYY-MM-DD\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/dayjs\"\n)\n\nfunc main() {\n\td, e := dayjs.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
+    "integrate": "go get github.com/malcolmston/dayjs@v0.1.0"
+  },
+  {
+    "id": "cronparser",
+    "name": "Cron Parser",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/cronparser",
+    "node": "harrisiirak/cron-parser",
+    "repo": "https://github.com/malcolmston/cronparser",
+    "docs": "https://github.com/malcolmston/cronparser",
+    "tagline": "Parse cron schedules and calculate occurrences.",
+    "blurb": "Parse cron schedules and calculate occurrences. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "cron-parser",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Parse cron schedules and calculate occurrences.",
+      "Pinned upstream comparison against cron-parser@5.12.1",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import {CronExpressionParser} from \"cron-parser\";\nconsole.log(CronExpressionParser.parse(\"0 12 * * *\",{currentDate:\"2026-01-01T00:00:00Z\",tz:\"UTC\"}).next().toISOString());",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/cronparser\"\n\t\"time\"\n)\n\nfunc main() {\n\te, err := cronparser.Parse(\"*/15 9-17 * * MON-FRI\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tn, err := e.Next(time.Date(2024, 1, 1, 9, 7, 0, 0, time.UTC))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(n.Format(time.RFC3339))\n}\n",
+    "integrate": "go get github.com/malcolmston/cronparser@v0.1.0"
+  },
+  {
+    "id": "icaljs",
+    "name": "iCal.js",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/icaljs",
+    "node": "kewisch/ical.js",
+    "repo": "https://github.com/malcolmston/icaljs",
+    "docs": "https://github.com/malcolmston/icaljs",
+    "tagline": "Parse and serialize calendar data.",
+    "blurb": "Parse and serialize calendar data. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "ical.js",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Parse and serialize calendar data.",
+      "Pinned upstream comparison against ical.js@2.2.1",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import ICAL from \"ical.js\";\nconsole.log(ICAL.parse(\"BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nEND:VCALENDAR\\r\\n\")[0]);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/icaljs\"\n)\n\nfunc main() {\n\tc, e := icaljs.Parse(\"BEGIN:VCALENDAR\\nBEGIN:VEVENT\\nUID:demo\\nSUMMARY:Example\\nDTSTART:20240301T120000Z\\nEND:VEVENT\\nEND:VCALENDAR\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tevents, e := c.Events()\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(events[0].Summary, events[0].Start)\n}\n",
+    "integrate": "go get github.com/malcolmston/icaljs@v0.1.0"
+  },
+  {
+    "id": "mustache",
+    "name": "Mustache",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/mustache",
+    "node": "janl/mustache.js",
+    "repo": "https://github.com/malcolmston/mustache",
+    "docs": "https://github.com/malcolmston/mustache",
+    "tagline": "Logic-light text templates.",
+    "blurb": "Logic-light text templates. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "mustache",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Logic-light text templates.",
+      "Pinned upstream comparison against mustache@4.2.0",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import Mustache from \"mustache\";\nconsole.log(Mustache.render(\"Hello {{name}}\",{name:\"Go\"}));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/mustache\"\n)\n\nfunc main() {\n\ts, e := mustache.Render(\"Hello {{name}}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get github.com/malcolmston/mustache@v0.1.0"
+  },
+  {
+    "id": "ejs",
+    "name": "EJS",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/ejs",
+    "node": "mde/ejs",
+    "repo": "https://github.com/malcolmston/ejs",
+    "docs": "https://github.com/malcolmston/ejs",
+    "tagline": "Scoped static and interpolated templates.",
+    "blurb": "Scoped static and interpolated templates. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "ejs",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Scoped static and interpolated templates.",
+      "Pinned upstream comparison against ejs@7.0.2",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import ejs from \"ejs\";\nconsole.log(ejs.render(\"Hello <%= name %>\",{name:\"Go\"}));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/ejs\"\n)\n\nfunc main() {\n\ts, e := ejs.Render(\"Hello <%= name %>!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get github.com/malcolmston/ejs@v0.1.0"
+  },
+  {
+    "id": "fflate",
+    "name": "fflate",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/fflate",
+    "node": "101arrowz/fflate",
+    "repo": "https://github.com/malcolmston/fflate",
+    "docs": "https://github.com/malcolmston/fflate",
+    "tagline": "Compress and decompress supported formats.",
+    "blurb": "Compress and decompress supported formats. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "fflate",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Compress and decompress supported formats.",
+      "Pinned upstream comparison against fflate@0.8.4",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import {compressSync,decompressSync,strToU8,strFromU8} from \"fflate\";\nconsole.log(strFromU8(decompressSync(compressSync(strToU8(\"Go\")))));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/fflate\"\n)\n\nfunc main() {\n\tb, e := fflate.Gzip([]byte(\"hello world\"), 6)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tx, e := fflate.Gunzip(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(string(x))\n}\n",
+    "integrate": "go get github.com/malcolmston/fflate@v0.1.0"
+  },
+  {
+    "id": "pako",
+    "name": "Pako",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/pako",
+    "node": "nodeca/pako",
+    "repo": "https://github.com/malcolmston/pako",
+    "docs": "https://github.com/malcolmston/pako",
+    "tagline": "Deflate and inflate data.",
+    "blurb": "Deflate and inflate data. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "pako",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Deflate and inflate data.",
+      "Pinned upstream comparison against pako@3.0.3",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import pako from \"pako\";\nconsole.log(new TextDecoder().decode(pako.inflate(pako.deflate(\"Go\"))));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/pako\"\n)\n\nfunc main() {\n\tb, e := pako.Gzip([]byte(\"hello world\"), 6)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tx, e := pako.Ungzip(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(string(x))\n}\n",
+    "integrate": "go get github.com/malcolmston/pako@v0.1.0"
+  },
+  {
+    "id": "nunjucks",
+    "name": "Nunjucks",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/nunjucks",
+    "node": "mozilla/nunjucks",
+    "repo": "https://github.com/malcolmston/nunjucks",
+    "docs": "https://github.com/malcolmston/nunjucks",
+    "tagline": "Scoped template rendering.",
+    "blurb": "Scoped template rendering. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "nunjucks",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Scoped template rendering.",
+      "Pinned upstream comparison against nunjucks@3.2.5",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import nunjucks from \"nunjucks\";\nconsole.log(nunjucks.renderString(\"Hello {{ name }}\",{name:\"Go\"}));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/nunjucks\"\n)\n\nfunc main() {\n\ts, e := nunjucks.Render(\"Hello {{ name }}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get github.com/malcolmston/nunjucks@v0.1.0"
+  },
+  {
+    "id": "liquidjs",
+    "name": "LiquidJS",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/liquidjs",
+    "node": "harttle/liquidjs",
+    "repo": "https://github.com/malcolmston/liquidjs",
+    "docs": "https://github.com/malcolmston/liquidjs",
+    "tagline": "Scoped Liquid template rendering.",
+    "blurb": "Scoped Liquid template rendering. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "liquidjs",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Scoped Liquid template rendering.",
+      "Pinned upstream comparison against liquidjs@10.31.2",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import {Liquid} from \"liquidjs\";\nconsole.log(await new Liquid().parseAndRender(\"Hello {{ name }}\",{name:\"Go\"}));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/liquidjs\"\n)\n\nfunc main() {\n\ts, e := liquidjs.Render(\"Hello {{ name }}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get github.com/malcolmston/liquidjs@v0.1.0"
+  },
+  {
+    "id": "turndown",
+    "name": "Turndown",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/turndown",
+    "node": "mixmark-io/turndown",
+    "repo": "https://github.com/malcolmston/turndown",
+    "docs": "https://github.com/malcolmston/turndown",
+    "tagline": "Convert selected HTML elements into Markdown.",
+    "blurb": "Convert selected HTML elements into Markdown. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "turndown",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Convert selected HTML elements into Markdown.",
+      "Pinned upstream comparison against turndown@7.2.5",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import TurndownService from \"turndown\";\nconsole.log(new TurndownService().turndown(\"<strong>Go</strong>\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/turndown\"\n)\n\nfunc main() {\n\ts, e := turndown.Turndown(\"<h1>Hello Go</h1><p><strong>Markdown</strong></p>\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get github.com/malcolmston/turndown@v0.1.0"
+  },
+  {
+    "id": "csstree",
+    "name": "CSS Tree",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/csstree",
+    "node": "csstree/csstree",
+    "repo": "https://github.com/malcolmston/csstree",
+    "docs": "https://github.com/malcolmston/csstree",
+    "tagline": "Parse and generate supported CSS syntax.",
+    "blurb": "Parse and generate supported CSS syntax. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "css-tree",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Parse and generate supported CSS syntax.",
+      "Pinned upstream comparison against css-tree@3.2.1",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import * as csstree from \"css-tree\";\nconsole.log(csstree.generate(csstree.parse(\"a { color: red; }\")));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/csstree\"\n)\n\nfunc main() {\n\tr, e := csstree.Parse(\"h1 { color: red; font-size: 24px; }\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(csstree.Generate(r))\n}\n",
+    "integrate": "go get github.com/malcolmston/csstree@v0.1.0"
+  },
+  {
+    "id": "jszip",
+    "name": "JSZip",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/jszip",
+    "node": "Stuk/jszip",
+    "repo": "https://github.com/malcolmston/jszip",
+    "docs": "https://github.com/malcolmston/jszip",
+    "tagline": "Create and read ZIP archives.",
+    "blurb": "Create and read ZIP archives. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "jszip",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Create and read ZIP archives.",
+      "Pinned upstream comparison against jszip@3.10.2",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import JSZip from \"jszip\";\nconst zip=new JSZip(); zip.file(\"hello.txt\",\"Go\"); console.log(await zip.file(\"hello.txt\").async(\"string\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/jszip\"\n)\n\nfunc main() {\n\tb, e := jszip.Create([]jszip.Entry{{Name: \"hello.txt\", Data: []byte(\"hello\")}}, true)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfiles, e := jszip.Load(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Printf(\"%s: %s\\n\", files[0].Name, files[0].Data)\n}\n",
+    "integrate": "go get github.com/malcolmston/jszip@v0.1.0"
+  },
+  {
+    "id": "tar",
+    "name": "Tar",
+    "icon": "<i class=\"fa-solid fa-code\"></i>",
+    "accent": "#8cc84b",
+    "pkg": "github.com/malcolmston/tar",
+    "node": "isaacs/node-tar",
+    "repo": "https://github.com/malcolmston/tar",
+    "docs": "https://github.com/malcolmston/tar",
+    "tagline": "Create and read TAR archives.",
+    "blurb": "Create and read TAR archives. Initial scoped implementation; consult the API deviations and measured live coverage.",
+    "tags": [
+      "tar",
+      "Go",
+      "standalone"
+    ],
+    "features": [
+      "Create and read TAR archives.",
+      "Pinned upstream comparison against tar@8.2.4",
+      "Standalone module with a runnable example"
+    ],
+    "node_code": "import * as tar from \"tar\";\nawait tar.list({file:\"example.tar\",onReadEntry:e=>console.log(e.path)});",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/tar\"\n)\n\nfunc main() {\n\tb, e := tar.Create([]tar.Entry{{Name: \"hello.txt\", Data: []byte(\"hello\")}})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfiles, e := tar.Load(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Printf(\"%s: %s\\n\", files[0].Name, files[0].Data)\n}\n",
+    "integrate": "go get github.com/malcolmston/tar@v0.1.0"
   }
 ];
 

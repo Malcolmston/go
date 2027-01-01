@@ -1,0 +1,83 @@
+{
+  "module": "github.com/malcolmston/cronparser",
+  "generatedAt": "2027-01-01T04:18:45Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/cronparser",
+      "name": "cronparser",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Expression",
+          "signature": "type Expression struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Parse",
+              "signature": "func Parse(expr string) (Expression, error)",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "Matches",
+              "recv": "Expression",
+              "signature": "func (e Expression) Matches(t time.Time) bool",
+              "doc": ""
+            },
+            {
+              "name": "Next",
+              "recv": "Expression",
+              "signature": "func (e Expression) Next(after time.Time) (time.Time, error)",
+              "doc": ""
+            },
+            {
+              "name": "Prev",
+              "recv": "Expression",
+              "signature": "func (e Expression) Prev(before time.Time) (time.Time, error)",
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/cronparser/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string\n\tFn    string\n\tInput json.RawMessage\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/cronparser/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

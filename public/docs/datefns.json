@@ -1,0 +1,136 @@
+{
+  "module": "github.com/malcolmston/datefns",
+  "generatedAt": "2027-01-01T04:18:44Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/datefns",
+      "name": "datefns",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Date",
+          "signature": "type Date struct{ time.Time }",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "FromUnixMillis",
+              "signature": "func FromUnixMillis(ms int64) Date",
+              "doc": ""
+            },
+            {
+              "name": "Parse",
+              "signature": "func Parse(input string) (Date, error)",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "Add",
+              "recv": "Date",
+              "signature": "func (d Date) Add(n int, unit string) (Date, error)",
+              "doc": ""
+            },
+            {
+              "name": "After",
+              "recv": "Date",
+              "signature": "func (d Date) After(other Date) bool",
+              "doc": ""
+            },
+            {
+              "name": "Before",
+              "recv": "Date",
+              "signature": "func (d Date) Before(other Date) bool",
+              "doc": ""
+            },
+            {
+              "name": "Diff",
+              "recv": "Date",
+              "signature": "func (d Date) Diff(other Date, unit string) (float64, error)",
+              "doc": ""
+            },
+            {
+              "name": "EndOf",
+              "recv": "Date",
+              "signature": "func (d Date) EndOf(unit string) (Date, error)",
+              "doc": ""
+            },
+            {
+              "name": "Equal",
+              "recv": "Date",
+              "signature": "func (d Date) Equal(other Date) bool",
+              "doc": ""
+            },
+            {
+              "name": "Format",
+              "recv": "Date",
+              "signature": "func (d Date) Format(pattern string) string",
+              "doc": ""
+            },
+            {
+              "name": "ISO",
+              "recv": "Date",
+              "signature": "func (d Date) ISO() string",
+              "doc": ""
+            },
+            {
+              "name": "StartOf",
+              "recv": "Date",
+              "signature": "func (d Date) StartOf(unit string) (Date, error)",
+              "doc": ""
+            },
+            {
+              "name": "Subtract",
+              "recv": "Date",
+              "signature": "func (d Date) Subtract(n int, unit string) (Date, error)",
+              "doc": ""
+            },
+            {
+              "name": "UnixMillis",
+              "recv": "Date",
+              "signature": "func (d Date) UnixMillis() int64",
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/datefns/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string\n\tFn    string\n\tInput json.RawMessage\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/datefns/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}
