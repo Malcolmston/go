@@ -3,7 +3,7 @@
 In-memory TAR creation and listing. Independent Go implementation of a scoped subset of [tar](https://github.com/isaacs/node-tar), compared against the published upstream release 8.2.4.
 
 ```sh
-go get github.com/malcolmston/tar@v0.1.0
+go get goported.com/tar@v0.2.0
 go run ./examples
 ```
 

@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	lib "github.com/malcolmston/tar"
+	lib "goported.com/tar"
 	"os"
 )
 

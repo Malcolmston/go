@@ -1,3 +1,3 @@
-module github.com/malcolmston/tar
+module goported.com/tar
 
 go 1.24.0
