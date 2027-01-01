@@ -10,7 +10,7 @@
 // implements all four using only the Go standard library (crypto/*, encoding/*,
 // compress/flate, math/big). There are no third-party dependencies and no cgo.
 //
-// The sibling package github.com/malcolmston/jwt covers RFC 7519 claims and the
+// The sibling package goported.com/jwt covers RFC 7519 claims and the
 // JWS compact serialization for tokens; this package covers the wider stack,
 // including encryption, the JSON serializations, and key agreement.
 //

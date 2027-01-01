@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/malcolmston/jose"
+	"goported.com/jose"
 )
 
 // ExampleSign shows the compact JWS most callers want: sign with a shared

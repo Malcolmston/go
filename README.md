@@ -10,7 +10,7 @@ entirely on the Go standard library: no third-party modules, no cgo, no
 
 This family ships two crypto libraries. They are complements, not competitors.
 
-| | [`github.com/malcolmston/jwt`](https://github.com/Malcolmston/jwt) | `github.com/malcolmston/jose` (this package) |
+| | [`goported.com/jwt`](https://github.com/Malcolmston/jwt) | `goported.com/jose` (this package) |
 | --- | --- | --- |
 | **Question it answers** | "Is this token from who it says, and is it still valid?" | "Sign, encrypt, and key-manage arbitrary JOSE objects." |
 | **Specs** | RFC 7519 (JWT claims) on RFC 7515 JWS compact | RFC 7515 + **7516 + 7517 + 7518**, vectors from RFC 7520 |
@@ -36,7 +36,7 @@ the access token, `jose` for the encrypted payload it points at.
 ## Install
 
 ```sh
-go get github.com/malcolmston/jose
+go get goported.com/jose
 ```
 
 Requires Go 1.24 or newer.
