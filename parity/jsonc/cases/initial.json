@@ -1,0 +1,500 @@
+{
+  "cases": [
+    {
+      "id": "documents-001",
+      "group": "documents",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{}"
+      }
+    },
+    {
+      "id": "documents-002",
+      "group": "documents",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[]"
+      }
+    },
+    {
+      "id": "documents-003",
+      "group": "documents",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "42"
+      }
+    },
+    {
+      "id": "documents-004",
+      "group": "documents",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "null"
+      }
+    },
+    {
+      "id": "documents-005",
+      "group": "documents",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "\"text\""
+      }
+    },
+    {
+      "id": "documents-006",
+      "group": "documents",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{\"a\":1,\"b\":true}"
+      }
+    },
+    {
+      "id": "documents-007",
+      "group": "documents",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[1,2,null]"
+      }
+    },
+    {
+      "id": "documents-008",
+      "group": "documents",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{\"url\":\"https://example.test\"}"
+      }
+    },
+    {
+      "id": "comments-009",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "// lead\n{\"a\":1}"
+      }
+    },
+    {
+      "id": "comments-010",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{\"a\":/* block */2}"
+      }
+    },
+    {
+      "id": "comments-011",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[1,/* hi\nthere */2]"
+      }
+    },
+    {
+      "id": "comments-012",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{\"x\":\"// literal\",\"y\":\"/* literal */\"}"
+      }
+    },
+    {
+      "id": "comments-013",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{//note\r\n\"a\":1}"
+      }
+    },
+    {
+      "id": "comments-014",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{\"quote\":\"\\\"//not comment\"}"
+      }
+    },
+    {
+      "id": "comments-015",
+      "group": "comments",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{\"a\":1}// tail"
+      }
+    },
+    {
+      "id": "trailing-comma-016",
+      "group": "trailing-comma",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{\"a\":1,}",
+        "allowTrailingComma": true
+      }
+    },
+    {
+      "id": "trailing-comma-017",
+      "group": "trailing-comma",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[1,2,]",
+        "allowTrailingComma": true
+      }
+    },
+    {
+      "id": "trailing-comma-018",
+      "group": "trailing-comma",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{\"x\":[1,2,],}",
+        "allowTrailingComma": true
+      }
+    },
+    {
+      "id": "trailing-comma-019",
+      "group": "trailing-comma",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[1,/* comment */]",
+        "allowTrailingComma": true
+      }
+    },
+    {
+      "id": "trailing-comma-020",
+      "group": "trailing-comma",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[\"comma,]\",]",
+        "allowTrailingComma": true
+      }
+    },
+    {
+      "id": "invalid-021",
+      "group": "invalid",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{\"a\":}"
+      }
+    },
+    {
+      "id": "invalid-022",
+      "group": "invalid",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[1,,2]"
+      }
+    },
+    {
+      "id": "invalid-023",
+      "group": "invalid",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{a:1}"
+      }
+    },
+    {
+      "id": "invalid-024",
+      "group": "invalid",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[1,]"
+      }
+    },
+    {
+      "id": "invalid-025",
+      "group": "invalid",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "{\"a\":1,}"
+      }
+    },
+    {
+      "id": "invalid-026",
+      "group": "invalid",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "/*"
+      }
+    },
+    {
+      "id": "invalid-027",
+      "group": "invalid",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "[] 42"
+      }
+    },
+    {
+      "id": "invalid-028",
+      "group": "invalid",
+      "fn": "parse",
+      "goFn": "Parse",
+      "upstreamFn": "parse",
+      "input": {
+        "text": "\"unterminated"
+      }
+    },
+    {
+      "id": "strip-029",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "a//foo\nb",
+        "replacement": ""
+      }
+    },
+    {
+      "id": "strip-030",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "a//foo\nb",
+        "replacement": " "
+      },
+      "deviation": {
+        "reason": "Go preserves actual byte offsets; upstream sometimes inserts an extra replacement byte in stripComments after preceding tokens.",
+        "go": "a     \nb",
+        "upstream": "a      \nb"
+      }
+    },
+    {
+      "id": "strip-031",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "a/*foo*/b",
+        "replacement": ""
+      }
+    },
+    {
+      "id": "strip-032",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "a/*foo*/b",
+        "replacement": " "
+      },
+      "deviation": {
+        "reason": "Go preserves actual byte offsets; upstream sometimes inserts an extra replacement byte in stripComments after preceding tokens.",
+        "go": "a       b",
+        "upstream": "a        b"
+      }
+    },
+    {
+      "id": "strip-033",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "a/*line\nnext*/z",
+        "replacement": ""
+      }
+    },
+    {
+      "id": "strip-034",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "a/*line\nnext*/z",
+        "replacement": " "
+      },
+      "deviation": {
+        "reason": "Go preserves actual byte offsets; upstream sometimes inserts an extra replacement byte in stripComments after preceding tokens.",
+        "go": "a      \n      z",
+        "upstream": "a       \n      z"
+      }
+    },
+    {
+      "id": "strip-035",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "\"//not comment\"/*real*/",
+        "replacement": ""
+      }
+    },
+    {
+      "id": "strip-036",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "\"//not comment\"/*real*/",
+        "replacement": " "
+      },
+      "deviation": {
+        "reason": "Go preserves actual byte offsets; upstream sometimes inserts an extra replacement byte in stripComments after preceding tokens.",
+        "go": "\"//not comment\"        ",
+        "upstream": "\"//not comment\"         "
+      }
+    },
+    {
+      "id": "strip-037",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "// comment\r\n12",
+        "replacement": ""
+      }
+    },
+    {
+      "id": "strip-038",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "// comment\r\n12",
+        "replacement": " "
+      }
+    },
+    {
+      "id": "strip-039",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "\"\\\"//quoted\"// real",
+        "replacement": ""
+      }
+    },
+    {
+      "id": "strip-040",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "\"\\\"//quoted\"// real",
+        "replacement": " "
+      },
+      "deviation": {
+        "reason": "Go preserves actual byte offsets; upstream sometimes inserts an extra replacement byte in stripComments after preceding tokens.",
+        "go": "\"\\\"//quoted\"       ",
+        "upstream": "\"\\\"//quoted\"        "
+      }
+    },
+    {
+      "id": "strip-041",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "a/**/b",
+        "replacement": ""
+      }
+    },
+    {
+      "id": "strip-042",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "a/**/b",
+        "replacement": " "
+      },
+      "deviation": {
+        "reason": "Go preserves actual byte offsets; upstream sometimes inserts an extra replacement byte in stripComments after preceding tokens.",
+        "go": "a    b",
+        "upstream": "a     b"
+      }
+    },
+    {
+      "id": "strip-043",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "1/*one*//*two*/2",
+        "replacement": ""
+      }
+    },
+    {
+      "id": "strip-044",
+      "group": "strip",
+      "fn": "strip",
+      "goFn": "StripComments",
+      "upstreamFn": "stripComments",
+      "input": {
+        "text": "1/*one*//*two*/2",
+        "replacement": " "
+      },
+      "deviation": {
+        "reason": "Go preserves actual byte offsets; upstream sometimes inserts an extra replacement byte in stripComments after preceding tokens.",
+        "go": "1              2",
+        "upstream": "1                2"
+      }
+    }
+  ]
+}

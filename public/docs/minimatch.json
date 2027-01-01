@@ -1,0 +1,95 @@
+{
+  "module": "github.com/malcolmston/minimatch",
+  "generatedAt": "2027-01-01T04:15:11Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/minimatch",
+      "name": "minimatch",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Options",
+          "signature": "type Options struct{ Dot, NoCase, MatchBase, NoNegate, NoComment bool }",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Filter",
+          "signature": "func Filter(values []string, pattern string, opts Options) []string",
+          "doc": ""
+        },
+        {
+          "name": "Match",
+          "signature": "func Match(value, pattern string, opts Options) bool",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/minimatch/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string          `json:\"id\"`\n\tInput json.RawMessage `json:\"input\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/minimatch/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/minimatch/internal/paritycase",
+      "name": "paritycase",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tValue, Pattern                              string\n\tDot, NoCase, MatchBase, NoNegate, NoComment bool\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Eval",
+          "signature": "func Eval(raw json.RawMessage) (any, error)",
+          "doc": ""
+        }
+      ]
+    }
+  ]
+}

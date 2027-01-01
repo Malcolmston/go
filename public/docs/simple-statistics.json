@@ -1,0 +1,153 @@
+{
+  "module": "github.com/malcolmston/simple-statistics",
+  "generatedAt": "2027-01-01T04:15:11Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/simple-statistics",
+      "name": "simplestatistics",
+      "synopsis": "Package simplestatistics implements descriptive statistics for finite numeric samples.",
+      "doc": "Package simplestatistics implements descriptive statistics for finite numeric samples.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Regression",
+          "signature": "type Regression struct {\n\tM float64 `json:\"m\"`\n\tB float64 `json:\"b\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "LinearRegression",
+              "signature": "func LinearRegression(points [][2]float64) (Regression, error)",
+              "doc": ""
+            }
+          ],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "GeometricMean",
+          "signature": "func GeometricMean(x []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "HarmonicMean",
+          "signature": "func HarmonicMean(x []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "Max",
+          "signature": "func Max(x []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "Mean",
+          "signature": "func Mean(x []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "MeanAbsoluteDeviation",
+          "signature": "func MeanAbsoluteDeviation(x []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "Median",
+          "signature": "func Median(x []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "MedianAbsoluteDeviation",
+          "signature": "func MedianAbsoluteDeviation(x []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "Min",
+          "signature": "func Min(x []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "Product",
+          "signature": "func Product(x []float64) float64",
+          "doc": ""
+        },
+        {
+          "name": "Quantile",
+          "signature": "func Quantile(x []float64, p float64) (float64, error)",
+          "doc": "Quantile uses linearly interpolated order statistics (type 7).\n"
+        },
+        {
+          "name": "RootMeanSquare",
+          "signature": "func RootMeanSquare(x []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "SampleCorrelation",
+          "signature": "func SampleCorrelation(x, y []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "SampleCovariance",
+          "signature": "func SampleCovariance(x, y []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "SampleStandardDeviation",
+          "signature": "func SampleStandardDeviation(x []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "SampleVariance",
+          "signature": "func SampleVariance(x []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "StandardDeviation",
+          "signature": "func StandardDeviation(x []float64) (float64, error)",
+          "doc": ""
+        },
+        {
+          "name": "Sum",
+          "signature": "func Sum(x []float64) float64",
+          "doc": ""
+        },
+        {
+          "name": "Variance",
+          "signature": "func Variance(x []float64) (float64, error)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/simple-statistics/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tFn    string\n\tInput Input\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tX, Y   []float64\n\tP      float64\n\tPoints [][2]float64\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    }
+  ]
+}

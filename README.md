@@ -4,8 +4,8 @@
 
 **The Node.js — and Python, Java, Ruby, Rust, Elixir and C — ecosystems, rebuilt in Go.**
 
-70 standalone Go libraries and tools that recreate building blocks of other
-ecosystems, with **68 top-level and 36 nested parity harnesses** measuring
+89 standalone Go libraries and tools that recreate building blocks of other
+ecosystems, with **87 top-level and 36 nested parity harnesses** measuring
 implemented behavior against real upstream releases.
 
 [![Library Tests](https://github.com/malcolmston/go/actions/workflows/library-tests.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/library-tests.yml)
@@ -18,9 +18,9 @@ implemented behavior against real upstream releases.
 [![Playground image](https://github.com/malcolmston/go/actions/workflows/playground-image.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/playground-image.yml)
 
 [![Release](https://img.shields.io/github/v/tag/malcolmston/go?sort=semver&label=release)](https://github.com/malcolmston/go/releases)
-[![Libraries](https://img.shields.io/badge/libraries-70-blue)](#the-libraries)
-[![Runnable examples](https://img.shields.io/badge/runnable%20examples-70-blue)](#examples)
-[![Parity harnesses](https://img.shields.io/badge/parity%20harnesses-104-blue)](#measured-parity)
+[![Libraries](https://img.shields.io/badge/libraries-89-blue)](#the-libraries)
+[![Runnable examples](https://img.shields.io/badge/runnable%20examples-89-blue)](#examples)
+[![Parity harnesses](https://img.shields.io/badge/parity%20harnesses-123-blue)](#measured-parity)
 [![License: MIT](https://img.shields.io/github/license/malcolmston/go)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Docs](https://img.shields.io/badge/docs-vercel-2f9bff)](https://go-malcolms-projects-18e573c3.vercel.app)
@@ -37,7 +37,7 @@ Each library here is an independent, from-scratch Go module that reproduces the
 API of a well-known library from another language: `express` for
 `expressjs/express`, `algebra` for `sympy`, `jq` for `jqlang/jq`, and many more.
 They are ordinary Go modules — `go get` one and use it; you do not need this
-repo. The collection stores only pinned Git links to the 70 standalone
+repo. The collection stores only pinned Git links to the 89 standalone
 repositories through [`.gitmodules`](.gitmodules), not duplicate library source
 directories. Its own code is the documentation site, examples, parity harnesses,
 and shared tooling.
@@ -52,14 +52,14 @@ here is hand-asserted.
 
 | | |
 | --- | --- |
-| **Libraries** | 70 standalone Go modules — 70 Git submodules, no embedded library source trees |
-| **Documentation & examples** | 70 library pages, 70 API references, 70 independently runnable examples |
-| **Top-level parity harnesses** | 68, each pinned to a named upstream release |
+| **Libraries** | 89 standalone Go modules — 89 Git submodules, no embedded library source trees |
+| **Documentation & examples** | 89 library pages, 89 API references, 89 independently runnable examples |
+| **Top-level parity harnesses** | 87, each pinned to a named upstream release |
 | **Nested parity harnesses** | 36, measuring subpackages that port a *different* upstream |
-| **Cases compared, recorded reports** | 19,250 of 19,663 checked-in cases across 104 harnesses |
-| **Next 50 expansion** | 14 published and integrated; 1,000 scoped live comparisons matched in the first batch |
+| **Cases compared, recorded reports** | 20,810 of 21,230 checked-in cases across 123 harnesses |
+| **Next 50 expansion** | 33 published and integrated; 2,560 matching, 7 declared deviations, 0 mismatches in 2,567 scoped live cases |
 | **Recent ten ports** | 801 matching comparisons, 14 documented deviations, 0 observed mismatches across 815 cases |
-| **Dependencies** | standard library only, with three recorded exceptions |
+| **Dependencies** | mostly Go standard library; individual module dependencies are recorded in their go.mod files |
 
 ---
 
@@ -111,10 +111,29 @@ Grouped by the ecosystem they port from. Each row links to the library, names
 its upstream, and carries its released tag, its pkg.go.dev reference, its CI
 status and its license.
 
-### Node.js & npm (49)
+### Node.js & npm (68)
 
 | Library | Ports | |
 | --- | --- | --- |
+| [`json5`](json5) | **json5/json5** — Parse JSON5 configuration values | [![release](https://img.shields.io/github/v/tag/malcolmston/json5?sort=semver&label=)](https://github.com/malcolmston/json5/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/json5.svg)](https://pkg.go.dev/github.com/malcolmston/json5) [![ci](https://github.com/malcolmston/json5/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/json5/actions/workflows/go-test.yml) |
+| [`jsonc`](jsonc) | **microsoft/node-jsonc-parser** — Read JSON with comments and optional trailing commas | [![release](https://img.shields.io/github/v/tag/malcolmston/jsonc?sort=semver&label=)](https://github.com/malcolmston/jsonc/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/jsonc.svg)](https://pkg.go.dev/github.com/malcolmston/jsonc) [![ci](https://github.com/malcolmston/jsonc/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/jsonc/actions/workflows/go-test.yml) |
+| [`querystring`](querystring) | **sindresorhus/query-string** — Parse and encode URL queries with repeated keys | [![release](https://img.shields.io/github/v/tag/malcolmston/querystring?sort=semver&label=)](https://github.com/malcolmston/querystring/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/querystring.svg)](https://pkg.go.dev/github.com/malcolmston/querystring) [![ci](https://github.com/malcolmston/querystring/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/querystring/actions/workflows/go-test.yml) |
+| [`he`](he) | **mathiasbynens/he** — Encode, decode and escape HTML entities | [![release](https://img.shields.io/github/v/tag/malcolmston/he?sort=semver&label=)](https://github.com/malcolmston/he/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/he.svg)](https://pkg.go.dev/github.com/malcolmston/he) [![ci](https://github.com/malcolmston/he/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/he/actions/workflows/go-test.yml) |
+| [`camelcase`](camelcase) | **sindresorhus/camelcase** — Convert words to camel case or Pascal case | [![release](https://img.shields.io/github/v/tag/malcolmston/camelcase?sort=semver&label=)](https://github.com/malcolmston/camelcase/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/camelcase.svg)](https://pkg.go.dev/github.com/malcolmston/camelcase) [![ci](https://github.com/malcolmston/camelcase/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/camelcase/actions/workflows/go-test.yml) |
+| [`decamelize`](decamelize) | **sindresorhus/decamelize** — Convert camel-cased names into delimited words | [![release](https://img.shields.io/github/v/tag/malcolmston/decamelize?sort=semver&label=)](https://github.com/malcolmston/decamelize/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/decamelize.svg)](https://pkg.go.dev/github.com/malcolmston/decamelize) [![ci](https://github.com/malcolmston/decamelize/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/decamelize/actions/workflows/go-test.yml) |
+| [`diff`](diff) | **kpdecker/jsdiff** — Compute grouped character and line edit differences | [![release](https://img.shields.io/github/v/tag/malcolmston/diff?sort=semver&label=)](https://github.com/malcolmston/diff/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/diff.svg)](https://pkg.go.dev/github.com/malcolmston/diff) [![ci](https://github.com/malcolmston/diff/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/diff/actions/workflows/go-test.yml) |
+| [`simple-statistics`](simple-statistics) | **simple-statistics/simple-statistics** — Finite-sample descriptive statistics and regression | [![release](https://img.shields.io/github/v/tag/malcolmston/simple-statistics?sort=semver&label=)](https://github.com/malcolmston/simple-statistics/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/simple-statistics.svg)](https://pkg.go.dev/github.com/malcolmston/simple-statistics) [![ci](https://github.com/malcolmston/simple-statistics/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/simple-statistics/actions/workflows/parity.yml) |
+| [`mathjs`](mathjs) | **josdejong/mathjs** — Selected scalar, vector and matrix mathematics | [![release](https://img.shields.io/github/v/tag/malcolmston/mathjs?sort=semver&label=)](https://github.com/malcolmston/mathjs/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/mathjs.svg)](https://pkg.go.dev/github.com/malcolmston/mathjs) [![ci](https://github.com/malcolmston/mathjs/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/mathjs/actions/workflows/parity.yml) |
+| [`chroma`](chroma) | **gka/chroma.js** — RGB/HSL colors, luminance, mixing and scales | [![release](https://img.shields.io/github/v/tag/malcolmston/chroma?sort=semver&label=)](https://github.com/malcolmston/chroma/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/chroma.svg)](https://pkg.go.dev/github.com/malcolmston/chroma) [![ci](https://github.com/malcolmston/chroma/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/chroma/actions/workflows/parity.yml) |
+| [`color`](color) | **Qix-/color** — RGB/HSL color transformation and mixing | [![release](https://img.shields.io/github/v/tag/malcolmston/color?sort=semver&label=)](https://github.com/malcolmston/color/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/color.svg)](https://pkg.go.dev/github.com/malcolmston/color) [![ci](https://github.com/malcolmston/color/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/color/actions/workflows/parity.yml) |
+| [`validator`](validator) | **validatorjs/validator.js** — Validate common string formats and predicates | [![release](https://img.shields.io/github/v/tag/malcolmston/validator?sort=semver&label=)](https://github.com/malcolmston/validator/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/validator.svg)](https://pkg.go.dev/github.com/malcolmston/validator) [![ci](https://github.com/malcolmston/validator/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/validator/actions/workflows/go-test.yml) |
+| [`ajv`](ajv) | **ajv-validator/ajv** — JSON Schema validation for core draft-07 constraints | [![release](https://img.shields.io/github/v/tag/malcolmston/ajv?sort=semver&label=)](https://github.com/malcolmston/ajv/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/ajv.svg)](https://pkg.go.dev/github.com/malcolmston/ajv) [![ci](https://github.com/malcolmston/ajv/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/ajv/actions/workflows/go-test.yml) |
+| [`joi`](joi) | **hapijs/joi** — Composable strict data validation | [![release](https://img.shields.io/github/v/tag/malcolmston/joi?sort=semver&label=)](https://github.com/malcolmston/joi/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/joi.svg)](https://pkg.go.dev/github.com/malcolmston/joi) [![ci](https://github.com/malcolmston/joi/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/joi/actions/workflows/go-test.yml) |
+| [`yup`](yup) | **jquense/yup** — Composable strict typed data validation | [![release](https://img.shields.io/github/v/tag/malcolmston/yup?sort=semver&label=)](https://github.com/malcolmston/yup/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/yup.svg)](https://pkg.go.dev/github.com/malcolmston/yup) [![ci](https://github.com/malcolmston/yup/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/yup/actions/workflows/go-test.yml) |
+| [`superstruct`](superstruct) | **ianstormtaylor/superstruct** — Composable strict data validation | [![release](https://img.shields.io/github/v/tag/malcolmston/superstruct?sort=semver&label=)](https://github.com/malcolmston/superstruct/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/superstruct.svg)](https://pkg.go.dev/github.com/malcolmston/superstruct) [![ci](https://github.com/malcolmston/superstruct/actions/workflows/go-test.yml/badge.svg)](https://github.com/malcolmston/superstruct/actions/workflows/go-test.yml) |
+| [`quicklru`](quicklru) | **sindresorhus/quick-lru** — Bounded two-generation generic cache | [![release](https://img.shields.io/github/v/tag/malcolmston/quicklru?sort=semver&label=)](https://github.com/malcolmston/quicklru/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/quicklru.svg)](https://pkg.go.dev/github.com/malcolmston/quicklru) [![ci](https://github.com/malcolmston/quicklru/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/quicklru/actions/workflows/parity.yml) |
+| [`minimatch`](minimatch) | **isaacs/minimatch** — Glob matching for path strings | [![release](https://img.shields.io/github/v/tag/malcolmston/minimatch?sort=semver&label=)](https://github.com/malcolmston/minimatch/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/minimatch.svg)](https://pkg.go.dev/github.com/malcolmston/minimatch) [![ci](https://github.com/malcolmston/minimatch/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/minimatch/actions/workflows/parity.yml) |
+| [`plimit`](plimit) | **sindresorhus/p-limit** — Bound concurrent task execution | [![release](https://img.shields.io/github/v/tag/malcolmston/plimit?sort=semver&label=)](https://github.com/malcolmston/plimit/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/plimit.svg)](https://pkg.go.dev/github.com/malcolmston/plimit) [![ci](https://github.com/malcolmston/plimit/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/plimit/actions/workflows/parity.yml) |
 | [`uuid`](uuid) | **uuidjs/uuid** — Canonical UUID parsing, validation and creation. | [![release](https://img.shields.io/github/v/tag/malcolmston/uuid?sort=semver&label=)](https://github.com/malcolmston/uuid/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/uuid.svg)](https://pkg.go.dev/github.com/malcolmston/uuid) [![ci](https://github.com/malcolmston/uuid/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/uuid/actions/workflows/parity.yml) |
 | [`nanoid`](nanoid) | **ai/nanoid** — Cryptographically secure compact identifier generation. | [![release](https://img.shields.io/github/v/tag/malcolmston/nanoid?sort=semver&label=)](https://github.com/malcolmston/nanoid/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/nanoid.svg)](https://pkg.go.dev/github.com/malcolmston/nanoid) [![ci](https://github.com/malcolmston/nanoid/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/nanoid/actions/workflows/parity.yml) |
 | [`lrucache`](lrucache) | **isaacs/node-lru-cache** — Bounded generic cache with least-recently-used eviction. | [![release](https://img.shields.io/github/v/tag/malcolmston/lrucache?sort=semver&label=)](https://github.com/malcolmston/lrucache/releases) [![reference](https://pkg.go.dev/badge/github.com/malcolmston/lrucache.svg)](https://pkg.go.dev/github.com/malcolmston/lrucache) [![ci](https://github.com/malcolmston/lrucache/actions/workflows/parity.yml/badge.svg)](https://github.com/malcolmston/lrucache/actions/workflows/parity.yml) |
@@ -208,7 +227,7 @@ status and its license.
 
 ### Standalone modules
 
-All 70 libraries are published standalone Git repositories and pinned as
+All 89 libraries are published standalone Git repositories and pinned as
 submodules. The 17 recently published or migrated modules include:
 
 - Zod, JSON Patch, Commander and XML Parser.
@@ -314,12 +333,31 @@ bounded measured symbol coverage instead of claiming a full upstream inventory.
   target, so part of the gap is upstream drift rather than port defect. Each
   `COVERAGE.md` says which is which.
 
-### All 68 top-level harnesses
+### All 87 top-level harnesses
 
 Regenerate a standalone harness with `go test ./parity/<lib>/`. For Zod, JSON Patch, Commander and XML Parser, run the pinned npm oracle documented in the module README, then `node scripts/sync-inrepo-parity.mjs <lib>`. For the next ten standalone ports, run the pinned oracle documented in each module README, then `node scripts/sync-phase-two-parity.mjs <lib>` and `node scripts/sync-inrepo-parity.mjs --projection-only`. The shared reports are in `parity/<lib>/parity.json`. These ten contain 815 cases, 801 compared, 14 declared deviations, and zero observed mismatches; that is not whole-library equivalence.
 
 | Library | Measured against | Parity | Compared | Case files | Declared deviations |
 | --- | --- | ---: | ---: | ---: | ---: |
+| [json5](json5) | `json5@2.2.3` | **100%** | 54 | 54 | — |
+| [jsonc](jsonc) | `jsonc-parser@3.3.1` | **100%** | 37 | 44 | 7 |
+| [querystring](querystring) | `query-string@10.0.1` | **100%** | 36 | 36 | — |
+| [he](he) | `he@2.0.0` | **100%** | 75 | 75 | — |
+| [camelcase](camelcase) | `camelcase@10.0.1` | **100%** | 61 | 61 | — |
+| [decamelize](decamelize) | `decamelize@7.0.0` | **100%** | 73 | 73 | — |
+| [diff](diff) | `diff@10.0.1` | **100%** | 33 | 33 | — |
+| [simple-statistics](simple-statistics) | `simple-statistics@8.0.1` | **100%** | 179 | 179 | — |
+| [mathjs](mathjs) | `mathjs@15.3.0` | **100%** | 124 | 124 | — |
+| [chroma](chroma) | `chroma-js@3.3.2` | **100%** | 147 | 147 | — |
+| [color](color) | `color@5.0.3` | **100%** | 166 | 166 | — |
+| [validator](validator) | `validator@13.15.35` | **100%** | 118 | 118 | — |
+| [ajv](ajv) | `ajv@8.21.0` | **100%** | 98 | 98 | — |
+| [joi](joi) | `joi@18.3.2` | **100%** | 71 | 71 | — |
+| [yup](yup) | `yup@1.7.1` | **100%** | 71 | 71 | — |
+| [superstruct](superstruct) | `superstruct@2.0.2` | **100%** | 71 | 71 | — |
+| [quicklru](quicklru) | `quick-lru@8.0.0` | **100%** | 23 | 23 | — |
+| [minimatch](minimatch) | `minimatch@11.0.33` | **100%** | 90 | 90 | — |
+| [plimit](plimit) | `p-limit@7.3.3` | **100%** | 33 | 33 | — |
 | [uuid](uuid) | `uuid@14.0.3` | **100%** | 50 | 50 | — |
 | [nanoid](nanoid) | `nanoid@6.0.2` | **100%** | 32 | 32 | — |
 | [lrucache](lrucache) | `lru-cache@11.6.9` | **100%** | 22 | 22 | — |
@@ -500,13 +538,13 @@ Three places, in increasing depth:
 The site renders each library's Go API reference **inline** — package-by-package
 types, functions, methods, constants and runnable examples — generated from
 source by a stdlib-only `go/doc` tool ([`gendocs`](gendocs)) into
-`public/docs/<lib>.json`. All 70 library API references are published on the production site.
+`public/docs/<lib>.json`. All 89 library API references are published on the production site.
 
 ---
 
 ## Examples
 
-[`examples/`](examples) holds **70 standalone, runnable programs — one per
+[`examples/`](examples) holds **89 standalone, runnable programs — one per
 library** — and each is a module of its own that consumes the library **from the
 proxy, with no `replace` directive**, exactly as an outside user would. That is
 the point: they prove the *published* module works, not just the working tree.
@@ -519,8 +557,7 @@ GOWORK=off go run .
 
 Each example's README records the module version it resolved to, so a run that
 silently picked up a pseudo-version instead of a real tag is visible. The
-18 newly added examples (including all ten recent ports, D3, React, React CLI
-and Sequelize) were individually resolved, built and executed.
+18 earlier examples and 33 expansion examples were individually resolved, built and executed.
 
 Examples also feed the site's searchable example corpus and documentation
 assistant. View the current deployed corpus count via

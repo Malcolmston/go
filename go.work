@@ -27,71 +27,104 @@
 go 1.24.7
 
 use (
+	./ajv
 	// ---- shipped library submodules ----
 	./algebra
 	./axios
+	./bigjs
+	./bignumber
+	./camelcase
 	./chalk
 	./cheerio
+	./chroma
+	./color
+
+	// Phase-one standalone library submodules.
+	./commander
 	./d3
+	./decamelize
+	// Phase-two in-repository ports.
+	./decimal
+	./diff
+	./docx
+	./dotenv
+	./eventemitter3
+	./exceljs
 
 	// ---- remaining libraries and collection tooling ----
 	./express
 	./fastmcp
+	./filesize
+	./fractionjs
 	./gendocs
 	./genparity
 	./gltf
+	./graphql
 	./handlebars
+	./he
+	./humanize-duration
+	./ini
 	./jest
+	./joi
 	./jose
 	./jq
+	./json5
+	./jsonata
+	./jsonc
+	./jsonpatch
 	./jwt
 	./liveview
 	./lodash
+	./lrucache
 	./lucene
 	./markdown
+	./mathjs
 	./matplotlib
 	./migrate
+	./minimatch
+	./mitt
 	./moment
 	./morgan
+	./nanoid
+	./networkx
 	./nodemailer
 	./numpy
 	./oban
 	./opencv
 	./pandas
+	./papaparse
 	./parity
 	./passport
 	./pdfkit
+	./plimit
+	./prettybytes
 	./prisma
 	./puppeteer
 	./quartz
+	./querystring
+	./quicklru
 	./react
 	./reactcli
 	./redis
 	./rrule
+	./scipy
 	./sequelize
 	./sharp
+	./simple-statistics
+	./sklearn
 	./sled
 	./socket.io
 	./sqlite
 	./streamlit
-	./yaml
-
-	// Phase-one standalone library submodules.
-	./commander
-	./jsonpatch
-	./xmlparser
-	./zod
-	// Phase-two in-repository ports.
-	./decimal
-	./docx
-	./exceljs
-	./graphql
-	./jsonata
-	./networkx
-	./scipy
-	./sklearn
+	./superstruct
 	./toml
 	./turf
+	./uuid
+	./validator
+	./xmlparser
+	./yaml
+	./yup
+	./zod
 	examples/algebra
 	examples/axios
 	examples/chalk
@@ -112,18 +145,4 @@ replace (
 	github.com/malcolmston/morgan v0.0.0 => ./morgan
 	github.com/malcolmston/react v0.0.0 => ./react
 	github.com/malcolmston/socketio v0.0.0 => ./socket.io
-	./uuid
-	./nanoid
-	./lrucache
-	./eventemitter3
-	./mitt
-	./prettybytes
-	./humanize-duration
-	./filesize
-	./dotenv
-	./ini
-	./papaparse
-	./bigjs
-	./fractionjs
-	./bignumber
 )
