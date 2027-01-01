@@ -61,14 +61,24 @@ type Root struct {
 	unmounted bool
 }
 
-// pendingEffect is one effect waiting to fire after the current commit. layout
-// effects run first and synchronously, before any passive effect, which is the
-// ordering guarantee that lets a layout effect measure a tree that passive
-// effects have not yet mutated.
+// effectPhase describes the stages of a root's synchronous commit.
+type effectPhase int
+
+const (
+	eventPhase effectPhase = iota
+	insertionPhase
+	layoutPhase
+	passivePhase
+)
+
+// pendingEffect is registered during render and run only if the fiber survives
+// until commit. A root owns every phase, so a suspended or failed render cannot
+// leak insertion or layout effects into another root.
 type pendingEffect struct {
 	h      *hook
+	owner  *fiber
 	create func() func()
-	layout bool
+	phase  effectPhase
 }
 
 // maxRenderPasses bounds a single flush. A component that updates state
@@ -144,6 +154,9 @@ func (r *Root) flush() {
 		if owner {
 			r.mu.Lock()
 			r.flushing = false
+			// A render that panicked must not publish stale callbacks or effects
+			// during a subsequent successful render.
+			r.pendingEffects = nil
 			r.mu.Unlock()
 		}
 	}()
@@ -210,37 +223,122 @@ func (r *Root) renderPass(element Node) {
 	reconcileChildren(r.container, []Node{element})
 }
 
-// runEffects fires a commit's effects: layout effects first, in tree order,
-// then passive effects. Each effect's previous cleanup runs immediately before
-// its new body, which is what makes an effect with changing deps look like
-// "tear down the old subscription, set up the new one".
+// runEffects publishes Effect Events before callbacks, then commits mounted
+// fibers depth-first (children before parents). Insertion cleanup/setup and
+// layout cleanup happen in the mutation phase; layout setup follows; passive
+// cleanup is completed across the tree before passive setup.
 func runEffects(effects []*pendingEffect) {
-	for _, phase := range []bool{true, false} {
-		for _, e := range effects {
-			if e.layout != phase {
-				continue
+	if len(effects) == 0 {
+		return
+	}
+	// The last render attempt wins for each hook slot. A nil create
+	// cancels a previous pending effect when its committed deps are unchanged.
+	latest := make(map[*hook]*pendingEffect, len(effects))
+	for _, e := range effects {
+		latest[e.h] = e
+	}
+	byFiber := make(map[*fiber][]*pendingEffect)
+	var standalone []*pendingEffect
+	var root *Root
+	for _, e := range effects {
+		if latest[e.h] != e || e.create == nil {
+			continue
+		}
+		if e.owner == nil {
+			standalone = append(standalone, e)
+			continue
+		}
+		if e.owner.unmounted {
+			continue
+		}
+		root = e.owner.root
+		byFiber[e.owner] = append(byFiber[e.owner], e)
+	}
+	var ordered [][]*pendingEffect
+	var visit func(*fiber)
+	visit = func(f *fiber) {
+		for c := f.child; c != nil; c = c.sibling {
+			visit(c)
+		}
+		if queued := byFiber[f]; len(queued) != 0 {
+			ordered = append(ordered, queued)
+		}
+	}
+	if root != nil {
+		visit(root.container)
+	}
+	if len(standalone) != 0 {
+		ordered = append(ordered, standalone)
+	}
+
+	cleanup := func(e *pendingEffect) {
+		if e.h.cleanup != nil {
+			fn := e.h.cleanup
+			e.h.cleanup = nil
+			fn()
+		}
+	}
+	for _, group := range ordered {
+		for _, e := range group {
+			if e.phase == eventPhase {
+				e.create()
 			}
-			if e.h.cleanup != nil {
-				cleanup := e.h.cleanup
-				e.h.cleanup = nil
-				cleanup()
+		}
+	}
+	for _, group := range ordered {
+		for _, e := range group {
+			if e.phase == insertionPhase {
+				cleanup(e)
+				e.h.cleanup = e.create()
 			}
-			e.h.cleanup = e.create()
+		}
+		for _, e := range group {
+			if e.phase == layoutPhase {
+				cleanup(e)
+			}
+		}
+	}
+	for _, group := range ordered {
+		for _, e := range group {
+			if e.phase == layoutPhase {
+				e.h.cleanup = e.create()
+			}
+		}
+	}
+	for _, group := range ordered {
+		for _, e := range group {
+			if e.phase == passivePhase {
+				cleanup(e)
+			}
+		}
+	}
+	for _, group := range ordered {
+		for _, e := range group {
+			if e.phase == passivePhase {
+				e.h.cleanup = e.create()
+			}
 		}
 	}
 }
 
-// enqueueEffect registers an effect to fire after the current commit. Effect
-// hooks call it during render; the effect body itself never runs during render,
-// which is the whole point of the separation.
+// enqueueEffect registers a layout or passive effect. Effect hooks call it
+// during render; the effect body itself never runs during render.
 func enqueueEffect(h *hook, create func() func(), layout bool) {
+	phase := passivePhase
+	if layout {
+		phase = layoutPhase
+	}
+	enqueueCommitEffect(h, create, phase)
+}
+
+func enqueueCommitEffect(h *hook, create func() func(), phase effectPhase) {
 	f := currentFiber()
 	r := f.root
 	if r == nil {
 		return
 	}
 	r.mu.Lock()
-	r.pendingEffects = append(r.pendingEffects, &pendingEffect{h: h, create: create, layout: layout})
+	r.pendingEffects = append(r.pendingEffects, &pendingEffect{h: h, owner: f, create: create, phase: phase})
 	r.mu.Unlock()
 }
 

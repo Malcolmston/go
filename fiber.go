@@ -5,6 +5,7 @@ import (
 	"math"
 	"reflect"
 	"sync"
+	"sync/atomic"
 )
 
 // fiber is one node of the rendered tree — the mutable counterpart to the
@@ -103,6 +104,10 @@ type hook struct {
 // serialized by [Root.mu], so a single package-level pointer is sufficient and
 // no goroutine ever observes another root's render.
 var currentlyRendering *fiber
+
+// Effect Events may run after an effect starts a background goroutine.
+// Unlike currentlyRendering, this flag can be read safely from such callbacks.
+var effectEventRendering atomic.Bool
 
 // currentFiber returns the fiber being rendered, panicking with React's own
 // diagnostic when a hook is called outside a component body. Every hook must
@@ -330,18 +335,23 @@ func renderFiber(f *fiber) {
 func renderComponent(f *fiber, c Component) {
 	prev := currentlyRendering
 	currentlyRendering = f
+	effectEventRendering.Store(true)
 	f.hookIdx = 0
 
 	// The dispatcher must be restored even when the component panics — a
 	// suspending component or an error caught by a boundary would otherwise
 	// leave every later hook call attributed to the wrong fiber.
-	defer func() { currentlyRendering = prev }()
+	defer func() {
+		currentlyRendering = prev
+		effectEventRendering.Store(prev != nil)
+	}()
 
 	out := c(componentProps(f))
 
 	// Restore before reconciling: children render with their own dispatcher,
 	// and leaving this fiber current would let a child's hook write into it.
 	currentlyRendering = prev
+	effectEventRendering.Store(prev != nil)
 
 	f.rendered = out
 	reconcileChildren(f, []Node{out})

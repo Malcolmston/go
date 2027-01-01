@@ -1,5 +1,7 @@
 package react
 
+import "slices"
+
 // Ref is a mutable box whose contents survive re-renders — the Go equivalent of
 // the object React's useRef returns. React models it as `{ current: T }`; the
 // port models it as a one-field struct with an exported field, so reads and
@@ -93,27 +95,21 @@ func UseRef[T any](initial T) *Ref[T] {
 // React's `ref.current = null` on cleanup. A parent must therefore not hold a
 // handle past the child's lifetime, which is the same rule as in React.
 //
-// # Known limitation
-//
-// In React, layout effects commit child-first, so a parent's layout effect can
-// read a handle its child just published. This port's effect queue fires layout
-// effects in enqueue order, which is parent-first, so a parent's layout effect
-// runs before its child's handle is installed. A parent must read the handle
-// from a passive effect, or from an event handler, until the runtime commits
-// layout effects bottom-up. Siblings and ancestors-of-later-subtrees are
-// unaffected: anything enqueued after the handle owner rendered does see it.
+// Layout effects commit child-first: a parent's layout effect can read the
+// imperative handle its child installed during the same commit.
 func UseImperativeHandle[T any](ref *Ref[T], create func() T, deps []any) {
 	h, first := nextHook("imperative")
 
 	changed := first || !ObjectsEqual(h.value, ref) || DepsChanged(h.deps, deps)
-	h.deps = deps
-	h.value = ref
-
 	if !changed {
+		enqueueCommitEffect(h, nil, layoutPhase)
 		return
 	}
 
+	snapshot := slices.Clone(deps)
 	enqueueEffect(h, func() func() {
+		h.deps = snapshot
+		h.value = ref
 		if ref == nil || create == nil {
 			return nil
 		}

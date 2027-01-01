@@ -1,5 +1,7 @@
 package react
 
+import "slices"
+
 // This file implements React's three effect hooks: [UseEffect] (passive),
 // [UseLayoutEffect] and [UseInsertionEffect], plus the cleanup-free
 // conveniences [UseEffectFn] and [UseLayoutEffectFn].
@@ -22,43 +24,10 @@ package react
 // The effect hook kinds recorded on the hook slot. nextHook checks the kind on
 // every render, so these strings are what turns "a UseEffect moved behind an
 // if" into a diagnostic naming both hooks instead of silent state corruption.
-//
-// The layout and insertion hooks consume two slots per call site: one holding
-// the deps and the live cleanup, one holding the pump entry described on
-// [drainQueuedEffects]. Both are taken unconditionally on every render, so the
-// slot cursor stays aligned regardless of whether the effect fires.
 const (
-	passiveEffectHookKind       = "effect"
-	layoutEffectHookKind        = "layout-effect"
-	layoutEffectPumpHookKind    = "layout-effect-pump"
-	insertionEffectHookKind     = "insertion-effect"
-	insertionEffectPumpHookKind = "insertion-effect-pump"
-)
-
-// queuedEffect is one layout- or insertion-phase effect waiting for the commit,
-// held in this file's own queues rather than the root's so that the two phases
-// can be ordered against each other (see [drainQueuedEffects]).
-//
-// owner is kept only so a queued effect belonging to a fiber that was torn down
-// between render and commit — an unmounted root, a subtree dropped by a later
-// render pass — is skipped instead of resurrecting a dead component.
-type queuedEffect struct {
-	owner  *fiber
-	h      *hook
-	effect func() func()
-}
-
-// pendingInsertionEffects and pendingLayoutEffects hold the current commit's
-// queued effects in tree order.
-//
-// They are package-level for the same reason the hook dispatcher is: renders
-// and their commits are serialized process-wide by renderMu, so at most one
-// commit is ever draining them and a per-root queue would buy nothing. Both are
-// appended to during render (under renderMu, from [useQueuedEffect]) and
-// drained during the commit that follows it (also under renderMu).
-var (
-	pendingInsertionEffects []queuedEffect
-	pendingLayoutEffects    []queuedEffect
+	passiveEffectHookKind   = "effect"
+	layoutEffectHookKind    = "layout-effect"
+	insertionEffectHookKind = "insertion-effect"
 )
 
 // UseEffect registers a passive effect: a side effect that runs after the
@@ -99,17 +68,7 @@ func UseEffect(effect func() (cleanup func()), deps []any) {
 		panic("react: UseEffect needs a non-nil effect function")
 	}
 
-	h, first := nextHook(passiveEffectHookKind)
-	if !first && !DepsChanged(h.deps, deps) {
-		// Unchanged deps: leave the slot — and therefore the live cleanup —
-		// untouched. Enqueueing here would make an ordinary re-render tear the
-		// effect down and set it up again, which is the bug this whole hook
-		// exists to avoid.
-		return
-	}
-
-	h.deps = deps
-	enqueueEffect(h, effect, false)
+	usePhasedEffect(effect, deps, passiveEffectHookKind, passivePhase)
 }
 
 // UseEffectFn is [UseEffect] for the very common effect that has nothing to
@@ -131,7 +90,7 @@ func UseEffectFn(effect func(), deps []any) {
 
 // UseLayoutEffect registers a layout effect: like [UseEffect] in every way
 // except that it runs earlier in the commit — all layout effects in the tree,
-// in tree order, before any passive effect of the same commit.
+// child-first, before any passive effect of the same commit.
 //
 // In React that ordering exists so a layout effect can measure the DOM after
 // mutation but before the browser paints. There is no DOM and no paint here, so
@@ -147,7 +106,7 @@ func UseLayoutEffect(effect func() (cleanup func()), deps []any) {
 	if effect == nil {
 		panic("react: UseLayoutEffect needs a non-nil effect function")
 	}
-	useQueuedEffect(effect, deps, layoutEffectHookKind, layoutEffectPumpHookKind, false)
+	usePhasedEffect(effect, deps, layoutEffectHookKind, layoutPhase)
 }
 
 // UseLayoutEffectFn is [UseLayoutEffect] for an effect with no cleanup, the
@@ -162,35 +121,14 @@ func UseLayoutEffectFn(effect func(), deps []any) {
 	}, deps)
 }
 
-// UseInsertionEffect registers an insertion effect, the earliest of the three
-// phases: every insertion effect of a commit runs — cleanup and body both —
-// before any layout effect of that commit, which in turn runs before any
-// passive effect.
+// UseInsertionEffect registers an insertion effect. Every insertion effect
+// runs before any layout effect setup, which in turn runs before any passive
+// effect setup. Cleanup and setup for an insertion effect run together during
+// the mutation phase, before the same fiber's layout cleanups.
 //
-// React added this hook for CSS-in-JS libraries, which must inject a style rule
-// before layout effects measure anything that rule would affect. The port has
-// no stylesheet, so the hook is offered for API parity and for the ordering
-// guarantee itself; application code should reach for [UseEffect] or
-// [UseLayoutEffect] instead. As in React, an insertion effect must not read
-// state that layout has not computed yet, and calling a state setter from one
-// is a mistake rather than merely inefficient.
-//
-// About the guarantee, precisely — the port's commit machinery has only two
-// phases (runEffects fires everything registered as layout, then everything
-// registered as passive), so there is no third queue to put these in. Rather
-// than claim an ordering it does not have, this file implements the insertion
-// phase itself: [UseInsertionEffect] and [UseLayoutEffect] do not hand their
-// bodies to the runtime at all. They append them to the package-level queues
-// above and register a *pump* in the layout phase; whichever pump the runtime
-// reaches first drains the insertion queue in full and only then the layout
-// queue (see [drainQueuedEffects]). Both queues are in tree order, so the
-// resulting sequence is exactly all-insertion-then-all-layout across the whole
-// tree, not merely within one component.
-//
-// The one thing that is genuinely not guaranteed: an effect registered straight
-// with the runtime's own layout phase, bypassing [UseLayoutEffect], may run
-// before the pump and therefore before the insertion effects. Nothing in this
-// package does that outside of the engine's own tests.
+// React added this hook for CSS-in-JS libraries. The port has no stylesheet,
+// so the hook is offered for API parity and ordering; application code should
+// reach for [UseEffect] or [UseLayoutEffect] instead.
 //
 // deps follow the rules documented on [UseEffect]. There is deliberately no Fn
 // variant: an insertion effect that injects something almost always has
@@ -200,78 +138,22 @@ func UseInsertionEffect(effect func() (cleanup func()), deps []any) {
 	if effect == nil {
 		panic("react: UseInsertionEffect needs a non-nil effect function")
 	}
-	useQueuedEffect(effect, deps, insertionEffectHookKind, insertionEffectPumpHookKind, true)
+	usePhasedEffect(effect, deps, insertionEffectHookKind, insertionPhase)
 }
 
-// useQueuedEffect is the shared body of [UseLayoutEffect] and
-// [UseInsertionEffect]. It performs the same deps check as [UseEffect] and then,
-// instead of handing the body to the runtime, parks it in one of this file's
-// queues and registers a pump in the runtime's layout phase.
-//
-// The pump gets a hook slot of its own — hence two slots per call site — so
-// that its (always nil) cleanup can never collide with the real effect's
-// cleanup, which lives on the first slot where unmount will find it. Both slots
-// are claimed on every render, firing or not, because nextHook identifies a
-// slot by call index and nothing else.
-func useQueuedEffect(effect func() func(), deps []any, kind, pumpKind string, insertion bool) {
+// usePhasedEffect compares with the most recent committed snapshot, rather
+// than updating it during render. Abandoned renders must not suppress the
+// next successful commit when the dependencies happen to match them.
+func usePhasedEffect(effect func() func(), deps []any, kind string, phase effectPhase) {
 	h, first := nextHook(kind)
-	pump, _ := nextHook(pumpKind)
-
 	if !first && !DepsChanged(h.deps, deps) {
+		enqueueCommitEffect(h, nil, phase)
 		return
 	}
-
-	h.deps = deps
-	q := queuedEffect{owner: currentFiber(), h: h, effect: effect}
-	if insertion {
-		pendingInsertionEffects = append(pendingInsertionEffects, q)
-	} else {
-		pendingLayoutEffects = append(pendingLayoutEffects, q)
-	}
-
-	enqueueEffect(pump, runEffectPump, true)
-}
-
-// runEffectPump is the create function every queued effect registers with the
-// runtime's layout phase. The first pump the commit reaches drains both queues;
-// every later pump in the same commit finds them empty and does nothing, which
-// is why they are all the same function value and hold no state.
-//
-// It returns nil: a pump has no cleanup of its own, and the real cleanups are
-// written straight onto the effects' own hook slots by the drain.
-func runEffectPump() func() {
-	drainQueuedEffects(&pendingInsertionEffects)
-	drainQueuedEffects(&pendingLayoutEffects)
-	return nil
-}
-
-// drainQueuedEffects fires and empties one queue, running each entry's previous
-// cleanup immediately before its new body — the same "tear down the old
-// subscription, set up the new one" shape the runtime's own runEffects has, and
-// the reason a cleanup is stored on the hook slot rather than captured here:
-// unmount reads it from there to tear the effect down leaf-first.
-//
-// The queue is swapped out before it is walked, and the walk repeats, so an
-// effect body that itself registers another queued effect is fired in this same
-// commit instead of leaking into the next one.
-func drainQueuedEffects(queue *[]queuedEffect) {
-	for len(*queue) > 0 {
-		batch := *queue
-		*queue = nil
-		for _, e := range batch {
-			// A fiber torn down between its render and this commit — an
-			// unmounted root, a subtree dropped by a later pass of the same
-			// flush — must not have its effect run: its cleanup has already
-			// been called and there is nothing left to tear down again.
-			if e.owner != nil && e.owner.unmounted {
-				continue
-			}
-			if e.h.cleanup != nil {
-				cleanup := e.h.cleanup
-				e.h.cleanup = nil
-				cleanup()
-			}
-			e.h.cleanup = e.effect()
-		}
-	}
+	snapshot := slices.Clone(deps)
+	enqueueCommitEffect(h, func() func() {
+		cleanup := effect()
+		h.deps = snapshot
+		return cleanup
+	}, phase)
 }

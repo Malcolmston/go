@@ -174,7 +174,7 @@ func TestEffectCleanupsRunLeafFirstOnUnmount(t *testing.T) {
 
 // TestEffectPhaseOrdering is the ordering contract across the whole commit:
 // every insertion effect, then every layout effect, then every passive effect,
-// each phase in tree order. Registering the hooks in the *reverse* order inside
+// each phase in child-first order. Registering the hooks in the *reverse* order inside
 // each component proves the phase — not the call site — is what decides.
 func TestEffectPhaseOrdering(t *testing.T) {
 	var log effectTestLog
@@ -197,9 +197,9 @@ func TestEffectPhaseOrdering(t *testing.T) {
 	root := effectTestRoot(parent)
 
 	want := strings.Join([]string{
-		"parent:insertion", "child:insertion",
-		"parent:layout", "child:layout",
-		"parent:passive", "child:passive",
+		"child:insertion", "parent:insertion",
+		"child:layout", "parent:layout",
+		"child:passive", "parent:passive",
 	}, ",")
 	if got := log.String(); got != want {
 		t.Fatalf("mount order = %q, want %q", got, want)
@@ -218,8 +218,7 @@ func TestEffectPhaseOrdering(t *testing.T) {
 // guarantee documented on [UseInsertionEffect]: insertion effects run before
 // layout effects *including* their cleanups, so a layout effect can never tear
 // down over the top of a style an insertion effect is in the middle of
-// replacing. This is what the pump indirection buys over simply registering
-// insertion effects in the runtime's layout phase.
+// replacing. The insertion phase is separate from layout setup.
 func TestInsertionEffectPrecedesLayoutCleanup(t *testing.T) {
 	var log effectTestLog
 
