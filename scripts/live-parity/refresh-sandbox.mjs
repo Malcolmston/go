@@ -4,7 +4,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 const root=path.resolve(import.meta.dirname,'../..'), lang=process.argv[2];
-const missing={node:['socket.io'],python:[],java:['quartz'],elixir:['oban']};
+const missing={node:['socket.io'],python:[],java:['quartz'],elixir:['oban'],c:[]};
 if(!Object.hasOwn(missing,lang))throw Error('unsupported refresh');
 const filename=path.join(root,'live-parity-artifacts','sandbox-'+lang+'.json');
 const prev=JSON.parse(await readFile(filename,'utf8'));

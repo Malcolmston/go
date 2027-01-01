@@ -94,7 +94,7 @@ def use_local_port(directory, local, env, log):
     used = []
     for req in mod.get("Require") or []:
         name = req["Path"]
-        if not name.startswith("github.com/malcolmston/"):
+        if not name.startswith(("github.com/malcolmston/", "goported.com/")):
             continue
         # The checked-out Go port, not the last published version.
         if name not in local:

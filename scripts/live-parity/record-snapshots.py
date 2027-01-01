@@ -16,12 +16,15 @@ for file in sorted((root/"live-parity-artifacts").glob("sandbox-*.json")):
     for id in s["verified"]:
         tree=subprocess.check_output(["git","ls-tree",s["sourceCommit"],id],cwd=root,text=True).split()
         oracle=subprocess.check_output(["git","ls-tree",s["sourceCommit"],"parity/"+id],cwd=root,text=True).split()
-        p=root/"parity"/id
-        history=json.loads((p/"parity.json").read_text())
-        module="github.com/malcolmston/"+id
-        if (p/"go.mod").is_file():
-            gomod=(p/"go.mod").read_text()
-            module=re.search(r"github\.com/malcolmston/"+re.escape(id)+r"(?=\s)",gomod).group()
+        report_path="parity/"+id+"/parity.json"
+        history=json.loads(subprocess.check_output(["git","show",s["sourceCommit"]+":"+report_path],cwd=root,text=True))
+        slug="socketio" if id=="socket.io" else id
+        module="github.com/malcolmston/"+slug
+        oracle_mod=subprocess.run(["git","show",s["sourceCommit"]+":parity/"+id+"/go.mod"],cwd=root,text=True,capture_output=True)
+        if oracle_mod.returncode==0:
+            matches=re.findall(r"(?:github\.com/malcolmston/|goported\.com/)"+re.escape(slug)+r"(?=\s)",oracle_mod.stdout)
+            if not matches:raise ValueError("unexpected Go module for "+id)
+            module=matches[0]
         rows[id]={"gitSha":tree[2],"oracleTree":oracle[2],"upstream":str(history["upstream"]),
                   "goModule":module,"cases":0}
     created=dt.datetime.fromisoformat(s["createdAt"].replace("Z","+00:00"))
