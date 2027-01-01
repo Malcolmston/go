@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	lib "github.com/malcolmston/mathjs"
+	lib "goported.com/mathjs"
 	"os"
 )
 

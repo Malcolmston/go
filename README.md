@@ -3,7 +3,7 @@
 Selected scalar, vector and matrix mathematics. Independent Go implementation of a scoped subset of [mathjs](https://github.com/josdejong/mathjs), compared against the published upstream release 15.3.0.
 
 ```sh
-go get github.com/malcolmston/mathjs@v0.1.0
+go get goported.com/mathjs@v0.2.0
 go run ./examples
 ```
 
