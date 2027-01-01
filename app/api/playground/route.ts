@@ -2,10 +2,11 @@ import { observeRoute } from '../../../src/operationalTelemetry';
 import { getExample } from '../../../api/_lib/data';
 import { parsePlaygroundRequest } from '../../../src/playgroundRequest';
 import { PlaygroundBusy, runExample } from './runner';
+import { cloudflarePlayground, runCloudflareExample } from './cloudflare';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const maxDuration = 40;
+export const maxDuration = 120;
 
 const maxRequestBytes = 192 * 1024;
 const clients = new Map<string, { count: number; expires: number }>();
@@ -20,7 +21,7 @@ function reply(body: unknown, status = 200) {
 // Per-instance burst protection in addition to the project-level VM budget.
 function allowed(request: Request) {
   const now = Date.now();
-  const client = request.headers.get('x-vercel-forwarded-for')?.split(',')[0].trim() || 'local';
+  const client = request.headers.get('cf-connecting-ip') || request.headers.get('x-vercel-forwarded-for')?.split(',')[0].trim() || 'local';
   const entry = clients.get(client);
   if (entry && entry.expires > now) return ++entry.count <= 16;
   if (clients.size >= 2048) {
@@ -79,14 +80,19 @@ async function handlePOST(request: Request) {
   if (!input || !example?.goMod) {
     return reply({ error: 'Check main.go and project file names. Each file must be under 80 KiB, and the project under 128 KiB.' }, 400);
   }
+  const cf = await cloudflarePlayground();
   const snapshotId = process.env.GO_PLAYGROUND_SNAPSHOT_ID?.trim();
-  if (!snapshotId) return reply({ error: 'The Go runner is not configured for this deployment.' }, 503);
+  if (!cf && (!snapshotId || process.env.NEXT_PUBLIC_DEPLOY_ENV === 'cloudflare-production')) {
+    return reply({ error: 'The Go runner is not configured for this deployment.' }, 503);
+  }
   const busy = () => reply({ error: 'The playground is busy. Try again in 15 seconds.' }, 429);
   if (active >= 6 || !allowed(request)) return busy();
-  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(32_000)]);
+  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(cf ? 110_000 : 32_000)]);
+
   active++;
   try {
-    return reply(await runExample(input, example, snapshotId, signal));
+    if (cf) return reply(await runCloudflareExample(cf, request, input, signal));
+    return reply(await runExample(input, example, snapshotId!, signal));
   } catch (error) {
     if (error instanceof PlaygroundBusy) return busy();
     if (signal.aborted) return reply({ error: 'Execution was stopped or timed out.' }, 408);

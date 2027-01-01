@@ -4,7 +4,8 @@
   "main": ".open-next/sentry-worker.mjs",
   "compatibility_date": "2026-12-31",
   "compatibility_flags": [
-    "nodejs_compat"
+    "nodejs_compat",
+    "enable_request_signal"
   ],
   "workers_dev": true,
   "preview_urls": false,
@@ -35,7 +36,11 @@
   "ai": {
     "binding": "AI"
   },
+  "services": [
+    { "binding": "PLAYGROUND_RUNNER", "service": "goported-runner-staging" }
+  ],
   "ratelimits": [
+    { "name": "PLAYGROUND_IP_LIMIT", "namespace_id": "1093017423", "simple": { "limit": 3, "period": 60 } },
     {
       "name": "CHAT_IP_LIMIT",
       "namespace_id": "1093017421",

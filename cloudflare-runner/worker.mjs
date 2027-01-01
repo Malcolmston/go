@@ -3,6 +3,8 @@
 // stays disabled until the native runner's isolation and cost gates pass.
 import { DurableObject } from 'cloudflare:workers';
 import examples from '../api/_data/examples.json';
+export { PlaygroundSandbox } from './playground.mjs';
+import { verifyCorpusBatch, corpusBatchSize } from './playground.mjs';
 
 const decoder = new TextDecoder();
 const env = {
@@ -40,13 +42,24 @@ async function execute(container, cmd, signal, options = {}) {
 
 export class PlaygroundVerification extends DurableObject {
   async fetch(request) {
-    if (request.method !== 'POST' || new URL(request.url).pathname !== '/verify' || request.body) {
+    const path=new URL(request.url).pathname;
+    const match=/^\/verify-corpus\/(0|[1-9][0-9]*)$/.exec(path);
+    const batch=match?Number(match[1]):null;
+    const validBatch=batch!==null && batch<Math.ceil(Object.keys(examples.examples).length/corpusBatchSize);
+    if (request.method !== 'POST' || (path !== '/verify' && !validBatch)) {
       return new Response('Not found', {status:404});
     }
     const now = Date.now();
+    const day=new Date(now).toISOString().slice(0,10);
     const allowed = await this.ctx.storage.transaction(async tx => {
       const last = await tx.get('last') || 0;
-      if (await tx.get('busy') || now - last < 60_000) return false;
+      if (await tx.get('busy') || now - last < (validBatch?10_000:60_000)) return false;
+      if(validBatch) {
+        const budget=await tx.get('corpus-budget');
+        const count=budget?.day===day?budget.count:0;
+        if(count>=12) return false;
+        await tx.put('corpus-budget',{day,count:count+1});
+      }
       await tx.put('busy', true);
       await tx.put('last', now);
       return true;
@@ -61,6 +74,10 @@ export class PlaygroundVerification extends DurableObject {
       if (container.running) await container.destroy();
       container.start({image: container.images.playground, instance: 'standard-2', enableInternet: false});
       const goVersion = await execute(container, ['/usr/local/go/bin/go','version'], signal);
+      if (validBatch) {
+        const verification=await verifyCorpusBatch(container,batch,signal);
+        return Response.json({...verification,goVersion:goVersion.trim(),durationMs:Date.now()-now});
+      }
       const example = examples.examples.react;
       if (!example || example.library !== 'react' || !example.goMod || !example.goSum || !example.code) throw Error('Missing pinned example');
       // These paths and contents come only from the committed, generated corpus.
@@ -91,7 +108,10 @@ export class PlaygroundVerification extends DurableObject {
 
 export default {
   async fetch(request, env) {
-    if (request.method !== 'POST' || new URL(request.url).pathname !== '/verify' || request.body) return new Response('Not found',{status:404});
+    if (request.method === 'POST' && new URL(request.url).pathname === '/run') {
+      return env.PLAYGROUND.get(env.PLAYGROUND.idFromName('go-playground-single-slot')).fetch(request);
+    }
+    if (request.method !== 'POST' || !/^\/verify(?:-corpus\/\d+)?$/.test(new URL(request.url).pathname)) return new Response('Not found',{status:404});
     return env.VERIFICATION.get(env.VERIFICATION.idFromName('fixed-verification')).fetch(request);
   },
 };
