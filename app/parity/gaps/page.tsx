@@ -15,7 +15,9 @@ export default function Page() {
   const rows: GapRow[] = audit.libraries.map(r => {
     const report = reports.get(r.library);
     return {
-      ...r, route: libRoute(r.library),
+      ...r,
+      upstream: typeof r.upstream === 'string' ? r.upstream : r.upstream ? Array.from(new Set(Object.values(r.upstream))).join(' · ') : null,
+      route: libRoute(r.library),
       current: report ? { match: report.match, total: report.total, mismatch: report.mismatch, deviations: report.deviations, module: report.goModule } : null,
     };
   });
