@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/micromatch"
+	"goported.com/micromatch"
 )
 
 func main() {

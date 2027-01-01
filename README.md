@@ -5,7 +5,7 @@ Scoped, independent Go port of [`micromatch@4.0.8`](https://www.npmjs.com/packag
 ## Install
 
 ```sh
-go get github.com/malcolmston/micromatch@v0.1.0
+go get goported.com/micromatch@v0.2.0
 ```
 
 ## Features

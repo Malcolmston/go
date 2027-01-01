@@ -1,7 +1,7 @@
 package micromatch
 
 import (
-	"github.com/malcolmston/minimatch"
+	"goported.com/minimatch"
 	"strings"
 )
 
