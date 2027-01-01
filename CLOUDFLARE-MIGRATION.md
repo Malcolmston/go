@@ -6,8 +6,8 @@ On 2027-01-01 the owner approved moving the public site to Cloudflare while nati
 
 - The Cloudflare zone is active using `dante.ns.cloudflare.com` and `marge.ns.cloudflare.com`; the registry delegation and public TLS were verified. The original Vercel DNS records were copied before delegation. The apex and www use managed Worker records; the existing wildcard Vercel CNAME is retained temporarily. The existing CAA records are preserved.
 - Public HTTPS returned 200 for both hosts before reinstating the original www-to-apex 307 redirect; the Cloudflare redirect preserves the path and query string. Always Use HTTPS is enabled.
-- `pnpm cf:verify https://goported.com` passed against production: core APIs, all 106 library routes and all 106 Go vanity import paths.
-- The assistant uses Workers AI and documentation tools. Live streaming and searchSymbols execution were verified on the same Worker before the custom domain switch. The assistant is limited to 2,048 output tokens, 3 requests/minute per IP and 20 requests/minute per Cloudflare location (approximate rate limits, not a hard global budget).
+- `pnpm cf:verify https://goported.com` passed against production: core APIs, all 106 library routes and all 106 Go vanity import paths. A direct Go CLI lookup also succeeded: goported.com/react returned v0.1.0 and v0.2.0.
+- The assistant uses Workers AI and documentation tools. Live streaming and searchSymbols execution were verified against the production hostname (HTTP 200, streamed text, tool output, normal finish). A Python urllib probe was blocked by the zone’s browser-integrity protection with Cloudflare 1010; the Node fetch smoke test and direct Go CLI lookup succeeded. The assistant is limited to 2,048 output tokens, 3 requests/minute per IP and 20 requests/minute per Cloudflare location (approximate rate limits, not a hard global budget).
 - Sentry browser DSN is configured. Server event delivery and source maps remain unverified. Cloudflare observability is sampled to avoid excessive log charges.
 
 ## Build and deployment
