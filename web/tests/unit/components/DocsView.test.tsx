@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/quartz',
+  module: 'goported.com/quartz',
   packages: [
     {
-      importPath: 'github.com/malcolmston/quartz',
+      importPath: 'goported.com/quartz',
       name: 'quartz',
       synopsis: 'Package quartz is a standard-library-only Go job scheduler.',
       doc: 'Package quartz is a standard-library-only Go job scheduler.',

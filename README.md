@@ -31,7 +31,7 @@ deterministic and testable without sleeping.
 ## Install
 
 ```sh
-go get github.com/malcolmston/quartz
+go get goported.com/quartz
 ```
 
 Requires Go 1.24 or newer.
@@ -46,7 +46,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/malcolmston/quartz"
+	"goported.com/quartz"
 )
 
 func main() {

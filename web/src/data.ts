@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const QUARTZ: Lib = {
   id:"quartz", name:"quartz", icon:'<i class="fa-solid fa-clock"></i>', accent:"#8b6df0",
-  pkg:"github.com/malcolmston/quartz", node:"quartz-scheduler/quartz",
+  pkg:"goported.com/quartz", node:"quartz-scheduler/quartz",
   repo:"https://github.com/malcolmston/quartz", docs:"https://malcolmston.github.io/quartz/",
   tagline:"A Quartz-style job scheduler for Go, stdlib only.",
   blurb:"A from-scratch, standard-library-only Go take on the classic Quartz job scheduler — no cgo, no "+
@@ -52,7 +52,7 @@ Scheduler scheduler = StdSchedulerFactory.getDefaultScheduler();
 scheduler.start();
 scheduler.scheduleJob(job, trigger);`,
   go_code:
-`import "github.com/malcolmston/quartz"
+`import "goported.com/quartz"
 
 // A pool of 4 workers running in real time.
 s := quartz.NewScheduler(quartz.Options{Concurrency: 4})

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/malcolmston/quartz"
+	"goported.com/quartz"
 )
 
 // Example demonstrates scheduling a cron job and firing it deterministically
