@@ -55,7 +55,8 @@ function ReleaseRow({ lib }: { lib: ReleaseModule }) {
   async function load() {
     setState('loading');
     try {
-      setState(await getReleases(lib.repo, true));
+      // Allow the public GitHub fallback only after this history was requested.
+      setState(await getReleases(lib.repo));
     } catch {
       setState('error');
     }

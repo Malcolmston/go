@@ -15,8 +15,21 @@ describe('Releases', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Load release history for Express' }));
     expect(await screen.findByText(/Couldn't load releases/)).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith('/api/versions?repo=express', undefined);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/versions?repo=express', undefined);
+    expect(fetchMock).toHaveBeenNthCalledWith(2, 'https://api.github.com/repos/malcolmston/express/releases?per_page=8', expect.anything());
+  });
+
+  it('recovers an unavailable history using the selected public GitHub repository', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ releases: [], unavailable: true }))
+      .mockResolvedValueOnce(Response.json([{ id: 1, tag_name: 'v1', body: 'Public release notes' }]));
+    global.fetch = fetchMock;
+    render(<Releases />);
+    fireEvent.click(screen.getByRole('button', { name: 'Load release history for Express' }));
+    expect(await screen.findByText('Public release notes')).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('renders the heading and a release block for every separately released library plus the meta repo', () => {
