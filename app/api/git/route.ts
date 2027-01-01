@@ -149,25 +149,48 @@ const ciLabels = new Map([
   ['publishing', 'Publishing'], ['published', 'Published'], ['publish_failed', 'Publication failed'],
 ]);
 
-// One cached public feed for the whole collection. Prefer this exact revision.
-// The UI identifies a run from a different revision as a separate release.
-async function portRun(name: string, hash: string) {
+type PortCI = { fetch(request: Request): Promise<Response> };
+type PublicRun = { repo: string; sha: string; version: string; label: string; dry: boolean; updated: number };
+let feed: { expires: number; rows: PublicRun[] } | undefined;
+
+// A same-zone HTTP subrequest can miss the /ci/* route on the Git host.
+// The binding requests only the public feed, with no incoming user headers.
+// Cache sanitized data, never a request, response or cross-request promise.
+async function publicRuns(service?: PortCI) {
+  if (service && feed && feed.expires > Date.now()) return feed.rows;
+  const url = GO_GIT + '/ci/runs';
+  const init = { redirect: 'error' as const, signal: AbortSignal.timeout(2500) };
+  const response = service ? await service.fetch(new Request(url, init)) :
+    await fetch(url, { ...init, next: { revalidate: 60 } });
+  if (!response.ok || Number(response.headers.get('Content-Length')) > 512 * 1024) return;
+  const body = await response.text();
+  if (body.length > 512 * 1024) return;
+  const { runs } = JSON.parse(body);
+  if (!Array.isArray(runs)) return;
+  const rows: PublicRun[] = [];
+  for (const row of runs.slice(0, 150)) {
+    const label = ciLabels.get(row?.state);
+    if (!label || !publicRepos.has(row.repo) || typeof row.version !== 'string' ||
+        !/^v[0-9][0-9A-Za-z.+-]{0,126}$/.test(row.version) ||
+        typeof row.sha !== 'string' || !/^[a-f0-9]{40}$/.test(row.sha) ||
+        (row.dry !== 0 && row.dry !== 1) || !Number.isFinite(row.updated) ||
+        !Number.isFinite(new Date(row.updated).getTime())) continue;
+    rows.push({ repo: row.repo, sha: row.sha, version: row.version, label, dry: row.dry === 1, updated: row.updated });
+  }
+  rows.sort((a, b) => b.updated - a.updated);
+  if (service) feed = { expires: Date.now() + 60000, rows };
+  return rows;
+}
+
+async function portRuns(name: string, hash: string, service?: PortCI) {
   try {
-    const response = await fetch(GO_GIT + '/ci/runs', {
-      next: { revalidate: 60 }, signal: AbortSignal.timeout(2500), redirect: 'error',
-    });
-    if (!response.ok || Number(response.headers.get('Content-Length')) > 512 * 1024) return;
-    const body = await response.text();
-    if (body.length > 512 * 1024) return;
-    const { runs } = JSON.parse(body);
-    if (!Array.isArray(runs)) return;
-    const rows = runs.slice(0, 150).filter(row => row?.repo === name &&
-      typeof row.version === 'string' && /^v[0-9][0-9A-Za-z.+-]{0,126}$/.test(row.version) &&
-      typeof row.sha === 'string' && /^[a-f0-9]{40}$/.test(row.sha) &&
-      ciLabels.has(row.state) && (row.dry === 0 || row.dry === 1) && Number.isFinite(row.updated))
-      .sort((a, b) => b.updated - a.updated);
-    const run = rows.find(row => row.sha === hash) ?? rows[0];
-    if (run) return { sha: run.sha, version: run.version, label: ciLabels.get(run.state), dry: run.dry === 1 };
+    const rows = await publicRuns(service);
+    if (!rows) return;
+    const runs = rows.filter(row => row.repo === name).map(({ sha, version, label, dry, updated }) =>
+      ({ sha, version, label, dry, updated }));
+    const match = runs.find(row => row.sha === hash) ?? runs[0];
+    const run = match && { sha: match.sha, version: match.version, label: match.label, dry: match.dry };
+    return { runs, run };
   } catch { /* Source and contribution history remain available if PortCI is offline. */ }
 }
 
@@ -198,8 +221,9 @@ async function handleGET(request: Request) {
 
     if (view === 'refs') return json({ ...base, cursor: page.cursor, hasMore: Boolean(page.cursor) });
     if (view === 'activity') {
-      const [activity, run] = await Promise.all([recentActivity(repo, ref), portRun(name, ref)]);
-      return json({ ...base, activity, run });
+      const service = (env as { PORTCI?: PortCI }).PORTCI;
+      const [activity, ci] = await Promise.all([recentActivity(repo, ref), portRuns(name, ref, service)]);
+      return json({ ...base, activity, ...ci });
     }
     if (view === 'commits') {
       const rows = await repo.log({ ref, offset: Number(offset), limit: pageSize + 1 });

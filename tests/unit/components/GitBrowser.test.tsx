@@ -80,6 +80,26 @@ describe('Git browser', () => {
     expect(window.location.hash).toBe('');
   });
 
+  it('filters a folder and opens the README in the selected revision', async () => {
+    const user = userEvent.setup();
+    const { requests } = start('#repo-express?ref=refs%2Ftags%2Fv0.6.0');
+    const filter = await screen.findByRole('searchbox', { name: 'Find in folder' });
+    await user.type(filter, 'MOD');
+    expect(screen.getByRole('link', { name: 'go.mod' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'src' })).toBeNull();
+    await user.click(screen.getByRole('link', { name: 'README' }));
+    expect(await screen.findByLabelText('Markdown preview', {}, { timeout: 4000 })).toBeVisible();
+    expect(requests.at(-1)?.get('ref')).toBe(release.name);
+    expect(requests.at(-1)?.get('path')).toBe('README.md');
+    await user.click(screen.getByRole('button', { name: 'Plain' }));
+    expect(screen.getByLabelText('Plain text').textContent).toBe(contents);
+    await user.click(screen.getByRole('button', { name: 'Source' }));
+    expect(screen.getByLabelText('README.md')).toHaveTextContent('go 1.23');
+    expect(screen.getByRole('link', { name: 'Releases' })).toHaveAttribute('href', expect.stringContaining('view=releases'));
+    await user.click(screen.getByRole('link', { name: 'CI/CD' }));
+    expect(await screen.findByRole('link', { name: 'View configuration' })).toBeVisible();
+  });
+
   it('restores stars after remounting and filters them without loading any repository', async () => {
     const user = userEvent.setup();
     const first = start();

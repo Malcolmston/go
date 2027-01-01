@@ -147,6 +147,24 @@ describe('Public Git browser', () => {
     expect(repo.readFile).not.toHaveBeenCalled();
   });
 
+  it('uses the CI binding with a fixed public URL and shares only sanitized repository results', async () => {
+    repo.log.mockResolvedValue([]);
+    const bound = vi.fn(async (_req: Request) => Response.json({ runs: [
+      { ...run, internal: 'hidden' }, { ...run, repo: 'uuid' }, { ...run, sha: 'invalid' },
+    ] }));
+    getCloudflareContext.mockReturnValue({ env: { HOSTED_GIT: { get }, PORTCI: { fetch: bound } } });
+    const first = await (await request({ view: 'activity' })).json();
+    expect(first.runs).toEqual([{ sha: hash, version: run.version, label: 'Verified', dry: false, updated: run.updated }]);
+    const second = await (await request({ view: 'activity', repo: 'axios' })).json();
+    expect(second.runs).toEqual([]);
+    expect(bound).toHaveBeenCalledTimes(1);
+    expect(fetchRuns).not.toHaveBeenCalled();
+    const req = bound.mock.calls[0][0];
+    expect(req.url).toBe('https://git.goported.com/ci/runs');
+    expect(req.method).toBe('GET');
+    expect([...req.headers]).toEqual([]);
+  });
+
   it('prefers the newest PortCI run for this repository and revision over other releases', async () => {
     repo.log.mockResolvedValue([]);
     fetchRuns.mockResolvedValueOnce(Response.json({ runs: [

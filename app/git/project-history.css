@@ -1,0 +1,32 @@
+.git-records { font-size: .87rem; overflow-wrap: anywhere; }
+.git-records :is(header, .git-record-row, .git-record-links, .git-run-source) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .7rem;
+}
+.git-records header { justify-content: space-between; }
+.git-records h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.025em; }
+.git-records p { margin: .6rem 0 1rem; line-height: 1.55; color: var(--fg-muted); }
+.git-records a { font-weight: 600; }
+.git-records ol { list-style: none; padding: 0; margin: 0; border-block: 1px solid var(--edge); }
+.git-records li { margin: 0; padding: .9rem 0; }
+.git-records li + li { border-top: 1px solid var(--edge); }
+.git-records h3 { margin: 0; font: 600 .94rem ui-monospace, monospace; color: var(--fg); }
+.git-records h3 i { margin-right: .55rem; color: var(--fg-muted); font-size: .8rem; }
+.git-records .git-record-links { gap: .5rem 1rem; color: var(--fg-muted); }
+.git-record-row .git-record-links, .git-record-row time { margin-left: auto; }
+.git-record-links .git-btn i { font-size: .68rem; }
+.git-record-flag {
+  padding: .18rem .5rem; border-radius: 5px; color: var(--link); background: var(--portal-selected);
+  font-size: .74rem; font-weight: 650; line-height: 1.4;
+}
+.git-records .lib-code { margin: .7rem 0 0; }
+.git-records time { font-size: .8rem; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.git-run-state { display: inline-flex; align-items: center; gap: .5rem; color: var(--link); }
+.git-state-circle-check { color: var(--portal-positive); }
+.git-state-circle-xmark { color: var(--status-alert); }
+.git-records .git-run-source { margin-top: .55rem; font: .83rem ui-monospace, monospace; gap: .45rem 1rem; }
+.git-run-source code { color: var(--fg-muted); padding: 0; background: none; border: none; }
+@container status (max-width: 520px) {
+  .git-record-row .git-record-links { flex-basis: 100%; justify-content: space-between; }
+  .git-record-row time { flex-basis: 100%; }
+  .git-records h2 { flex-basis: 100%; }
+}

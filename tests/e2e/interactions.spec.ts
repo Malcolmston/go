@@ -195,6 +195,9 @@ test('Enter opens a module once and Setup preserves its pinned version', async (
 
 test('global search opens the native Git browser in the current tab', async ({ page }) => {
   await gotoHome(page);
+  // The server-rendered navigation can hydrate before the search listener.
+  await expect(page.getByRole('button', { name: 'Search documentation' }))
+    .toHaveAttribute('aria-keyshortcuts', 'Meta+k Control+k');
   await page.keyboard.press('Meta+k');
   const modal = page.getByRole('dialog', { name: 'Search the collection' });
   const git = modal.getByRole('link', { name: 'Git', exact: true });

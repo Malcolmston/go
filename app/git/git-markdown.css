@@ -1,0 +1,50 @@
+.git-markdown {
+  min-width: 0; max-width: 100%; color: var(--fg); background: var(--bg);
+  font-size: .95rem; line-height: 1.7; overflow-wrap: anywhere;
+}
+.git-markdown :is(h2, h3, h4, h5, h6) {
+  display: block; margin: 1.65em 0 .65em; line-height: 1.3; color: var(--fg);
+  letter-spacing: -.025em; scroll-margin-top: 8.5rem;
+}
+.git-markdown :is(h2, h3) { border-bottom: 1px solid var(--edge); padding-bottom: .38em; }
+.git-markdown h2 { font-size: 1.68em; }
+.git-markdown h3 { font-size: 1.32em; }
+.git-markdown h4 { font-size: 1.12em; }
+.git-markdown :is(h5, h6) { font-size: 1em; }
+.git-markdown :is(p, ul, ol, blockquote, .lib-code, .git-md-table) { margin: 0 0 1em; }
+.git-markdown > :first-child { margin-top: 0; }
+.git-markdown > :last-child { margin-bottom: 0; }
+.git-markdown :is(ul, ol) { padding-inline-start: 1.5em; }
+.git-markdown li { margin: .28em 0; }
+.git-markdown li > :is(ul, ol) { margin-bottom: 0; }
+.git-markdown li::marker { color: var(--fg-dim); }
+.git-markdown .task-list-item { list-style: none; }
+.git-markdown input[type=checkbox] { width: 1em; height: 1em; margin: 0 .5em 0 -1.5em; accent-color: var(--link); }
+.git-markdown a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.git-markdown a:hover { text-decoration-thickness: 2px; }
+.git-markdown blockquote { padding: .15em 1em; border-left: 3px solid var(--edge-2); color: var(--fg-muted); }
+.git-markdown blockquote > :last-child { margin-bottom: 0; }
+.git-markdown hr { border: 0; border-top: 1px solid var(--edge-2); margin: 1.5em 0; }
+.git-markdown :not(pre) > code {
+  padding: .12em .34em; font: .88em ui-monospace, monospace; color: var(--fg);
+  background: var(--glass-2); border-radius: 4px; white-space: break-spaces;
+}
+.git-markdown .git-image-label { font-size: .88em; color: var(--fg-muted); }
+.git-markdown a:has(> .git-image-label:only-child) {
+  display: inline-flex; align-items: center; background: var(--glass-2); border: 1px solid var(--edge);
+  border-radius: 5px; padding: .14em .55em; text-decoration: none; margin: 0 .12em .35em 0;
+  font-size: .9em; line-height: 1.55; max-width: 100%;
+}
+.git-markdown a:hover > .git-image-label { color: var(--link); }
+.view .git-markdown .lib-code pre:not(.lib-numbered) { overflow-x: auto; white-space: pre; }
+.git-markdown .git-md-table { max-width: 100%; overflow-x: auto; }
+.git-md-table table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: .9em; }
+.git-md-table :is(td, th) { border: 1px solid var(--edge); padding: .55em .85em; text-align: left; }
+.git-md-table th { background: var(--glass-2); font-weight: 600; }
+.git-md-table tr:nth-child(even) { background: var(--bg-2); }
+.git-md-table :is(td, th) > code { white-space: nowrap; }
+@container status (max-width: 600px) {
+  .git-markdown { font-size: .88rem; }
+  .git-markdown h2 { font-size: 1.45em; }
+  .git-md-table :is(td, th) { padding: .48em .64em; }
+}
