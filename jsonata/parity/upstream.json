@@ -1,0 +1,863 @@
+[
+  {
+    "id": "root-context",
+    "result": {
+      "defined": true,
+      "value": {
+        "a": [
+          {
+            "x": "a",
+            "n": [
+              1,
+              2
+            ],
+            "more": [
+              {
+                "p": "q"
+              }
+            ]
+          },
+          {
+            "x": "b",
+            "n": [
+              3
+            ]
+          }
+        ],
+        "b": [
+          {
+            "x": "solo",
+            "n": [
+              5
+            ]
+          }
+        ],
+        "empty": [],
+        "single": [
+          1
+        ],
+        "nested": [
+          [
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "quoted": {
+          "some key": "value"
+        },
+        "num": 3.5,
+        "nil": null
+      }
+    }
+  },
+  {
+    "id": "root-variable",
+    "result": {
+      "defined": true,
+      "value": 3.5
+    }
+  },
+  {
+    "id": "property",
+    "result": {
+      "defined": true,
+      "value": 3.5
+    }
+  },
+  {
+    "id": "null-property",
+    "result": {
+      "defined": true,
+      "value": null
+    }
+  },
+  {
+    "id": "missing",
+    "result": {
+      "defined": false
+    }
+  },
+  {
+    "id": "object-array",
+    "result": {
+      "defined": true,
+      "value": [
+        {
+          "x": "a",
+          "n": [
+            1,
+            2
+          ],
+          "more": [
+            {
+              "p": "q"
+            }
+          ]
+        },
+        {
+          "x": "b",
+          "n": [
+            3
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "singleton-array",
+    "result": {
+      "defined": true,
+      "value": [
+        {
+          "x": "solo",
+          "n": [
+            5
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "empty-array",
+    "result": {
+      "defined": true,
+      "value": []
+    }
+  },
+  {
+    "id": "empty-projection",
+    "result": {
+      "defined": false
+    }
+  },
+  {
+    "id": "snapshot-single",
+    "result": {
+      "defined": true,
+      "value": [
+        1
+      ]
+    }
+  },
+  {
+    "id": "nested-array",
+    "result": {
+      "defined": true,
+      "value": [
+        [
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "id": "singleton-property",
+    "result": {
+      "defined": true,
+      "value": "solo"
+    }
+  },
+  {
+    "id": "multi-property",
+    "result": {
+      "defined": true,
+      "value": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  {
+    "id": "singleton-array-prop",
+    "result": {
+      "defined": true,
+      "value": [
+        5
+      ]
+    }
+  },
+  {
+    "id": "flattened-array-prop",
+    "result": {
+      "defined": true,
+      "value": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "deep-property",
+    "result": {
+      "defined": true,
+      "value": "q"
+    }
+  },
+  {
+    "id": "quoted",
+    "result": {
+      "defined": true,
+      "value": "value"
+    }
+  },
+  {
+    "id": "index-zero",
+    "result": {
+      "defined": true,
+      "value": {
+        "x": "a",
+        "n": [
+          1,
+          2
+        ],
+        "more": [
+          {
+            "p": "q"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "index-positive",
+    "result": {
+      "defined": true,
+      "value": "b"
+    }
+  },
+  {
+    "id": "index-negative",
+    "result": {
+      "defined": true,
+      "value": "b"
+    }
+  },
+  {
+    "id": "index-missing",
+    "result": {
+      "defined": false
+    }
+  },
+  {
+    "id": "index-property",
+    "result": {
+      "defined": true,
+      "value": [
+        1,
+        3
+      ]
+    }
+  },
+  {
+    "id": "index-then-property",
+    "result": {
+      "defined": true,
+      "value": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "index-twice",
+    "result": {
+      "defined": true,
+      "value": 1
+    }
+  },
+  {
+    "id": "nested-index",
+    "result": {
+      "defined": true,
+      "value": 1
+    }
+  },
+  {
+    "id": "index-root",
+    "result": {
+      "defined": true,
+      "value": [
+        1
+      ]
+    }
+  },
+  {
+    "id": "context-path",
+    "result": {
+      "defined": true,
+      "value": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  {
+    "id": "index-scalar",
+    "result": {
+      "defined": true,
+      "value": 3.5
+    }
+  },
+  {
+    "id": "index-scalar-missing",
+    "result": {
+      "defined": false
+    }
+  },
+  {
+    "id": "empty-array-constructor",
+    "result": {
+      "defined": true,
+      "value": []
+    }
+  },
+  {
+    "id": "empty-object-constructor",
+    "result": {
+      "defined": true,
+      "value": {}
+    }
+  },
+  {
+    "id": "single-object-projection",
+    "result": {
+      "defined": true,
+      "value": {
+        "name": "solo"
+      }
+    }
+  },
+  {
+    "id": "multi-object-projection",
+    "result": {
+      "defined": true,
+      "value": [
+        {
+          "name": "a",
+          "values": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "b",
+          "values": [
+            3
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "omit-undefined",
+    "result": {
+      "defined": true,
+      "value": {
+        "name": "solo",
+        "null": null
+      }
+    }
+  },
+  {
+    "id": "explicit-array",
+    "result": {
+      "defined": true,
+      "value": [
+        "a",
+        "b",
+        3
+      ]
+    }
+  },
+  {
+    "id": "array-property",
+    "result": {
+      "defined": true,
+      "value": [
+        {
+          "x": "a",
+          "n": [
+            1,
+            2
+          ],
+          "more": [
+            {
+              "p": "q"
+            }
+          ]
+        },
+        {
+          "x": "b",
+          "n": [
+            3
+          ]
+        },
+        3
+      ]
+    }
+  },
+  {
+    "id": "array-single",
+    "result": {
+      "defined": true,
+      "value": [
+        1
+      ]
+    }
+  },
+  {
+    "id": "array-nested",
+    "result": {
+      "defined": true,
+      "value": [
+        [
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "id": "array-missing",
+    "result": {
+      "defined": true,
+      "value": []
+    }
+  },
+  {
+    "id": "array-literal-nested",
+    "result": {
+      "defined": true,
+      "value": [
+        [
+          1,
+          2
+        ],
+        3
+      ]
+    }
+  },
+  {
+    "id": "path-array-constructor",
+    "result": {
+      "defined": true,
+      "value": [
+        [
+          "a",
+          1,
+          2
+        ],
+        [
+          "b",
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "id": "project-null",
+    "result": {
+      "defined": true,
+      "value": [
+        {
+          "x": "a",
+          "value": null
+        },
+        {
+          "x": "b",
+          "value": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "project-root-context",
+    "result": {
+      "defined": true,
+      "value": [
+        {
+          "x": "a",
+          "n": 3.5
+        },
+        {
+          "x": "b",
+          "n": 3.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "count-array",
+    "result": {
+      "defined": true,
+      "value": 2
+    }
+  },
+  {
+    "id": "count-missing",
+    "result": {
+      "defined": true,
+      "value": 0
+    }
+  },
+  {
+    "id": "count-null",
+    "result": {
+      "defined": true,
+      "value": 1
+    }
+  },
+  {
+    "id": "count-empty",
+    "result": {
+      "defined": true,
+      "value": 0
+    }
+  },
+  {
+    "id": "sum-array",
+    "result": {
+      "defined": true,
+      "value": 6
+    }
+  },
+  {
+    "id": "sum-empty",
+    "result": {
+      "defined": true,
+      "value": 0
+    }
+  },
+  {
+    "id": "sum-missing",
+    "result": {
+      "defined": false
+    }
+  },
+  {
+    "id": "sum-scalar",
+    "result": {
+      "defined": true,
+      "value": 3
+    }
+  },
+  {
+    "id": "average",
+    "result": {
+      "defined": true,
+      "value": 2
+    }
+  },
+  {
+    "id": "average-empty",
+    "result": {
+      "defined": false
+    }
+  },
+  {
+    "id": "min",
+    "result": {
+      "defined": true,
+      "value": 1
+    }
+  },
+  {
+    "id": "max",
+    "result": {
+      "defined": true,
+      "value": 3
+    }
+  },
+  {
+    "id": "upper",
+    "result": {
+      "defined": true,
+      "value": "SOLO"
+    }
+  },
+  {
+    "id": "lower",
+    "result": {
+      "defined": true,
+      "value": "abc"
+    }
+  },
+  {
+    "id": "length-unicode",
+    "result": {
+      "defined": true,
+      "value": 2
+    }
+  },
+  {
+    "id": "length-ascii",
+    "result": {
+      "defined": true,
+      "value": 5
+    }
+  },
+  {
+    "id": "join-multiple",
+    "result": {
+      "defined": true,
+      "value": "a,b"
+    }
+  },
+  {
+    "id": "join-single",
+    "result": {
+      "defined": true,
+      "value": "solo"
+    }
+  },
+  {
+    "id": "join-default",
+    "result": {
+      "defined": true,
+      "value": "xy"
+    }
+  },
+  {
+    "id": "exists-null",
+    "result": {
+      "defined": true,
+      "value": true
+    }
+  },
+  {
+    "id": "exists-empty",
+    "result": {
+      "defined": true,
+      "value": true
+    }
+  },
+  {
+    "id": "exists-missing",
+    "result": {
+      "defined": true,
+      "value": false
+    }
+  },
+  {
+    "id": "string-null",
+    "result": {
+      "defined": true,
+      "value": "null"
+    }
+  },
+  {
+    "id": "string-object",
+    "result": {
+      "defined": true,
+      "value": "{\"a\":1}"
+    }
+  },
+  {
+    "id": "string-missing",
+    "result": {
+      "defined": false
+    }
+  },
+  {
+    "id": "number-string",
+    "result": {
+      "defined": true,
+      "value": 3
+    }
+  },
+  {
+    "id": "number-hex",
+    "result": {
+      "defined": true,
+      "value": 255
+    }
+  },
+  {
+    "id": "number-bool",
+    "result": {
+      "defined": true,
+      "value": 1
+    }
+  },
+  {
+    "id": "boolean-false",
+    "result": {
+      "defined": true,
+      "value": false
+    }
+  },
+  {
+    "id": "boolean-true",
+    "result": {
+      "defined": true,
+      "value": true
+    }
+  },
+  {
+    "id": "boolean-object",
+    "result": {
+      "defined": true,
+      "value": true
+    }
+  },
+  {
+    "id": "not",
+    "result": {
+      "defined": true,
+      "value": true
+    }
+  },
+  {
+    "id": "add",
+    "result": {
+      "defined": true,
+      "value": 5.5
+    }
+  },
+  {
+    "id": "precedence",
+    "result": {
+      "defined": true,
+      "value": 10
+    }
+  },
+  {
+    "id": "negative",
+    "result": {
+      "defined": true,
+      "value": 1
+    }
+  },
+  {
+    "id": "divide",
+    "result": {
+      "defined": true,
+      "value": 3
+    }
+  },
+  {
+    "id": "subtract",
+    "result": {
+      "defined": true,
+      "value": 3
+    }
+  },
+  {
+    "id": "concat",
+    "result": {
+      "defined": true,
+      "value": "x3"
+    }
+  },
+  {
+    "id": "concat-missing",
+    "result": {
+      "defined": true,
+      "value": "x"
+    }
+  },
+  {
+    "id": "equals",
+    "result": {
+      "defined": true,
+      "value": true
+    }
+  },
+  {
+    "id": "not-equals",
+    "result": {
+      "defined": true,
+      "value": true
+    }
+  },
+  {
+    "id": "equals-missing",
+    "result": {
+      "defined": true,
+      "value": false
+    }
+  },
+  {
+    "id": "not-equals-missing",
+    "result": {
+      "defined": true,
+      "value": false
+    }
+  },
+  {
+    "id": "equals-type",
+    "result": {
+      "defined": true,
+      "value": false
+    }
+  },
+  {
+    "id": "null-equals",
+    "result": {
+      "defined": true,
+      "value": true
+    }
+  },
+  {
+    "id": "parentheses",
+    "result": {
+      "defined": true,
+      "value": 20
+    }
+  },
+  {
+    "id": "sum-not-number",
+    "error": "T0412"
+  },
+  {
+    "id": "length-not-string",
+    "error": "T0410"
+  },
+  {
+    "id": "number-invalid",
+    "error": "D3030"
+  },
+  {
+    "id": "number-null",
+    "error": "T0410"
+  },
+  {
+    "id": "join-not-string",
+    "error": "T0412"
+  },
+  {
+    "id": "join-invalid-separator",
+    "error": "T0410"
+  },
+  {
+    "id": "arithmetic-invalid-left",
+    "error": "T2001"
+  },
+  {
+    "id": "arithmetic-invalid-right",
+    "error": "T2002"
+  },
+  {
+    "id": "unknown-function",
+    "error": "T1006"
+  },
+  {
+    "id": "arity-missing",
+    "error": "T0410"
+  },
+  {
+    "id": "arity-extra",
+    "error": "T0410"
+  }
+]
