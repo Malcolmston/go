@@ -7,7 +7,7 @@ A deliberate, scoped, independently implemented Go API inspired by the documente
 ## Install
 
 ```sh
-go get github.com/malcolmston/camelcase@v0.1.0
+go get goported.com/camelcase@v0.2.0
 ```
 
 ## Example
