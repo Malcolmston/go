@@ -8,7 +8,7 @@ is flushed to disk with `fsync`, and a crash in the middle of a write can only
 ever lose the single in-flight record, never previously committed data.
 
 ```
-import "github.com/malcolmston/sled"
+import "goported.com/sled"
 ```
 
 ## Features

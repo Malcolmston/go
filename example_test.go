@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/malcolmston/sled"
+	"goported.com/sled"
 )
 
 // Example demonstrates the core of the sled API: opening a database, basic

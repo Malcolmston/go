@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const SLED: Lib = {
   id:"sled", name:"sled", icon:'<i class="fa-solid fa-database"></i>', accent:"#e0803c",
-  pkg:"github.com/malcolmston/sled", node:"spacejam/sled",
+  pkg:"goported.com/sled", node:"spacejam/sled",
   repo:"https://github.com/malcolmston/sled", docs:"https://malcolmston.github.io/sled/",
   tagline:"An embedded, transactional, crash-safe key/value store in pure Go.",
   blurb:"A small embedded key/value store written in pure Go with no third-party dependencies and no cgo, "+
@@ -49,7 +49,7 @@ if let Some(v) = db.get(b"greeting")? {
 db.remove(b"greeting")?;
 db.flush()?;`,
   go_code:
-`import "github.com/malcolmston/sled"
+`import "goported.com/sled"
 
 db, _ := sled.Open("data.sled")
 defer db.Close()

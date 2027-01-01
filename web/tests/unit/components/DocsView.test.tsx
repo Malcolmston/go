@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/sled',
+  module: 'goported.com/sled',
   packages: [
     {
-      importPath: 'github.com/malcolmston/sled',
+      importPath: 'goported.com/sled',
       name: 'sled',
       synopsis: 'Package sled is a small, embedded, transactional, crash-safe key/value store in pure Go.',
       doc: 'Package sled is a small, embedded, transactional, crash-safe key/value store in pure Go.',
