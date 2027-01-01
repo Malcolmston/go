@@ -3,7 +3,7 @@
 In-memory ZIP archive interoperability. Independent Go implementation of a scoped subset of [jszip](https://github.com/Stuk/jszip), compared against the published upstream release 3.10.2.
 
 ```sh
-go get github.com/malcolmston/jszip@v0.1.0
+go get goported.com/jszip@v0.2.0
 go run ./examples
 ```
 

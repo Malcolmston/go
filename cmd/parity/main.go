@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	lib "github.com/malcolmston/jszip"
+	lib "goported.com/jszip"
 	"os"
 )
 

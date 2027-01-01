@@ -1,3 +1,3 @@
-module github.com/malcolmston/jszip
+module goported.com/jszip
 
 go 1.24.0
