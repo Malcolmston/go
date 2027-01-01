@@ -75,6 +75,38 @@ describe('GET /api/versions?repo=', () => {
     );
   });
 
+  it('reuses one public history across requests at a Cloudflare edge', async () => {
+    const store = new Map<string, Response>();
+    const cache = {
+      match: vi.fn(async (key: string) => store.get(key)?.clone()),
+      put: vi.fn(async (key: string, response: Response) => { store.set(key, response); }),
+    };
+    vi.stubGlobal('caches', { default: cache });
+    fetchMock.mockResolvedValue(ok([release()]));
+    const initial = await (await get('https://goported.com/api/versions?repo=Express&ignored=1')).json();
+    const cached = await (await get('https://goported.com/api/versions?repo=express')).json();
+    expect(initial.tag).toBe('v1.2.3');
+    expect(cached).toEqual(initial);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(cache.put).toHaveBeenCalledTimes(1);
+    await get('https://goported.com/api/versions?repo=go');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('never stores unavailable results or lets cache failures break history', async () => {
+    const cache = {
+      match: vi.fn().mockRejectedValue(new Error('cache read failure')),
+      put: vi.fn().mockRejectedValue(new Error('cache write failure')),
+    };
+    vi.stubGlobal('caches', { default: cache });
+    fetchMock.mockResolvedValueOnce(fail(503)).mockResolvedValueOnce(ok([release()]));
+    const url = 'https://goported.com/api/versions?repo=express';
+    expect((await (await get(url)).json()).unavailable).toBe(true);
+    expect(cache.put).not.toHaveBeenCalled();
+    expect((await (await get(url)).json()).tag).toBe('v1.2.3');
+    expect(cache.put).toHaveBeenCalledTimes(1);
+  });
+
   it('404s an unknown repo without touching GitHub', async () => {
     const res = await get('http://localhost/api/versions?repo=../../etc/passwd');
     expect(res.status).toBe(404);
