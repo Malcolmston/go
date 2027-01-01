@@ -1,0 +1,26 @@
+name: Test and live parity
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: go build ./...
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - run: go run ./example
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm run parity
+        working-directory: parity
+      - run: git diff --exit-code -- parity/parity.json
