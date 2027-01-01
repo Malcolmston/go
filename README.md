@@ -4,19 +4,22 @@
 
 **The Node.js — and Python, Java, Ruby, Rust, Elixir and C — ecosystems, rebuilt in Go.**
 
-56 Go libraries that recreate the most-loved building blocks of other
-ecosystems, each one **scored against the real original** rather than against
-someone's memory of it.
+56 standalone Go libraries and tools that recreate building blocks of other
+ecosystems, with **54 top-level and 36 nested parity harnesses** measuring
+implemented behavior against real upstream releases.
 
 [![Library Tests](https://github.com/malcolmston/go/actions/workflows/library-tests.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/library-tests.yml)
 [![Go Workspace](https://github.com/malcolmston/go/actions/workflows/go-workspace.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/go-workspace.yml)
 [![Cross-compile](https://github.com/malcolmston/go/actions/workflows/cross-compile.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/cross-compile.yml)
 [![Web Unit](https://github.com/malcolmston/go/actions/workflows/web-unit.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/web-unit.yml)
 [![Web E2E](https://github.com/malcolmston/go/actions/workflows/web-e2e.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/web-e2e.yml)
-[![Pages](https://github.com/malcolmston/go/actions/workflows/pages.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/pages.yml)
+[![Vercel](https://github.com/malcolmston/go/actions/workflows/vercel.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/vercel.yml)
+[![Live parity](https://github.com/malcolmston/go/actions/workflows/live-parity.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/live-parity.yml)
+[![Playground image](https://github.com/malcolmston/go/actions/workflows/playground-image.yml/badge.svg)](https://github.com/malcolmston/go/actions/workflows/playground-image.yml)
 
 [![Release](https://img.shields.io/github/v/tag/malcolmston/go?sort=semver&label=release)](https://github.com/malcolmston/go/releases)
 [![Libraries](https://img.shields.io/badge/libraries-56-blue)](#the-libraries)
+[![Runnable examples](https://img.shields.io/badge/runnable%20examples-56-blue)](#examples)
 [![Parity harnesses](https://img.shields.io/badge/parity%20harnesses-90-blue)](#measured-parity)
 [![License: MIT](https://img.shields.io/github/license/malcolmston/go)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -34,7 +37,10 @@ Each library here is an independent, from-scratch Go module that reproduces the
 API of a well-known library from another language: `express` for
 `expressjs/express`, `algebra` for `sympy`, `jq` for `jqlang/jq`, and many more.
 They are ordinary Go modules — `go get` one and use it; you do not need this
-repo.
+repo. The collection stores only pinned Git links to the 56 standalone
+repositories through [`.gitmodules`](.gitmodules), not duplicate library source
+directories. Its own code is the documentation site, examples, parity harnesses,
+and shared tooling.
 
 What makes the collection unusual is the second half of it. Most ports are
 paired with a **parity harness** that installs the *real* upstream library,
@@ -46,10 +52,12 @@ here is hand-asserted.
 
 | | |
 | --- | --- |
-| **Libraries** | 56 Go modules — 56 Git submodules |
+| **Libraries** | 56 standalone Go modules — 56 Git submodules, no embedded library source trees |
+| **Documentation & examples** | 56 library pages, 56 API references, 56 independently runnable examples |
 | **Top-level parity harnesses** | 54, each pinned to a named upstream release |
 | **Nested parity harnesses** | 36, measuring subpackages that port a *different* upstream |
-| **Cases compared, last run** | 18,250 of 18,663 checked-in cases, across all 90 harnesses (includes the 14 recent initial live reports) |
+| **Cases compared, recorded reports** | 18,250 of 18,663 checked-in cases across 90 harnesses |
+| **Recent ten ports** | 801 matching comparisons, 14 documented deviations, 0 observed mismatches across 815 cases |
 | **Dependencies** | standard library only, with three recorded exceptions |
 
 ---
@@ -88,7 +96,9 @@ git submodule update --init
 ```
 
 > **Naming.** Standalone libraries generally use `github.com/malcolmston/<name>`.
-> All fourteen new ports have moved from `github.com/malcolmston/go/<name>` to standalone module paths (tagged `v0.1.0`); update imports and install the new paths. For standalone libraries, the `socket.io/` directory is
+> All fourteen recent ports use standalone module paths (tagged `v0.1.0`),
+> as do D3, React and React CLI. Update old nested imports to the published
+> standalone path. The `socket.io/` directory is
 > **`github.com/malcolmston/socketio`**, because a module path cannot carry the
 > dot. `go.mod` is always the authority.
 
@@ -183,7 +193,27 @@ status and its license.
 
 ### Standalone modules
 
-All 56 libraries are published standalone Git repositories and pinned as submodules. Use `go get github.com/malcolmston/react@v0.1.0`, `go get github.com/malcolmston/d3/scale@v0.1.0`, or `go install github.com/malcolmston/reactcli@v0.1.0`. The ten recent bounded ports remain scoped to their documented APIs and measured cases.
+All 56 libraries are published standalone Git repositories and pinned as
+submodules. The 17 recently published or migrated modules include:
+
+- Zod, JSON Patch, Commander and XML Parser.
+- Decimal, DOCX, ExcelJS, GraphQL, JSONata, NetworkX, SciPy, Scikit-learn,
+  TOML and Turf.
+- D3, React and React CLI.
+
+Each has a published `v0.1.0` release. Install the individual Go module, for
+example:
+
+```sh
+go get github.com/malcolmston/decimal@v0.1.0
+go get github.com/malcolmston/d3/scale@v0.1.0
+go get github.com/malcolmston/react@v0.1.0
+go install github.com/malcolmston/reactcli@v0.1.0
+reactcli --help
+```
+
+The ten recent bounded ports are scoped to their documented APIs and measured
+cases.
 
 Use the committed workspace for local multi-module development.
 
@@ -232,8 +262,8 @@ under [`parity/`](parity):
 3. **cross-compiles the port** for every target the family claims; and
 4. **publishes `parity.json`**, the measured score with every failing case named.
 
-Because the expectations come from upstream itself, they cannot drift: a new
-upstream release re-scores the port on its own. Where the upstream runtime
+Upstream answers are version-pinned. A new upstream release can be selected
+and measured explicitly instead of silently changing the expected answers. Where the upstream runtime
 cannot be installed, the suite replays upstream's *recorded* answers and the
 report says so (`"mode": "golden"`) rather than passing a replay off as a
 measurement. See [`parity/HARNESS.md`](parity/HARNESS.md).
@@ -416,9 +446,11 @@ deviations across them.
 
 </details>
 
-`d3` and `reactcli` are the two libraries with **no** harness at all, and the
-tables say so rather than inventing a figure: d3's output is geometry that would
-need a rendering comparison, and `reactcli` is a CLI, not an API surface.
+`d3` and `reactcli` do not yet have top-level parity reports. Both have
+standalone tests and runnable examples; D3 needs a dedicated upstream comparison
+harness, and React CLI is a first-party command-line tool rather than a port
+with a directly equivalent upstream API. No parity percentage is invented for
+either.
 
 ---
 
@@ -439,13 +471,13 @@ Three places, in increasing depth:
 The site renders each library's Go API reference **inline** — package-by-package
 types, functions, methods, constants and runnable examples — generated from
 source by a stdlib-only `go/doc` tool ([`gendocs`](gendocs)) into
-`public/docs/<lib>.json`. Coverage there includes **all 56 libraries**, including the four recent standalone ports and the ten new standalone ports.
+`public/docs/<lib>.json`. All 56 library API references are published on the production site.
 
 ---
 
 ## Examples
 
-[`examples/`](examples) holds **38 standalone, runnable programs — one per
+[`examples/`](examples) holds **56 standalone, runnable programs — one per
 library** — and each is a module of its own that consumes the library **from the
 proxy, with no `replace` directive**, exactly as an outside user would. That is
 the point: they prove the *published* module works, not just the working tree.
@@ -457,7 +489,13 @@ GOWORK=off go run .
 ```
 
 Each example's README records the module version it resolved to, so a run that
-silently picked up a pseudo-version instead of a real tag is visible.
+silently picked up a pseudo-version instead of a real tag is visible. The
+18 newly added examples (including all ten recent ports, D3, React, React CLI
+and Sequelize) were individually resolved, built and executed.
+
+Examples also feed the site's searchable example corpus and documentation
+assistant. View the current deployed corpus count via
+[production health](https://go-malcolms-projects-18e573c3.vercel.app/api/health).
 
 ---
 
@@ -470,8 +508,9 @@ at once.
 
 > A `use` directive pointing at a directory with no `go.mod` makes *every* `go`
 > command in the repo fail, so an un-fetched submodule breaks the workspace
-> rather than being skipped. Run `git submodule update --init --recursive`
-> before `go` anything.
+> rather than being skipped. Run `git submodule update --init` before using
+> the workspace. **Do not use recursive checkout**: some library web folders
+> vendor this collection, creating a cycle.
 
 The repo root is intentionally **not** itself a Go module, so build with explicit
 paths rather than a bare `go build ./...`:
@@ -499,13 +538,16 @@ straight at the suite that broke:
 | [Cross-compile](.github/workflows/cross-compile.yml) | builds across a GOOS/GOARCH matrix |
 | [Web Unit](.github/workflows/web-unit.yml) | Vitest component tests plus a TypeScript type-check for the site |
 | [Web E2E](.github/workflows/web-e2e.yml) | the Playwright device sweep against a production build |
-| [Pages](.github/workflows/pages.yml) | regenerates the per-library API docs and parity metrics, then publishes the site |
+| [Vercel](.github/workflows/vercel.yml) | checks committed parity artifacts, deploys the source-free collection website and reindexes symbols |
+| [Live parity](.github/workflows/live-parity.yml) | executes pinned upstream runtimes and the checked-out Go ports against the same cases |
+| [Playground image](.github/workflows/playground-image.yml) | builds, smoke-tests and publishes the shared Go sandbox container |
 | [Parity (reusable)](.github/workflows/parity-reusable.yml) | the central `workflow_call` every library's own `parity.yml` routes through |
 | [Parity advisories](.github/workflows/parity-advisories.yml) | turns declared security findings in a parity report into draft advisories |
 | [Sync submodules](.github/workflows/sync-submodules.yml) | keeps the pinned submodule commits moving with their default branches |
 
-Every Go workflow pins its toolchain with `go-version-file: go.work`, so the `go`
-directive in the workspace is the single place the Go version is declared.
+Workspace build workflows use the Go version declared in `go.work`; standalone
+module workflows can use their own `go.mod`. The playground image has an
+independently pinned Go toolchain.
 
 Each library repo runs its own `go-test.yml` / `parity.yml` — that is the badge
 in its row above.
@@ -515,7 +557,29 @@ in its row above.
 ## The website
 
 The Next.js 15 (App Router, React 19) site that documents the family lives at the
-repo root and deploys to Vercel.
+repo root and deploys to Vercel. The production CI workflow uploads the
+collection without submodule source trees, builds from committed API and parity
+artifacts, and regenerates the example corpus. It does not require a recursive
+clone or local Vercel environment files.
+
+Production health verifies the catalog, symbol count, API data and example
+corpus: [`/api/health`](https://go-malcolms-projects-18e573c3.vercel.app/api/health).
+
+### Playground
+
+The shared [Go playground image](docker/playground-go/Dockerfile) uses Go
+1.25.2 (Linux amd64) and is published to Vercel Container Registry by the
+[playground workflow](.github/workflows/playground-image.yml). All ten recent
+ports have passed real Vercel Sandbox execution, with module dependencies
+resolved before switching off the sandbox network. D3 and React passed the
+same runtime check. React CLI installs and runs locally, but its cold build
+can exceed the sandbox execution limit.
+
+Public AI code execution is opt-in via `CHAT_SANDBOX_ENABLED`; it is currently
+disabled in production. The published example programs remain available to
+run locally, and the documentation and parity pages remain live.
+
+### Local website development
 
 ```sh
 pnpm install        # requires FONTAWESOME_PACKAGE_TOKEN — see below
@@ -551,6 +615,9 @@ is a project environment variable. See [CONTRIBUTING.md](CONTRIBUTING.md).
 [CONTRIBUTING.md](CONTRIBUTING.md) has the workflow. The two rules that matter
 most here:
 
+- **Add a new library as its own published repository.** Register it as a Git
+  submodule, update `go.work`, the catalog, API docs, examples and parity data;
+  never copy its source tree into the collection.
 - **Do not hand-write a parity expectation.** If you cannot get the case from
   upstream, the case does not go in. A recorded upstream answer is fine and is
   labelled `"mode": "golden"`; a guess is not.
