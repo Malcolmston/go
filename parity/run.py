@@ -48,10 +48,10 @@ for c,got in zip(cases,go):
     key="deviations" if status=="deviation" else status
     for counter in (groups[c["group"]],total):counter["cases"]+=1;counter[key]+=1
     results.append(dict(id=c["id"],status=status))
-report=dict(library="toml",upstream="Python tomllib "+PIN,upstreamEcosystem="python",goModule="github.com/malcolmston/toml",**total,parityPercent=round(100*total["match"]/(total["match"]+total["mismatch"]),2),groups=dict(groups),caseResults=results,mismatches=[r["id"] for r in results if r["status"]=="mismatch"],deviationCases=[r["id"] for r in results if r["status"]=="deviation"])
+report=dict(library="toml",upstream="Python tomllib "+PIN,upstreamEcosystem="python",goModule="goported.com/toml",**total,parityPercent=round(100*total["match"]/(total["match"]+total["mismatch"]),2),groups=dict(groups),caseResults=results,mismatches=[r["id"] for r in results if r["status"]=="mismatch"],deviationCases=[r["id"] for r in results if r["status"]=="deviation"])
 for name,obj in [("cases.json",cases),("parity.json",report)]:
     (ROOT/"parity"/name).write_text(json.dumps(obj,indent=2,ensure_ascii=False)+"\n")
 ids=", ".join("`"+r["id"]+"`" for r in results)
-(ROOT/"parity"/"COVERAGE.md").write_text("# toml — parity coverage\n\n- **Upstream oracle:** Python "+PIN+" tomllib, TOML 1.0.\n- **Go port:** `github.com/malcolmston/toml` (working tree).\n- **Reproduce:** `GOWORK=off python parity/run.py`.\n\nThe initial corpus compares parsed values and acceptance/rejection, not exact error text or full conformance. See [API-DEVIATIONS.md](../API-DEVIATIONS.md).\n\n| Upstream symbol | Go symbol | Status | Cases |\n| --- | --- | --- | --- |\n| `tomllib.loads` | `Parse` | differs | "+ids+" |\n")
+(ROOT/"parity"/"COVERAGE.md").write_text("# toml — parity coverage\n\n- **Upstream oracle:** Python "+PIN+" tomllib, TOML 1.0.\n- **Go port:** `goported.com/toml` (working tree).\n- **Reproduce:** `GOWORK=off python parity/run.py`.\n\nThe initial corpus compares parsed values and acceptance/rejection, not exact error text or full conformance. See [API-DEVIATIONS.md](../API-DEVIATIONS.md).\n\n| Upstream symbol | Go symbol | Status | Cases |\n| --- | --- | --- | --- |\n| `tomllib.loads` | `Parse` | differs | "+ids+" |\n")
 print(total)
 sys.exit(bool(total["mismatch"]))

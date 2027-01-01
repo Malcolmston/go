@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	"github.com/malcolmston/toml"
+	"goported.com/toml"
 	"os"
 )
 

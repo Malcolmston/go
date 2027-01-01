@@ -1,6 +1,6 @@
 # toml
 
-Install: `go get github.com/malcolmston/toml@v0.1.0`.
+Install: `go get goported.com/toml@v0.2.0`.
 
 A bounded dependency-free Go TOML 1.0 parser inspired by Python's tomllib.
 
@@ -12,7 +12,7 @@ if err != nil {
 fmt.Println(cfg["server"])
 ```
 
-Module path: `github.com/malcolmston/toml`.
+Module path: `goported.com/toml`.
 
 ## Supported surface
 
