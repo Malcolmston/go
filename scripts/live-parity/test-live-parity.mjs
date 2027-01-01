@@ -3,6 +3,8 @@ import {validateReport,handleLiveRun} from '../../api/_lib/live-parity.ts';
 const r={id:'example',upstream:'example@1.0.0',goModule:'example/go',cases:2};
 const v={library:r.id,upstream:r.upstream,goModule:r.goModule,cases:2,match:1,mismatch:1,deviations:0,caseResults:[{id:'a',status:'match'},{id:'b',status:'mismatch'}]};
 assert.equal(validateReport(v,r).parityPercent,50);
+assert.equal(validateReport({...v,goModule:'github.com/malcolmston/example'},{...r,goModule:'goported.com/example'}).parityPercent,50);
+assert.throws(()=>validateReport({...v,goModule:'github.com/malcolmston/other'},{...r,goModule:'goported.com/example'}));
 assert.throws(()=>validateReport({...v,match:2},r));
 assert.throws(()=>validateReport({...v,upstream:'wrong'},r));
 assert.throws(()=>validateReport({...v,caseResults:[v.caseResults[0],v.caseResults[0]]},r));

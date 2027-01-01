@@ -63,7 +63,13 @@ type Count = 'cases'|'match'|'mismatch'|'deviations';
 export function validateReport(raw: unknown, r: LiveRunner) {
   if (!raw || typeof raw !== 'object') throw Error('invalid report');
   const v = raw as Record<string,unknown>;
-  if(v.library!==r.id || v.upstream!==r.upstream || (v.goModule!==r.goModule&&!(r.id==='jsonpatch'&&v.goModule===r.goModule+' (working tree)'))) throw Error('unexpected report identity');
+  // The migrated GoPorted modules retain some older report labels in their
+  // checked-in upstream adapters. Accept only the exact previous module alias
+  // for this same gitlink; the packaged binary and digest still pin the source.
+  const modules=[r.goModule];
+  if(r.goModule==='goported.com/'+r.id)modules.push('github.com/malcolmston/'+r.id);
+  if(r.id==='jsonpatch')modules.push(...modules.map(m=>m+' (working tree)'));
+  if(v.library!==r.id || v.upstream!==r.upstream || typeof v.goModule!=='string'||!modules.includes(v.goModule))throw Error('unexpected report identity');
   const vals = {} as Record<Count,number>;
   for(const k of ['cases','match','mismatch','deviations'] as Count[]) {
     if(!Number.isSafeInteger(v[k]) || Number(v[k])<0) throw Error('invalid counts');
