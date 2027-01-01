@@ -143,6 +143,12 @@ export const commonOptions = {
   sendDefaultPii: false,
   enableLogs: true,
   tracesSampleRate: 0.1,
+  // Cloudflare instruments AI.run independently of the VercelAI integration.
+  // Keep the Ask model span, which follows the entire stream and reports usage.
+  ignoreSpans: [{
+    op: /^gen_ai\.chat$/,
+    attributes: { 'sentry.origin': /^auto\.ai\.cloudflare\.workers_ai$/ },
+  }],
   beforeBreadcrumb: scrubBreadcrumb,
   beforeSend: scrubEvent,
   beforeSendSpan: scrubSpan,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { safeRoute, scrubBreadcrumb, scrubEvent, scrubSpan, scrubMetric, serverSampleRate, serverIntegrations } from '../../src/telemetry';
+import { commonOptions, safeRoute, scrubBreadcrumb, scrubEvent, scrubSpan, scrubMetric, serverSampleRate, serverIntegrations } from '../../src/telemetry';
 describe('telemetry privacy', () => {
   it('removes search strings, fragments and unknown routes', () => {
     expect(safeRoute('/lib/react?token=private#secret')).toBe('/lib/react');
@@ -52,6 +52,14 @@ describe('Sentry signal privacy and correlation', () => {
     const api = { route: '/api/chat', method: 'POST', status: 503 };
     expect(scrubMetric({ ...base, name: 'goported.server.failure', attributes: api })?.attributes).toEqual(api);
     expect(scrubMetric({ ...base, name: 'goported.ask.turn', attributes: { outcome: 'error' } })?.attributes).toEqual({ outcome: 'error' });
+  });
+
+  it('omits only the duplicate Workers AI chat span and keeps the Ask span', () => {
+    const ignored = (op: string, origin: string) => commonOptions.ignoreSpans.some(filter =>
+      filter.op.test(op) && filter.attributes['sentry.origin'].test(origin));
+    expect(ignored('gen_ai.chat', 'auto.ai.cloudflare.workers_ai')).toBe(true);
+    expect(ignored('gen_ai.chat', 'manual')).toBe(false);
+    expect(ignored('gen_ai.execute_tool', 'auto.ai.cloudflare.workers_ai')).toBe(false);
   });
 
   it('reserves tracing for Ask and keeps normal sampling elsewhere', () => {
