@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	lib "github.com/malcolmston/pako"
+	lib "goported.com/pako"
 	"os"
 )
 import "encoding/base64"

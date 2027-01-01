@@ -3,7 +3,7 @@
 Synchronous interoperable deflate, zlib, and gzip compression. Independent Go implementation of a scoped subset of [pako](https://github.com/nodeca/pako), compared against the published upstream release 3.0.3.
 
 ```sh
-go get github.com/malcolmston/pako@v0.1.0
+go get goported.com/pako@v0.2.0
 go run ./examples
 ```
 
