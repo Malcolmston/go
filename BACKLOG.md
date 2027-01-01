@@ -69,7 +69,7 @@ all of it. What is left is the long tail:
       Go has no ESLint plugin equivalent.
 - [ ] `UseDebugValue` values exposed through a structured inspection API rather
       than a flat `[]string`.
-- [ ] `NaN` handling in `ObjectsEqual` to match `Object.is` exactly.
+- [x] Floating-point NaN and signed-zero handling in `ObjectsEqual` to match `Object.is`; also avoid panics on interface-containing structs with dynamically uncomparable values.
 - [ ] A hook-order violation that reports the *source position* of both hooks,
       not just the slot index.
 
@@ -87,7 +87,7 @@ all of it. What is left is the long tail:
 - [ ] Suspense: `SuspenseList`-style ordering, and throttling of fallback
       appearance to avoid a flash on fast resolves.
 - [ ] `Lazy` with an error path distinct from a suspended path.
-- [ ] Portals, or an explicit statement that they cannot exist without a DOM.
+- [x] Named HTML output portals via `CreatePortal` and `RenderPortalsToString`; DOM event bubbling and physical DOM placement remain unavailable.
 
 ## Not ported, and probably shouldn't be
 
@@ -95,7 +95,7 @@ Listed so the boundary is explicit rather than implied:
 
 - [ ] Class components, `this.setState`, the legacy lifecycle methods.
 - [ ] The DOM renderer, the synthetic event system, `hydrateRoot`.
-- [ ] React Server Components, `use server`, server actions as a transport.
+- [ ] Full React Server Components streaming, Suspense Flight boundaries, `use server`, and server actions; the [partial Flight encoder](rsc/README.md) already serializes Go trees and client references.
 - [ ] The DevTools protocol.
 - [ ] JSX. (A code generator that emits `H(...)` calls from a template file is a
       *different* idea, and a plausible one — see below.)

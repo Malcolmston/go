@@ -87,8 +87,10 @@ react.CloneElement(el, react.Props{"class": "active"})       // inject a prop
 
 `Props` is a `map[string]any`. Three keys are reserved and behave exactly as in
 React: `react.ChildrenKey` (`"children"`) holds the child nodes, and
-`react.KeyProp` / `react.RefProp` are lifted out of the map into `Element.Key`
-and `Element.Ref` and never reach a component.
+`react.KeyProp` / `react.RefProp` are recorded in `Element.Key`
+and `Element.Ref`. Keys are never passed to components; React 19 ref props
+are passed to function components (including memoized and lazy components),
+and are not emitted as ordinary host attributes.
 
 Anything that can appear as a child is a `Node`:
 

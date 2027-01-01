@@ -2,6 +2,7 @@ package react
 
 import (
 	"fmt"
+	"math"
 	"reflect"
 	"sync"
 )
@@ -181,13 +182,28 @@ func ObjectsEqual(a, b any) bool {
 	if ta != tb {
 		return false
 	}
-	if ta.Comparable() {
+	va, vb := reflect.ValueOf(a), reflect.ValueOf(b)
+	// React uses Object.is: every NaN equals NaN, while the signs of
+	// floating-point zero are distinct. Use Kind so named float types work.
+	if va.Kind() == reflect.Float32 || va.Kind() == reflect.Float64 {
+		x, y := va.Float(), vb.Float()
+		if math.IsNaN(x) || math.IsNaN(y) {
+			return math.IsNaN(x) && math.IsNaN(y)
+		}
+		if x == 0 && y == 0 {
+			return math.Signbit(x) == math.Signbit(y)
+		}
+		return x == y
+	}
+	// Type.Comparable alone is insufficient for structs/arrays with
+	// interface members holding slices or maps; Value.Comparable checks
+	// the actual dynamic values too.
+	if va.Comparable() && vb.Comparable() {
 		return a == b
 	}
 
 	// Uncomparable kinds: slices, maps and funcs are equal only when they are
 	// the same underlying object, which pointer identity captures.
-	va, vb := reflect.ValueOf(a), reflect.ValueOf(b)
 	switch va.Kind() {
 	case reflect.Slice, reflect.Map:
 		return va.Pointer() == vb.Pointer() && va.Len() == vb.Len()
@@ -321,7 +337,7 @@ func renderComponent(f *fiber, c Component) {
 	// leave every later hook call attributed to the wrong fiber.
 	defer func() { currentlyRendering = prev }()
 
-	out := c(f.props)
+	out := c(componentProps(f))
 
 	// Restore before reconciling: children render with their own dispatcher,
 	// and leaving this fiber current would let a child's hook write into it.

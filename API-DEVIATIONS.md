@@ -68,8 +68,9 @@ warning is easy to miss; a panic is not.
 panics on slices, maps and functions, which a dependency list can easily contain,
 so those are compared by pointer identity where possible and otherwise reported
 as **unequal**. That is the conservative direction: a false "changed" costs one
-re-render, a false "same" skips one that was needed. `NaN` is not special-cased
-the way `Object.is` special-cases it.
+re-render, a false "same" skips one that was needed. For Go float types, including
+named floats, `NaN` equals itself and positive and negative zero differ, as
+with React's `Object.is`.
 
 ## Scheduling, batching and concurrency
 
@@ -98,7 +99,7 @@ the way `Object.is` special-cases it.
 | Synthetic event system: `onClick` and friends fire | Handler props are inert data | There is nothing to dispatch an event. Props named `onClick` are carried but never invoked by the runtime. |
 | `hydrateRoot`, streaming SSR, selective hydration, `renderToPipeableStream`, `bootstrapScripts` | Not ported | All are client/server coordination features. `RenderToWriter` streams bytes but implements no part of React's streaming protocol or out-of-order shell flushing — and a tree that can hoist is buffered rather than streamed. See *Document metadata and resource hoisting* below. |
 | React 19 Float: `<title>`/`<meta>`/`<link>` hoisted out of the body, synthesized resource hints | Hoisting is reproduced in its static-markup shape; image preloads are decided but not yet flushed | See *Document metadata and resource hoisting* below for the four limits and the exceptions. |
-| React Server Components, `use server`, server actions | Not ported | A build-and-transport protocol with no Go counterpart. `UseActionState` and `FormData` are ported as ordinary values, not as an RSC integration. |
+| React Server Components, `use server`, server actions | Partial Flight encoder in [rsc](rsc/README.md); server actions and streaming are not ported | Go-rendered nodes and client references can be decoded by a real React client. The transport is version-coupled and has no server-action or streaming protocol. |
 | React DevTools | Not ported; `UseDebugValue` values are read through `DebugValues(root)` | There is no browser extension protocol to speak. |
 
 ## The two render modes

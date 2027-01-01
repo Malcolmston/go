@@ -30,8 +30,8 @@ type Node any
 //
 // Two keys are special and reserved by the runtime, exactly as in React:
 // "children" holds the child nodes (see [Props.Children]) and "key" is lifted
-// out of the map into [Element.Key] by [CreateElement]. A "ref" prop is lifted
-// into [Element.Ref].
+// out of the map into [Element.Key] by [CreateElement]. A "ref" prop is also
+// recorded in [Element.Ref], while function components receive it as a prop.
 //
 // Props values are read-only. A component must never mutate the map it is
 // given — the runtime reuses props across bailouts, so a mutation is visible to
@@ -42,8 +42,8 @@ type Props map[string]any
 const ChildrenKey = "children"
 
 // KeyProp and RefProp are the reserved props keys that [CreateElement] lifts
-// out of the props map into [Element.Key] and [Element.Ref]. They never reach a
-// component's Props.
+// into [Element.Key] and [Element.Ref]. Key never reaches a component's
+// Props; React 19 ref does.
 const (
 	KeyProp = "key"
 	RefProp = "ref"

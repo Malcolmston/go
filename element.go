@@ -14,7 +14,7 @@ package react
 
 // CreateElement builds an [Element], mirroring React.createElement.
 //
-// Two props are reserved and never reach a component, exactly as in React:
+// Two props have special element representation:
 //
 //   - [KeyProp] ("key") is lifted into [Element.Key]. JSX keys may be numbers,
 //     so the value is formatted with the same rules a text child uses — an int
@@ -22,9 +22,9 @@ package react
 //     React would have produced. A nil key is treated as absent.
 //   - [RefProp] ("ref") is lifted into [Element.Ref].
 //
-// Both are removed from the resulting [Element.Props]. React 19 passes refs to
-// function components as an ordinary prop, but this port keeps the field so host
-// elements have somewhere to put one; read it from [Element.Ref].
+// Key is removed from the resulting [Element.Props]. React 19 exposes refs to
+// function components (including memo and lazy wrappers) as ordinary props.
+// Host elements keep ref only in [Element.Ref]; it is not an HTML attribute.
 //
 // Variadic children follow React's rule: when at least one is supplied they
 // replace whatever props[ChildrenKey] held, and when none are supplied the props
@@ -50,6 +50,9 @@ func CreateElement(typ any, props Props, children ...Node) *Element {
 			el.Key = elementKeyString(v)
 		case RefProp:
 			el.Ref = v
+			if acceptsRefProp(typ) {
+				el.Props[RefProp] = v
+			}
 		default:
 			el.Props[k] = v
 		}
@@ -142,6 +145,9 @@ func CloneElement(el *Element, props Props, children ...Node) *Element {
 			out.Key = elementKeyString(v)
 		case RefProp:
 			out.Ref = v
+			if acceptsRefProp(el.Type) {
+				out.Props[RefProp] = v
+			}
 		default:
 			out.Props[k] = v
 		}
@@ -151,6 +157,28 @@ func CloneElement(el *Element, props Props, children ...Node) *Element {
 		out.Props[ChildrenKey] = children
 	}
 	return out
+}
+
+// acceptsRefProp identifies element types that ultimately invoke a function
+// component, rather than a host tag or renderer-specific transparent marker.
+func acceptsRefProp(typ any) bool {
+	switch typ.(type) {
+	case Component, *MemoType, *LazyType:
+		return true
+	default:
+		return false
+	}
+}
+
+// componentProps also supports an Element built directly with Ref set instead
+// of using CreateElement, without mutating its caller-owned props map.
+func componentProps(f *fiber) Props {
+	if f.ref == nil || f.props.Has(RefProp) {
+		return f.props
+	}
+	p := f.props.Clone()
+	p[RefProp] = f.ref
+	return p
 }
 
 // IsValidElement reports whether n is an element rather than a text leaf, a nil

@@ -131,5 +131,5 @@ func renderLazy(f *fiber) {
 		panic(RecoveredError{Value: l.err, Component: "react.Lazy"})
 	}
 
-	reconcileChildren(f, []Node{&Element{Type: l.comp, Props: f.props}})
+	reconcileChildren(f, []Node{&Element{Type: l.comp, Props: componentProps(f), Ref: f.ref}})
 }

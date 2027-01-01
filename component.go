@@ -136,8 +136,9 @@ func renderMemoFiber(f *fiber) {
 		panic(fmt.Sprintf("react: memo renderer invoked for element type %T", f.typ))
 	}
 
-	next := f.props
-	if prev, hadPrev := f.state.(Props); hadPrev && !f.wasDirty && m.areEqual(prev, next) {
+	next := componentProps(f)
+	if prev, hadPrev := f.state.(Props); hadPrev && !f.wasDirty &&
+		prev.Has(RefProp) == next.Has(RefProp) && ObjectsEqual(prev.Get(RefProp), next.Get(RefProp)) && m.areEqual(prev, next) {
 		return
 	}
 
@@ -147,7 +148,7 @@ func renderMemoFiber(f *fiber) {
 	// updated on a bailout — there was no render, so the recorded props are still
 	// the ones on screen.
 	f.state = next
-	reconcileChildren(f, []Node{&Element{Type: m.component, Props: next}})
+	reconcileChildren(f, []Node{&Element{Type: m.component, Props: next, Ref: f.ref}})
 }
 
 // ShallowEqualProps reports whether two props maps have the same keys and

@@ -82,8 +82,9 @@ func UseRef[T any](initial T) *Ref[T] {
 // first passive one.
 //
 // The deps semantics match [UseMemo]: nil deps reassigns after every render,
-// empty non-nil deps assigns exactly once, and a non-empty list reassigns
-// whenever an entry changes. Between reassignments ref.Current keeps pointing at
+// empty non-nil deps assigns on mount, and a non-empty list reassigns
+// whenever an entry changes. A changed ref also triggers cleanup and
+// reassignment even with unchanged deps. Between reassignments ref.Current keeps pointing at
 // the previously created handle, so a parent that captured it still holds a live
 // value.
 //
@@ -104,14 +105,18 @@ func UseRef[T any](initial T) *Ref[T] {
 func UseImperativeHandle[T any](ref *Ref[T], create func() T, deps []any) {
 	h, first := nextHook("imperative")
 
-	changed := first || DepsChanged(h.deps, deps)
+	changed := first || !ObjectsEqual(h.value, ref) || DepsChanged(h.deps, deps)
 	h.deps = deps
+	h.value = ref
 
-	if ref == nil || create == nil || !changed {
+	if !changed {
 		return
 	}
 
 	enqueueEffect(h, func() func() {
+		if ref == nil || create == nil {
+			return nil
+		}
 		ref.Current = create()
 		return func() {
 			var zero T
