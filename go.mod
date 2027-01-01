@@ -1,3 +1,3 @@
-module github.com/malcolmston/chroma
+module goported.com/chroma
 
 go 1.24.0

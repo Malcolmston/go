@@ -3,7 +3,7 @@
 RGB/HSL color, luminance, mixing and scales. Independent Go implementation of a scoped subset of [chroma-js](https://github.com/gka/chroma.js), compared against the published upstream release 3.3.2.
 
 ```sh
-go get github.com/malcolmston/chroma@v0.1.0
+go get goported.com/chroma@v0.2.0
 go run ./examples
 ```
 
