@@ -1,3 +1,3 @@
-module github.com/malcolmston/ini
+module goported.com/ini
 
 go 1.24.7
