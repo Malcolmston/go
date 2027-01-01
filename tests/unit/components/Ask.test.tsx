@@ -193,7 +193,7 @@ describe('Ask', () => {
   it('repairs local citations in answer tables while preserving literal code and ignoring arbitrary HTML', async () => {
     const text = [
       '| Library | Page |', '| --- | --- |',
-      '| Express | <a href="/lib/express">/lib/express</a> |',
+      '| Express | <a href="https://goported.com/express">/lib/express</a> |',
       '| Morgan | <a href="/lib/morgan">Morgan docs</a> |',
       '', '<a href="//elsewhere.example">untrusted</a>',
       '', '<a href="/lib/express" class="extra">extra attributes</a>',
@@ -205,6 +205,31 @@ describe('Ask', () => {
     expect(screen.getByRole('link', { name: 'Morgan docs' })).toHaveAttribute('href', '/lib/morgan');
     expect(screen.queryByRole('link', { name: /untrusted|extra attributes|example/ })).toBeNull();
     expect(screen.getByText('<a href="/lib/react">example</a>').tagName).toBe('CODE');
+  });
+
+  it('routes module URLs to library pages and package URLs to API docs', () => {
+    const text = '[Express](https://goported.com/express) [Morgan](goported.com/morgan) ' +
+      '[Router](https://goported.com/express/router) [Examples](/lib/express#examples)';
+    chat.messages = [{ id: 'a', role: 'assistant', parts: [{ type: 'text', text }] }];
+    render(<Ask />);
+    expect(screen.getByRole('link', { name: 'Express' })).toHaveAttribute('href', '/lib/express');
+    expect(screen.getByRole('link', { name: 'Morgan' })).toHaveAttribute('href', '/lib/morgan');
+    expect(screen.getByRole('link', { name: 'Router' })).toHaveAttribute('href', '/lib/express#doc/goported.com%2Fexpress%2Frouter');
+    expect(screen.getByRole('link', { name: 'Examples' })).toHaveAttribute('href', '/lib/express#examples');
+  });
+
+  it('shows the retrieved program and a retry action when lookups use the whole reply', async () => {
+    chat.messages = [{ id: 'a', role: 'assistant', parts: [
+      { type: 'tool-getExample', state: 'output-available',
+        output: { found: true, library: 'express', url: '/lib/express#examples', code: 'package main\nfunc main() {}' } },
+      { type: 'tool-searchSymbols', state: 'output-available', output: [] },
+    ] }];
+    render(<Ask />);
+    expect(screen.getByText(/published Express program/)).toBeVisible();
+    expect(screen.getByLabelText('Go')).toHaveTextContent('func main()');
+    expect(screen.getByRole('link', { name: /Open example/ })).toHaveAttribute('href', '/lib/express#examples');
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(chat.regenerate).toHaveBeenCalledTimes(1);
   });
 
   it('keeps identically named symbols linked to the correct subpackage', () => {

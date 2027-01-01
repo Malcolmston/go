@@ -359,6 +359,8 @@ describe('Workers AI controls', () => {
     const cfg = await configFor();
     expect(limit).toHaveBeenCalledTimes(2);
     expect(mockCreateAI).toHaveBeenCalledWith({ binding: AI });
+    expect(cfg.prepareStep({ stepNumber: 0 })).toEqual({});
+    expect(cfg.prepareStep({ stepNumber: 3 })).toEqual({ activeTools: [], toolChoice: 'none' });
     expect(cfg).toMatchObject({ model: 'bound-model', maxOutputTokens: 2048, stopWhen: { stepCountIs: 8 } });
   });
 
