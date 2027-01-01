@@ -2,10 +2,10 @@ name: GoPorted platform services
 
 on:
   pull_request:
-    paths: ['services/**', '.github/workflows/platform-services.yml']
+    paths: ['services/**', 'app/api/module-discovery/modules.json', '.github/workflows/platform-services.yml']
   push:
     branches: [main]
-    paths: ['services/**', '.github/workflows/platform-services.yml']
+    paths: ['services/**', 'app/api/module-discovery/modules.json', '.github/workflows/platform-services.yml']
   workflow_dispatch:
     inputs:
       deploy:
@@ -67,6 +67,10 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.25.2"
+          cache: false
       - name: Migrate contribution database
         working-directory: services/api
         run: npx --yes wrangler@4.177.0 d1 migrations apply goported-platform-api --remote --config wrangler.jsonc
@@ -90,3 +94,20 @@ jobs:
           curl --fail --retry 8 --retry-all-errors --retry-delay 5 https://registry.goported.com/health
           curl --fail --retry 8 --retry-all-errors --retry-delay 5 https://repository.goported.com/health
           node services/smoke-platform.mjs
+
+      - name: Verify fresh repository module downloads
+        env:
+          GOENV: 'off'
+          GOWORK: 'off'
+          GOTOOLCHAIN: local
+          GOPROXY: 'https://repository.goported.com'
+          GOSUMDB: 'sum.golang.org'
+          GOPRIVATE: ''
+          GONOPROXY: 'none'
+          GONOSUMDB: 'none'
+        run: |
+          export GOMODCACHE="$(mktemp -d)"
+          trap 'chmod -R u+w "$GOMODCACHE"; rm -rf "$GOMODCACHE"' EXIT
+          go mod download -json goported.com/react@latest
+          go mod download -json goported.com/axios@latest
+          go mod download -json goported.com/registry-demo@v0.1.0
