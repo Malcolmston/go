@@ -29,11 +29,11 @@ describe('LibView', () => {
     render(<LibView lib={express} exampleId="express" />);
     expect(global.fetch).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('tab', { name: 'Examples' }));
-    expect(await screen.findByRole('button', { name: 'main.go', exact: true })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^main\.go$/ })).toBeInTheDocument();
     expect(global.fetch).toHaveBeenCalledWith('/example-projects/express.json', expect.objectContaining({ signal: expect.any(AbortSignal) }));
     await userEvent.click(screen.getByRole('tab', { name: 'Overview' }));
     await userEvent.click(screen.getByRole('tab', { name: 'Examples' }));
-    expect(screen.getByRole('button', { name: 'main.go', exact: true })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^main\.go$/ })).toBeInTheDocument();
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
