@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "goported-migration-preview",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-31",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "CHAT_SANDBOX_ENABLED": "false",
+    "LIVE_PARITY_SANDBOX_ENABLED": "false"
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1
+  },
+  "find_additional_modules": true,
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "api/_data/*.json"
+      ],
+      "fallthrough": false
+    }
+  ]
+}
