@@ -1,13 +1,18 @@
 # reactcli
 
-The `react` command — the toolchain for
+[![Go Test](https://github.com/Malcolmston/reactcli/actions/workflows/go-test.yml/badge.svg)](https://github.com/Malcolmston/reactcli/actions/workflows/go-test.yml)
+[![Docs](https://img.shields.io/badge/docs-Vercel-2f9bff)](https://go-malcolms-projects-18e573c3.vercel.app/lib/reactcli)
+[![Release](https://img.shields.io/github/v/release/Malcolmston/reactcli?sort=semver)](https://github.com/Malcolmston/reactcli/releases)
+
+The `reactcli` command — the toolchain for
 [`github.com/malcolmston/react`](https://github.com/Malcolmston/react), React 19's programming model in Go.
 
 ```sh
-go install github.com/malcolmston/reactcli@latest
+go install github.com/malcolmston/reactcli@v0.1.1
+reactcli --help
 ```
 
-The binary is called `react`. It is a **separate module** from the library on
+Go installs the executable as `reactcli`. It is a **separate module** from the library on
 purpose: the library is standard-library-only and stays that way, while the CLI
 is free to depend on [cobra](https://github.com/spf13/cobra) and
 [chalk](https://github.com/Malcolmston/chalk).
@@ -15,12 +20,12 @@ is free to depend on [cobra](https://github.com/spf13/cobra) and
 ## What it does
 
 ```sh
-react new blog          # scaffold a project
-react add tailwind      # wire in ecosystem tooling
-react dev               # rebuild and reload on save
-react build             # render to static HTML
-react doctor            # find react mistakes the compiler cannot catch
-react gen component Card --prop title:string --state
+reactcli new blog          # scaffold a project
+reactcli add tailwind      # wire in ecosystem tooling
+reactcli dev               # rebuild and reload on save
+reactcli build             # render to static HTML
+reactcli doctor            # find react mistakes the compiler cannot catch
+reactcli gen component Card --prop title:string --state
 ```
 
 ## The CLI does not own your project
@@ -30,7 +35,7 @@ tree and writes HTML. The CLI runs that program; it never loads your code as a
 plugin.
 
 ```sh
-go run . -out dist      # exactly what `react build` does
+go run . -out dist      # exactly what `reactcli build` does
 ```
 
 So a compile error or a panic in a component is reported by the Go toolchain,
@@ -39,7 +44,7 @@ author uninstalls the CLI still builds.
 
 ## Integrations, without Node
 
-`react add tailwind` installs the **Tailwind standalone binary** — one
+`reactcli add tailwind` installs the **Tailwind standalone binary** — one
 self-contained executable — into `.react/bin` and records the resolved version
 in `react.json`. There is no `package.json`, no `node_modules`, and no
 JavaScript runtime anywhere in the project.
@@ -65,10 +70,10 @@ files. The JSX caveat carries over too — a name assembled at runtime
 (`"bg-" + colour`) is invisible to the scanner.
 
 Only tools that publish a standalone binary can be wired up this way. That is a
-real limit, and `react add --list` shows what is actually available rather than
+real limit, and `reactcli add --list` shows what is actually available rather than
 implying the whole npm ecosystem is one command away.
 
-## `react doctor`
+## `reactcli doctor`
 
 The reason the CLI is worth having. Every check is for code that **compiles
 cleanly and then misbehaves**:
@@ -92,12 +97,12 @@ only see literal props maps.
 It exits non-zero on any error-level finding, so it drops into CI as is.
 `--strict` fails on warnings too.
 
-## `react dev`
+## `reactcli dev`
 
 Watches the project, rebuilds on save, and serves the output. Open pages reload
 themselves through a server-sent events stream injected into HTML **responses** —
 nothing is written into your source, and the build output on disk stays byte-for-byte
-what `react build` produces.
+what `reactcli build` produces.
 
 Saves are debounced: one editor save commonly produces several filesystem
 events, and format-on-save can touch a whole package at once.
@@ -131,18 +136,17 @@ to find than one that fails immediately.
 
 ## Generated code
 
-`react add` owns exactly one file inside your project, `app/integrations.go`,
+`reactcli add` owns exactly one file inside your project, `app/integrations.go`,
 and rewrites it **wholesale** from the manifest rather than patching your
 sources. Adding or removing an integration therefore cannot mangle hand-written
 code, and the file's contents are always exactly a function of `react.json`.
 
 ## Status
 
-`0.1.0`. Known gaps:
+`0.1.1`. Known gaps:
 
-- `react new` writes a `go.mod` requiring a published version of the react
-  library. Until that version is tagged, add a `replace` pointing at a local
-  checkout.
+- `reactcli new` writes a `go.mod` requiring React v0.1.0 by default.
+  A local checkout is not needed; use `--react-version` to select another tag.
 - Only the Tailwind integration exists so far.
 - The download path has not been exercised against the live GitHub API in
   automated tests; the checksum and pinning logic is unit-reviewed, not

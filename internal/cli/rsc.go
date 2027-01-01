@@ -29,7 +29,7 @@ Both are generated, so renaming a component cannot leave a stale string behind â
 the failure mode this replaces is a blank component at runtime with no build
 error anywhere.
 
-This runs automatically as part of ` + "`react build`" + ` and ` + "`react dev`" + `.`,
+This runs automatically as part of ` + "`reactcli build`" + ` and ` + "`reactcli dev`" + `.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			m, err := requireProject()
@@ -48,7 +48,7 @@ This runs automatically as part of ` + "`react build`" + ` and ` + "`react dev`"
 
 // compileRSC scans for client components and regenerates the bridge.
 //
-// verbose distinguishes an explicit `react rsc` from the silent pass that a
+// verbose distinguishes an explicit `reactcli rsc` from the silent pass that a
 // build makes: a build should not narrate work the user did not ask about, but
 // it must still fail on a real problem.
 func compileRSC(m *project.Manifest, verbose bool) error {
@@ -133,7 +133,7 @@ func newInitCommand() *cobra.Command {
 		Short: "Add React Server Components to this project",
 		Long: `Add React Server Components to this project.
 
-Where ` + "`react new`" + ` creates a project that renders static HTML, this wires up the
+Where ` + "`reactcli new`" + ` creates a project that renders static HTML, this wires up the
 interactive half: the browser loads a real React runtime, fetches the tree your
 Go code renders, and mounts it â€” so client components keep their state and their
 event handlers while everything else stays server-rendered Go.
@@ -189,7 +189,7 @@ React is loaded from an ES module host.`,
 			printer.Note("2. add to <head>:      react.Frag(app.ClientHead()...)")
 			printer.Note("3. add to <body>:      react.H(\"div\", react.Props{\"id\": app.MountID})")
 			printer.Note("4. render a component: app.Counter.El(react.Props{\"start\": 0})")
-			printer.NextSteps("react dev")
+			printer.NextSteps("reactcli dev")
 			return nil
 		},
 	}

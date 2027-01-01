@@ -87,8 +87,8 @@ a fresh checkout with no tooling installed.`,
 			printer.NextSteps(
 				fmt.Sprintf("cd %s", name),
 				"go mod tidy",
-				"react add tailwind",
-				"react dev",
+				"reactcli add tailwind",
+				"reactcli dev",
 			)
 			return nil
 		},

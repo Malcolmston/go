@@ -30,7 +30,7 @@ type Integration interface {
 	// Name is the identifier used on the command line.
 	Name() string
 
-	// Summary is the one-line description shown by `react add --list`.
+	// Summary is the one-line description shown by `reactcli add --list`.
 	Summary() string
 
 	// Install fetches whatever tooling is needed, writes any source files the
@@ -44,7 +44,7 @@ type Integration interface {
 	// package.
 	Head(entry Entry) []string
 
-	// Build runs the tool as part of `react build` and `react dev`.
+	// Build runs the tool as part of `reactcli build` and `reactcli dev`.
 	Build(ctx context.Context, env Env, entry Entry) error
 }
 

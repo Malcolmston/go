@@ -167,7 +167,7 @@ func (t *tailwind) Build(ctx context.Context, env Env, entry Entry) error {
 	bin := t.binaryPath(env.Manifest)
 	if _, err := os.Stat(bin); err != nil {
 		return fmt.Errorf("Tailwind is recorded in %s but its binary is missing from %s; "+
-			"run `react install` to restore it", "react.json", env.Manifest.ToolsDir())
+			"run `reactcli install` to restore it", "react.json", env.Manifest.ToolsDir())
 	}
 
 	out := env.Manifest.Path(entry.Output)

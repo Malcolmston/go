@@ -62,7 +62,7 @@ adds no layer of its own between you and the error.`,
 	return cmd
 }
 
-// runBuild is the whole build, shared by `react build` and every rebuild the
+// runBuild is the whole build, shared by `reactcli build` and every rebuild the
 // dev server triggers.
 //
 // The order matters. Static assets are copied first so a generated stylesheet

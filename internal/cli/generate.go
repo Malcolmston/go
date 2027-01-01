@@ -40,7 +40,7 @@ Props are declared as name:type pairs and become typed accessor lines in the
 generated body, so the component starts out reading its props the way the Props
 API intends rather than with untyped map lookups:
 
-  react gen component UserCard --prop name:string --prop age:int --state
+  reactcli gen component UserCard --prop name:string --prop age:int --state
 
 Supported prop types are string, int, bool and any (the default).`,
 		Args: cobra.ExactArgs(1),

@@ -41,7 +41,7 @@ with exactly the tool version it was developed against.`,
 				}
 				printer.Table(rows)
 				printer.Blank()
-				printer.Note("add one with %s", ui.Command("react add <name>"))
+				printer.Note("add one with %s", ui.Command("reactcli add <name>"))
 				printer.Blank()
 				return nil
 			}
@@ -49,7 +49,7 @@ with exactly the tool version it was developed against.`,
 			name := args[0]
 			target, ok := integration.Lookup(name)
 			if !ok {
-				return fmt.Errorf("unknown integration %q; run `react add --list` to see what is available", name)
+				return fmt.Errorf("unknown integration %q; run `reactcli add --list` to see what is available", name)
 			}
 
 			m, err := requireProject()
@@ -78,7 +78,7 @@ with exactly the tool version it was developed against.`,
 				return err
 			}
 
-			printer.NextSteps("react dev")
+			printer.NextSteps("reactcli dev")
 			return nil
 		},
 	}
