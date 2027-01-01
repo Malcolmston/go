@@ -7,7 +7,7 @@ A deliberate, scoped, independently implemented Go API inspired by the documente
 ## Install
 
 ```sh
-go get github.com/malcolmston/ajv@v0.1.0
+go get goported.com/ajv@v0.2.0
 ```
 
 ## Example
