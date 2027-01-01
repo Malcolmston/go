@@ -166,10 +166,11 @@ type Page struct {
 	extraHeaders http.Header
 	userAgent    string // per-page override; empty means use the browser's
 
-	url  *url.URL
-	doc  *Node
-	body []byte
-	resp *Response
+	url          *url.URL
+	doc          *Node
+	body         []byte
+	resp         *Response
+	localContent bool // loaded with SetContent, not a polling endpoint
 
 	// history holds the absolute URLs successfully navigated to, in visit
 	// order; histIdx points at the current entry. histLock suppresses history
@@ -263,6 +264,7 @@ func (p *Page) do(req *http.Request) (*Response, error) {
 	p.url = final
 	p.body = body
 	p.doc = Parse(string(body))
+	p.localContent = false
 	if !p.histLock {
 		if p.histIdx < len(p.history)-1 {
 			p.history = p.history[:p.histIdx+1]
@@ -287,6 +289,16 @@ func (p *Page) URL() string {
 		return ""
 	}
 	return p.url.String()
+}
+
+// SetContent replaces the page with an in-memory HTML snapshot. No network
+// requests, scripts, or subresource loading occur. The current URL and session
+// history are preserved so relative URLs can still be resolved after Goto.
+func (p *Page) SetContent(html string) {
+	p.body = []byte(html)
+	p.doc = Parse(html)
+	p.resp = nil
+	p.localContent = true
 }
 
 // Content returns the raw HTML body of the current page.
@@ -377,6 +389,14 @@ type WaitForSelectorOptions struct {
 // for content that varies across identical requests (polling an endpoint). It
 // returns the first matching element.
 func (p *Page) WaitForSelector(selector string, opts *WaitForSelectorOptions) (*Element, error) {
+	return p.WaitForSelectorContext(context.Background(), selector, opts)
+}
+
+// WaitForSelectorContext is WaitForSelector with caller cancellation. The
+// deadline includes polling delays and each HTTP request, and polls do not
+// create history entries. A SetContent snapshot is checked once: there is no
+// script execution or endpoint that could change it.
+func (p *Page) WaitForSelectorContext(ctx context.Context, selector string, opts *WaitForSelectorOptions) (*Element, error) {
 	timeout := 5 * time.Second
 	interval := 250 * time.Millisecond
 	if opts != nil {
@@ -387,25 +407,46 @@ func (p *Page) WaitForSelector(selector string, opts *WaitForSelectorOptions) (*
 			interval = opts.Interval
 		}
 	}
-	if p.url == nil {
+	if p.doc == nil {
 		return nil, errNoDocument
 	}
-	deadline := time.Now().Add(timeout)
-	current := p.url.String()
+	waitCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	timedOut := func() error {
+		if errors.Is(waitCtx.Err(), context.DeadlineExceeded) {
+			return fmt.Errorf("puppeteer: timed out waiting for selector %q: %w", selector, waitCtx.Err())
+		}
+		return fmt.Errorf("puppeteer: waiting for selector %q: %w", selector, waitCtx.Err())
+	}
 	for {
+		if waitCtx.Err() != nil {
+			return nil, timedOut()
+		}
 		if el, err := p.QuerySelector(selector); err != nil {
 			return nil, err
 		} else if el != nil {
 			return el, nil
 		}
-		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("puppeteer: timed out waiting for selector %q", selector)
+		if p.localContent {
+			return nil, fmt.Errorf("puppeteer: selector %q not found in static SetContent snapshot", selector)
 		}
-		time.Sleep(interval)
-		if _, err := p.Goto(current); err != nil {
+		timer := time.NewTimer(interval)
+		select {
+		case <-waitCtx.Done():
+			timer.Stop()
+			return nil, timedOut()
+		case <-timer.C:
+		}
+		if waitCtx.Err() != nil {
+			return nil, timedOut()
+		}
+		if _, err := p.ReloadContext(waitCtx); err != nil {
+			if waitCtx.Err() != nil {
+				return nil, timedOut()
+			}
 			return nil, err
 		}
 	}
 }
 
-var errNoDocument = errors.New("puppeteer: no document loaded; call Goto first")
+var errNoDocument = errors.New("puppeteer: no document loaded; call Goto or SetContent first")

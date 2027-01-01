@@ -1,0 +1,45 @@
+name: Actual browser parity (scoped)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '**.go'
+      - 'parity/browser/**'
+      - '.github/workflows/browser-parity.yml'
+  push:
+    branches: [main]
+    paths:
+      - '**.go'
+      - 'parity/browser/**'
+      - '.github/workflows/browser-parity.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GOWORK: 'off'
+      PUPPETEER_BROWSER_PARITY: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Use existing Chromium
+        run: |
+          browser="$(command -v google-chrome || command -v chromium)"
+          test -n "$browser"
+          echo "PUPPETEER_CHROME_PATH=$browser" >> "$GITHUB_ENV"
+      - name: Install pinned upstream driver (no browser download)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: parity/browser
+      - name: Verify actual upstream and Go static behavior
+        run: go test -count=1 -v -run '^TestLiveBrowserOracle$' .
