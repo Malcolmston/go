@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/jsonpatch"
+	"goported.com/jsonpatch"
 )
 
 type testCase struct {

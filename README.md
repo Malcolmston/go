@@ -14,11 +14,11 @@ JavaScript proxy/observer API or a claim of full RFC conformance.
 Install the initial standalone release:
 
 ```sh
-go get github.com/malcolmston/jsonpatch@v0.1.0
+go get goported.com/jsonpatch@v0.2.0
 ```
 
 ```go
-import "github.com/malcolmston/jsonpatch"
+import "goported.com/jsonpatch"
 
 document := map[string]any{
     "todos": []any{"write docs"},
