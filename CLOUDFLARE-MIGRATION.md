@@ -14,7 +14,7 @@ pnpm cf:preview
 pnpm cf:verify http://127.0.0.1:8787
 ```
 
-The preview uses OpenNext and static asset hosting on Workers. The build additionally copies the generated corpus into Wrangler text modules so the existing synchronous data loaders can read it from the Workers virtual filesystem. The read-only smoke test passed locally for the core APIs, all 106 library routes and all 106 Go vanity imports. The preview config has no custom domain and does not request access to Vercel snapshots or credentials. Cloudflare observability is sampled to avoid excessive log charges. The adapter requires Next 15.5.31 or later in the 15.5 series.
+The preview uses OpenNext and static asset hosting on Workers. The build additionally copies the generated corpus into Wrangler text modules so the existing synchronous data loaders can read it from the Workers virtual filesystem. The read-only smoke test passed locally and on the deployed Cloudflare preview for the core APIs, all 106 library routes and all 106 Go vanity imports. Preview: https://goported-migration-preview.malcolmstone11.workers.dev (deployment version 2c5ff7e1-3279-4942-a63f-22d241f3e385). Native sandbox and parity execution, assistant, and Sentry production settings are not migrated yet. The preview bundle was 8.75 MiB compressed, so monitor the 10 MiB Workers Paid bundle limit as the corpus grows. The preview config has no custom domain and does not request access to Vercel snapshots or credentials. Cloudflare observability is sampled to avoid excessive log charges. The adapter requires Next 15.5.31 or later in the 15.5 series.
 
 To deploy the preview from an already authorized Cloudflare CLI:
 
