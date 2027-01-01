@@ -1,0 +1,182 @@
+{
+  "module": "github.com/malcolmston/go/xmlparser",
+  "generatedAt": "2027-01-01T02:33:43Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/xmlparser",
+      "name": "xmlparser",
+      "synopsis": "Package xmlparser converts bounded, well-formed XML 1.0 documents to and from JSON-compatible Go values using the Go standard library.",
+      "doc": "Package xmlparser converts bounded, well-formed XML 1.0 documents to and\nfrom JSON-compatible Go values using the Go standard library.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Builder",
+          "signature": "type Builder struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewBuilder",
+              "signature": "func NewBuilder(options ...BuilderOptions) *Builder",
+              "doc": "NewBuilder creates a reusable, concurrent-safe builder.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Build",
+              "recv": "*Builder",
+              "signature": "func (b *Builder) Build(value any) (string, error)",
+              "doc": "Build serializes a JSON-compatible map or, with PreserveOrder, an ordered\narray of node maps. It rejects malformed output instead of returning partial XML.\n"
+            }
+          ]
+        },
+        {
+          "name": "BuilderOptions",
+          "signature": "type BuilderOptions struct {\n\tIgnoreAttributes    *bool  `json:\"ignoreAttributes,omitempty\"`\n\tAttributeNamePrefix string `json:\"attributeNamePrefix,omitempty\"`\n\tAttributesGroupName string `json:\"attributesGroupName,omitempty\"`\n\tTextNodeName        string `json:\"textNodeName,omitempty\"`\n\tPreserveOrder       bool   `json:\"preserveOrder,omitempty\"`\n\tFormat              bool   `json:\"format,omitempty\"`\n\tIndentBy            string `json:\"indentBy,omitempty\"`\n\tSuppressEmptyNode   bool   `json:\"suppressEmptyNode,omitempty\"`\n\tMaxBytes            int    `json:\"maxBytes,omitempty\"`\n\tMaxDepth            int    `json:\"maxDepth,omitempty\"`\n\tMaxNodes            int    `json:\"maxNodes,omitempty\"`\n}",
+          "doc": "BuilderOptions configures XML serialization. Map keys are sorted for\ndeterministic serialization; use PreserveOrder to control sibling ordering.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "ParseError",
+          "signature": "type ParseError struct {\n\tLine, Column int\n\tMessage      string\n}",
+          "doc": "ParseError describes malformed XML, unsupported input, or a resource limit.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "*ParseError",
+              "signature": "func (e *ParseError) Error() string",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Parser",
+          "signature": "type Parser struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "Parser is reusable and safe for concurrent parsing.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewParser",
+              "signature": "func NewParser(options ...ParserOptions) *Parser",
+              "doc": "NewParser creates a parser with default options, or one supplied option set.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Parse",
+              "recv": "*Parser",
+              "signature": "func (p *Parser) Parse(document string) (any, error)",
+              "doc": "Parse reads a single UTF-8 XML 1.0 document. Normal output is map[string]any;\nPreserveOrder instead returns []any with ordered child maps. Syntax errors\nand resource limit violations return no partial result.\n"
+            }
+          ]
+        },
+        {
+          "name": "ParserOptions",
+          "signature": "type ParserOptions struct {\n\tIgnoreAttributes     *bool    `json:\"ignoreAttributes,omitempty\"`\n\tAttributeNamePrefix  string   `json:\"attributeNamePrefix,omitempty\"`\n\tAttributesGroupName  string   `json:\"attributesGroupName,omitempty\"`\n\tTextNodeName         string   `json:\"textNodeName,omitempty\"`\n\tParseTagValue        *bool    `json:\"parseTagValue,omitempty\"`\n\tParseAttributeValue  bool     `json:\"parseAttributeValue,omitempty\"`\n\tTrimValues           *bool    `json:\"trimValues,omitempty\"`\n\tAlwaysCreateTextNode bool     `json:\"alwaysCreateTextNode,omitempty\"`\n\tIgnoreDeclaration    bool     `json:\"ignoreDeclaration,omitempty\"`\n\tIgnorePiTags         bool     `json:\"ignorePiTags,omitempty\"`\n\tPreserveOrder        bool     `json:\"preserveOrder,omitempty\"`\n\tRemoveNSPrefix       bool     `json:\"removeNSPrefix,omitempty\"`\n\tArrayPaths           []string `json:\"arrayPaths,omitempty\"`\n\tMaxBytes             int      `json:\"maxBytes,omitempty\"`\n\tMaxDepth             int      `json:\"maxDepth,omitempty\"`\n\tMaxNodes             int      `json:\"maxNodes,omitempty\"`\n}",
+          "doc": "ParserOptions configures a parser. Nil booleans retain upstream defaults.\nLimits \u003c= 0 use bounded defaults rather than disabling limits.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Validator",
+          "signature": "type Validator struct{ MaxBytes, MaxDepth, MaxNodes int }",
+          "doc": "Validator offers the upstream-style Validate entry point with idiomatic Go errors.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Validate",
+              "recv": "Validator",
+              "signature": "func (v Validator) Validate(document string) error",
+              "doc": "Validate checks well-formedness without converting to JSON.\n"
+            }
+          ]
+        },
+        {
+          "name": "XMLBuilder",
+          "signature": "type XMLBuilder = Builder",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewXMLBuilder",
+              "signature": "func NewXMLBuilder(options ...BuilderOptions) *XMLBuilder",
+              "doc": ""
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "XMLParser",
+          "signature": "type XMLParser = Parser",
+          "doc": "XMLParser is an alias for the familiar upstream name.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewXMLParser",
+              "signature": "func NewXMLParser(options ...ParserOptions) *XMLParser",
+              "doc": "NewXMLParser is an alias of NewParser.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "XMLValidator",
+          "signature": "type XMLValidator = Validator",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Bool",
+          "signature": "func Bool(value bool) *bool",
+          "doc": "Bool specifies an optional boolean option, including an explicit false.\n"
+        },
+        {
+          "name": "Build",
+          "signature": "func Build(value any) (string, error)",
+          "doc": "Build builds XML using default options.\n"
+        },
+        {
+          "name": "Parse",
+          "signature": "func Parse(document string) (any, error)",
+          "doc": "Parse parses XML using default options.\n"
+        },
+        {
+          "name": "Validate",
+          "signature": "func Validate(document string) error",
+          "doc": "Validate validates an XML document using default resource limits.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/go/xmlparser/cmd/parity",
+      "name": "main",
+      "synopsis": "Command parity exposes the tested xmlparser behavior over local JSON lines.",
+      "doc": "Command parity exposes the tested xmlparser behavior over local JSON lines.\n",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    }
+  ]
+}

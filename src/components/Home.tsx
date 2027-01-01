@@ -52,6 +52,7 @@ export function Home({ go }: HomeProps) {
         {libraries.map((l) => <LibCard lib={l} key={l.id} onOpen={go} />)}
       </div> : <p className="muted">No libraries match your search.</p>}
 
+
       <SecH style={{ marginTop: '3rem' }}>Why this exists</SecH>
       <div className="grid g3">
         <div className="card"><span className="ico"><i className="fa-solid fa-bullseye" /></span><h3>Familiar APIs</h3><p className="muted">If you know Express or Passport in Node, you already know these. The same concepts — handlers, middleware, strategies, rooms — mapped to idiomatic Go.</p></div>

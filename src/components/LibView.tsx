@@ -3,7 +3,7 @@ import type { CSSProperties, KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { CodeBlock, CompareCard, DocsApp, VersionBadge, hi, hx, ghrepo } from 'go-ui';
 import type { Lib } from '../data';
-import { parityFor, repoKey } from '../parityLookup';
+import { parityFor, repoKey, measuredParityFor } from '../parityLookup';
 import { withBase } from '../basePath';
 import { Html } from './Html';
 
@@ -34,6 +34,7 @@ export function LibView({ lib }: LibViewProps) {
   const idb = lib.id;
   const source = lib.source ?? 'Node.js';
   const parity = parityFor(lib);
+  const measured = measuredParityFor(lib);
   const [sub, setSub] = useState<Sub>('overview');
   const tabRefs = useRef<Partial<Record<Sub, HTMLButtonElement | null>>>({});
 
@@ -113,7 +114,7 @@ export function LibView({ lib }: LibViewProps) {
           tabIndex={0}
         >
           <div className="sec-h" id={`${idb}-install`}><span className="bar" /><h3 style={{ margin: 0 }}>Install</h3></div>
-          {lib.inRepo ? <><p className="muted">Maintained in the aggregator. Clone the repository to use this module locally.</p><CodeBlock lang="shell" html={`git clone https://github.com/malcolmston/go\ncd go/${lib.id}\n${lib.tool ? 'GOWORK=off go build -o react .' : 'GOWORK=off go test ./...'}`} /></> : <CodeBlock lang="shell" html={`<span class="tok-c">$</span> go get ${lib.pkg}`} />}
+          {lib.pkg.startsWith('github.com/malcolmston/go/') ? <><p className="muted">Initial in-repository module. Install from main; no version tag yet.</p><CodeBlock lang="shell" html={`go get ${lib.pkg}@main`} /></> : lib.inRepo ? <><p className="muted">Maintained in the aggregator. Clone the repository to use this module locally.</p><CodeBlock lang="shell" html={`git clone https://github.com/malcolmston/go\ncd go/${lib.id}\n${lib.tool ? 'GOWORK=off go build -o react .' : 'GOWORK=off go test ./...'}`} /></> : <CodeBlock lang="shell" html={`<span class="tok-c">$</span> go get ${lib.pkg}`} />}
 
           <div className="sec-h" id={`${idb}-quick`}><span className="bar" /><h3 style={{ margin: 0 }}>Quick start</h3></div>
           <CodeBlock lang={lib.tool ? 'shell' : 'main.go'} html={hi(lib.go_code)} />
@@ -186,7 +187,18 @@ export function LibView({ lib }: LibViewProps) {
           tabIndex={0}
         >
           <div className="sec-h" id={`${idb}-parity`}><span className="bar" /><h3 style={{ margin: 0 }}>Upstream parity</h3></div>
-          {parity ? (
+          {measured ? (
+            <>
+              <p className="muted">Measured against <b>{measured.upstream}</b> using the initial pinned upstream oracle. Declared deviations are excluded from the score; this is not full API conformance. See the <Link href={`/parity/${encodeURIComponent(repoKey(lib))}`}>{lib.name} parity record</Link> for case results and coverage.</p>
+              <div className="parity-tiles">
+                <div className="parity-tile" style={{'--lib-accent': lib.accent} as CSSProperties}><div className="parity-num">{measured.parityPercent}%</div><div className="parity-lbl">compared parity</div></div>
+                <div className="parity-tile"><div className="parity-num">{measured.match}/{measured.cases}</div><div className="parity-lbl">cases matched</div></div>
+                <div className="parity-tile"><div className="parity-num">{measured.deviations}</div><div className="parity-lbl">declared deviations</div></div>
+                <div className="parity-tile"><div className="parity-num">{measured.mismatch}</div><div className="parity-lbl">unexpected mismatches</div></div>
+              </div>
+              <p><a href={`https://github.com/malcolmston/go/blob/main/parity/${lib.id}/parity.json`}>Raw parity report</a></p>
+            </>
+          ) : parity ? (
             <>
               <p className="muted">
                 This score is <b>live</b> — regenerated on every deploy from{' '}

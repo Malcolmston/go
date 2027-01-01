@@ -1,0 +1,144 @@
+{
+  "module": "github.com/malcolmston/go/commander",
+  "generatedAt": "2027-01-01T02:33:43Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/commander",
+      "name": "commander",
+      "synopsis": "Package commander provides a fluent, Commander.js-inspired command-line parser using only the Go standard library.",
+      "doc": "Package commander provides a fluent, Commander.js-inspired command-line\nparser using only the Go standard library. It never exits the process or\nlaunches a subprocess; applications retain control of output and exit codes.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Command",
+          "signature": "type Command struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "Command describes a command line interface. Build commands before use; Parse\nstarts with fresh option values, so one definition may be parsed repeatedly.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewCommand",
+              "signature": "func NewCommand(names ...string) *Command",
+              "doc": "NewCommand creates a named command. The name may optionally be omitted.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Action",
+              "recv": "*Command",
+              "signature": "func (c *Command) Action(handler func(*Result) error) *Command",
+              "doc": "Action registers a handler called once after successful parsing of exactly\nthis command. Handlers are not invoked on parse errors or help requests.\n"
+            },
+            {
+              "name": "AddCommand",
+              "recv": "*Command",
+              "signature": "func (c *Command) AddCommand(child *Command) *Command",
+              "doc": "AddCommand registers an existing child command and returns the parent.\n"
+            },
+            {
+              "name": "Argument",
+              "recv": "*Command",
+              "signature": "func (c *Command) Argument(spec, description string, defaults ...any) *Command",
+              "doc": "Argument registers a positional argument, for example \"\u003cfile\u003e\" or\n\"[extras...]\". A variadic argument must be the last declared argument.\n"
+            },
+            {
+              "name": "Command",
+              "recv": "*Command",
+              "signature": "func (c *Command) Command(spec string) *Command",
+              "doc": "Command creates and registers a child command from a name and optional\ninline arguments, returning the child for further configuration.\n"
+            },
+            {
+              "name": "ConfigError",
+              "recv": "*Command",
+              "signature": "func (c *Command) ConfigError() error",
+              "doc": "ConfigError returns the first malformed declaration, if any.\n"
+            },
+            {
+              "name": "Description",
+              "recv": "*Command",
+              "signature": "func (c *Command) Description(description string) *Command",
+              "doc": "Description sets the command's help description.\n"
+            },
+            {
+              "name": "HelpInformation",
+              "recv": "*Command",
+              "signature": "func (c *Command) HelpInformation() string",
+              "doc": "HelpInformation returns a deterministic help screen for this command,\nincluding its arguments, options, child commands, and the built-in help flag.\n"
+            },
+            {
+              "name": "Name",
+              "recv": "*Command",
+              "signature": "func (c *Command) Name(name string) *Command",
+              "doc": "Name sets the command's name.\n"
+            },
+            {
+              "name": "Option",
+              "recv": "*Command",
+              "signature": "func (c *Command) Option(flags, description string, defaults ...any) *Command",
+              "doc": "Option registers short and/or long flags. Required option values use\n\u003cvalue\u003e, optional values use [value], and variadic values use \u003cvalue...\u003e\nor [value...]. A single optional default may be supplied.\n"
+            },
+            {
+              "name": "Parse",
+              "recv": "*Command",
+              "signature": "func (c *Command) Parse(argv []string) (*Result, error)",
+              "doc": "Parse processes user arguments (exclude the executable name and script\npath). It returns a Result on success or a ParseError on invalid input.\nEach call starts with a fresh copy of defaults. A handler, if registered,\nis invoked only after validation; its error is returned unchanged.\n"
+            },
+            {
+              "name": "RequiredOption",
+              "recv": "*Command",
+              "signature": "func (c *Command) RequiredOption(flags, description string, defaults ...any) *Command",
+              "doc": "RequiredOption registers an option whose value must be present (defaults\nsatisfy the requirement).\n"
+            }
+          ]
+        },
+        {
+          "name": "ParseError",
+          "signature": "type ParseError struct {\n\tCode    string\n\tMessage string\n\tOutput  string\n}",
+          "doc": "ParseError describes a Commander.js-style parsing error or help request.\nOutput contains help text for help-related codes. The caller decides whether\nto write it and which exit code (if any) to use.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "*ParseError",
+              "signature": "func (e *ParseError) Error() string",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Result",
+          "signature": "type Result struct {\n\tCommandPath        []string\n\tOptions            map[string]any\n\tGlobalOptions      map[string]any\n\tOptionsByCommand   map[string]map[string]any\n\tArguments          []string\n\tProcessedArguments []any\n}",
+          "doc": "Result describes the selected command and parsed input. Options only includes\nthe selected command's options, while GlobalOptions includes its ancestors\n(root options first, then nearer ancestors, then selected command).\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Opts",
+              "recv": "*Result",
+              "signature": "func (r *Result) Opts() map[string]any",
+              "doc": "Opts returns a copy of the selected command's options.\n"
+            },
+            {
+              "name": "OptsWithGlobals",
+              "recv": "*Result",
+              "signature": "func (r *Result) OptsWithGlobals() map[string]any",
+              "doc": "OptsWithGlobals returns a copy of all inherited and selected options.\n"
+            }
+          ]
+        }
+      ],
+      "funcs": [],
+      "examples": [
+        {
+          "name": "Command",
+          "code": "c := NewCommand(\"tool\")\nc.Command(\"build \u003cproject\u003e\").Option(\"-o, --output \u003cdir\u003e\", \"Output\", \"dist\")\nresult, _ := c.Parse([]string{\"build\", \"example\"})\nfmt.Println(result.ProcessedArguments[0], result.Opts()[\"output\"])",
+          "output": "example dist"
+        }
+      ]
+    }
+  ]
+}

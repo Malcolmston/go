@@ -1,0 +1,4473 @@
+{
+  "cases": [
+    {
+      "id": "add-object",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/b",
+          "value": 2
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "add-overwrites",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/a",
+          "value": 2
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "add-null",
+      "group": "object",
+      "mode": "operation",
+      "document": {},
+      "operations": [
+        {
+          "op": "add",
+          "path": "/a",
+          "value": null
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "remove-null",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": null
+      },
+      "operations": [
+        {
+          "op": "remove",
+          "path": "/a"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "remove-object",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": {
+          "x": 1
+        },
+        "b": 2
+      },
+      "operations": [
+        {
+          "op": "remove",
+          "path": "/a"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "replace-object",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": {
+          "x": 1
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/a",
+          "value": {
+            "x": 2
+          }
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "replace-null",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/a",
+          "value": null
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "test-same-object",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": {
+          "x": 1,
+          "y": [
+            2,
+            3
+          ]
+        }
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/a",
+          "value": {
+            "y": [
+              2,
+              3
+            ],
+            "x": 1
+          }
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "test-null",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": null
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/a",
+          "value": null
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "copy-object",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": {
+          "x": 1
+        }
+      },
+      "operations": [
+        {
+          "op": "copy",
+          "from": "/a",
+          "path": "/b"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "copy-overwrites",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": 1,
+        "b": 2
+      },
+      "operations": [
+        {
+          "op": "copy",
+          "from": "/a",
+          "path": "/b"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "move-object",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "move",
+          "from": "/a",
+          "path": "/b"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "move-overwrites",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": 1,
+        "b": 2
+      },
+      "operations": [
+        {
+          "op": "move",
+          "from": "/a",
+          "path": "/b"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "move-same",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "a": 1,
+        "b": 2
+      },
+      "operations": [
+        {
+          "op": "move",
+          "from": "/a",
+          "path": "/a"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "object-empty-key",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/",
+          "value": "changed"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "object-dash-key",
+      "group": "object",
+      "mode": "operation",
+      "document": {
+        "-": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/-",
+          "value": 2
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "add-array",
+      "group": "array",
+      "mode": "operation",
+      "document": [
+        1,
+        2
+      ],
+      "operations": [
+        {
+          "op": "add",
+          "path": "/0",
+          "value": 0
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "append-array",
+      "group": "array",
+      "mode": "operation",
+      "document": [
+        1,
+        2
+      ],
+      "operations": [
+        {
+          "op": "add",
+          "path": "/-",
+          "value": 3
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "add-array-at-end",
+      "group": "array",
+      "mode": "operation",
+      "document": [
+        1,
+        2
+      ],
+      "operations": [
+        {
+          "op": "add",
+          "path": "/2",
+          "value": 3
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "remove-array",
+      "group": "array",
+      "mode": "operation",
+      "document": [
+        1,
+        2,
+        3
+      ],
+      "operations": [
+        {
+          "op": "remove",
+          "path": "/1"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "replace-array",
+      "group": "array",
+      "mode": "operation",
+      "document": [
+        1,
+        2
+      ],
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/1",
+          "value": 3
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "move-array-forward",
+      "group": "array",
+      "mode": "operation",
+      "document": [
+        1,
+        2,
+        3
+      ],
+      "operations": [
+        {
+          "op": "move",
+          "from": "/0",
+          "path": "/2"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "move-array-back",
+      "group": "array",
+      "mode": "operation",
+      "document": [
+        1,
+        2,
+        3
+      ],
+      "operations": [
+        {
+          "op": "move",
+          "from": "/2",
+          "path": "/0"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "move-array-append",
+      "group": "array",
+      "mode": "operation",
+      "document": [
+        1,
+        2,
+        3
+      ],
+      "operations": [
+        {
+          "op": "move",
+          "from": "/0",
+          "path": "/-"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "copy-array",
+      "group": "array",
+      "mode": "operation",
+      "document": [
+        1,
+        2,
+        3
+      ],
+      "operations": [
+        {
+          "op": "copy",
+          "from": "/2",
+          "path": "/0"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "nested-array-append",
+      "group": "array",
+      "mode": "operation",
+      "document": {
+        "rows": [
+          {
+            "cells": [
+              1
+            ]
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/rows/0/cells/-",
+          "value": 2
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "nested-array-remove",
+      "group": "array",
+      "mode": "operation",
+      "document": {
+        "rows": [
+          {
+            "cells": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "remove",
+          "path": "/rows/0/cells/0"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "root-add",
+      "group": "root",
+      "mode": "operation",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "",
+          "value": [
+            1,
+            2
+          ]
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "root-replace",
+      "group": "root",
+      "mode": "operation",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "",
+          "value": "new"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "root-remove",
+      "group": "root",
+      "mode": "operation",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "remove",
+          "path": ""
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "root-test",
+      "group": "root",
+      "mode": "operation",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "",
+          "value": {
+            "a": 1
+          }
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "root-copy",
+      "group": "root",
+      "mode": "operation",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "copy",
+          "from": "/a",
+          "path": ""
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "copy-root-child",
+      "group": "root",
+      "mode": "operation",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "copy",
+          "from": "",
+          "path": "/b"
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "root-move",
+      "group": "root",
+      "mode": "operation",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "move",
+          "from": "/a",
+          "path": ""
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "escaped-slash",
+      "group": "pointer",
+      "mode": "operation",
+      "document": {
+        "a/b": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/a~1b",
+          "value": 2
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "escaped-tilde",
+      "group": "pointer",
+      "mode": "operation",
+      "document": {
+        "a~b": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/a~0b",
+          "value": 2
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "combined-escape",
+      "group": "pointer",
+      "mode": "operation",
+      "document": {
+        "~1": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/~01",
+          "value": 2
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "pointer-root",
+      "group": "pointer",
+      "mode": "pointer",
+      "document": {
+        "a": 1
+      },
+      "pointer": "",
+      "fn": "getValueByPointer",
+      "upstreamFn": "getValueByPointer",
+      "goFn": "GetValueByPointer"
+    },
+    {
+      "id": "pointer-escaped",
+      "group": "pointer",
+      "mode": "pointer",
+      "document": {
+        "a/b": {
+          "~1": 3
+        }
+      },
+      "pointer": "/a~1b/~01",
+      "fn": "getValueByPointer",
+      "upstreamFn": "getValueByPointer",
+      "goFn": "GetValueByPointer"
+    },
+    {
+      "id": "pointer-index",
+      "group": "pointer",
+      "mode": "pointer",
+      "document": {
+        "a": [
+          1,
+          2
+        ]
+      },
+      "pointer": "/a/1",
+      "fn": "getValueByPointer",
+      "upstreamFn": "getValueByPointer",
+      "goFn": "GetValueByPointer"
+    },
+    {
+      "id": "pointer-empty",
+      "group": "pointer",
+      "mode": "pointer",
+      "document": {
+        "": 8
+      },
+      "pointer": "/",
+      "fn": "getValueByPointer",
+      "upstreamFn": "getValueByPointer",
+      "goFn": "GetValueByPointer"
+    },
+    {
+      "id": "pointer-unicode",
+      "group": "pointer",
+      "mode": "pointer",
+      "document": {
+        "你": {
+          "😀": 42
+        }
+      },
+      "pointer": "/你/😀",
+      "fn": "getValueByPointer",
+      "upstreamFn": "getValueByPointer",
+      "goFn": "GetValueByPointer"
+    },
+    {
+      "id": "empty-patch",
+      "group": "sequence",
+      "mode": "apply",
+      "document": {
+        "a": 1
+      },
+      "operations": [],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "apply-sequence",
+      "group": "sequence",
+      "mode": "apply",
+      "document": {
+        "a": [
+          1,
+          2
+        ],
+        "b": 3
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/a/0",
+          "value": 0
+        },
+        {
+          "op": "move",
+          "from": "/a/2",
+          "path": "/c"
+        },
+        {
+          "op": "test",
+          "path": "/b",
+          "value": 3
+        },
+        {
+          "op": "replace",
+          "path": "/a/1",
+          "value": 7
+        },
+        {
+          "op": "remove",
+          "path": "/b"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "copy-isolation",
+      "group": "sequence",
+      "mode": "apply",
+      "document": {
+        "a": {
+          "x": 1
+        }
+      },
+      "operations": [
+        {
+          "op": "copy",
+          "from": "/a",
+          "path": "/b"
+        },
+        {
+          "op": "replace",
+          "path": "/b/x",
+          "value": 2
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "mutate-object",
+      "group": "sequence",
+      "mode": "apply",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/a",
+          "value": 2
+        }
+      ],
+      "mutate": true,
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "mutate-nested-array",
+      "group": "sequence",
+      "mode": "apply",
+      "document": {
+        "a": [
+          1,
+          2
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/a/-",
+          "value": 3
+        }
+      ],
+      "mutate": true,
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "root-change-followed-by-add",
+      "group": "sequence",
+      "mode": "apply",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "",
+          "value": {
+            "x": [
+              1
+            ]
+          }
+        },
+        {
+          "op": "add",
+          "path": "/x/-",
+          "value": 2
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "unknown-op",
+      "group": "errors",
+      "mode": "apply",
+      "document": {},
+      "operations": [
+        {
+          "op": "other",
+          "path": ""
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "missing-path",
+      "group": "errors",
+      "mode": "apply",
+      "document": {},
+      "operations": [
+        {
+          "op": "add",
+          "value": 1
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "bad-path",
+      "group": "errors",
+      "mode": "apply",
+      "document": {},
+      "operations": [
+        {
+          "op": "add",
+          "path": "a",
+          "value": 1
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "missing-add-value",
+      "group": "errors",
+      "mode": "apply",
+      "document": {},
+      "operations": [
+        {
+          "op": "add",
+          "path": "/x"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "missing-replace-value",
+      "group": "errors",
+      "mode": "apply",
+      "document": {
+        "x": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/x"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "missing-test-value",
+      "group": "errors",
+      "mode": "apply",
+      "document": {
+        "x": 1
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/x"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "missing-from",
+      "group": "errors",
+      "mode": "apply",
+      "document": {
+        "x": 1
+      },
+      "operations": [
+        {
+          "op": "copy",
+          "path": "/y"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "from-not-found",
+      "group": "errors",
+      "mode": "apply",
+      "document": {
+        "x": 1
+      },
+      "operations": [
+        {
+          "op": "copy",
+          "path": "/y",
+          "from": "/z"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "missing-object",
+      "group": "errors",
+      "mode": "apply",
+      "document": {
+        "x": 1
+      },
+      "operations": [
+        {
+          "op": "remove",
+          "path": "/y"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "replace-missing",
+      "group": "errors",
+      "mode": "apply",
+      "document": {
+        "x": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/y",
+          "value": 2
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "test-missing",
+      "group": "errors",
+      "mode": "apply",
+      "document": {
+        "x": 1
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/y",
+          "value": 2
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "test-different-type",
+      "group": "errors",
+      "mode": "apply",
+      "document": {
+        "x": 1
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/x",
+          "value": "1"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "test-array-order",
+      "group": "errors",
+      "mode": "apply",
+      "document": {
+        "x": [
+          1,
+          2
+        ]
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/x",
+          "value": [
+            2,
+            1
+          ]
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "add-missing-parent",
+      "group": "errors",
+      "mode": "apply",
+      "document": {},
+      "operations": [
+        {
+          "op": "add",
+          "path": "/x/y",
+          "value": 1
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "array-index-bounds",
+      "group": "errors",
+      "mode": "apply",
+      "document": [
+        1
+      ],
+      "operations": [
+        {
+          "op": "add",
+          "path": "/3",
+          "value": 2
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "array-index-invalid",
+      "group": "errors",
+      "mode": "apply",
+      "document": [
+        1
+      ],
+      "operations": [
+        {
+          "op": "add",
+          "path": "/bad",
+          "value": 2
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "remove-array-missing",
+      "group": "errors",
+      "mode": "apply",
+      "document": [
+        1
+      ],
+      "operations": [
+        {
+          "op": "remove",
+          "path": "/2"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "failure-index",
+      "group": "errors",
+      "mode": "apply",
+      "document": {
+        "x": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/x",
+          "value": 2
+        },
+        {
+          "op": "test",
+          "path": "/x",
+          "value": 3
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "validate-good",
+      "group": "validate",
+      "mode": "validate",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/a",
+          "value": 2
+        }
+      ],
+      "fn": "validate",
+      "upstreamFn": "validate",
+      "goFn": "Validate"
+    },
+    {
+      "id": "validate-null",
+      "group": "validate",
+      "mode": "validate",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/a",
+          "value": 1
+        }
+      ],
+      "fn": "validate",
+      "upstreamFn": "validate",
+      "goFn": "Validate"
+    },
+    {
+      "id": "validate-bad",
+      "group": "validate",
+      "mode": "validate",
+      "document": {
+        "a": 1
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/a",
+          "value": 2
+        }
+      ],
+      "fn": "validate",
+      "upstreamFn": "validate",
+      "goFn": "Validate"
+    },
+    {
+      "id": "validate-missing",
+      "group": "validate",
+      "mode": "validate",
+      "document": {},
+      "operations": [
+        {
+          "op": "remove",
+          "path": "/a"
+        }
+      ],
+      "fn": "validate",
+      "upstreamFn": "validate",
+      "goFn": "Validate"
+    },
+    {
+      "id": "validate-structure",
+      "group": "validate",
+      "mode": "validate",
+      "document": null,
+      "operations": [
+        {
+          "op": "remove",
+          "path": "/a"
+        }
+      ],
+      "withoutDocument": true,
+      "fn": "validate",
+      "upstreamFn": "validate",
+      "goFn": "Validate"
+    },
+    {
+      "id": "validate-structure-invalid",
+      "group": "validate",
+      "mode": "validate",
+      "document": null,
+      "operations": [
+        {
+          "op": "add",
+          "path": "/a"
+        }
+      ],
+      "withoutDocument": true,
+      "fn": "validate",
+      "upstreamFn": "validate",
+      "goFn": "Validate"
+    },
+    {
+      "id": "compare-equal",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          1,
+          2
+        ]
+      },
+      "after": {
+        "a": [
+          1,
+          2
+        ]
+      },
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "compare-add",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": 1
+      },
+      "after": {
+        "a": 1,
+        "b": 2
+      },
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "compare-remove",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": 1,
+        "b": 2
+      },
+      "after": {
+        "a": 1
+      },
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "compare-replace",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": 1
+      },
+      "after": {
+        "a": 2
+      },
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "compare-nested",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": {
+          "x": 1,
+          "y": 2
+        },
+        "b": 2
+      },
+      "after": {
+        "a": {
+          "x": 3,
+          "z": 4
+        },
+        "b": 3
+      },
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "compare-array-shorter",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          1,
+          2,
+          3
+        ]
+      },
+      "after": {
+        "a": [
+          1,
+          7
+        ]
+      },
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "compare-array-longer",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          1,
+          2
+        ]
+      },
+      "after": {
+        "a": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "compare-array-replace",
+      "group": "compare",
+      "mode": "compare",
+      "document": [
+        1,
+        2
+      ],
+      "after": [
+        3,
+        4
+      ],
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "compare-type-change",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          1
+        ]
+      },
+      "after": {
+        "a": {
+          "x": 1
+        }
+      },
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "compare-escaped",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a/b": {
+          "~": 1
+        }
+      },
+      "after": {
+        "a/b": {
+          "~": 2
+        }
+      },
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "compare-guards",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          1,
+          2,
+          3
+        ],
+        "b": 5
+      },
+      "after": {
+        "a": [
+          1,
+          7
+        ],
+        "c": 4
+      },
+      "invertible": true,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "compare-key-order-deviation",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "c": 1,
+        "a": 1,
+        "b": 2
+      },
+      "after": {
+        "a": 2,
+        "z": 3
+      },
+      "invertible": true,
+      "deviation": "Go sorts object keys for deterministic map traversal; JS preserves object insertion order.",
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "strict-escape-deviation",
+      "group": "pointer",
+      "mode": "operation",
+      "document": {
+        "a~2": 1
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/a~2",
+          "value": 2
+        }
+      ],
+      "deviation": "The Go pointer parser rejects malformed ~ escapes per RFC 6901.",
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "strict-array-index",
+      "group": "array",
+      "mode": "operation",
+      "document": [
+        1,
+        2,
+        3
+      ],
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/01",
+          "value": 9
+        }
+      ],
+      "fn": "applyOperation",
+      "upstreamFn": "applyOperation",
+      "goFn": "ApplyOperation"
+    },
+    {
+      "id": "generated-edits-0",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x0-0"
+          }
+        ],
+        "count": 1
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 1
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/1/text",
+          "value": "changed-0"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-0",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x0-0"
+          }
+        ],
+        "b": {
+          "x": 0
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 0
+        },
+        "c": 0
+      },
+      "invertible": true,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-0",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x0-0"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 0
+        },
+        {
+          "op": "remove",
+          "path": "/list/3"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-1",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x1-0"
+          },
+          {
+            "key": 1,
+            "text": "x1-1"
+          }
+        ],
+        "count": 2
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 2
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/2/text",
+          "value": "changed-1"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-1",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x1-0"
+          },
+          {
+            "key": 1,
+            "text": "x1-1"
+          }
+        ],
+        "b": {
+          "x": 1
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x1-0"
+          },
+          {
+            "key": 1,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 1
+        },
+        "c": 1
+      },
+      "invertible": false,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-1",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x1-0"
+          },
+          {
+            "key": 1,
+            "text": "x1-1"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 1
+        },
+        {
+          "op": "remove",
+          "path": "/list/4"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-2",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x2-0"
+          },
+          {
+            "key": 1,
+            "text": "x2-1"
+          },
+          {
+            "key": 2,
+            "text": "x2-2"
+          }
+        ],
+        "count": 3
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 3
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/3/text",
+          "value": "changed-2"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-2",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x2-0"
+          },
+          {
+            "key": 1,
+            "text": "x2-1"
+          },
+          {
+            "key": 2,
+            "text": "x2-2"
+          }
+        ],
+        "b": {
+          "x": 2
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x2-0"
+          },
+          {
+            "key": 1,
+            "text": "x2-1"
+          },
+          {
+            "key": 2,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 2
+        },
+        "c": 2
+      },
+      "invertible": true,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-2",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x2-0"
+          },
+          {
+            "key": 1,
+            "text": "x2-1"
+          },
+          {
+            "key": 2,
+            "text": "x2-2"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 2
+        },
+        {
+          "op": "remove",
+          "path": "/list/5"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-3",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x3-0"
+          },
+          {
+            "key": 1,
+            "text": "x3-1"
+          },
+          {
+            "key": 2,
+            "text": "x3-2"
+          },
+          {
+            "key": 3,
+            "text": "x3-3"
+          }
+        ],
+        "count": 4
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 4
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/4/text",
+          "value": "changed-3"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-3",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x3-0"
+          },
+          {
+            "key": 1,
+            "text": "x3-1"
+          },
+          {
+            "key": 2,
+            "text": "x3-2"
+          },
+          {
+            "key": 3,
+            "text": "x3-3"
+          }
+        ],
+        "b": {
+          "x": 3
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x3-0"
+          },
+          {
+            "key": 1,
+            "text": "x3-1"
+          },
+          {
+            "key": 2,
+            "text": "x3-2"
+          },
+          {
+            "key": 3,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 3
+        },
+        "c": 3
+      },
+      "invertible": false,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-3",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x3-0"
+          },
+          {
+            "key": 1,
+            "text": "x3-1"
+          },
+          {
+            "key": 2,
+            "text": "x3-2"
+          },
+          {
+            "key": 3,
+            "text": "x3-3"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 3
+        },
+        {
+          "op": "remove",
+          "path": "/list/6"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-4",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x4-0"
+          },
+          {
+            "key": 1,
+            "text": "x4-1"
+          },
+          {
+            "key": 2,
+            "text": "x4-2"
+          },
+          {
+            "key": 3,
+            "text": "x4-3"
+          },
+          {
+            "key": 4,
+            "text": "x4-4"
+          }
+        ],
+        "count": 5
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 5
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/5/text",
+          "value": "changed-4"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-4",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x4-0"
+          },
+          {
+            "key": 1,
+            "text": "x4-1"
+          },
+          {
+            "key": 2,
+            "text": "x4-2"
+          },
+          {
+            "key": 3,
+            "text": "x4-3"
+          },
+          {
+            "key": 4,
+            "text": "x4-4"
+          }
+        ],
+        "b": {
+          "x": 4
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x4-0"
+          },
+          {
+            "key": 1,
+            "text": "x4-1"
+          },
+          {
+            "key": 2,
+            "text": "x4-2"
+          },
+          {
+            "key": 3,
+            "text": "x4-3"
+          },
+          {
+            "key": 4,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 4
+        },
+        "c": 4
+      },
+      "invertible": true,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-4",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x4-0"
+          },
+          {
+            "key": 1,
+            "text": "x4-1"
+          },
+          {
+            "key": 2,
+            "text": "x4-2"
+          },
+          {
+            "key": 3,
+            "text": "x4-3"
+          },
+          {
+            "key": 4,
+            "text": "x4-4"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 4
+        },
+        {
+          "op": "remove",
+          "path": "/list/7"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-5",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x5-0"
+          }
+        ],
+        "count": 1
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 1
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/1/text",
+          "value": "changed-5"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-5",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x5-0"
+          }
+        ],
+        "b": {
+          "x": 5
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 5,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 5
+        },
+        "c": 5
+      },
+      "invertible": false,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-5",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x5-0"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 5
+        },
+        {
+          "op": "remove",
+          "path": "/list/3"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-6",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x6-0"
+          },
+          {
+            "key": 1,
+            "text": "x6-1"
+          }
+        ],
+        "count": 2
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 2
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/2/text",
+          "value": "changed-6"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-6",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x6-0"
+          },
+          {
+            "key": 1,
+            "text": "x6-1"
+          }
+        ],
+        "b": {
+          "x": 6
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x6-0"
+          },
+          {
+            "key": 6,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 6
+        },
+        "c": 6
+      },
+      "invertible": true,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-6",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x6-0"
+          },
+          {
+            "key": 1,
+            "text": "x6-1"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 6
+        },
+        {
+          "op": "remove",
+          "path": "/list/4"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-7",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x7-0"
+          },
+          {
+            "key": 1,
+            "text": "x7-1"
+          },
+          {
+            "key": 2,
+            "text": "x7-2"
+          }
+        ],
+        "count": 3
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 3
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/3/text",
+          "value": "changed-7"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-7",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x7-0"
+          },
+          {
+            "key": 1,
+            "text": "x7-1"
+          },
+          {
+            "key": 2,
+            "text": "x7-2"
+          }
+        ],
+        "b": {
+          "x": 7
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x7-0"
+          },
+          {
+            "key": 1,
+            "text": "x7-1"
+          },
+          {
+            "key": 7,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 7
+        },
+        "c": 7
+      },
+      "invertible": false,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-7",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x7-0"
+          },
+          {
+            "key": 1,
+            "text": "x7-1"
+          },
+          {
+            "key": 2,
+            "text": "x7-2"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 7
+        },
+        {
+          "op": "remove",
+          "path": "/list/5"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-8",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x8-0"
+          },
+          {
+            "key": 1,
+            "text": "x8-1"
+          },
+          {
+            "key": 2,
+            "text": "x8-2"
+          },
+          {
+            "key": 3,
+            "text": "x8-3"
+          }
+        ],
+        "count": 4
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 4
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/4/text",
+          "value": "changed-8"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-8",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x8-0"
+          },
+          {
+            "key": 1,
+            "text": "x8-1"
+          },
+          {
+            "key": 2,
+            "text": "x8-2"
+          },
+          {
+            "key": 3,
+            "text": "x8-3"
+          }
+        ],
+        "b": {
+          "x": 8
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x8-0"
+          },
+          {
+            "key": 1,
+            "text": "x8-1"
+          },
+          {
+            "key": 2,
+            "text": "x8-2"
+          },
+          {
+            "key": 8,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 8
+        },
+        "c": 8
+      },
+      "invertible": true,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-8",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x8-0"
+          },
+          {
+            "key": 1,
+            "text": "x8-1"
+          },
+          {
+            "key": 2,
+            "text": "x8-2"
+          },
+          {
+            "key": 3,
+            "text": "x8-3"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 8
+        },
+        {
+          "op": "remove",
+          "path": "/list/6"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-9",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x9-0"
+          },
+          {
+            "key": 1,
+            "text": "x9-1"
+          },
+          {
+            "key": 2,
+            "text": "x9-2"
+          },
+          {
+            "key": 3,
+            "text": "x9-3"
+          },
+          {
+            "key": 4,
+            "text": "x9-4"
+          }
+        ],
+        "count": 5
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 5
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/5/text",
+          "value": "changed-9"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-9",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x9-0"
+          },
+          {
+            "key": 1,
+            "text": "x9-1"
+          },
+          {
+            "key": 2,
+            "text": "x9-2"
+          },
+          {
+            "key": 3,
+            "text": "x9-3"
+          },
+          {
+            "key": 4,
+            "text": "x9-4"
+          }
+        ],
+        "b": {
+          "x": 9
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x9-0"
+          },
+          {
+            "key": 1,
+            "text": "x9-1"
+          },
+          {
+            "key": 2,
+            "text": "x9-2"
+          },
+          {
+            "key": 3,
+            "text": "x9-3"
+          },
+          {
+            "key": 9,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 9
+        },
+        "c": 9
+      },
+      "invertible": false,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-9",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x9-0"
+          },
+          {
+            "key": 1,
+            "text": "x9-1"
+          },
+          {
+            "key": 2,
+            "text": "x9-2"
+          },
+          {
+            "key": 3,
+            "text": "x9-3"
+          },
+          {
+            "key": 4,
+            "text": "x9-4"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 9
+        },
+        {
+          "op": "remove",
+          "path": "/list/7"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-10",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x10-0"
+          }
+        ],
+        "count": 1
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 1
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/1/text",
+          "value": "changed-10"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-10",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x10-0"
+          }
+        ],
+        "b": {
+          "x": 10
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 10,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 10
+        },
+        "c": 10
+      },
+      "invertible": true,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-10",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x10-0"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 10
+        },
+        {
+          "op": "remove",
+          "path": "/list/3"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-11",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x11-0"
+          },
+          {
+            "key": 1,
+            "text": "x11-1"
+          }
+        ],
+        "count": 2
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 2
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/2/text",
+          "value": "changed-11"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-11",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x11-0"
+          },
+          {
+            "key": 1,
+            "text": "x11-1"
+          }
+        ],
+        "b": {
+          "x": 11
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x11-0"
+          },
+          {
+            "key": 11,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 11
+        },
+        "c": 11
+      },
+      "invertible": false,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-11",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x11-0"
+          },
+          {
+            "key": 1,
+            "text": "x11-1"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 11
+        },
+        {
+          "op": "remove",
+          "path": "/list/4"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-12",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x12-0"
+          },
+          {
+            "key": 1,
+            "text": "x12-1"
+          },
+          {
+            "key": 2,
+            "text": "x12-2"
+          }
+        ],
+        "count": 3
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 3
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/3/text",
+          "value": "changed-12"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-12",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x12-0"
+          },
+          {
+            "key": 1,
+            "text": "x12-1"
+          },
+          {
+            "key": 2,
+            "text": "x12-2"
+          }
+        ],
+        "b": {
+          "x": 12
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x12-0"
+          },
+          {
+            "key": 1,
+            "text": "x12-1"
+          },
+          {
+            "key": 12,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 12
+        },
+        "c": 12
+      },
+      "invertible": true,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-12",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x12-0"
+          },
+          {
+            "key": 1,
+            "text": "x12-1"
+          },
+          {
+            "key": 2,
+            "text": "x12-2"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 12
+        },
+        {
+          "op": "remove",
+          "path": "/list/5"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-13",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x13-0"
+          },
+          {
+            "key": 1,
+            "text": "x13-1"
+          },
+          {
+            "key": 2,
+            "text": "x13-2"
+          },
+          {
+            "key": 3,
+            "text": "x13-3"
+          }
+        ],
+        "count": 4
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 4
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/4/text",
+          "value": "changed-13"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-13",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x13-0"
+          },
+          {
+            "key": 1,
+            "text": "x13-1"
+          },
+          {
+            "key": 2,
+            "text": "x13-2"
+          },
+          {
+            "key": 3,
+            "text": "x13-3"
+          }
+        ],
+        "b": {
+          "x": 13
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x13-0"
+          },
+          {
+            "key": 1,
+            "text": "x13-1"
+          },
+          {
+            "key": 2,
+            "text": "x13-2"
+          },
+          {
+            "key": 13,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 13
+        },
+        "c": 13
+      },
+      "invertible": false,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-13",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x13-0"
+          },
+          {
+            "key": 1,
+            "text": "x13-1"
+          },
+          {
+            "key": 2,
+            "text": "x13-2"
+          },
+          {
+            "key": 3,
+            "text": "x13-3"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 13
+        },
+        {
+          "op": "remove",
+          "path": "/list/6"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-14",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x14-0"
+          },
+          {
+            "key": 1,
+            "text": "x14-1"
+          },
+          {
+            "key": 2,
+            "text": "x14-2"
+          },
+          {
+            "key": 3,
+            "text": "x14-3"
+          },
+          {
+            "key": 4,
+            "text": "x14-4"
+          }
+        ],
+        "count": 5
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 5
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/5/text",
+          "value": "changed-14"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-14",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x14-0"
+          },
+          {
+            "key": 1,
+            "text": "x14-1"
+          },
+          {
+            "key": 2,
+            "text": "x14-2"
+          },
+          {
+            "key": 3,
+            "text": "x14-3"
+          },
+          {
+            "key": 4,
+            "text": "x14-4"
+          }
+        ],
+        "b": {
+          "x": 14
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x14-0"
+          },
+          {
+            "key": 1,
+            "text": "x14-1"
+          },
+          {
+            "key": 2,
+            "text": "x14-2"
+          },
+          {
+            "key": 3,
+            "text": "x14-3"
+          },
+          {
+            "key": 14,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 14
+        },
+        "c": 14
+      },
+      "invertible": true,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-14",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x14-0"
+          },
+          {
+            "key": 1,
+            "text": "x14-1"
+          },
+          {
+            "key": 2,
+            "text": "x14-2"
+          },
+          {
+            "key": 3,
+            "text": "x14-3"
+          },
+          {
+            "key": 4,
+            "text": "x14-4"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 14
+        },
+        {
+          "op": "remove",
+          "path": "/list/7"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-15",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x15-0"
+          }
+        ],
+        "count": 1
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 1
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/1/text",
+          "value": "changed-15"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-15",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x15-0"
+          }
+        ],
+        "b": {
+          "x": 15
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 15,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 15
+        },
+        "c": 15
+      },
+      "invertible": false,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-15",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x15-0"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 15
+        },
+        {
+          "op": "remove",
+          "path": "/list/3"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-16",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x16-0"
+          },
+          {
+            "key": 1,
+            "text": "x16-1"
+          }
+        ],
+        "count": 2
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 2
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/2/text",
+          "value": "changed-16"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-16",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x16-0"
+          },
+          {
+            "key": 1,
+            "text": "x16-1"
+          }
+        ],
+        "b": {
+          "x": 16
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x16-0"
+          },
+          {
+            "key": 16,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 16
+        },
+        "c": 16
+      },
+      "invertible": true,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-16",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x16-0"
+          },
+          {
+            "key": 1,
+            "text": "x16-1"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 16
+        },
+        {
+          "op": "remove",
+          "path": "/list/4"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-17",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x17-0"
+          },
+          {
+            "key": 1,
+            "text": "x17-1"
+          },
+          {
+            "key": 2,
+            "text": "x17-2"
+          }
+        ],
+        "count": 3
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 3
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/3/text",
+          "value": "changed-17"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-17",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x17-0"
+          },
+          {
+            "key": 1,
+            "text": "x17-1"
+          },
+          {
+            "key": 2,
+            "text": "x17-2"
+          }
+        ],
+        "b": {
+          "x": 17
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x17-0"
+          },
+          {
+            "key": 1,
+            "text": "x17-1"
+          },
+          {
+            "key": 17,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 17
+        },
+        "c": 17
+      },
+      "invertible": false,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-17",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x17-0"
+          },
+          {
+            "key": 1,
+            "text": "x17-1"
+          },
+          {
+            "key": 2,
+            "text": "x17-2"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 17
+        },
+        {
+          "op": "remove",
+          "path": "/list/5"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-18",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x18-0"
+          },
+          {
+            "key": 1,
+            "text": "x18-1"
+          },
+          {
+            "key": 2,
+            "text": "x18-2"
+          },
+          {
+            "key": 3,
+            "text": "x18-3"
+          }
+        ],
+        "count": 4
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 4
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/4/text",
+          "value": "changed-18"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-18",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x18-0"
+          },
+          {
+            "key": 1,
+            "text": "x18-1"
+          },
+          {
+            "key": 2,
+            "text": "x18-2"
+          },
+          {
+            "key": 3,
+            "text": "x18-3"
+          }
+        ],
+        "b": {
+          "x": 18
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x18-0"
+          },
+          {
+            "key": 1,
+            "text": "x18-1"
+          },
+          {
+            "key": 2,
+            "text": "x18-2"
+          },
+          {
+            "key": 18,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 18
+        },
+        "c": 18
+      },
+      "invertible": true,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-18",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x18-0"
+          },
+          {
+            "key": 1,
+            "text": "x18-1"
+          },
+          {
+            "key": 2,
+            "text": "x18-2"
+          },
+          {
+            "key": 3,
+            "text": "x18-3"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 18
+        },
+        {
+          "op": "remove",
+          "path": "/list/6"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-edits-19",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x19-0"
+          },
+          {
+            "key": 1,
+            "text": "x19-1"
+          },
+          {
+            "key": 2,
+            "text": "x19-2"
+          },
+          {
+            "key": 3,
+            "text": "x19-3"
+          },
+          {
+            "key": 4,
+            "text": "x19-4"
+          }
+        ],
+        "count": 5
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/count",
+          "value": 5
+        },
+        {
+          "op": "add",
+          "path": "/list/0",
+          "value": {
+            "key": -1,
+            "text": "start"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/list/5/text",
+          "value": "changed-19"
+        },
+        {
+          "op": "copy",
+          "from": "/list/0",
+          "path": "/saved"
+        },
+        {
+          "op": "move",
+          "from": "/saved",
+          "path": "/list/-"
+        },
+        {
+          "op": "remove",
+          "path": "/list/0"
+        }
+      ],
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    },
+    {
+      "id": "generated-compare-19",
+      "group": "compare",
+      "mode": "compare",
+      "document": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x19-0"
+          },
+          {
+            "key": 1,
+            "text": "x19-1"
+          },
+          {
+            "key": 2,
+            "text": "x19-2"
+          },
+          {
+            "key": 3,
+            "text": "x19-3"
+          },
+          {
+            "key": 4,
+            "text": "x19-4"
+          }
+        ],
+        "b": {
+          "x": 19
+        }
+      },
+      "after": {
+        "a": [
+          {
+            "key": 0,
+            "text": "x19-0"
+          },
+          {
+            "key": 1,
+            "text": "x19-1"
+          },
+          {
+            "key": 2,
+            "text": "x19-2"
+          },
+          {
+            "key": 3,
+            "text": "x19-3"
+          },
+          {
+            "key": 19,
+            "text": "end"
+          }
+        ],
+        "b": {
+          "y": 19
+        },
+        "c": 19
+      },
+      "invertible": false,
+      "fn": "compare",
+      "upstreamFn": "compare",
+      "goFn": "Compare"
+    },
+    {
+      "id": "generated-error-19",
+      "group": "generated",
+      "mode": "apply",
+      "document": {
+        "list": [
+          {
+            "key": 0,
+            "text": "x19-0"
+          },
+          {
+            "key": 1,
+            "text": "x19-1"
+          },
+          {
+            "key": 2,
+            "text": "x19-2"
+          },
+          {
+            "key": 3,
+            "text": "x19-3"
+          },
+          {
+            "key": 4,
+            "text": "x19-4"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "op": "add",
+          "path": "/list/-",
+          "value": 19
+        },
+        {
+          "op": "remove",
+          "path": "/list/7"
+        }
+      ],
+      "deviation": "For this unresolved array path, upstream reports index 0 despite the failing second operation; Go returns actual index 1.",
+      "fn": "applyPatch",
+      "upstreamFn": "applyPatch",
+      "goFn": "ApplyPatch"
+    }
+  ]
+}
