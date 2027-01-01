@@ -124,6 +124,7 @@ async function ensureMenuForTabs(page: Page) {
 
 test('theme toggle flips data-theme, persists it, and flips back', async ({ page }) => {
   await gotoHome(page);
+  await ensureMenuForTabs(page);
   const html = page.locator('html');
   const btn = page.locator('button.iconbtn[aria-label^="Toggle colour theme"]');
   await expect(btn).toBeVisible();
@@ -301,7 +302,7 @@ test('in-page jump links scroll to an existing target', async ({ page }) => {
       .filter((t) => t && !tabIds.includes(t) && !t.startsWith('pkg/'));
 
     for (const target of targets) {
-      await page.locator(`.view.active a[href="${pathForTab(target)}"]`).first().dispatchEvent('click');
+      await page.locator(`.view.active a[href="#${target}"]`).first().dispatchEvent('click');
       // The target section exists AND — crucially — following an in-page anchor
       // must NOT navigate away from the current route (the go-ui click
       // interceptor only routes tab-id hashes; a section anchor falls through).
@@ -321,6 +322,26 @@ test('documentation search navigates to the API tab and exact symbol', async ({ 
   await hit.click();
   await expect(page.getByRole('tab', { name: 'API', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('[id="' + anchor + '"]')).toBeVisible({ timeout: 20000 });
+});
+
+test('release history loads only the selected repository', async ({ page }) => {
+  const requests: string[] = [];
+  await page.route('**/api/versions**', async (route) => {
+    requests.push(new URL(route.request().url()).search);
+    await route.fulfill({ json: {
+      repo: 'express', tag: 'v1.2.3', releases: [{
+        id: 1, tag_name: 'v1.2.3', published_at: '2026-01-01T00:00:00Z',
+        html_url: 'https://github.com/malcolmston/express/releases/tag/v1.2.3', body: 'Test release',
+      }],
+    } });
+  });
+  await gotoHome(page);
+  expect(requests).toEqual([]);
+  await gotoTab(page, 'releases');
+  expect(requests).toEqual([]);
+  await page.getByRole('button', { name: 'Load release history for Express' }).click();
+  await expect(page.getByText('v1.2.3', { exact: true })).toBeVisible();
+  expect(requests).toEqual(['?repo=express']);
 });
 
 test('sidebar filter keeps section navigation available', async ({ page }) => {

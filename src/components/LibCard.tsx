@@ -1,5 +1,5 @@
 import type { CSSProperties, KeyboardEvent } from 'react';
-import { VersionBadge, hx, ghrepo } from 'go-ui';
+import { hx } from 'go-ui';
 import type { Lib } from '../data';
 import { parityFor, measuredParityFor } from '../parityLookup';
 import { Html } from './Html';
@@ -36,7 +36,7 @@ export function LibCard({ lib, onOpen }: LibCardProps) {
     >
       <div className="lib-card-top">
         <Html html={lib.icon} className="ico" />
-        <div className="lib-card-meta">{lib.inRepo ? <span className="tag">In-repo</span> : <VersionBadge repo={ghrepo(lib)} />}<span className="arrow" aria-hidden="true">↗</span></div>
+        <div className="lib-card-meta">{lib.inRepo ? <span className="tag">In-repo</span> : null}<span className="arrow" aria-hidden="true">↗</span></div>
       </div>
       <h3>{lib.name} <span className="tag" style={{ borderColor: hx(lib.accent, '55'), color: lib.accent, background: hx(lib.accent, '12') }}>Go</span></h3>
       <div className="mono pkg">{lib.pkg}</div>

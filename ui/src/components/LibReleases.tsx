@@ -28,20 +28,23 @@ interface State {
 
 export interface LibReleasesProps {
   lib: RelLib;
+  lazy?: boolean;
 }
 
 // LibReleases renders the live release history + notes for a single library,
 // read via the shared API route with a direct GitHub fallback.
-export function LibReleases({ lib }: LibReleasesProps) {
-  const [state, setState] = useState<State>({ loading: true, rels: [], err: false });
+export function LibReleases({ lib, lazy = false }: LibReleasesProps) {
+  const [requested, setRequested] = useState(!lazy);
+  const [state, setState] = useState<State>({ loading: !lazy, rels: [], err: false });
   useEffect(() => {
+    if (!requested) return;
     let alive = true;
     setState({ loading: true, rels: [], err: false });
-    getReleases(lib.repo)
+    getReleases(lib.repo, lazy)
       .then((rels) => alive && setState({ loading: false, rels, err: false }))
       .catch(() => alive && setState({ loading: false, rels: [], err: true }));
     return () => { alive = false; };
-  }, [lib.repo]);
+  }, [lib.repo, requested, lazy]);
 
   return (
     <div className="rel-lib">
@@ -53,15 +56,16 @@ export function LibReleases({ lib }: LibReleasesProps) {
         </a>
       </div>
       <div className="rel-items">
-        {state.loading && <div className="rel-empty">Loading releases…</div>}
-        {!state.loading && state.err && (
+        {!requested && <button className="btn release-load" type="button" aria-label={`Load release history for ${lib.name}`} onClick={() => { setState({ loading: true, rels: [], err: false }); setRequested(true); }}>Load release history</button>}
+        {requested && state.loading && <div className="rel-empty">Loading releases…</div>}
+        {requested && !state.loading && state.err && (
           <div className="rel-empty">Couldn't load releases right now — see the{' '}
             <a href={`${lib.url}/releases`} target="_blank" rel="noopener noreferrer">releases page</a>.</div>
         )}
-        {!state.loading && !state.err && state.rels.length === 0 && (
+        {requested && !state.loading && !state.err && state.rels.length === 0 && (
           <div className="rel-empty">No releases yet.</div>
         )}
-        {!state.loading && !state.err && state.rels.map((rel, i) => {
+        {requested && !state.loading && !state.err && state.rels.map((rel, i) => {
           const notes = (rel.body || '').trim();
           return (
             <details className="rel-item" key={rel.id} open={i === 0}>

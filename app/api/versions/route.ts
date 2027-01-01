@@ -6,20 +6,13 @@
 //   GET /api/versions?repo=nope     -> 404 { error: "unknown repo" }
 //   OPTIONS preflight               -> 204
 //
-// Why this exists: VersionBadge is rendered once per library card (38 on the
-// landing page) and LibReleases once per library on /releases (39), and both
-// used to call api.github.com straight from the browser with no credentials.
-// GitHub's unauthenticated limit is 60 requests/hour per client IP, so a single
-// page view burned the whole budget and every subsequent request came back 403
-// with x-ratelimit-remaining: 0 — the version pills silently disappeared and
-// /releases rendered 39 copies of its error state. The data is public and
-// identical for every visitor, so it belongs on the server: this route turns
-// "39 calls per visitor" into "39 calls per hour per deployment", and lifts the
-// ceiling to 5000/hour whenever GITHUB_TOKEN is set.
+// The website requests only the selected repository's release history, using
+// the CDN and Next data cache. The summary is retained for legacy consumers;
+// the aggregate catalog no longer fetches every repository automatically.
+// GITHUB_TOKEN is optional, and rate-limit failures remain distinguishable
+// from repositories that genuinely have no releases.
 //
-// The clients (ui/src/components/VersionBadge.tsx, LibReleases.tsx) keep their
-// direct-to-GitHub path as a fallback for whenever this route is absent — the
-// per-library sites and the GitHub Pages static export have no functions.
+// Standalone static library sites can retain their existing direct fallback.
 //
 // CORS is permissive (Access-Control-Allow-Origin: *) so those static exports
 // can use it too.
@@ -79,9 +72,8 @@ const CACHE_HEADERS: Record<string, string> = {
   'Cache-Control': `public, max-age=0, s-maxage=${TTL_SECONDS}, stale-while-revalidate=86400`,
 };
 
-// A budget-exhausted or unreachable GitHub is not cacheable for an hour: the
-// clients fall back to their own direct call, and the next visitor should get a
-// fresh attempt reasonably soon.
+// A budget-exhausted or unreachable GitHub is not cacheable for an hour:
+// the next explicit release request should get a fresh attempt soon.
 const SOFT_CACHE_HEADERS: Record<string, string> = {
   'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=600',
 };
@@ -146,13 +138,15 @@ function toRelease(raw: unknown): ReleaseRecord | null {
 // releasesFor returns the newest releases for one repo, falling back to the
 // newest tag (as a synthetic single-entry list) for a repo that has tags but no
 // GitHub Releases — the same two-step VersionBadge used to do client-side.
-async function releasesFor(repo: string): Promise<ReleaseRecord[]> {
+async function releasesFor(repo: string): Promise<ReleaseRecord[] | null> {
   const list = await ghJson(`/repos/${OWNER}/${repo}/releases?per_page=${PER_REPO}`);
+  if (list === null) return null;
   if (Array.isArray(list)) {
     const rels = list.map(toRelease).filter((r): r is ReleaseRecord => r !== null);
     if (rels.length > 0) return rels;
   }
   const tags = await ghJson(`/repos/${OWNER}/${repo}/tags?per_page=1`);
+  if (tags === null) return null;
   if (Array.isArray(tags) && tags.length > 0 && isObj(tags[0])) {
     const name = str(tags[0].name);
     if (name !== '') {
@@ -203,24 +197,25 @@ export async function GET(req: Request): Promise<Response> {
       );
     }
     const releases = await releasesFor(known);
-    const latest = releases[0];
+    const latest = releases?.[0];
     return Response.json(
       {
         generatedAt: new Date().toISOString(),
         repo: known,
         tag: latest ? latest.tag_name : null,
         prerelease: latest ? latest.prerelease : false,
-        releases,
+        releases: releases ?? [],
+        ...(releases === null ? { unavailable: true } : {}),
       },
-      { headers: { ...CORS_HEADERS, ...(releases.length > 0 ? CACHE_HEADERS : SOFT_CACHE_HEADERS) } }
+      { headers: { ...CORS_HEADERS, ...(releases !== null ? CACHE_HEADERS : SOFT_CACHE_HEADERS) } }
     );
   }
 
-  // The summary: just enough for the version pills, so the landing page pulls
-  // a couple of KB rather than every release note.
+  // Legacy summary for consumers of the public API. The aggregate website no
+  // longer triggers this fan-out while browsing.
   const pairs = await mapLimit(REPOS, CONCURRENCY, async (r) => {
     const rels = await releasesFor(r);
-    const latest = rels[0];
+    const latest = rels?.[0];
     if (!latest) return null;
     const entry: RepoVersion = {
       tag: latest.tag_name,

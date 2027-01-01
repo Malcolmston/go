@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import Link from 'next/link';
-import { CodeBlock, CompareCard, DocsApp, VersionBadge, hi, hx, ghrepo } from 'go-ui';
+import { CodeBlock, CompareCard, DocsApp, hi, hx } from 'go-ui';
 import type { Lib } from '../data';
 import { parityFor, repoKey, measuredParityFor } from '../parityLookup';
 import { withBase } from '../basePath';
@@ -84,7 +84,7 @@ export function LibView({ lib }: LibViewProps) {
               the external github.io docs site. Source ≠ docs, so the GitHub pill
               above still points at the repository. */}
           <button type="button" className="pill b" onClick={() => setSub('api')}><i className="fa-solid fa-book" /> API docs</button>
-          {lib.inRepo ? <span className="pill">In-repo module</span> : <VersionBadge repo={ghrepo(lib)} href={`${lib.repo}/releases`} />}
+          {lib.inRepo ? <span className="pill">In-repo module</span> : <a className="pill b" href={`${lib.repo}/releases`} target="_blank" rel="noopener noreferrer"><i className="fa-solid fa-tag" aria-hidden="true" /> Releases</a>}
           <span className="pill">ports <b style={{ color: 'var(--fg)', marginLeft: '.25rem' }}>{lib.node}</b></span>
         </div>
       </div>

@@ -15,8 +15,7 @@ The developer server and production prebuild generate the local graph, symbol
 and security data from the committed documentation and manifests. No private
 Font Awesome registry or external search index is needed. Search is ranked
 locally with BM25; filters are applied before the result limit. The browser
-has a compact bundled index as a fallback. GitHub release data uses the
-existing cached API; no secret is required for ordinary site functionality.
+has a compact bundled index as a fallback. GitHub release history is fetched only when the visitor requests a particular repository, through the existing cached API. The aggregate catalog no longer loads every release badge at once, so ordinary browsing requires no GitHub credential.
 
 ## Optional AI and execution
 Without CHAT_MODEL, /ask is documentation search, and /api/chat declines model

@@ -100,11 +100,13 @@ function parseReleases(value: unknown): Release[] {
   return releases;
 }
 
-export async function getReleases(repo: string): Promise<Release[]> {
+export async function getReleases(repo: string, serverOnly = false): Promise<Release[]> {
   try {
     const payload = await json(`/api/versions?repo=${encodeURIComponent(repo)}`);
-    if (isObject(payload)) return parseReleases(payload.releases);
-  } catch {
+    if (isObject(payload) && payload.unavailable !== true) return parseReleases(payload.releases);
+    throw new Error('Release data unavailable');
+  } catch (error) {
+    if (serverOnly) throw error;
     // A 404, malformed server response, or missing route on a static site
     // must not suppress the standalone GitHub fallback.
   }
