@@ -4,6 +4,12 @@ name: Cloudflare parity image export (manual)
 # the Mac's account credentials. Artifacts expire after a day.
 on:
   workflow_dispatch:
+    inputs:
+      registry_upload:
+        description: Upload the approved verified export (run 53158734684) to Cloudflare
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -11,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   export:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !inputs.registry_upload
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -47,4 +53,84 @@ jobs:
           path: ${{ runner.temp }}/image-export/
           compression-level: 0
           retention-days: 1
+          if-no-files-found: error
+
+  registry-upload:
+    # This manual handoff accepts ONLY the already reviewed, successful export
+    # run. It uses the existing scoped credential without granting new access.
+    if: inputs.registry_upload && (github.ref == 'refs/heads/cloudflare-parity-registry-upload' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        runtime: [c, java, ruby, rust, elixir, python]
+    env:
+      RUNTIME: ${{ matrix.runtime }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudflare-parity-${{ matrix.runtime }}
+          path: ${{ runner.temp }}/image-export
+          run-id: 53158734684
+          github-token: ${{ github.token }}
+      - name: Check and import the exact verified archive
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/image-export"
+          sha256sum -c image.tar.gz.sha256
+          gzip -dc image.tar.gz | docker load
+          test "$(docker image inspect "goported-parity-$RUNTIME:cloudflare" --format '{{.Os}}/{{.Architecture}}')" = 'linux/amd64'
+      - name: Install the project-pinned Cloudflare CLI
+        run: npm install --prefix "$RUNNER_TEMP/registry-cli" --no-audit --no-fund wrangler@4.177.0
+      - name: Upload the verified image with the existing scoped token
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          log="$RUNNER_TEMP/registry-push.log"
+          if ! "$RUNNER_TEMP/registry-cli/node_modules/.bin/wrangler" containers push "goported-parity-$RUNTIME:cloudflare" --config cloudflare-runner/wrangler.jsonc >"$log" 2>&1; then
+            python3 - "$log" <<'PYDIAG'
+          import re,sys
+          s=open(sys.argv[1]).read()
+          codes=re.findall(r'\[code:\s*([0-9]+)\]',s,re.I)
+          print("Registry upload failed; API error codes:", ",".join(codes) or "none")
+          for label,pattern in [("authorization or permission failure",r'authentication|unauthorized|forbidden|permission|not authorized'),("connection interrupted",r'unexpected EOF|timeout|connection reset'),("Docker failure",r'Docker command exited')]:
+              if re.search(pattern,s,re.I): print(label)
+          PYDIAG
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/registry-result"
+          python3 - "$log" "$RUNNER_TEMP/registry-result/reference.json" <<'PYREF'
+          import json,os,re,sys
+          log=open(sys.argv[1]).read()
+          digests=re.findall(r'digest:\s*(sha256:[0-9a-f]{64})',log)
+          if not digests: raise SystemExit("Registry upload returned no immutable digest")
+          account=os.environ["CLOUDFLARE_ACCOUNT_ID"]
+          if not re.fullmatch(r"[0-9a-f]{32}",account): raise SystemExit("Invalid account identifier")
+          runtime=os.environ["RUNTIME"]
+          ref=f"registry.cloudflare.com/{account}/goported-parity-{runtime}@{digests[-1]}"
+          json.dump({"runtime":runtime,"reference":ref,"exportRun":53158734684},open(sys.argv[2],"w"))
+          print("Verified registry digest:",digests[-1])
+          PYREF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-registry-reference-${{ matrix.runtime }}
+          path: ${{ runner.temp }}/registry-result/reference.json
+          retention-days: 7
           if-no-files-found: error
