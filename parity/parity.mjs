@@ -27,7 +27,7 @@ for(const [i,c] of cases.entries()){
  caseResults.push({id:c.id,status,go:actual[i],upstream:expected});
 }
 const details={
- library:"jsonc",upstream:"jsonc-parser@3.3.1",upstreamEcosystem:'node',goModule:"github.com/malcolmston/jsonc",mode:'live',
+ library:"jsonc",upstream:"jsonc-parser@3.3.1",upstreamEcosystem:'node',goModule:"goported.com/jsonc",mode:'live',
  ...totals,parityPercent:totals.match/(totals.match+totals.mismatch)*100,groups,mismatches,deviationCases:caseResults.filter(x=>x.status==='deviation').map(x=>x.id),caseResults
 };
 writeFileSync(new URL('parity.json',here),JSON.stringify(details,null,2)+'\n');
