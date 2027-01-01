@@ -3,11 +3,11 @@ import { GET } from '../../../app/api/module-discovery/[...segments]/route';
 const request = (name: string) => GET(new Request('https://goported.com/' + name + '?go-get=1'), {params: Promise.resolve({segments: name.split('/')})});
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 describe('first-party module discovery', () => {
-  it('always prioritizes existing GitHub modules', async () => {
+  it('always prioritizes existing hosted modules', async () => {
     vi.stubEnv('GOPORTED_FIRST_PARTY_GIT', 'true');
     const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher);
     const res = await request('axios/subpackage');
-    expect(res.status).toBe(200); expect(await res.text()).toContain('goported.com/axios git https://github.com/malcolmston/axios'); expect(fetcher).not.toHaveBeenCalled();
+    expect(res.status).toBe(200); expect(await res.text()).toContain('goported.com/axios git https://git.goported.com/axios.git'); expect(fetcher).not.toHaveBeenCalled();
   });
   it('does not contact the registry until enabled', async () => {
     vi.stubEnv('GOPORTED_FIRST_PARTY_GIT', 'false');

@@ -13,7 +13,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ segments: 
   if (Object.prototype.hasOwnProperty.call(modules, name)) {
     return metadata("goported.com/" + name, modules[name as keyof typeof modules]);
   }
-  // Only the GoPorted-operated Git registry is consulted. GitHub-backed names
+  // Only the GoPorted-operated Git registry is consulted. Known hosted names
   // above always win. Nothing here imports, runs, or follows submitted URLs.
   if (process.env.GOPORTED_FIRST_PARTY_GIT !== 'true' || !/^[a-z0-9][a-z0-9_-]{0,62}$/.test(name ?? '')) {
     return new Response("Unknown GoPorted module", { status: 404 });
