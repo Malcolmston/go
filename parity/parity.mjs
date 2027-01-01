@@ -29,7 +29,7 @@ for(const [i,c] of cases.entries()){
  caseResults.push({id:c.id,status,go:actual[i],upstream:expected});
 }
 const details={
- library:"cronparser",upstream:"cron-parser@5.12.1",upstreamEcosystem:'node',goModule:"github.com/malcolmston/cronparser",mode:'live',
+ library:"cronparser",upstream:"cron-parser@5.12.1",upstreamEcosystem:'node',goModule:"goported.com/cronparser",mode:'live',
  ...totals,parityPercent:totals.match/(totals.match+totals.mismatch)*100,groups,mismatches,deviationCases:[],caseResults
 };
 writeFileSync(new URL('parity.json',here),JSON.stringify(details,null,2)+'\n');
