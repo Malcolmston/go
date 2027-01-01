@@ -5,7 +5,7 @@ Scoped, independent Go port of [`p-limit@7.3.3`](https://www.npmjs.com/package/p
 ## Install
 
 ```sh
-go get github.com/malcolmston/plimit@v0.1.0
+go get goported.com/plimit@v0.2.0
 ```
 
 ## Features

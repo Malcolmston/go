@@ -3,7 +3,7 @@ package paritycase
 import (
 	"encoding/json"
 	"fmt"
-	lib "github.com/malcolmston/plimit"
+	lib "goported.com/plimit"
 )
 
 var _ = fmt.Errorf

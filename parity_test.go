@@ -2,7 +2,7 @@ package plimit_test
 
 import (
 	"encoding/json"
-	"github.com/malcolmston/plimit/internal/paritycase"
+	"goported.com/plimit/internal/paritycase"
 	"os"
 	"reflect"
 	"testing"

@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/plimit"
+	"goported.com/plimit"
 )
 
 func main() {
