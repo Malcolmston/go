@@ -1600,7 +1600,7 @@ function main(): void {
   // mode measures, so the feature degrades in production while looking fine
   // locally. So: when the sources ARE present, cache what we scanned into a
   // committed artifact; when they are not, read that artifact back.
-  // A deployment can have a partial checkout (the three in-repo modules, but
+  // A deployment can have a partial checkout (some submodules, but
   // no submodules). Keep cached edges for unscanned packages and replace only
   // the edges whose source package was actually scanned, even if it now has
   // zero imports. This avoids dropping the entire cache on partial checkouts.

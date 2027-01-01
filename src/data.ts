@@ -2732,7 +2732,7 @@ err = q.RunFunc(payload, func(v any) error {
   {
     id:"d3", name:"D3", icon:'<i class="fa-solid fa-chart-line"></i>', accent:"#f2cc60",
     pkg:"github.com/malcolmston/d3", node:"d3/d3",
-    repo:"https://github.com/malcolmston/go/tree/main/d3", docs:"https://github.com/malcolmston/go/tree/main/d3", inRepo:true,
+    repo:"https://github.com/malcolmston/d3", docs:"https://github.com/malcolmston/d3",
     tagline:"Computational data visualization primitives, without a browser.",
     blurb:"Compute scales, statistics, shapes, SVG path data, colors, interpolation and hierarchies in Go. Rendering and DOM manipulation are deliberately outside this module.",
     tags:["data visualization","statistics","scales","SVG","geometry"],
@@ -2744,7 +2744,7 @@ err = q.RunFunc(payload, func(v any) error {
   {
     id:"react", name:"React", icon:'<i class="fa-solid fa-code"></i>', accent:"#00add8",
     pkg:"github.com/malcolmston/react", node:"facebook/react",
-    repo:"https://github.com/malcolmston/go/tree/main/react", docs:"https://github.com/malcolmston/go/tree/main/react", inRepo:true,
+    repo:"https://github.com/malcolmston/react", docs:"https://github.com/malcolmston/react",
     tagline:"Declarative components, hooks and server-side HTML in Go.",
     blurb:"A Go component model with state, effects, context and reconciliation, designed for rendering HTML. It is not a browser runtime.",
     tags:["components","hooks","SSR","HTML","reconciliation"],
@@ -2756,7 +2756,7 @@ err = q.RunFunc(payload, func(v any) error {
   {
     id:"reactcli", name:"React CLI", icon:'<i class="fa-solid fa-terminal"></i>', accent:"#d2a8ff",
     pkg:"github.com/malcolmston/reactcli", node:"First-party React toolchain", source:"Go",
-    repo:"https://github.com/malcolmston/go/tree/main/reactcli", docs:"https://github.com/malcolmston/go/tree/main/reactcli", inRepo:true, tool:true,
+    repo:"https://github.com/malcolmston/reactcli", docs:"https://github.com/malcolmston/reactcli", tool:true,
     tagline:"Scaffold, build and develop Go React projects.",
     blurb:"A companion command for the Go React module with project scaffolding, a live-reload development server, static builds and a doctor that identifies common component and hook mistakes.",
     tags:["CLI","scaffold","dev server","build","diagnostics"],
