@@ -241,29 +241,16 @@ func main() {
 	} else if args, ok := wait(cbAck, "EmitWithAck callback"); ok {
 		check("EmitWithAck callback payload", len(args) == 2 && args[1] == "seq-2", fmt.Sprintf("%v", args))
 	}
-	// HOLE: Socket.PendingAcks() is not in the published v0.4.0 — the field is
-	// unexported (pendingAcks) and there is no accessor, so a consumer cannot
-	// assert that ack bookkeeping was released. The method exists only in the
-	// repository's uncommitted working tree.
 
-	// HOLE: an event the peer has no handler for is still acknowledged, with an
-	// empty payload. Client.dispatch (and Socket.dispatch on the server) send an
-	// ACK whenever the inbound packet carries an ack id, without checking that a
-	// handler actually ran or that it returned anything. In socket.io the ack is
-	// sent only when the handler invokes the callback, so "the peer did not
-	// handle this" is observable there and is not here. Consequences:
-	//   - Socket.EmitAck can never time out against this Go client, so the
-	//     timeout path is unreachable in practice; the caller gets a successful
-	//     empty []any instead. (v0.4.0 exports no ErrAckTimeout sentinel at all
-	//     — it exists only in the uncommitted working tree — so a caller cannot
-	//     even name the error it would have to match.)
-	//   - a caller cannot distinguish "handled, nothing to report" from
-	//     "no handler registered".
-	// The assertion below records the behaviour as it actually is.
+	// No client handler acknowledges this event. The timeout should also
+	// release the pending callback so unanswered events cannot accumulate.
 	unhandled, err := serverSock.EmitAck("nobody-listens", 300*time.Millisecond)
-	check("HOLE: unhandled event is auto-acked instead of timing out",
-		err == nil && len(unhandled) == 0,
+	check("unhandled event returns ErrAckTimeout",
+		errors.Is(err, socketio.ErrAckTimeout) && len(unhandled) == 0,
 		fmt.Sprintf("reply=%v err=%v", unhandled, err))
+	pending := serverSock.PendingAcks()
+	check("no pending acknowledgements after timeout", pending == 0,
+		fmt.Sprintf("pending=%d", pending))
 
 	// ------------------------------------------------------------------
 	// 4. Binary payloads, in both directions.

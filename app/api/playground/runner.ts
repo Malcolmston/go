@@ -30,7 +30,7 @@ ulimit -n 512
 ulimit -u 128
 ulimit -f 131072
 set +e
-timeout -k 1s 15s setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs \
+timeout -k 1s 20s setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs \
   env -i HOME=/tmp PATH=/usr/local/go/bin:/usr/bin:/bin \
   GOPATH=/go GOCACHE=/opt/ace/cache GOTOOLCHAIN=local GOWORK=off GOFLAGS=-mod=readonly \
   GOPROXY=off GOSUMDB=off GOMAXPROCS=2 CGO_ENABLED=0 \
@@ -64,7 +64,7 @@ export async function runExample(
     await box.writeFiles(Object.entries(files).map(([name, content]) => ({
       path: '/opt/ace/project/' + name, content, mode: 0o644,
     })), { signal });
-    const result = await box.runCommand({ cmd: 'bash', args: ['-c', run], timeoutMs: 20 * second, signal });
+    const result = await box.runCommand({ cmd: 'bash', args: ['-c', run], timeoutMs: 24 * second, signal });
     const [stdout, stderr] = await Promise.all([result.stdout(), result.stderr()]);
     return {
       stdout, stderr, exitCode: result.exitCode,

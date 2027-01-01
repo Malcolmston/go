@@ -203,7 +203,7 @@ function Playground(props: PlaygroundProps) {
           <span className="gp-shortcut" aria-hidden="true">Ctrl / ⌘ + Enter</span>
           <span className="gp-status" role="status">
             {incomplete ? 'Full source required' : running ? 'Running…' : state.kind === 'stopped' ? 'Stopped' :
-              changed ? 'Edited' : 'Runs in a sandbox · 15s limit · No external network'}
+              changed ? 'Edited' : 'Runs in a sandbox · 20s limit · No external network'}
           </span>
           <button type="button" onClick={reset} disabled={running || (!changed && state.kind === 'idle')}
             title="Restore the original files and clear output">

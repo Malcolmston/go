@@ -38,13 +38,49 @@ still incur costs depending on plan and usage.
 
 ## Developer portal and examples
 
-The application uses an app-specific portal stylesheet, categorized navigation,
-keyboard-accessible global search, and catalog ecosystem filters. Each library
-page includes the committed example project with complete main.go, go.mod,
-go.sum, README and local run instructions. The browser uses the built-in local
-search index. Program files are displayed as text; shortened files cannot be
-downloaded as complete files. The free default does not execute visitor code
-on cloud infrastructure. The optional AI sandbox uses the pinned Vercel
-Container Registry Go image and is separately opt-in.
+Every library has an editable quick start and a multi-file project. The full
+project loads on demand from `public/example-projects`. The browser keeps
+edits in memory while the example is open. Copy or download the edited files
+to keep them. The Run button and Ctrl/Command + Enter submit source to
+`/api/playground`. Opening a page does not start a sandbox.
 
-Example project files are generated as individual static JSON assets and fetched only when their Examples tab is opened. The landing and overview HTML do not embed the source or dependency files.
+The playground is independent of chat. Leaving `GO_PLAYGROUND_SNAPSHOT_ID`
+unset disables execution while keeping the editor, API and downloads usable.
+The Vercel Sandbox SDK uses the project's OIDC identity on Vercel. For local
+development use a linked checkout and a fresh `vercel env pull .env.local`.
+Keep local credentials out of source control. Sandbox CPU, memory and snapshot
+storage can incur charges. The burst limits are best effort, not a spending cap.
+
+### Refresh the Go environment
+
+After changing a pinned dependency, build a new snapshot from a trusted clean
+checkout with the same Vercel project selected. Use the following commands.
+
+```sh
+pnpm build:graph
+node --env-file=.env.local scripts/prepare-playground.mjs
+```
+
+The builder downloads dependencies through the Go proxy, compiles every
+project and removes the staging source. It prints a snapshot ID only when
+all projects compile. Set `GO_PLAYGROUND_SNAPSHOT_ID` for preview, deploy
+and verify. Use the same snapshot in production after the preview passes.
+The snapshot has no expiration. Retire superseded snapshots after checking
+that no retained deployments still need them.
+
+Each run uses a fresh, nonpersistent VM with external networking disabled.
+The server supplies the pinned module files. Programs run as an unprivileged
+user with no inherited credentials, no interactive input, a 20-second deadline
+and bounded text output. Loopback servers work. Generated files disappear
+when the VM stops. Visitors should use sample data only.
+
+### Verify a deployment
+
+The following opt-in check launches two real sandbox runs per library. It
+edits the default source through Ace, checks that the printed marker arrives,
+verifies the exit status and displayed result, and resets the editor. Omit
+the library IDs to test the entire catalog.
+
+```sh
+node --experimental-strip-types scripts/verify-playgrounds.mjs https://www.goported.com express socketio
+```
