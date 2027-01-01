@@ -56,6 +56,14 @@ def sources(root):
     return result
 
 
+def git_head(path):
+    try:
+        return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"],
+                                       stderr=subprocess.DEVNULL, text=True).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
 def run(cmd, cwd, env, log, timeout=900):
     log.write(("\n$ " + " ".join(map(str, cmd)) + "\n").encode())
     log.flush()
@@ -179,7 +187,7 @@ def execute(root, task, output, local, base_env):
         report_path = directory / "parity.json"
     saved = save([report_path, directory / "go.mod", directory / "go.sum"])
     result = {"harness": name, "runtime": kind, "native": native, "status": "incomplete",
-              "sourceCommit": base_env.get("GITHUB_SHA", ""), "runId": base_env.get("GITHUB_RUN_ID", ""),
+              "sourceCommit": base_env.get("GITHUB_SHA") or git_head(root), "runId": base_env.get("GITHUB_RUN_ID", ""),
               "startedAt": dt.datetime.now(dt.timezone.utc).isoformat()}
     try:
         report_path.unlink(missing_ok=True)
@@ -193,6 +201,7 @@ def execute(root, task, output, local, base_env):
                 result["localModules"] = use_local_port(directory, local, env, log)
                 setup(directory, kind, name, env, log)
                 cwd = directory
+            result["goSourceCommits"] = {name: git_head(local.get(name, directory)) for name in result["localModules"]}
             # All comparison commands execute their own upstream runner and Go runner.
             exit_code = run(cmd, cwd, env, log, 900)
             result["exitCode"] = exit_code

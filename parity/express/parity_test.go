@@ -213,6 +213,7 @@ type score struct {
 	Match      int            `json:"match"`
 	Mismatch   int            `json:"mismatch"`
 	Deviations int            `json:"deviations"`
+	Errors     int            `json:"harnessErrors,omitempty"`
 	Percent    float64        `json:"parityPercent"`
 	Groups     map[string]*gp `json:"groups"`
 	Failing    []string       `json:"failingCases"`
@@ -221,7 +222,9 @@ type score struct {
 type gp struct {
 	Total    int `json:"total"`
 	Match    int `json:"match"`
-	Mismatch int `json:"mismatch"`
+	Mismatch   int `json:"mismatch"`
+	Deviations int `json:"deviations"`
+	Errors     int `json:"harnessErrors,omitempty"`
 }
 
 func goModuleVersion(t *testing.T) string {
@@ -295,52 +298,57 @@ func TestParity(t *testing.T) {
 		}
 		sc.Total++
 		g.Total++
-		if c.Deviation != "" {
-			sc.Deviations++
-		}
 
-		ok := true
+		ok, deviation, transportError := false, false, false
 		t.Run(c.ID, func(t *testing.T) {
 			if upErr != nil {
-				ok = false
+				transportError = true
 				t.Fatalf("upstream runner failure: %v", upErr)
 			}
 			if goErr != nil {
-				ok = false
+				transportError = true
 				t.Fatalf("go runner failure: %v", goErr)
 			}
-			if upRep.OK != goRep.OK {
-				ok = false
-				t.Fatalf("ok mismatch: upstream ok=%v (%s), go ok=%v (%s)",
-					upRep.OK, upRep.Error, goRep.OK, goRep.Error)
+			if upRep.OK == goRep.OK {
+				ok = !upRep.OK || reflect.DeepEqual(decode(upRep.Value), decode(goRep.Value))
 			}
-			if !upRep.OK {
-				// Both failed: that is parity. Message text is not compared.
+			if c.Deviation != "" {
+				deviation = true
+				if ok {
+					t.Errorf("declared deviation now agrees; review marker: %s", c.Deviation)
+					return
+				}
+				t.Logf("documented deviation: %s", c.Deviation)
 				return
 			}
-			uv, gv := decode(upRep.Value), decode(goRep.Value)
-			if !reflect.DeepEqual(uv, gv) {
-				ok = false
-				label := ""
-				if c.Deviation != "" {
-					label = " (declared deviation: " + c.Deviation + ")"
-				}
-				t.Errorf("value mismatch%s\n  upstream: %s\n        go: %s", label, pretty(uv), pretty(gv))
+			if upRep.OK != goRep.OK {
+				t.Errorf("ok mismatch: upstream ok=%v (%s), go ok=%v (%s)",
+					upRep.OK, upRep.Error, goRep.OK, goRep.Error)
+			} else if !ok {
+				t.Errorf("value mismatch\n  upstream: %s\n        go: %s", pretty(decode(upRep.Value)), pretty(decode(goRep.Value)))
 			}
 		})
 
-		if ok {
+		switch {
+		case transportError:
+			sc.Errors++
+			g.Errors++
+			sc.Failing = append(sc.Failing, c.ID)
+		case deviation:
+			sc.Deviations++
+			g.Deviations++
+		case ok:
 			sc.Match++
 			g.Match++
-		} else {
+		default:
 			sc.Mismatch++
 			g.Mismatch++
 			sc.Failing = append(sc.Failing, c.ID)
 		}
 	}
 
-	if sc.Total > 0 {
-		sc.Percent = float64(sc.Match) * 100 / float64(sc.Total)
+	if compared := sc.Match + sc.Mismatch; compared > 0 {
+		sc.Percent = float64(sc.Match) * 100 / float64(compared)
 	}
 	b, err := json.MarshalIndent(sc, "", "  ")
 	if err != nil {

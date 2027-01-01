@@ -98,6 +98,7 @@ type reply struct {
 	OK    bool            `json:"ok"`
 	Value json.RawMessage `json:"value"`
 	Error string          `json:"error"`
+	Transport bool        `json:"-"`
 }
 
 // runner is one long-lived subprocess speaking JSON Lines. Requests are
@@ -172,38 +173,38 @@ func (r *runner) call(c caseSpec) reply {
 	defer r.mu.Unlock()
 
 	if r.broken != "" {
-		return reply{ID: c.ID, OK: false, Error: "runner unusable: " + r.broken}
+		return reply{ID: c.ID, OK: false, Transport: true, Error: "runner unusable: " + r.broken}
 	}
 
 	req := map[string]any{"id": c.ID, "fn": c.Fn, "args": c.Args}
 	enc, err := json.Marshal(req)
 	if err != nil {
-		return reply{ID: c.ID, OK: false, Error: "encode request: " + err.Error()}
+		return reply{ID: c.ID, OK: false, Transport: true, Error: "encode request: " + err.Error()}
 	}
 	if _, err := r.stdin.Write(append(enc, '\n')); err != nil {
 		r.broken = "write: " + err.Error()
-		return reply{ID: c.ID, OK: false, Error: r.broken}
+		return reply{ID: c.ID, OK: false, Transport: true, Error: r.broken}
 	}
 
 	select {
 	case line, open := <-r.lines:
 		if !open {
 			r.broken = "runner closed stdout"
-			return reply{ID: c.ID, OK: false, Error: r.broken}
+			return reply{ID: c.ID, OK: false, Transport: true, Error: r.broken}
 		}
 		var rep reply
 		if err := json.Unmarshal([]byte(line), &rep); err != nil {
 			r.broken = "unparseable reply: " + err.Error()
-			return reply{ID: c.ID, OK: false, Error: r.broken}
+			return reply{ID: c.ID, OK: false, Transport: true, Error: r.broken}
 		}
 		if rep.ID != c.ID {
 			r.broken = fmt.Sprintf("out of sync: got reply for %q while asking %q", rep.ID, c.ID)
-			return reply{ID: c.ID, OK: false, Error: r.broken}
+			return reply{ID: c.ID, OK: false, Transport: true, Error: r.broken}
 		}
 		return rep
 	case <-time.After(caseTimeout):
 		r.broken = fmt.Sprintf("timed out after %s on case %q", caseTimeout, c.ID)
-		return reply{ID: c.ID, OK: false, Error: r.broken}
+		return reply{ID: c.ID, OK: false, Transport: true, Error: r.broken}
 	}
 }
 
@@ -245,6 +246,7 @@ type groupScore struct {
 	Match      int `json:"match"`
 	Mismatch   int `json:"mismatch"`
 	Deviations int `json:"deviations"`
+	Errors     int `json:"harnessErrors,omitempty"`
 }
 
 type score struct {
@@ -255,6 +257,7 @@ type score struct {
 	Match         int                   `json:"match"`
 	Mismatch      int                   `json:"mismatch"`
 	Deviations    int                   `json:"deviations"`
+	Errors        int                   `json:"harnessErrors,omitempty"`
 	ParityPercent float64               `json:"parityPercent"`
 	Groups        map[string]groupScore `json:"groups"`
 	Mismatches    []string              `json:"mismatches"`
@@ -329,6 +332,10 @@ func TestParity(t *testing.T) {
 		g := sc.Groups[c.group]
 		g.Cases++
 		switch {
+		case upRep.Transport || goRep.Transport:
+			g.Errors++
+			sc.Errors++
+			sc.Mismatches = append(sc.Mismatches, c.ID)
 		case c.Deviation != "":
 			g.Deviations++
 			sc.Deviations++
@@ -353,7 +360,7 @@ func TestParity(t *testing.T) {
 
 	// A -run filter skips subtests, which would leave a misleading score on
 	// disk, so only a complete pass is allowed to rewrite parity.json.
-	if scored := compared + sc.Deviations; scored != len(cases) {
+	if scored := compared + sc.Deviations + sc.Errors; scored != len(cases) {
 		t.Logf("partial run (%d of %d cases scored): leaving parity.json alone",
 			scored, len(cases))
 		return
@@ -366,6 +373,10 @@ func TestParity(t *testing.T) {
 func compare(t *testing.T, c caseSpec, upRep, goRep reply) (ran, agreed bool) {
 	t.Run(c.ID, func(t *testing.T) {
 		ran = true
+		if upRep.Transport || goRep.Transport {
+			t.Errorf("runner transport failure (not an upstream/port error): upstream=%s, go=%s", describe(upRep), describe(goRep))
+			return
+		}
 		fail := func(format string, args ...any) {
 			if c.Deviation != "" {
 				t.Logf("deviation (%s): "+format, append([]any{c.Deviation}, args...)...)
