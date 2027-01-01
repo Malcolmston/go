@@ -1,0 +1,2 @@
+import {LRUCache} from 'lru-cache';
+export function evaluate(i){let c=new LRUCache({max:i.Max});let out=[];for(let s of i.Steps){switch(s.Op){case 'set':c.set(s.K,s.V);out.push(null);break;case 'get':out.push(c.get(s.K)??null);break;case 'peek':out.push(c.peek(s.K)??null);break;case 'has':out.push(c.has(s.K));break;case 'delete':out.push(c.delete(s.K));break;case 'clear':c.clear();out.push(null);break;case 'size':out.push(c.size);break;case 'keys':out.push([...c.keys()]);break;case 'entries':out.push([...c.entries()]);break;default:throw Error('unknown op')}}return out}
