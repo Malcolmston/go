@@ -6,8 +6,10 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const ports=['exceljs','networkx','decimal','graphql','docx','scipy','sklearn','turf','jsonata','toml'];
-const requested=process.argv.slice(2).filter(x=>x!=='--check');
+const requested=process.argv.slice(2).filter(x=>x!=='--check'&&x!=='--canonical-only');
 const check=process.argv.includes('--check');
+const canonicalOnly=process.argv.includes('--canonical-only');
+assert(!canonicalOnly||check,'canonical-only requires --check');
 assert(requested.every(x=>ports.includes(x)));
 const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
 const write=(p,body)=>{
@@ -18,9 +20,9 @@ const write=(p,body)=>{
 const json=x=>JSON.stringify(x,null,2)+'\n';
 const fresh=()=>({cases:0,match:0,mismatch:0,deviations:0});
 for(const port of requested.length?requested:ports){
-  const source=port+'/parity';
+  const source=canonicalOnly?'parity/'+port:port+'/parity';
   const doc=read(source+'/parity.json');
-  const input=read(source+'/cases.json');
+  const input=read(source+(canonicalOnly?'/cases/initial.json':'/cases.json'));
   const cases=Array.isArray(input)?input:input.cases;
   assert(Array.isArray(cases));
   const resultByID=new Map(doc.caseResults.map(x=>[x.id,x.status]));
@@ -43,7 +45,7 @@ for(const port of requested.length?requested:ports){
   const measured=totals.match+totals.mismatch;
   assert(Math.abs(doc.parityPercent-(measured?totals.match/measured*100:0))<.011,port+' score');
   const {library,upstream,upstreamEcosystem,goModule,parityPercent}=doc;
-  assert.equal(library,port);assert.equal(goModule,'github.com/malcolmston/go/'+port);
+  assert.equal(library,port);assert.equal(goModule,'github.com/malcolmston/'+port);
   const caseResults=cases.map(c=>({id:c.id,status:resultByID.get(c.id)}));
   const report={library,upstream,upstreamEcosystem,goModule,...totals,parityPercent,groups,
     mismatches:caseResults.filter(x=>x.status==='mismatch').map(x=>x.id),

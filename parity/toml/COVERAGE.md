@@ -1,7 +1,7 @@
 # toml — parity coverage
 
 - **Upstream oracle:** Python 3.12.16 tomllib, TOML 1.0.
-- **Go port:** `github.com/malcolmston/go/toml` (working tree).
+- **Go port:** `github.com/malcolmston/toml` (working tree).
 - **Reproduce:** `GOWORK=off python parity/run.py`.
 
 The initial corpus compares parsed values and acceptance/rejection, not exact error text or full conformance. See [API-DEVIATIONS.md](../../toml/API-DEVIATIONS.md).
