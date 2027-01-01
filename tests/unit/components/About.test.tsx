@@ -20,9 +20,8 @@ describe('About', () => {
     expect(body).not.toBeNull();
     // one row per library
     expect(within(body as HTMLElement).getAllByRole('row').length).toBe(LIBS.length);
-    for (const lib of LIBS) {
-      expect(screen.getByRole('rowheader', { name: lib.name })).toBeInTheDocument();
-    }
+    const names = within(body as HTMLElement).getAllByRole('rowheader').map(header => header.textContent);
+    expect(names).toEqual(LIBS.map(lib => lib.name));
   });
 
   it('links each library row to its route', () => {
