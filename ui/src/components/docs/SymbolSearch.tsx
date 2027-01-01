@@ -8,7 +8,7 @@ export interface SymbolSearchProps {
   packages: DocPackage[];
   // Called when a symbol is chosen. anchorId is the `sym-…` id per the contract.
   onPick: (importPath: string, anchorId: string) => void;
-  // Optional Elasticsearch-backed search endpoint (the aggregator's /api/search).
+  // Optional local symbol search endpoint (the aggregator's /api/search).
   // When set, typing queries it (scoped to `library`) for typo-tolerant,
   // doc-content matching; on any failure — or where the endpoint doesn't exist
   // (GitHub Pages static export, standalone per-library sites) — it falls back to
@@ -160,7 +160,7 @@ function isInterface(t: DocType): boolean {
 // buildIndex flattens every exported symbol across all packages into a single
 // searchable list. Order is stable and mirrors the sidebar: package consts,
 // vars, then each type (with its scoped constructors/methods), then funcs.
-function buildIndex(packages: DocPackage[]): IndexEntry[] {
+export function buildIndex(packages: DocPackage[]): IndexEntry[] {
   const out: IndexEntry[] = [];
 
   for (const pkg of docArray(packages)) {

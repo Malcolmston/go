@@ -76,7 +76,7 @@ function uniq(arr: string[]): string[] {
 // report `matchedTerms` for client-side highlighting that lines up exactly with
 // what ranking matched. Additive — does not change search() behavior.
 export function queryTokens(q: string): string[] {
-  return uniq(tokenize(String(q ?? '')));
+  return uniq(tokenize(String(q ?? ''))).slice(0, 24);
 }
 
 // True iff the Levenshtein distance between a and b is <= 1.
@@ -126,18 +126,10 @@ function matchWeight(queryTerm: string, token: string): number {
   return 0;
 }
 
-// Effective (fuzzy) term frequency of a query term within one document field.
-function effectiveTf(tfMap: Map<string, number>, queryTerm: string): number {
-  let tf = 0;
-  for (const [token, count] of tfMap) {
-    const w = matchWeight(queryTerm, token);
-    if (w > 0) tf += w * count;
-  }
-  return tf;
-}
-
+// Inverted posting lists: evaluate fuzzy matching once per unique token,
+// rather than repeating an edit-distance check for every occurrence.
 interface FieldIndex {
-  tf: Map<string, number>[];
+  postings: Map<string, number[]>;
   len: Float64Array;
   avgdl: number;
 }
@@ -146,8 +138,8 @@ interface CorpusIndex {
   fields: Record<FieldKey, FieldIndex>;
 }
 
-// Build (and memoize on the symbols array identity) the per-field term-frequency
-// maps, document lengths and average document lengths used by BM25.
+// Build (and memoize on the symbols array identity) the per-field inverted
+// posting lists, document lengths and average document lengths used by BM25.
 const indexCache = new WeakMap<object, CorpusIndex>();
 
 function buildIndex(symbols: SymbolDoc[]): CorpusIndex {
@@ -157,18 +149,22 @@ function buildIndex(symbols: SymbolDoc[]): CorpusIndex {
   const N = symbols.length;
   const fields = {} as Record<FieldKey, FieldIndex>;
   for (const f of FIELDS) {
-    const tf: Map<string, number>[] = new Array(N);
+    const postings = new Map<string, number[]>();
     const len = new Float64Array(N);
     let total = 0;
     for (let i = 0; i < N; i++) {
       const toks = tokenize(fieldText(symbols[i], f.key));
       const m = new Map<string, number>();
       for (const t of toks) m.set(t, (m.get(t) || 0) + 1);
-      tf[i] = m;
+      for (const [token, count] of m) {
+        let list = postings.get(token);
+        if (!list) { list = []; postings.set(token, list); }
+        list.push(i, count);
+      }
       len[i] = toks.length;
       total += toks.length;
     }
-    fields[f.key] = { tf, len, avgdl: N ? total / N : 0 };
+    fields[f.key] = { postings, len, avgdl: N ? total / N : 0 };
   }
 
   const idx: CorpusIndex = { N, fields };
@@ -176,34 +172,49 @@ function buildIndex(symbols: SymbolDoc[]): CorpusIndex {
   return idx;
 }
 
-export function search(symbols: SymbolDoc[], q: string, first = 20): SearchResult[] {
+export interface SearchScope { library?: string; kinds?: string[] }
+
+export function search(symbols: SymbolDoc[], q: string, first = 20, scope: SearchScope = {}): SearchResult[] {
   if (!Array.isArray(symbols) || symbols.length === 0) return [];
   if (q == null || String(q).trim() === '') return [];
 
   const limit = Number.isFinite(first) && first > 0 ? Math.floor(first) : 20;
-  const queryTerms = uniq(tokenize(q));
+  const queryTerms = queryTokens(q);
   if (queryTerms.length === 0) return [];
 
   const idx = buildIndex(symbols);
   const N = idx.N;
   const scores = new Float64Array(N);
+  const kindSet = new Set(scope.kinds ?? []);
+  const selected: number[] = [];
+  for (let i = 0; i < N; i++) {
+    if ((!scope.library || symbols[i].library === scope.library) &&
+        (!kindSet.size || kindSet.has(symbols[i].kind))) selected.push(i);
+  }
+  if (!selected.length) return [];
+  const mask = new Uint8Array(N);
+  for (const i of selected) mask[i] = 1;
 
   for (const f of FIELDS) {
-    const { tf: tfArr, len, avgdl } = idx.fields[f.key];
+    const { postings, len, avgdl } = idx.fields[f.key];
     const denomAvg = avgdl || 1;
     for (const term of queryTerms) {
-      // First pass: effective tf per doc + document frequency (for IDF).
+      // Accumulate matching token frequencies using the warm inverted index.
       const tfs = new Float64Array(N);
-      let df = 0;
-      for (let i = 0; i < N; i++) {
-        const t = effectiveTf(tfArr[i], term);
-        tfs[i] = t;
-        if (t > 0) df++;
+      for (const [token, docs] of postings) {
+        const weight = matchWeight(term, token);
+        if (!weight) continue;
+        for (let j = 0; j < docs.length; j += 2) {
+          const i = docs[j];
+          if (mask[i]) tfs[i] += weight * docs[j + 1];
+        }
       }
+      let df = 0;
+      for (const i of selected) if (tfs[i] > 0) df++;
       if (df === 0) continue;
 
-      const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
-      for (let i = 0; i < N; i++) {
+      const idf = Math.log(1 + (selected.length - df + 0.5) / (df + 0.5));
+      for (const i of selected) {
         const t = tfs[i];
         if (t <= 0) continue;
         const denom = t + K1 * (1 - B + B * (len[i] / denomAvg));
@@ -214,7 +225,7 @@ export function search(symbols: SymbolDoc[], q: string, first = 20): SearchResul
   }
 
   const ranked: number[] = [];
-  for (let i = 0; i < N; i++) {
+  for (const i of selected) {
     if (scores[i] > 0) ranked.push(i);
   }
   ranked.sort((a, b) => {

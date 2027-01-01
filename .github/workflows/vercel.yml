@@ -140,8 +140,6 @@ jobs:
           policy: pol_18842d98-9cf3-4ff6-99c7-83965e0a55f2
 
       - name: Pull production configuration and build
-        env:
-          FONTAWESOME_PACKAGE_TOKEN: ${{ secrets.FONTAWESOME_PACKAGE_TOKEN }}
         run: |
           set -euo pipefail
           vercel pull --yes --environment=production
@@ -162,28 +160,3 @@ jobs:
           url=$(vercel deploy --prebuilt --prod)
           echo "Deployed: $url"
           echo "url=$url" >> "$GITHUB_OUTPUT"
-
-      # Reindex Upstash Search AFTER a successful production deploy. This is the
-      # PRIMARY freshness mechanism: the symbol corpus (api/_data/symbols.json)
-      # only changes at build time, so we reindex once here rather than relying
-      # on the safety-net Vercel Cron. symbols.json is gitignored (generated), so
-      # we regenerate it with `pnpm build:graph` before indexing. Guarded to only
-      # run on main and only when the deploy actually produced a URL.
-      - name: Reindex symbols (Upstash Search)
-        if: github.ref == 'refs/heads/main' && steps.deploy.outputs.url != ''
-        env:
-          UPSTASH_SEARCH_REST_URL: ${{ secrets.UPSTASH_SEARCH_REST_URL }}
-          UPSTASH_SEARCH_REST_TOKEN: ${{ secrets.UPSTASH_SEARCH_REST_TOKEN }}
-          # Required: `@awesome.me/kit-*` resolves from the Font Awesome Pro
-          # registry (.npmrc). Without the token `pnpm install` 401s and the
-          # reindex fails after a successful deploy.
-          FONTAWESOME_PACKAGE_TOKEN: ${{ secrets.FONTAWESOME_PACKAGE_TOKEN }}
-        run: |
-          set -e
-          if [ -z "$UPSTASH_SEARCH_REST_URL" ] || [ -z "$UPSTASH_SEARCH_REST_TOKEN" ]; then
-            echo "Upstash Search secrets not set — skipping reindex (search falls back to in-memory BM25)."
-            exit 0
-          fi
-          pnpm install --frozen-lockfile
-          pnpm build:graph      # regenerates api/_data/symbols.json (gitignored)
-          pnpm index:symbols

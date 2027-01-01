@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import ClientRoot from './ClientRoot';
+import { SITE_TABS } from './tabs';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './seo';
-import '@awesome.me/kit-61a008692d/icons/css/all.min.css';
+import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
+import '@fortawesome/fontawesome-free/css/solid.min.css';
+import '@fortawesome/fontawesome-free/css/brands.min.css';
 import '../ui/src/styles.css';
 import { THEME_BOOTSTRAP } from '../ui/src/theme';
 
@@ -57,7 +60,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
       </head>
       <body>
-        <ClientRoot>{children}</ClientRoot>
+        <ClientRoot tabs={SITE_TABS}>{children}</ClientRoot>
       </body>
     </html>
   );

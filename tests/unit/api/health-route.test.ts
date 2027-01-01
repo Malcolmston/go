@@ -6,9 +6,8 @@
 // is unreadable — is exercised without touching the filesystem.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { mockEsEnabled, mockGetGraph, mockGetSymbols, mockGetParitySummary, mockGetExamples, mockLoadSecurity } =
+const { mockGetGraph, mockGetSymbols, mockGetParitySummary, mockGetExamples, mockLoadSecurity } =
   vi.hoisted(() => ({
-    mockEsEnabled: vi.fn(),
     mockGetGraph: vi.fn(),
     mockGetSymbols: vi.fn(),
     mockGetParitySummary: vi.fn(),
@@ -16,7 +15,6 @@ const { mockEsEnabled, mockGetGraph, mockGetSymbols, mockGetParitySummary, mockG
     mockLoadSecurity: vi.fn(),
   }));
 
-vi.mock('../../../api/_lib/es', () => ({ esEnabled: mockEsEnabled }));
 vi.mock('../../../api/_lib/data', () => ({
   getGraph: mockGetGraph,
   getSymbols: mockGetSymbols,
@@ -36,7 +34,6 @@ const graph = (over: Record<string, unknown> = {}) => ({
 });
 
 beforeEach(() => {
-  mockEsEnabled.mockReset().mockReturnValue(false);
   mockGetGraph.mockReset().mockReturnValue(graph());
   mockGetSymbols.mockReset().mockReturnValue([{ id: 's1' }, { id: 's2' }, { id: 's3' }]);
   mockGetParitySummary.mockReset().mockReturnValue({
@@ -63,16 +60,10 @@ describe('OPTIONS', () => {
 
 describe('GET', () => {
   it('reports the stable {ok, es} contract the frontend probe depends on', async () => {
-    mockEsEnabled.mockReturnValue(true);
     const body = await (await GET()).json();
     expect(body.ok).toBe(true);
-    expect(body.es).toBe(true);
-  });
-
-  it('mirrors esEnabled() when Upstash is not configured', async () => {
-    mockEsEnabled.mockReturnValue(false);
-    const body = await (await GET()).json();
     expect(body.es).toBe(false);
+    expect(body.search).toBe('memory');
   });
 
   it('reports corpus counters from the bundled data', async () => {

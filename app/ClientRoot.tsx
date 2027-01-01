@@ -4,22 +4,7 @@ import type { ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Layout } from 'go-ui';
 import type { Tab } from 'go-ui';
-import { LIBS } from '../src/data';
-import { labelForTab, pathForTab, tabForPath } from './nav';
-
-const TABS: Tab[] = [
-  { id: 'home', label: 'Home', icon: 'fa-solid fa-house' },
-  ...LIBS.map((l) => ({ id: l.id, label: l.name, dot: l.accent })),
-  { id: 'parity', label: 'Parity', icon: 'fa-solid fa-scale-balanced' },
-  { id: 'security', label: 'Security', icon: 'fa-solid fa-shield-halved' },
-  { id: 'explore', label: 'Explore', icon: 'fa-solid fa-compass' },
-  { id: 'releases', label: 'Releases', icon: 'fa-solid fa-tag' },
-  { id: 'howto', label: 'How-to', icon: 'fa-solid fa-book-open' },
-  { id: 'faq', label: 'FAQ', icon: 'fa-solid fa-circle-question' },
-  { id: 'ai', label: 'AI', icon: 'fa-solid fa-robot' },
-  { id: 'ask', label: 'Ask', icon: 'fa-solid fa-comments' },
-  { id: 'about', label: 'About', icon: 'fa-solid fa-circle-info' },
-];
+import { pathForTab, tabForPath } from './nav';
 
 const BRAND = { title: 'malcolmston', sub: '/go', initials: 'go', href: '/' };
 
@@ -33,7 +18,7 @@ const FOOTER: ReactNode = (
 // The shared go-ui shell wired to the Next router. It is a client component
 // because the Layout is interactive (sidebar, theme toggle) and reads the
 // router; the routed content it wraps comes from the individual page files.
-export default function ClientRoot({ children }: { children: ReactNode }) {
+export default function ClientRoot({ children, tabs }: { children: ReactNode; tabs: Tab[] }) {
   const pathname = usePathname();
   const router = useRouter();
   const active = tabForPath(pathname);
@@ -41,14 +26,6 @@ export default function ClientRoot({ children }: { children: ReactNode }) {
   // Skip the focus move on first paint: focusing on load would steal focus from
   // whatever the browser restored and scroll past the hero.
   const firstRender = useRef(true);
-
-  useEffect(() => {
-    const t = setTimeout(
-      () => document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in')),
-      30,
-    );
-    return () => clearTimeout(t);
-  }, [pathname]);
 
   // Client-side navigation swaps the document content without moving focus,
   // which strands keyboard and screen-reader users at the previous position.
@@ -66,10 +43,10 @@ export default function ClientRoot({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <Layout
         brand={BRAND}
-        tabs={TABS}
+        tabs={tabs}
         active={active}
         onNav={(id) => router.push(pathForTab(id))}
-        github="https://github.com/malcolmston"
+        github="https://github.com/malcolmston/go"
         footer={FOOTER}
       >
         <div id="main-content" ref={mainRef} tabIndex={-1} className="route-content">
@@ -79,7 +56,7 @@ export default function ClientRoot({ children }: { children: ReactNode }) {
       {/* Announce the new route to assistive tech: a client-side navigation is
           otherwise silent because the document never reloads. */}
       <div className="sr-only" role="status" aria-live="polite">
-        {labelForTab(active)}
+        {tabs.find(t => t.id === active)?.label ?? active}
       </div>
       <style>{shellCss}</style>
     </>

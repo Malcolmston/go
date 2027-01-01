@@ -20,7 +20,7 @@ export function Home({ go }: HomeProps) {
   return (
     <section className="view active" id="view-home">
       <div className="hero">
-        <div className="mesh pointer-events-none select-none" />
+        <div className="mesh pointer-events-none select-none" aria-hidden="true" />
         <span className="chip"><span className="pulse" /> Standard-library-first · Go 1.23+</span>
         <h1>The libraries you know,<br />reimagined&nbsp;in&nbsp;Go.</h1>
         <p className="lead">Faithful, idiomatic ports of the libraries you already know — Express, Passport,
@@ -45,12 +45,12 @@ export function Home({ go }: HomeProps) {
       <p className="muted" style={{ marginTop: '-.3rem' }}>Each is a standalone Go module — use one, or wire them together.</p>
       <div style={{ marginTop: '1rem' }}>
         <label htmlFor="library-search" className="sr-only">Search libraries</label>
-        <input id="library-search" type="search" className="docs-nav-search" style={{ maxWidth: 540 }} placeholder="Search libraries, packages, or features" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <input id="library-search" type="search" className="docs-nav-search catalog-search" placeholder="Search libraries, packages, or features" value={query} onChange={(event) => setQuery(event.target.value)} />
         <p role="status" className="muted small" style={{ marginTop: '.5rem' }}>{libraries.length} of {LIBS.length} modules</p>
       </div>
       {libraries.length ? <div className="grid g3" style={{ marginTop: '1.2rem' }}>
         {libraries.map((l) => <LibCard lib={l} key={l.id} onOpen={go} />)}
-      </div> : <p className="muted">No libraries match your search.</p>}
+      </div> : <div className="card catalog-empty"><h3>No libraries match your search</h3><p>Try a library name, ecosystem, or feature.</p><button className="btn" type="button" onClick={() => setQuery('')}>Clear search</button></div>}
 
 
       <SecH style={{ marginTop: '3rem' }}>Why this exists</SecH>

@@ -268,9 +268,8 @@ export function hasApi(): Promise<boolean> {
 // ---------------------------------------------------------------------------
 
 /**
- * Search the corpus. Uses the live API (`/api/search`, which is Upstash-Search-
- * or memory-BM25-backed) when the functions are available, otherwise runs a
- * lightweight ranked filter over the bundled search index. Never throws.
+ * Search the corpus using the local API, or the bundled browser index.
+ * Never requires an external search credential.
  */
 export async function search(q: string, first = 20): Promise<SearchResult> {
   const query = q.trim();

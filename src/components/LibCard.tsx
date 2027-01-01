@@ -34,13 +34,14 @@ export function LibCard({ lib, onOpen }: LibCardProps) {
       onClick={open}
       onKeyDown={onKeyDown}
     >
-      <span className="arrow" aria-hidden="true">↗</span>
-      {lib.inRepo ? <span className="tag">In-repo</span> : <VersionBadge repo={ghrepo(lib)} />}
-      <Html html={lib.icon} className="ico" />
+      <div className="lib-card-top">
+        <Html html={lib.icon} className="ico" />
+        <div className="lib-card-meta">{lib.inRepo ? <span className="tag">In-repo</span> : <VersionBadge repo={ghrepo(lib)} />}<span className="arrow" aria-hidden="true">↗</span></div>
+      </div>
       <h3>{lib.name} <span className="tag" style={{ borderColor: hx(lib.accent, '55'), color: lib.accent, background: hx(lib.accent, '12') }}>Go</span></h3>
       <div className="mono pkg">{lib.pkg}</div>
       <p className="muted small" style={{ margin: '.7rem 0 .5rem' }}>{lib.tagline}</p>
-      <div>{lib.tags.slice(0, 4).map((t) => <span className="tag" key={t}>{t}</span>)}</div>
+      <div className="lib-tags">{lib.tags.slice(0, 4).map((t) => <span className="tag" key={t}>{t}</span>)}</div>
       {measured ? (
         <div className="tag" title={`Measured against ${measured.upstream}: ${measured.match}/${measured.cases} matched, ${measured.deviations} declared deviations, ${measured.mismatch} unexpected mismatches`} style={{marginTop: '.6rem', borderColor: hx(lib.accent, '55'), color: lib.accent, background: hx(lib.accent, '12')}}>
           ● {measured.parityPercent}% compared parity · {measured.cases} cases

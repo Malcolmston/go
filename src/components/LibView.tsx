@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { CodeBlock, CompareCard, DocsApp, VersionBadge, hi, hx, ghrepo } from 'go-ui';
@@ -36,6 +36,15 @@ export function LibView({ lib }: LibViewProps) {
   const parity = parityFor(lib);
   const measured = measuredParityFor(lib);
   const [sub, setSub] = useState<Sub>('overview');
+  // Search-result links have to open the API tab before the target can exist.
+  useEffect(() => {
+    const sync = () => {
+      if (/^#(?:sym-|doc\/)/.test(window.location.hash)) setSub('api');
+    };
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
   const tabRefs = useRef<Partial<Record<Sub, HTMLButtonElement | null>>>({});
 
   const tabId = (id: Sub) => `${idb}-tab-${id}`;
@@ -62,7 +71,7 @@ export function LibView({ lib }: LibViewProps) {
       <div className="libhero" style={{ '--lib-soft': hx(lib.accent, '1f'), '--lib-accent': lib.accent } as CSSProperties}>
         <div className="row">
           <Html html={lib.icon} className="mono" />
-          <div style={{ flex: 1, minWidth: 220 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <h2>{lib.name} <span className="muted" style={{ fontWeight: 400, fontSize: '1rem' }}>for Go</span></h2>
             <div className="pkg mono">{lib.pkg}</div>
             <p className="tagline">{lib.tagline}</p>
@@ -165,7 +174,7 @@ export function LibView({ lib }: LibViewProps) {
           {/* Full Javadoc-style reference rendered inline. hashRouting is off so the
               renderer does not fight the aggregator's hash-based tab router. The
               doc index is the per-library file bundled by gendocs at build time.
-              The header symbol search is backed by the Upstash Search /api/search
+              The header symbol search uses the local BM25 /api/search
               endpoint scoped to this library (docKey mirrors symbols.library),
               falling back to the local index on GitHub Pages / any failure. */}
           <DocsApp

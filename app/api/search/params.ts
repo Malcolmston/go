@@ -10,14 +10,11 @@
 // Everything is *coerced and bounded*, never rejected: `/api/search` is a public,
 // CORS-open read endpoint, and a garbage param should degrade to the default
 // rather than 400. The bounds matter for more than tidiness:
-//   - `first` is capped so a single request cannot ask Upstash (or the BM25
-//     ranker) for an unbounded result set.
+//   - `first` is capped so a single request cannot ask the local ranker for an unbounded result set.
 //   - `q` is length-capped because the BM25 path tokenizes the query and scans
 //     the whole corpus once per unique term — an unbounded query string is a
 //     cheap way to burn CPU.
-//   - `library` is charset-restricted before it is interpolated into the Upstash
-//     metadata filter expression, so no caller-controlled text reaches the
-//     filter builder.
+//   - `library` is charset-restricted so filters use only valid library slugs.
 
 import { z } from 'zod';
 
@@ -73,13 +70,6 @@ export function parseLibrary(value: string | null): string {
   const v = value.trim().toLowerCase();
   if (v === '' || v.length > MAX_LIBRARY_LEN) return '';
   return LIBRARY_RE.test(v) ? v : '';
-}
-
-// Reranking is ON by default; only an explicit "0"/"false" (case-insensitive)
-// in SEARCH_RERANK disables it.
-export function rerankEnabled(): boolean {
-  const v = (process.env.SEARCH_RERANK ?? '').trim().toLowerCase();
-  return v !== '0' && v !== 'false';
 }
 
 // The validated shape the route handler works with.

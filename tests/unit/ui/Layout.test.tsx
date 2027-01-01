@@ -12,6 +12,19 @@ const tabs: Tab[] = [
 ];
 
 describe('Layout', () => {
+  it('offers real paths and filters only the library links', async () => {
+    render(<Layout brand={brand} active="home" onNav={() => {}} tabs={[
+      { id: 'home', label: 'Home', href: '/' },
+      { id: 'express', label: 'Express', dot: '#00add8', href: '/lib/express' },
+      { id: 'axios', label: 'Axios', dot: '#00add8', href: '/lib/axios' },
+    ]} />);
+    expect(screen.getByRole('link', { name: 'Express' })).toHaveAttribute('href', '/lib/express');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Filter navigation libraries' }), 'axios');
+    expect(screen.queryByRole('link', { name: 'Express' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Axios' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
+  });
+
   it('renders brand, tabs, theme toggle and github link', () => {
     render(
       <Layout brand={brand} tabs={tabs} active="home" onNav={() => {}} github="https://github.com/malcolmston" footer={<span>footer text</span>}>

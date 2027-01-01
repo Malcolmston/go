@@ -55,7 +55,9 @@ export function tabForPath(pathname: string | null | undefined): string {
   // Normalise a possible trailing slash from the static export.
   const clean = pathname.replace(/\/+$/, '');
   if (clean === '' || clean === '/') return 'home';
-  if (clean.startsWith('/lib/')) return decodeURIComponent(clean.slice('/lib/'.length));
+  if (clean.startsWith('/lib/')) {
+    try { return decodeURIComponent(clean.slice('/lib/'.length)); } catch { return 'home'; }
+  }
   const seg = clean.slice(1).split('/')[0];
   if (TOP_LEVEL.has(seg)) return seg;
   // A per-library parity record (/parity/<lib>) and the retired /pipeline route

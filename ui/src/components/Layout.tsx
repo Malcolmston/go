@@ -1,15 +1,14 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { ThemeToggle } from './ThemeToggle';
-import { Wormhole } from './Wormhole';
-import type { WormholeHandle } from './Wormhole';
 
 export interface Tab {
   id: string;
   label: string;
   dot?: string;
+  href?: string;
   icon?: string; // Font Awesome classes, e.g. 'fa-solid fa-house'
 }
 
@@ -35,14 +34,14 @@ export interface LayoutProps {
 // { title, sub, initials, href }. `github` is the primary repo URL.
 export function Layout({ brand, tabs, active, onNav, github, footer, children }: LayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const wormhole = useRef<WormholeHandle>(null);
-  // Navigating to a different page warps through the wormhole; the actual route
-  // swap happens at the throat of the tunnel (mid-animation). Re-selecting the
-  // current tab, or reduced-motion, routes immediately (handled in Wormhole).
+  const [query, setQuery] = useState('');
+  const sections = tabs.filter(t => !t.dot);
+  const libraries = tabs.filter(t => t.dot);
+  const matching = libraries.filter(t => t.label.toLowerCase().includes(query.trim().toLowerCase()));
+  // Navigation is immediate; avoid a canvas animation on every link click.
   const nav = useCallback((id: string) => {
     setMenuOpen(false);
-    if (id !== active && wormhole.current) wormhole.current.warp(() => onNav(id));
-    else onNav(id);
+    if (id !== active) onNav(id);
   }, [onNav, active]);
 
   useEffect(() => {
@@ -51,9 +50,8 @@ export function Layout({ brand, tabs, active, onNav, github, footer, children }:
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Global interceptor: ANY in-page link to a tab (nav tabs, hero CTAs, footer
-  // links, cards…) routes through the wormhole instead of a bare hash jump.
-  // Only page-changing links warp — in-page anchors and external/new-tab links
+  // Legacy hash links still route through the router.
+  // Only page-changing links route — in-page anchors and external/new-tab links
   // fall through to the browser untouched.
   useEffect(() => {
     const tabIds = new Set(tabs.map((t) => t.id));
@@ -74,6 +72,19 @@ export function Layout({ brand, tabs, active, onNav, github, footer, children }:
     return () => document.removeEventListener('click', onClick);
   }, [tabs, active, nav]);
 
+  const renderTab = (t: Tab) => (
+    <a key={t.id} className={`tab${active === t.id ? ' active' : ''}`} href={t.href ?? `#${t.id}`}
+      aria-current={active === t.id ? 'page' : undefined}
+      onClick={(e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        nav(t.id);
+      }}>
+      {t.icon ? <i className={`tab-ico ${t.icon}`} aria-hidden="true" /> : t.dot && <span className="dot" style={{ background: t.dot }} />}
+      <span>{t.label}</span>
+    </a>
+  );
+
   return (
     <>
       <button className="iconbtn menu-btn" type="button" aria-controls="site-sidebar" onClick={() => setMenuOpen((o) => !o)} aria-label="Menu" aria-expanded={menuOpen}>
@@ -90,19 +101,17 @@ export function Layout({ brand, tabs, active, onNav, github, footer, children }:
             <span className="txt">{brand.title} <span className="sub">{brand.sub}</span></span>
           </a>
           <nav aria-label="Sections" className={`tabs${menuOpen ? ' open' : ''}`}>
-            {tabs.map((t) => (
-              <a key={t.id} className={`tab${active === t.id ? ' active' : ''}`} href={`#${t.id}`} aria-current={active === t.id ? 'page' : undefined}
-                 onClick={(e) => {
-                   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                   e.preventDefault();
-                   nav(t.id);
-                 }}>
-                {t.icon
-                  ? <i className={`tab-ico ${t.icon}`} aria-hidden="true" />
-                  : t.dot && <span className="dot" style={{ background: t.dot }} />}
-                {t.label}
-              </a>
-            ))}
+            {sections.map((t) => renderTab(t))}
+            {libraries.length > 0 && (
+              <>
+                <div className="nav-section-heading">Libraries <span>{libraries.length}</span></div>
+                <label className="sr-only" htmlFor="sidebar-library-search">Filter navigation libraries</label>
+                <input id="sidebar-library-search" className="nav-filter" type="search"
+                  placeholder="Filter libraries…" value={query} onChange={e => setQuery(e.target.value)} />
+                {matching.map((t) => renderTab(t))}
+                {!matching.length && <p className="nav-empty">No matching libraries.</p>}
+              </>
+            )}
           </nav>
           <div className="nav-actions">
             <ThemeToggle />
@@ -119,7 +128,6 @@ export function Layout({ brand, tabs, active, onNav, github, footer, children }:
           {footer && <footer className="wrap" style={{ padding: '2rem', textAlign: 'center', color: 'var(--fg-dim)' }}>{footer}</footer>}
         </div>
       </div>
-      <Wormhole ref={wormhole} />
     </>
   );
 }
