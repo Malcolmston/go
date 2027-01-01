@@ -14,7 +14,7 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-function start(hash = '', unavailable = false) {
+function start(hash = '', unavailable = false, ciSha = '') {
   const requests: URLSearchParams[] = [];
   const activities: URLSearchParams[] = [];
   const fetcher = vi.fn(async (input: string) => {
@@ -28,7 +28,9 @@ function start(hash = '', unavailable = false) {
     const base = { ref: selected, hash, refs, hasMore: false };
     if (params.get('view') === 'activity') {
       activities.push(params);
-      return Response.json({ ...base, activity: {
+      return Response.json({ ...base,
+        run: ciSha ? { sha: ciSha, version: 'v0.6.0', label: 'Verified', dry: true } : undefined,
+        activity: {
         sampleSize: 4, uniqueAuthors: 2,
         authors: [{ name: 'Taylor', count: 3 }, { name: 'Morgan', count: 1 }],
         dates: [{ date: '2026-12-30', count: 1 }, { date: '2026-12-31', count: 3 }],
@@ -97,6 +99,18 @@ describe('Git browser', () => {
     await user.click(screen.getByRole('button', { name: 'Clear filters' }));
     expect(screen.getByRole('button', { name: 'Star Express', pressed: false })).toBeVisible();
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('shows a labeled dry run badge only at the exact checked revision', async () => {
+    const user = userEvent.setup();
+    start('#repo-express', false, release.hash);
+    expect(await screen.findByText(/Recent release/)).toBeVisible();
+    expect(screen.queryByRole('link', { name: /CI\/CD Verified/ })).toBeNull();
+    await user.click(screen.getByRole('link', { name: 'Branches & tags' }));
+    await user.click(await screen.findByRole('link', { name: /v0\.6\.0 Tag/ }));
+    const badge = await screen.findByRole('link', { name: /CI\/CD Verified · Dry run/ });
+    expect(badge).toHaveAttribute('href', 'https://git.goported.com/ci');
+    expect(screen.getByRole('link', { name: 'Pipeline configuration' })).toBeVisible();
   });
 
   it('links to PortCI only at a revision that contains its configuration', async () => {

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { LIBS } from '../../src/data';
 import { withBase } from '../../src/basePath';
-import { gitPage, gitSource, repositoryPage } from '../../src/services';
+import { gitPage, gitSource, GO_GIT, repositoryPage } from '../../src/services';
 import { groupByOrigin } from '../../src/libraryOrigins';
 import { EcosystemIcon, ecosystemOf } from '../../src/components/EcosystemIcon';
 import { LibraryMark } from '../../src/components/LibraryMark';
@@ -35,6 +35,7 @@ type Page = { fork?: string; view?: View; ref?: string; path?: string; cursor?: 
 type GitResult = {
   hash: string;
   activity?: Activity;
+  run?: { sha: string; version: string; label: string; dry: boolean };
   ref: string;
   refs: { name: string; shortName: string; kind: string; hash: string }[];
   entries?: { name: string; type: 'tree' | 'file' | 'other'; size?: number }[];
@@ -107,6 +108,8 @@ function Project({ id, page, back, starred, toggle, heading }: {
   const [panel, setPanel] = useState<Panel>(null);
   const { view } = page;
   const activity = result?.activity;
+  const run = result?.run;
+  const matchingRun = run && run.sha === result?.hash ? run : undefined;
   const branchCount = result?.refs.filter(row => row.kind === 'branch').length;
   const tagCount = result?.refs.filter(row => row.kind === 'tag').length;
   const href: Href = (next, original = false) => {
@@ -152,7 +155,11 @@ function Project({ id, page, back, starred, toggle, heading }: {
         </div>
         <div className="git-summary">
           <span>goported.com/{id}</span>
-          {activity?.ciPath && <a className="git-badge" href={href({ view: 'file', path: activity.ciPath, ref }, true)}
+          {matchingRun ? <a className="git-badge" href={GO_GIT + '/ci'} target="_blank" rel="noopener noreferrer"
+            aria-label={'CI/CD ' + matchingRun.label + (matchingRun.dry ? ' · Dry run' : '') + ' · ' + matchingRun.version}>
+            <span><i className="fa-solid fa-diagram-project" aria-hidden="true" /> CI/CD</span>
+            <b>{matchingRun.label}{matchingRun.dry ? ' · Dry run' : ''}</b>
+          </a> : activity?.ciPath && <a className="git-badge" href={href({ view: 'file', path: activity.ciPath, ref }, true)}
             title="View the PortCI configuration for this revision">
             <span><i className="fa-solid fa-diagram-project" aria-hidden="true" /> CI/CD</span><b>PortCI configured</b>
           </a>}
@@ -201,6 +208,15 @@ function Project({ id, page, back, starred, toggle, heading }: {
             <Contributors compact activity={activity} />
             <a href={href({ view: 'contributors' })}>View activity →</a>
           </> : notice}</section>}
+          <section>
+            <h2>CI/CD</h2>
+            {run && <p>{matchingRun ? 'This revision' : 'Recent release'} · {run.version}<br />
+              <a href={href({ ref: run.sha }, true)}>{run.sha.slice(0, 8)}</a> · {run.label}{run.dry ? ' · Dry run' : ''}</p>}
+            <div className="git-info-links">
+              {activity?.ciPath && <a href={href({ view: 'file', path: activity.ciPath, ref }, true)}>Pipeline configuration</a>}
+              <a href={GO_GIT + '/ci'} target="_blank" rel="noopener noreferrer">PortCI runs ↗</a>
+            </div>
+          </section>
           <section>
             <h2>Contributions</h2>
             <p>Propose changes and follow the review on GoPorted.</p>

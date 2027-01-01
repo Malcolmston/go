@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as route from '../../../app/api/git/route';
 
 const { getCloudflareContext } = vi.hoisted(() => ({ getCloudflareContext: vi.fn() }));
@@ -12,6 +12,8 @@ const head = { target: branch.name, hash };
 const file = { name: 'go.mod', mode: '100644', type: 'blob', size: 8 };
 const repo = { listRefs: vi.fn(), readTree: vi.fn(), readFile: vi.fn(), log: vi.fn(), [Symbol.dispose]: vi.fn() };
 const get = vi.fn();
+const fetchRuns = vi.fn<typeof fetch>();
+const run = { repo: 'express', version: 'v0.6.0', sha: hash, state: 'verified', dry: 0, updated: 1798704000000 };
 function request(query: Record<string, string> = {}) {
   const params = new URLSearchParams({ repo: 'express', ...query });
   return route.GET(new Request('https://goported.com/api/git?' + params));
@@ -19,11 +21,15 @@ function request(query: Record<string, string> = {}) {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  fetchRuns.mockImplementation(async () => Response.json({ runs: [] }));
+  vi.stubGlobal('fetch', fetchRuns);
   getCloudflareContext.mockReturnValue({ env: { HOSTED_GIT: { get } } });
   get.mockResolvedValue(repo);
   repo.listRefs.mockResolvedValue({ head, refs: [branch, tag], cursor: 'next-refs' });
   repo.readTree.mockResolvedValue({ entries: [file] });
 });
+
+afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('Public Git browser', () => {
   it('exports no mutation handlers and rejects unknown repositories and invalid locations before opening a binding', async () => {
@@ -139,6 +145,46 @@ describe('Public Git browser', () => {
     expect(repo.log).toHaveBeenCalledWith({ ref: tag.peeledHash, offset: 0, limit: 100 });
     expect(repo.readTree).toHaveBeenCalledWith({ ref: tag.peeledHash, path: '.goported', limit: 1000 });
     expect(repo.readFile).not.toHaveBeenCalled();
+  });
+
+  it('prefers the newest PortCI run for this repository and revision over other releases', async () => {
+    repo.log.mockResolvedValue([]);
+    fetchRuns.mockResolvedValueOnce(Response.json({ runs: [
+      { ...run, repo: 'axios', updated: run.updated + 3000 },
+      { ...run, sha: tag.peeledHash, updated: run.updated + 2000 },
+      { ...run, state: 'failed', updated: run.updated - 1000 },
+      run,
+    ] }));
+    const data = await (await request({ view: 'activity' })).json();
+    expect(fetchRuns).toHaveBeenCalledOnce();
+    expect(String(fetchRuns.mock.calls[0][0])).toBe('https://git.goported.com/ci/runs');
+    expect(data.run).toEqual({ sha: hash, version: run.version, label: 'Verified', dry: false });
+  });
+
+  it('keeps the latest release SHA distinct when falling back to a failed dry run', async () => {
+    repo.log.mockResolvedValue([]);
+    fetchRuns.mockResolvedValueOnce(Response.json({ runs: [
+      { ...run, repo: 'axios', updated: run.updated + 1000 },
+      { ...run, sha: 'd'.repeat(40), updated: run.updated - 1000 },
+      { ...run, sha: tag.peeledHash, version: 'v0.6.1', state: 'failed', dry: 1 },
+    ] }));
+    const data = await (await request({ view: 'activity' })).json();
+    expect(data.hash).toBe(hash);
+    expect(data.run).toEqual({ sha: tag.peeledHash, version: 'v0.6.1', label: 'Validation failed', dry: true });
+  });
+
+  it('keeps activity available without a run when PortCI cannot provide a result', async () => {
+    repo.log.mockResolvedValue([]);
+    fetchRuns.mockRejectedValueOnce(new Error('Offline'))
+      .mockResolvedValueOnce(Response.json({ runs: [run] }, { status: 503 }))
+      .mockResolvedValueOnce(Response.json({ runs: [{ ...run, repo: 'axios' }] }));
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const response = await request({ view: 'activity' });
+      expect(response.status).toBe(200);
+      const data = await response.json();
+      expect(data.activity.sampleSize).toBe(0);
+      expect(data).not.toHaveProperty('run');
+    }
   });
 
   it('caps the window at 100 commits and does not page or read configuration contents', async () => {
