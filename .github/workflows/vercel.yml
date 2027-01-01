@@ -105,19 +105,16 @@ jobs:
 
       # Node 22 (not 20): package.json declares `engines.node >= 22.6.0`, and
       # `vercel build` runs the project's own build with whatever Node is on the
-      # runner. It is also the floor for `--experimental-strip-types`, which the
-      # reindex step below needs, so one setup-node serves both.
+      # runner. It is also the floor for the graph and security generators,
+      # which use `--experimental-strip-types`.
       - name: Set up Node
         uses: actions/setup-node@v5
         with:
           node-version: "22"
           # setup-node@v5 turned package-manager caching ON by default. It reads
           # `packageManager` from package.json, sees pnpm, and shells out to pnpm
-          # to find its store — but pnpm is not on PATH yet (the reindex step
-          # enables it via corepack further down), so the step fails with
-          # "Unable to locate executable file: pnpm" before anything is built.
-          # Nothing here needs the cache: the deploy step installs through the
-          # Vercel CLI, and the reindex step's install is a single cold install.
+          # to find its store — but pnpm is set up in the next step. The deploy
+          # step installs dependencies through the Vercel CLI.
           package-manager-cache: false
 
       - name: Set up pnpm

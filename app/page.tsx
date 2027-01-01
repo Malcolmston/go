@@ -19,6 +19,7 @@
 // nothing but `default` and the framework's own names.
 import type { Metadata } from 'next';
 import HomeClient from './HomeClient';
+import { getGraph, getParity } from '../api/_lib/data';
 import { JsonLd, homeGraph } from '../src/components/JsonLd';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, pageMetadata } from './seo';
 
@@ -36,10 +37,16 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
+  const graph = getGraph();
+  const stats = {
+    packages: graph.packages.length,
+    symbols: graph.packages.reduce((count, pkg) => count + (pkg.symbolCount ?? 0), 0),
+    parityReports: Object.keys(getParity().libraries).length,
+  };
   return (
     <>
       <JsonLd id="ld-home" data={homeGraph(SITE_URL, SITE_NAME, SITE_DESCRIPTION)} />
-      <HomeClient />
+      <HomeClient stats={stats} />
     </>
   );
 }

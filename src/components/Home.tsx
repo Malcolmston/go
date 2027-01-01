@@ -5,12 +5,19 @@ import { LIBS } from '../data';
 import { SecH } from './SecH';
 import { LibCard } from './LibCard';
 
+export interface HomeStats {
+  packages: number;
+  symbols: number;
+  parityReports: number;
+}
+
 export interface HomeProps {
   go: (id: string) => void;
+  stats?: HomeStats;
 }
 
 // Home is the landing hero + library grid + "why this exists" section.
-export function Home({ go }: HomeProps) {
+export function Home({ go, stats }: HomeProps) {
   const [query, setQuery] = useState('');
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const libraries = LIBS.filter((lib) => {
@@ -23,9 +30,7 @@ export function Home({ go }: HomeProps) {
         <div className="mesh pointer-events-none select-none" aria-hidden="true" />
         <span className="chip"><span className="pulse" /> Standard-library-first · Go 1.23+</span>
         <h1>The libraries you know,<br />reimagined&nbsp;in&nbsp;Go.</h1>
-        <p className="lead">Faithful, idiomatic ports of the libraries you already know — Express, Passport,
-          Socket.IO, chalk and morgan from Node.js, plus fastmcp, Streamlit, algebra and opencv from Python —
-          plus libraries from Java, Ruby, Rust, Elixir and C. Each is independently maintained, with measured parity where a harness exists.</p>
+        <p className="lead">Explore familiar APIs from Node.js, Python and other ecosystems, reimplemented as standalone Go modules. Browse documentation, examples and measured compatibility with the original libraries.</p>
         <div className="cta">
           <Link className="btn primary" href="/howto">Get started →</Link>
           <a className="btn" href="https://github.com/malcolmston/go" target="_blank" rel="noopener"><i className="fa-brands fa-github" />&nbsp;View on GitHub</a>
@@ -35,10 +40,10 @@ export function Home({ go }: HomeProps) {
       <div className="bento reveal">
         {/* Derived from LIBS so the headline count can never drift from the
             grid below it (it was hard-coded at 33 while LIBS held 38). */}
-        <div className="stat"><b>{LIBS.length}</b><span>drop-in libraries</span></div>
-        <div className="stat"><b>300+</b><span>packages &amp; strategies</span></div>
-        <div className="stat"><b>~0</b><span>third-party deps</span></div>
-        <div className="stat"><b>Go</b><span>native implementations</span></div>
+        <div className="stat"><b>{LIBS.length}</b><span>Go libraries</span></div>
+        <div className="stat"><b>{stats?.packages.toLocaleString('en-US') ?? '—'}</b><span>documented packages</span></div>
+        <div className="stat"><b>{stats?.symbols.toLocaleString('en-US') ?? '—'}</b><span>exported API symbols</span></div>
+        <div className="stat"><b>{stats?.parityReports.toLocaleString('en-US') ?? '—'}</b><span>parity reports</span></div>
       </div>
 
       <SecH style={{ marginTop: 0 }}>Pick a library</SecH>

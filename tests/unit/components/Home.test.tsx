@@ -34,11 +34,18 @@ describe('Home', () => {
     // The count used to be hard-coded (33) and drifted from LIBS (38).
     const { container } = render(<Home go={() => {}} />);
     const stat = Array.from(container.querySelectorAll('.stat')).find((s) =>
-      s.textContent?.includes('drop-in libraries'),
+      s.textContent?.includes('Go libraries'),
     );
     expect(stat).toBeDefined();
     expect(stat!.querySelector('b')?.textContent).toBe(String(LIBS.length));
     expect(container.querySelectorAll('.card.lib').length).toBe(LIBS.length);
+  });
+
+  it('uses measured catalog totals rather than hard-coded claims', () => {
+    render(<Home go={() => {}} stats={{ packages: 670, symbols: 33121, parityReports: 54 }} />);
+    expect(screen.getByText('670')).toBeInTheDocument();
+    expect(screen.getByText('33,121')).toBeInTheDocument();
+    expect(screen.getByText('54')).toBeInTheDocument();
   });
 
   it('includes the four previously missing modules', () => {
