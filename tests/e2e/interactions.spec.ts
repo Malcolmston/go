@@ -16,7 +16,7 @@ let pageErrors: string[] = [];
 
 // The fixed, non-library top-level sections (everything else is a library under
 // /lib/). Mirror of app/nav.ts.
-const TOP_LEVEL = ['parity', 'security', 'explore', 'releases', 'howto', 'faq', 'ai', 'ask', 'repository', 'developers', 'about'];
+const TOP_LEVEL = ['parity', 'security', 'explore', 'releases', 'howto', 'faq', 'ai', 'ask', 'git', 'repository', 'developers', 'about'];
 
 /** Map a tab id to its route path. */
 function pathForTab(id: string): string {
@@ -93,7 +93,7 @@ async function switchTab(page: Page, id: string) {
 // Read real route hrefs from the DOM so the navigation sweep automatically
 // covers newly added libraries and sections.
 async function tabHrefs(page: Page): Promise<string[]> {
-  return page.locator('nav.tabs a.tab:not([target="_blank"])').evaluateAll((els) =>
+  return page.locator('nav.tabs a.tab').evaluateAll((els) =>
     els.map((e) => (e as HTMLAnchorElement).getAttribute('href') || '').filter(Boolean),
   );
 }
@@ -146,19 +146,58 @@ test('theme toggle flips data-theme, persists it, and flips back', async ({ page
   expect(await page.evaluate(() => localStorage.getItem('mgo-theme'))).toBe(flippedBack);
 });
 
-test('the Git tab opens the external repository browser and preserves the current page', async ({ page }) => {
-  await gotoHome(page);
+test('the Git tab opens in place and keeps the developer guide anchor separate', async ({ page }) => {
+  await gotoTab(page, 'howto');
+  await page.locator('a[href="/developers#git"]').click();
+  await expect(page).toHaveURL(/\/developers#git$/);
+  await expect(page.locator('#view-developers #git')).toBeVisible();
+
   await ensureMenuForTabs(page);
-  const git = page.locator('nav.tabs a.tab[href="https://git.goported.com/"]');
-  await expect(git).toHaveAttribute('target', '_blank');
-  await expect(git).toHaveAttribute('rel', /noopener/);
-  await page.context().route('https://git.goported.com/', route => route.fulfill({ body: 'Git' }));
-  const opened = page.waitForEvent('popup');
+  const git = page.locator('nav.tabs a.tab[href="/git"]');
+  await expect(git).not.toHaveAttribute('target');
   await git.click();
-  const tab = await opened;
-  await expect(tab).toHaveURL('https://git.goported.com/');
-  await tab.close();
-  await expect(page).toHaveURL(urlForTab('home'));
+  await expect(page).toHaveURL(urlForTab('git'));
+  await expect(page.locator('.view.active#view-git')).toBeVisible();
+  await expect(git).toHaveAttribute('aria-current', 'page');
+  await expect.poll(() => page.evaluate(() => {
+    const heading = document.querySelector('#view-git h1')!.getBoundingClientRect();
+    return heading.top >= document.querySelector('.portal-topbar')!.getBoundingClientRect().bottom;
+  })).toBe(true);
+  await expect(page.locator('nav.tabs.open')).toHaveCount(0);
+});
+
+test('Enter opens a module once and Setup preserves its pinned version', async ({ page }) => {
+  await page.route('**/api/repository*', route => route.fulfill({
+    json: new URL(route.request().url()).searchParams.has('module')
+      ? { versions: ['v0.6.0', 'v0.5.0'], latest: 'v0.6.0' } : { modules: ['express', 'reactcli'] },
+  }));
+  await gotoTab(page, 'repository');
+  const search = page.getByRole('searchbox', { name: 'Find a module' });
+  await search.fill('express');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/repository#module-express$/);
+  const command = page.locator('.repo-detail pre');
+  await expect(command).toHaveText('go get goported.com/express@v0.6.0');
+  await page.getByRole('combobox', { name: 'Version' }).click();
+  await page.getByRole('option', { name: 'v0.5.0' }).click();
+  await page.getByRole('link', { name: 'Open Setup' }).click();
+  await expect(page).toHaveURL(/\/repository#setup$/);
+  await expect(page.locator('#repository-setup')).toContainText('go env -w GOPROXY=');
+  await page.goBack();
+  await expect(search).toHaveValue('express');
+  await expect(command).toHaveText('go get goported.com/express@v0.5.0');
+});
+
+test('global search opens the native Git browser in the current tab', async ({ page }) => {
+  await gotoHome(page);
+  await page.keyboard.press('Meta+k');
+  const modal = page.getByRole('dialog', { name: 'Search the collection' });
+  const git = modal.getByRole('link', { name: 'Git', exact: true });
+  await expect(git).toHaveAttribute('href', '/git');
+  await git.click();
+  await expect(page).toHaveURL(urlForTab('git'));
+  await expect(page.locator('.view.active#view-git')).toBeVisible();
+  await expect(modal).toHaveCount(0);
 });
 
 test('every nav tab is clickable and activates its view (menu opens on mobile)', async ({ page }) => {

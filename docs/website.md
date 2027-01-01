@@ -17,7 +17,13 @@ works without Cloudflare credentials. GitHub release history is fetched only whe
 
 ## Website services
 
-- [Git](https://git.goported.com/) hosts source. Library links use `/repo/<slug>`.
+- [Git](https://goported.com/git) opens the selected library in the site, for
+  example [Express](https://goported.com/git#repo-express). Its read-only
+  /api/git route uses the HOSTED_GIT binding to read public library files,
+  tags, branches and commits. Local builds without that binding offer a link
+  to the hosted browser. Clones still use git.goported.com.
+- [Setup](https://goported.com/repository#setup) covers one-off downloads,
+  saving GOPROXY, checking it and removing the saved setting.
 - [Go Repository](https://goported.com/repository) browses modules and versions from
   [the Go proxy](https://repository.goported.com/v1/modules). Import paths remain
   `goported.com/<slug>`. The website server requests the catalog and only the selected module's versions.

@@ -10,6 +10,7 @@ import { SITE_DESCRIPTION } from '../../app/seo';
 // export) fails here instead of silently regressing the titles.
 const ROUTES: Record<string, () => Promise<{ metadata?: Metadata }>> = {
   '/developers': () => import('../../app/developers/page'),
+  '/git': () => import('../../app/git/page'),
   '/repository': () => import('../../app/repository/page'),
   '/about': () => import('../../app/about/page'),
   '/ai': () => import('../../app/ai/page'),

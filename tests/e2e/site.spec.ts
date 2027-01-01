@@ -18,6 +18,7 @@ const TOP_LEVEL = [
   'faq',
   'ai',
   'ask',
+  'git',
   'repository',
   'developers',
   'about',

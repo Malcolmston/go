@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { CodeBlock, hi } from 'go-ui';
-import { GO_GIT, GO_REPOSITORY } from '../services';
+import { GO_REPOSITORY } from '../services';
 import { LIBS } from '../data';
 import { EcosystemIcon, ecosystemOf } from './EcosystemIcon';
 import { groupByOrigin } from '../libraryOrigins';
@@ -100,7 +100,7 @@ export function Home({ go, stats }: HomeProps) {
       <div className="portal-contribute">
         <div><h3>Build with the collection</h3><p>Browse the source, choose a module version or <Link href="/developers">submit a contribution</Link>.</p></div>
         <div className="portal-service-links">
-          <a href={GO_GIT + '/'} className="btn" target="_blank" rel="noopener noreferrer"><i className="fa-solid fa-code-branch" aria-hidden="true"/> Git <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/></a>
+          <Link href="/git" className="btn"><i className="fa-solid fa-code-branch" aria-hidden="true"/> Git</Link>
           <Link href={GO_REPOSITORY} className="btn"><i className="fa-solid fa-box-open" aria-hidden="true"/> Go Repository</Link>
         </div>
       </div>

@@ -4273,7 +4273,7 @@ export const FAQS: [string, string][] = [
   ["Is it production-ready?",
    "Treat them like any dependency: read the docs, run the tests, and pin your versions. Every package ships tests and CI enforces build + vet + test. The libraries prioritise faithful behaviour and a small, auditable codebase."],
   ["Where can I browse the source or contribute?",
-   "Open <a href='https://git.goported.com/' target='_blank' rel='noopener noreferrer'>GoPorted Git</a> to read the code. The <a href='/developers'>developer guide</a> covers contributions, the REST API and MCP."],
+   "Open <a href='/git'>GoPorted Git</a> to read the code. The <a href='/developers'>developer guide</a> covers contributions, the REST API and MCP."],
   ["Where are the full API docs?",
    "The full API references are generated from Go source and published on this website, with upstream comparison links and runnable examples."],
   ["How do I install a specific version?",

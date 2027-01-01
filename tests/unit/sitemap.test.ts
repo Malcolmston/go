@@ -44,6 +44,7 @@ describe('sitemap entries', () => {
     '/ai',
     '/ask',
     '/about',
+    '/git',
     '/repository',
     '/developers',
   ];

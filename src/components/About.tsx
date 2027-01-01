@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { groupByOrigin } from '../libraryOrigins';
 import { LibraryMark } from './LibraryMark';
-import { gitSource, GO_GIT, GO_REPOSITORY } from '../services';
+import { gitPage, GO_REPOSITORY } from '../services';
 import { LIBS } from '../data';
 import { EcosystemIcon, ecosystemOf } from './EcosystemIcon';
 import { ReleaseMenu } from './ReleaseMenu';
@@ -54,7 +54,7 @@ export function About() {
         <h1>About</h1>
         <p className="lead">
           <strong>GoPorted</strong> brings familiar libraries from JavaScript, Python and other ecosystems to Go.
-          Browse the source in <a target="_blank" rel="noopener noreferrer" href={GO_GIT}>GoPorted Git</a> or install a published version from the <Link href={GO_REPOSITORY}>Go repository</Link>.
+          Browse the source in <Link href="/git">GoPorted Git</Link> or install a published version from the <Link href={GO_REPOSITORY}>Go repository</Link>.
         </p>
       </header>
 
@@ -123,9 +123,9 @@ export function About() {
                   </td>
                   <td data-label="Dependencies">
                     <div>{dependencies[lib.id] && <small>{dependencies[lib.id]}</small>}
-                      <a href={`${gitSource(lib.id)}?path=go.mod&view=file`} target="_blank" rel="noopener noreferrer" aria-label={lib.name + ' dependency manifest'}>
-                        go.mod <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
-                      </a>
+                      <Link href={gitPage(lib.id, 'go.mod')} aria-label={lib.name + ' dependency manifest'}>
+                        go.mod <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+                      </Link>
                     </div>
                   </td>
                 </tr>

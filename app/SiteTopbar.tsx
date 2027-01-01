@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { GO_GIT } from '../src/services';
 import { LibraryMark } from '../src/components/LibraryMark';
 import { ecosystemOf, groupByOrigin } from '../src/libraryOrigins';
 import { LIBS } from '../src/data';
@@ -19,6 +18,7 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
+  const previousPath = useRef(pathname);
   const normalized = query.trim().toLowerCase();
   const libraries = normalized ? LIBS.filter(lib => [lib.name,lib.id,lib.pkg,ecosystemOf(lib),...lib.tags].join(' ').toLowerCase().includes(normalized)).slice(0, 6) : [];
   const current = labelForTab(active);
@@ -36,7 +36,10 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
     return () => window.removeEventListener('keydown', keyboard);
   }, []);
   useEffect(() => {
-    setOpen(false);
+    // Hydration can supply the initial pathname after the first search click.
+    if (!pathname) return;
+    if (previousPath.current && previousPath.current !== pathname) setOpen(false);
+    previousPath.current = pathname;
   }, [pathname]);
   useEffect(() => {
     if (open) { wasOpen.current = true; input.current?.focus(); }
@@ -95,11 +98,10 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
             ].map(([id,label, icon]) => <Link className="portal-result" key={id} href={pathForTab(id)} onClick={close}><i className={icon} aria-hidden="true" /><span>{label}</span><i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>)}</>}
             {(!normalized || /git|repo|registr|proxy|developer|mcp|rest api/.test(normalized)) && <>
               <p className="portal-result-label">Platform</p>
-              <a className="portal-result" href={GO_GIT + '/'} target="_blank" rel="noopener noreferrer" onClick={close}>
-                <i className="fa-solid fa-code-branch" aria-hidden="true" /><span>Git</span><i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
-              </a>
-              {['repository', 'developers'].map(id => <Link className="portal-result" key={id} href={pathForTab(id)} onClick={close}>
-                <i className={'fa-solid ' + (id === 'repository' ? 'fa-box-open' : 'fa-code')} aria-hidden="true" />
+              {[
+                ['git', 'fa-code-branch'], ['repository', 'fa-box-open'], ['developers', 'fa-code']
+              ].map(([id, icon]) => <Link className="portal-result" key={id} href={pathForTab(id)} onClick={close}>
+                <i className={'fa-solid ' + icon} aria-hidden="true" />
                 <span>{labelForTab(id)}</span><i className="fa-solid fa-arrow-right" aria-hidden="true" />
               </Link>)}
             </>}

@@ -38,12 +38,17 @@ if (base.hostname === 'goported.com') {
   assert.ok(catalog.modules.includes('express'));
   const releases = await (await request('/api/repository?module=express')).json();
   assert.ok(releases.versions.includes(releases.latest));
+  const tree = await (await request('/api/git?repo=express')).json();
+  assert.ok(tree.entries.some(entry => entry.name === 'go.mod'));
+  const file = await (await request('/api/git?repo=express&view=file&path=go.mod')).json();
+  assert.match(file.text, /^module\s+goported\.com\/express\s/m);
+  console.log('Verified Git tree and file preview.');
   console.log('Verified Cloudflare D1 full-text search and', catalog.modules.length, 'Go modules.');
 }
 const gql = await (await request('/api/graphql?query=' + encodeURIComponent('{ libraries { id name } }'))).json();
 assert.equal(gql.data.libraries.length, graph.libraries.length);
 
-for (const path of ['/', '/about', '/explore', '/parity', '/security', '/releases', '/ai', '/ask', '/howto', '/developers', '/repository']) {
+for (const path of ['/', '/about', '/explore', '/parity', '/security', '/releases', '/ai', '/ask', '/howto', '/developers', '/git', '/repository']) {
   await (await request(path)).arrayBuffer();
 }
 const routes = JSON.parse(await readFile('.next/prerender-manifest.json', 'utf8')).routes;
