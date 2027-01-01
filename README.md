@@ -21,7 +21,8 @@ browser, so the output is HTML — the package renders trees to strings.
 - **Hooks** — state, reducer, effects, memo, callback, ref, context, id,
   transitions, external stores.
 - **Boundaries** — `Suspense`, `ErrorBoundary`, `Lazy`.
-- **SSR** — `RenderToString`, `RenderToStaticMarkup`, `RenderToWriter`.
+- **SSR** — `RenderToString`, `RenderToStaticMarkup`, `RenderToWriter`,
+  all-ready `RenderToReadableStream` / `RenderToPipeableStream`.
 
 Standard library only. The [shared Go collection](https://github.com/Malcolmston/go) hosts the [live comparison harness and measured report](https://github.com/Malcolmston/go/tree/main/parity/react), along with the [online API documentation](https://go-malcolms-projects-18e573c3.vercel.app/lib/react). This repository is the standalone implementation. The optional CLI toolchain is
 tracked as the [`reactcli`](reactcli) submodule; it keeps its own Go module,
@@ -298,8 +299,9 @@ react.RenderToStaticMarkup(el) // <div>ab</div>
 so React writes an empty comment the parser turns into a splitting comment node.
 Static markup is never hydrated and never needs it. `RenderToWriter` renders in
 `RenderToString` mode, separator included. What the port still does not have is
-the rest of hydration: no boundary comments, no bootstrap scripts, no
-`hydrateRoot`. See [API-DEVIATIONS.md](API-DEVIATIONS.md) for the exact rules and
+the rest of hydration: legacy string/writer output has no boundary comments,
+and there are no bootstrap scripts or `hydrateRoot`. [All-ready SSR streams](STREAMING-SSR.md)
+write completed Suspense comments without implementing client hydration. See [API-DEVIATIONS.md](API-DEVIATIONS.md) for the exact rules and
 for the attribute-order deviation that cannot be fixed here.
 
 Wired into `net/http`:

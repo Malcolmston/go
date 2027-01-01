@@ -210,6 +210,13 @@ func suspenseReady(ready <-chan struct{}) bool {
 // That is the resource layer's business, not the boundary's: cancellation
 // belongs to whoever created the signal.
 func suspenseRetryWhenReady(f *fiber, ready <-chan struct{}) {
+	// The server stream selects on pending channels and cancellation itself.
+	// Starting a client retry here would race its serialization and strand a
+	// waiter if a request aborted while the resource was still pending.
+	if f.root != nil && f.root.serverStream {
+		return
+	}
+
 	// Read the test seam here, on the render goroutine, rather than inside the
 	// goroutine: props are only safe to read while the render that installed
 	// them is on the stack.
