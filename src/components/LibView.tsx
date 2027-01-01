@@ -12,6 +12,7 @@ import { ExampleProject } from './ExampleProject';
 export interface LibViewProps {
   lib: Lib;
   example?: ExampleDoc | null;
+  exampleId?: string;
 }
 
 // docKey derives the bundled doc-index filename for a library from its GitHub
@@ -33,7 +34,7 @@ const SUBS: { id: Sub; label: string }[] = [
 // LibView renders a single library's page. The content is split into sub-tabs
 // (Overview / Examples / API / Parity) under a persistent hero, so each concern
 // is its own view instead of one long scroll.
-export function LibView({ lib, example }: LibViewProps) {
+export function LibView({ lib, example, exampleId }: LibViewProps) {
   const idb = lib.id;
   const source = lib.source ?? 'Node.js';
   const parity = parityFor(lib);
@@ -52,6 +53,24 @@ export function LibView({ lib, example }: LibViewProps) {
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
+  const [loadedExample, setLoadedExample] = useState<ExampleDoc | null>(null);
+  const [exampleFailed, setExampleFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const project = example ?? loadedExample;
+  useEffect(() => {
+    if (sub !== 'examples' || !exampleId || project) return;
+    const controller = new AbortController();
+    setExampleFailed(false);
+    fetch(withBase('example-projects/' + encodeURIComponent(exampleId) + '.json'), { signal: controller.signal })
+      .then(response => { if (!response.ok) throw new Error('Example unavailable'); return response.json(); })
+      .then((value: ExampleDoc) => {
+        if (typeof value.code !== 'string' || typeof value.path !== 'string') throw new Error('Invalid example');
+        if (!controller.signal.aborted) setLoadedExample(value);
+      })
+      .catch(() => { if (!controller.signal.aborted) setExampleFailed(true); });
+    return () => controller.abort();
+  }, [sub, exampleId, project, retry]);
+
   const tabRefs = useRef<Partial<Record<Sub, HTMLButtonElement | null>>>({});
 
   const tabId = (id: Sub) => `${idb}-tab-${id}`;
@@ -90,7 +109,7 @@ export function LibView({ lib, example }: LibViewProps) {
               API sub-tab (rendered inline) rather than sending the reader off to
               the external github.io docs site. Source ≠ docs, so the GitHub pill
               above still points at the repository. */}
-          <button type="button" className="pill b" disabled={!ready} onClick={() => setSub('api')}><i className="fa-solid fa-book" /> API docs</button>{example && <button type="button" className="pill b" disabled={!ready} onClick={() => setSub('examples')}><i className="fa-solid fa-code" aria-hidden="true" /> Example project</button>}
+          <button type="button" className="pill b" disabled={!ready} onClick={() => setSub('api')}><i className="fa-solid fa-book" /> API docs</button>{(example || exampleId) && <button type="button" className="pill b" disabled={!ready} onClick={() => setSub('examples')}><i className="fa-solid fa-code" aria-hidden="true" /> Example project</button>}
           {lib.inRepo ? <span className="pill">In-repo module</span> : <a className="pill b" href={`${lib.repo}/releases`} target="_blank" rel="noopener noreferrer"><i className="fa-solid fa-tag" aria-hidden="true" /> Releases</a>}
           <span className="pill">ports <b style={{ color: 'var(--fg)', marginLeft: '.25rem' }}>{lib.node}</b></span>
         </div>
@@ -151,7 +170,9 @@ export function LibView({ lib, example }: LibViewProps) {
           aria-labelledby={tabId('examples')}
           tabIndex={0}
         >
-          {example && <ExampleProject example={example} />}
+          {project ? <ExampleProject example={project} /> : exampleId && <section className="card" aria-label="Runnable example project" aria-busy={!exampleFailed}>
+            {exampleFailed ? <><p>Couldn't load the example project.</p><button className="btn" type="button" onClick={() => setRetry(value => value + 1)}>Try again</button></> : <p role="status">Loading example project…</p>}
+          </section>}
           {!lib.tool && <><div className="sec-h" id={`${idb}-cmp`}><span className="bar" /><h3 style={{ margin: 0 }}>{source} → Go</h3></div>
           <p className="muted">The same program, written in {source} and in its Go port — the API is designed to read the same way.</p>
           <div className="compare">

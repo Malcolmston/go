@@ -1705,9 +1705,8 @@ function main(): void {
     fs.mkdirSync(dir, { recursive: true });
   }
   // -------- runnable examples corpus --------
-  // Deterministic: keyed and iterated by sorted library id. Only api/_data gets
-  // this file — it is read server-side by the /ask tool and embedded in the
-  // function bundle; the frontend never fetches it, so no public/ copy.
+  // The full corpus supports server-side Ask. Individual static JSON files
+  // are fetched only when a visitor opens the example tab.
   const knownLibraries = new Set(finalLibraries.map((l) => l.id));
   const { examples: exampleMap, missing: missingExamples } = buildExamples(knownLibraries);
   const sortedExamples: Record<string, ExampleOut> = {};
@@ -1750,6 +1749,11 @@ function main(): void {
   fs.writeFileSync(path.join(OUT_DIRS[1], 'graph.json'), graphJson);
   fs.writeFileSync(path.join(OUT_DIRS[1], 'search-index.json'), browserIndexJson);
   fs.writeFileSync(path.join(OUT_DIRS[1], 'parity.json'), paritySummaryJson);
+  const publicExamples = path.join(OUT_DIRS[1], 'example-projects');
+  fs.mkdirSync(publicExamples, { recursive: true });
+  for (const [id, example] of Object.entries(sortedExamples)) {
+    if (/^[a-z0-9._-]+$/.test(id)) fs.writeFileSync(path.join(publicExamples, id + '.json'), JSON.stringify(example) + '\n');
+  }
 
   const kindCounts: Record<string, number> = {};
   for (const e of finalEdges) kindCounts[e.kind] = (kindCounts[e.kind] || 0) + 1;

@@ -46,3 +46,5 @@ search index. Program files are displayed as text; shortened files cannot be
 downloaded as complete files. The free default does not execute visitor code
 on cloud infrastructure. The optional AI sandbox uses the pinned Vercel
 Container Registry Go image and is separately opt-in.
+
+Example project files are generated as individual static JSON assets and fetched only when their Examples tab is opened. The landing and overview HTML do not embed the source or dependency files.

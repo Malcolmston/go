@@ -79,6 +79,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   // static export, where an unknown id can only be served by the host's 404.
   const lib = LIBS.find(l => l.id === decoded);
   if (!lib) notFound();
-  const example = getExample(lib.id) ?? getExample(repoKey(lib));
-  return <LibClient id={decoded} example={example} />;
+  const exampleId = getExample(lib.id) ? lib.id : getExample(repoKey(lib)) ? repoKey(lib) : undefined;
+  return <LibClient id={decoded} exampleId={exampleId} />;
 }
