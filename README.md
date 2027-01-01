@@ -1,8 +1,6 @@
 # react
 
 [![Go Test](https://github.com/Malcolmston/react/actions/workflows/go-test.yml/badge.svg)](https://github.com/Malcolmston/react/actions/workflows/go-test.yml)
-[![Go Lint](https://github.com/Malcolmston/react/actions/workflows/go-lint.yml/badge.svg)](https://github.com/Malcolmston/react/actions/workflows/go-lint.yml)
-[![Go Vuln](https://github.com/Malcolmston/react/actions/workflows/go-vuln.yml/badge.svg)](https://github.com/Malcolmston/react/actions/workflows/go-vuln.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/react.svg)](https://pkg.go.dev/github.com/malcolmston/react)
 [![Go Report Card](https://goreportcard.com/badge/github.com/malcolmston/react)](https://goreportcard.com/report/github.com/malcolmston/react)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/Malcolmston/react)](go.mod)
@@ -10,7 +8,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/Malcolmston/react)](https://github.com/Malcolmston/react/commits)
 [![Code Size](https://img.shields.io/github/languages/code-size/Malcolmston/react)](https://github.com/Malcolmston/react)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Docs](https://img.shields.io/badge/docs-pages-2f9bff)](https://malcolmston.github.io/react/)
+[![Docs](https://img.shields.io/badge/docs-Vercel-2f9bff)](https://go-malcolms-projects-18e573c3.vercel.app/lib/react)
 
 **React 19's component and hooks model — for Go.**
 
@@ -25,12 +23,12 @@ browser, so the output is HTML — the package renders trees to strings.
 - **Boundaries** — `Suspense`, `ErrorBoundary`, `Lazy`.
 - **SSR** — `RenderToString`, `RenderToStaticMarkup`, `RenderToWriter`.
 
-Standard library only.
+Standard library only. The [shared Go collection](https://github.com/Malcolmston/go) hosts the [live comparison harness and measured report](https://github.com/Malcolmston/go/tree/main/parity/react), along with the [online API documentation](https://go-malcolms-projects-18e573c3.vercel.app/lib/react). This repository is the standalone implementation.
 
 ## Install
 
 ```sh
-go get github.com/malcolmston/react
+go get github.com/malcolmston/react@v0.1.0
 ```
 
 Requires **Go 1.24+** (the package uses generics and range-over-int).
