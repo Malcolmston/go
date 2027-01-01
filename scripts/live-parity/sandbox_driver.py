@@ -57,6 +57,8 @@ def main():
     tasks = [t for t in mod.discover(ROOT) if t == (args.library, args.runtime, False) and "/" not in t[0]]
     output = Path("/tmp/live-parity-output")
     env = dict(os.environ, GOTOOLCHAIN="auto")
+    if args.runtime=="java" and args.library=="quartz":
+        env["MAVEN_OPTS"]="-Dmaven.compiler.source=17 -Dmaven.compiler.target=17"
     if not args.warm:
         # Go's automatic toolchain downloader performs network verification
         # even with a cached toolchain. Select the already verified binary

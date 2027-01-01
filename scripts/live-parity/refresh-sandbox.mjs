@@ -14,7 +14,9 @@ try{
  const cwd='/vercel/sandbox/repo';
  const update=process.argv.includes('--current');
  const current=update?execFileSync('git',['rev-parse','origin/main'],{cwd:root,encoding:'utf8'}).trim():prev.sourceCommit;
- const rerun=update?(lang==='node'?['chalk','react']:lang==='python'?['pandas']:[]):[];
+ const changed=update?execFileSync('git',['diff','--name-only',prev.sourceCommit,current],{cwd:root,encoding:'utf8'}).trim().split('\n'):[];
+ const rerun=prev.verified.filter(id=>changed.some(p=>p===id||p.startsWith('parity/'+id+'/')));
+ const newIds=missing[lang].filter(id=>!prev.verified.includes(id));
  if(update){
   for(const [cmd,args] of [['git',['fetch','--depth','1','origin',current]],['git',['checkout','--detach','--force',current]],['git',['submodule','update','--init','--depth','1','--jobs','4','--force','--',...new Set([...prev.verified,...missing[lang]])]]]){
    const c=await s.runCommand({cmd,args,cwd,timeoutMs:180000});if(c.exitCode!==0)throw Error('source refresh failed: '+(await c.stderr()).slice(-500));
@@ -26,7 +28,7 @@ try{
   if(c.exitCode!==0)console.log('OpenCV library setup failed', (await c.stderr()).slice(-400));
  }
  const added=[];
- for(const id of [...missing[lang],...rerun]){
+ for(const id of [...newIds,...rerun]){
   try{
    const c=await s.runCommand({cmd:'python3',args:['scripts/live-parity/sandbox_driver.py',lang,id,'--warm'],cwd,timeoutMs:180000});
    console.log('WARM',id,(await c.stdout()).slice(-500));
