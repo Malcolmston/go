@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/numpy',
+  module: 'goported.com/numpy',
   packages: [
     {
-      importPath: 'github.com/malcolmston/numpy',
+      importPath: 'goported.com/numpy',
       name: 'numpy',
       synopsis: 'Package numpy is a standard-library-only n-dimensional array library modeled on NumPy.',
       doc: 'Package numpy is a standard-library-only n-dimensional array library modeled on NumPy.',

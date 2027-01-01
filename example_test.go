@@ -3,7 +3,7 @@ package numpy_test
 import (
 	"fmt"
 
-	np "github.com/malcolmston/numpy"
+	np "goported.com/numpy"
 )
 
 func Example() {

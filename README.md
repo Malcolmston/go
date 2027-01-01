@@ -11,7 +11,7 @@ third-party dependencies.
 ## Install
 
 ```sh
-go get github.com/malcolmston/numpy
+go get goported.com/numpy
 ```
 
 Requires Go 1.24 or newer.
@@ -24,7 +24,7 @@ package main
 import (
 	"fmt"
 
-	np "github.com/malcolmston/numpy"
+	np "goported.com/numpy"
 )
 
 func main() {

@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const NUMPY: Lib = {
   id:"numpy", name:"numpy", icon:'<i class="fa-solid fa-table-cells"></i>', accent:"#4dabcf",
-  pkg:"github.com/malcolmston/numpy", node:"numpy/numpy",
+  pkg:"goported.com/numpy", node:"numpy/numpy",
   repo:"https://github.com/malcolmston/numpy", docs:"https://malcolmston.github.io/numpy/",
   tagline:"NumPy-style n-dimensional arrays in Go.",
   blurb:"A from-scratch, standard-library-only Go library modeled on the core of Python's NumPy. Everything is "+
@@ -45,7 +45,7 @@ print(a.sum(axis=0))                  # [3 5 7]
 print(a @ a.T)                        # [[ 5 14] [14 50]]
 print(a[a > 2])                       # [3 4 5]`,
   go_code:
-`import np "github.com/malcolmston/numpy"
+`import np "goported.com/numpy"
 
 a := np.Arange(0, 6, 1).Reshape(2, 3)      // [[0 1 2] [3 4 5]]
 b := np.FromSlice([]float64{10, 20, 30})    // broadcast (2,3) + (3,)
