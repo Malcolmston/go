@@ -16,6 +16,11 @@ const chat = {
 };
 
 vi.mock('@ai-sdk/react', () => ({ useChat: () => chat }));
+const { mockSearch } = vi.hoisted(() => ({ mockSearch: vi.fn() }));
+vi.mock('../../../src/api/graph', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../src/api/graph')>(),
+  search: mockSearch,
+}));
 
 const { Ask, messageSources } = await import('../../../src/components/Ask');
 
@@ -28,48 +33,69 @@ describe('Ask', () => {
     chat.regenerate.mockClear();
     chat.stop.mockClear();
     chat.clearError.mockClear();
+    mockSearch.mockReset().mockResolvedValue({ backend: 'memory', hits: [{
+      id: 'express-listen', name: 'Listen', kind: 'func', library: 'express',
+      packageImportPath: 'goported.com/express', signature: 'func Listen(addr string) error',
+      doc: 'Start the server.', anchor: 'sym-Listen', score: 1,
+    }] });
   });
 
-  it('preserves drafts and searches across mode changes without sending a message', async () => {
+  it('shows one composer and no AI-mode tabs, and sends documentation requests through Claude', async () => {
     const user = userEvent.setup();
     render(<Ask />);
-    await user.type(screen.getByRole('textbox'), 'Keep this draft');
-    await user.click(screen.getByRole('button', { name: 'Search docs' }));
-    expect(screen.getByRole('searchbox')).toHaveFocus();
-    await user.type(screen.getByRole('searchbox'), 'Listen');
-    await user.click(screen.getByRole('button', { name: 'Ask AI' }));
-    expect(screen.getByRole('textbox')).toHaveValue('Keep this draft');
-    await user.click(screen.getByRole('button', { name: 'Search docs' }));
-    expect(screen.getByRole('searchbox')).toHaveValue('Listen');
-    expect(chat.sendMessage).not.toHaveBeenCalled();
+    expect(screen.queryByRole('navigation', { name: 'Ask tools' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Search docs' })).toBeNull();
+    expect(screen.getAllByRole('textbox')).toHaveLength(1);
+    expect(screen.getByText('Claude Sonnet 5.6')).toBeVisible();
+    await user.type(screen.getByRole('textbox'), 'Find the Listen API in Express{Enter}');
+    expect(chat.sendMessage).toHaveBeenCalledWith({ text: 'Find the Listen API in Express' });
+    expect(mockSearch).not.toHaveBeenCalled();
   });
 
-  it('opens the requested published report and navigates without spending an AI request', async () => {
+  it('routes security, library discovery, graph and navigation requests into the same AI conversation', async () => {
     const user = userEvent.setup();
-    render(<Ask records={[{
-      id: 'sample-one', library: 'express', port: 'Express', severity: 'medium',
-      summary: 'Example published record', affectedVersions: 'v1', status: 'unknown', fixedIn: null, hasScopeNote: false,
-    }]} />);
-    await user.type(screen.getByRole('textbox'), 'Show security issues for Express{Enter}');
-    expect(screen.getByRole('link', { name: /View recorded evidence/ })).toHaveAttribute(
-      'href', '/security?library=express&finding=sample-one',
-    );
-    expect(screen.getByText('Release status unverified')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Ask AI' }));
-    await user.type(screen.getByRole('textbox'), 'Go to releases{Enter}');
-    expect(screen.getByRole('link', { name: 'Releases' })).toHaveAttribute('href', '/releases');
-    expect(chat.sendMessage).not.toHaveBeenCalled();
+    render(<Ask />);
+    for (const text of ['Show security issues for Express', 'Go to releases', 'Find libraries for JWT', 'How are Express and Morgan connected?']) {
+      await user.type(screen.getByRole('textbox'), text + '{Enter}');
+      expect(chat.sendMessage).toHaveBeenLastCalledWith({ text });
+    }
+    expect(chat.sendMessage).toHaveBeenCalledTimes(4);
+    expect(mockSearch).not.toHaveBeenCalled();
   });
 
-  it('keeps searchable tools available when the model is disabled', async () => {
+  it('uses the same composer for an inline API lookup when Claude is disabled', async () => {
     const user = userEvent.setup();
     render(<Ask aiEnabled={false} />);
-    expect(screen.queryByRole('button', { name: 'Ask AI' })).toBeNull();
-    expect(screen.getByRole('searchbox', { name: 'Search documentation' })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Find libraries' }));
-    await user.type(screen.getByRole('searchbox'), 'Express');
-    expect(screen.getByRole('link', { name: 'Express' })).toHaveAttribute('href', '/lib/express');
+    expect(screen.queryByRole('navigation', { name: 'Ask tools' })).toBeNull();
+    expect(screen.getByText('API index')).toBeVisible();
+    await user.type(screen.getByRole('textbox'), 'Listen{Enter}');
+    expect(await screen.findByRole('link', { name: 'Listen' })).toHaveAttribute(
+      'href', '/lib/express#doc/goported.com%2Fexpress/sym-Listen',
+    );
+    expect(screen.getByRole('log')).toHaveTextContent('Documentation results');
+    expect(mockSearch).toHaveBeenCalledWith('Listen', 12, undefined);
     expect(chat.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('links a returned package connection to Explore without switching tools', () => {
+    chat.messages = [{ id: 'a', role: 'assistant', parts: [
+      { type: 'text', text: 'There is a connection.' },
+      { type: 'tool-getConnections', state: 'output-available', output: { found: true, package: 'goported.com/express' } },
+    ] }];
+    render(<Ask />);
+    expect(screen.getByRole('link', { name: /Inspect express/ })).toHaveAttribute('href', '/explore?package=goported.com%2Fexpress');
+  });
+
+  it('offers a direct lookup in the conversation after an AI error', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Ask />);
+    await user.type(screen.getByRole('textbox'), 'Listen{Enter}');
+    chat.error = new Error('provider unavailable');
+    rerender(<Ask />);
+    await user.click(screen.getByRole('button', { name: 'Look up documentation' }));
+    expect(await screen.findByRole('link', { name: 'Listen' })).toBeVisible();
+    expect(chat.sendMessage).toHaveBeenCalledTimes(1);
+    expect(mockSearch).toHaveBeenCalledWith('Listen', 12, undefined);
   });
 
   it('passes the selected library as visible context and resets it with a new chat', async () => {
@@ -259,7 +285,10 @@ describe('Ask', () => {
     chat.status = 'streaming';
     render(<Ask />);
     // The composer is disabled, and even a suggestion click is a no-op.
-    expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeVisible();
+    await userEvent.type(screen.getByRole('textbox'), 'Second question{Enter}');
+    expect(chat.sendMessage).not.toHaveBeenCalled();
   });
 });
 
