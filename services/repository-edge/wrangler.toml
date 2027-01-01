@@ -1,0 +1,17 @@
+name = "goported-repository"
+main = "src.mjs"
+compatibility_date = "2027-01-01"
+workers_dev = false
+routes = [
+  { pattern = "repository.goported.com", custom_domain = true },
+  { pattern = "repositry.goported.com", custom_domain = true }
+]
+
+[[r2_buckets]]
+binding = "ARTIFACTS"
+bucket_name = "goported-git-registry"
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1093017521"
+simple = { limit = 240, period = 60 }
