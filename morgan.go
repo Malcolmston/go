@@ -68,6 +68,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"sync"
 	"time"
 )
 
@@ -175,6 +176,19 @@ func New(next http.Handler, format Format, cfg Config) http.Handler {
 		out = newBufferStream(rawOut, cfg.Buffer)
 	}
 
+	// A Config.Stream may be any io.Writer, not necessarily safe for
+	// concurrent access. Serialize this middleware's writes so each log
+	// line reaches the writer intact.
+	var outMu sync.Mutex
+	writeLine := func(line string) {
+		if line == "" {
+			return
+		}
+		outMu.Lock()
+		defer outMu.Unlock()
+		fmt.Fprintln(out, line)
+	}
+
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 
@@ -184,9 +198,7 @@ func New(next http.Handler, format Format, cfg Config) http.Handler {
 			// :total-time render "-" exactly as Node morgan does.
 			log := FromRequest(r, 0, -1, -1)
 			if cfg.Skip == nil || !cfg.Skip(r, 0) {
-				if line := formatFn(r, log); line != "" {
-					fmt.Fprintln(out, line)
-				}
+				writeLine(formatFn(r, log))
 			}
 			next.ServeHTTP(w, r)
 			return
@@ -206,8 +218,6 @@ func New(next http.Handler, format Format, cfg Config) http.Handler {
 			return
 		}
 
-		if line := formatFn(r, log); line != "" {
-			fmt.Fprintln(out, line)
-		}
+		writeLine(formatFn(r, log))
 	})
 }
