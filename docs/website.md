@@ -23,8 +23,9 @@ works without Cloudflare credentials. GitHub release history is fetched only whe
   tags, branches and commits. Local builds without that binding offer a link
   to the hosted browser. Clones still use git.goported.com.
   Activity covers up to 100 first-parent commits per selected revision.
-  The CI/CD badge links to the revision’s PortCI definition. It does not
-  report a run result. Stars and edited browser forks are local to this
+  The CI/CD badge displays a run result only for an exact commit match.
+  Otherwise it links to the revision’s PortCI definition if present. The
+  sidebar labels other release runs separately and identifies dry runs. Stars and edited browser forks are local to this
   browser. Use Download patch to keep a copy outside the browser, then
   use the contributor dashboard to submit a change for review.
 - [Setup](https://goported.com/repository#setup) covers one-off downloads,
