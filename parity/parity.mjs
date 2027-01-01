@@ -25,7 +25,7 @@ for(const [i,c] of cases.entries()){
  caseResults.push({id:c.id,status,go:actual[i],upstream:expected});
 }
 const details={
- library:"ejs",upstream:"ejs@7.0.2",upstreamEcosystem:'node',goModule:"github.com/malcolmston/ejs",mode:'live',
+ library:"ejs",upstream:"ejs@7.0.2",upstreamEcosystem:'node',goModule:"goported.com/ejs",mode:'live',
  ...totals,parityPercent:totals.match/(totals.match+totals.mismatch)*100,groups,mismatches,deviationCases:[],caseResults
 };
 writeFileSync(new URL('parity.json',here),JSON.stringify(details,null,2)+'\n');

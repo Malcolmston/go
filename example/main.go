@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/ejs"
+	"goported.com/ejs"
 )
 
 func main() {

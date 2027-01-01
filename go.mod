@@ -1,3 +1,3 @@
-module github.com/malcolmston/ejs
+module goported.com/ejs
 
 go 1.24.7
