@@ -51,7 +51,7 @@ for(const port of requested.length?requested:ports){
   // measured module path and accept historical reports under the former path.
   assert(['github.com/malcolmston/'+port,'goported.com/'+port].includes(goModule),port+' module path');
   const caseResults=cases.map(c=>({id:c.id,status:resultByID.get(c.id)}));
-  const report={library,upstream,upstreamEcosystem,goModule,...totals,parityPercent,groups,
+  const report={library,upstream,upstreamEcosystem,goModule:"goported.com/"+port,...totals,parityPercent,groups,
     mismatches:caseResults.filter(x=>x.status==='mismatch').map(x=>x.id),
     deviationCases:caseResults.filter(x=>x.status==='deviation').map(x=>x.id),caseResults};
   const dir='parity/'+port;
