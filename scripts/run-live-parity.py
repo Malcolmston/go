@@ -226,6 +226,7 @@ def execute(root, task, output, local, base_env, prepared=False):
             raise ValueError("no fresh report produced")
         report = json.loads(report_path.read_text())
         (output_dir / "parity.json").write_text(json.dumps(report, indent=2) + "\n")
+        deviation_only_exit = False
         if name == "socket.io":
             # This legacy report counts tagged deviations in both its match/
             # mismatch totals. Normalize using actual failed IDs and the fixed
@@ -238,14 +239,24 @@ def execute(root, task, output, local, base_env, prepared=False):
             if len(ids) != len(cases) or len(ids) != report["total"] or len(deviations) != report["deviations"] or len(failures) != report["mismatch"] or not failures <= ids:
                 raise ValueError("socket.io report does not cover the fixed corpus")
             result["counts"] = report_counts({"total":len(ids),"match":len(ids-failures-deviations),"mismatch":len(failures-deviations),"deviations":len(deviations)})
+            failed_subtests = set()
+            for line in log_path.read_text(errors="replace").splitlines():
+                try:
+                    event=json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                test=event.get("Test","")
+                if event.get("Action")=="fail" and test.startswith("TestParity/"):
+                    failed_subtests.add(test.removeprefix("TestParity/"))
+            deviation_only_exit = bool(failures) and failures <= deviations and failed_subtests == failures
         else:
             result["counts"] = report_counts(report)
         result["upstream"] = report.get("upstreamPackage", report.get("upstreamVersion", report.get("upstream", "")))
         result["status"] = ("error" if result["counts"]["errors"] else
                             "differences" if result["counts"]["mismatch"] else
-                            "error" if exit_code else "matched")
+                            "error" if exit_code and not deviation_only_exit else "matched")
         # A nonzero test exit is never cleared merely because a report exists.
-        if exit_code and result["status"] == "matched":
+        if exit_code and not deviation_only_exit and result["status"] == "matched":
             result["status"] = "error"
     except Exception as exc:
         result["reason"] = str(exc)

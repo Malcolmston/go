@@ -74,3 +74,16 @@
 @container (max-width: 680px) {
   .libpanel .lib-parity-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Live runs are deliberately separate from the historical benchmark. */
+.parity-live{border:1px solid var(--edge);border-radius:12px;padding:1rem 1.25rem;margin:1.25rem 0}
+.parity-live-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.parity-live-heading h3{margin:0 0 .35rem}
+.parity-live-button{border:1px solid currentColor;border-radius:8px;padding:.65rem 1rem;font:inherit;cursor:pointer;white-space:nowrap;color:inherit;background:transparent}
+.parity-live-button:disabled{opacity:.6;cursor:wait}
+.parity-live-progress,.parity-live-stats{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.parity-live-progress{padding:.65rem 0}
+.parity-live-result{padding:.8rem 0 0;border-top:1px solid var(--edge)}
+.parity-live-cases{list-style:none;padding:0;max-height:300px;overflow:auto}
+.parity-live-cases li{display:flex;justify-content:space-between;gap:.75rem;padding:.3rem 0}
+@media(max-width:600px){.parity-live-heading{flex-direction:column}.parity-live-button{width:100%}}

@@ -58,6 +58,13 @@ def main():
     output = Path("/tmp/live-parity-output")
     env = dict(os.environ, GOTOOLCHAIN="auto")
     if not args.warm:
+        # Go's automatic toolchain downloader performs network verification
+        # even with a cached toolchain. Select the already verified binary
+        # directly when the snapshot warmed a newer toolchain.
+        cache=subprocess.check_output(["go","env","GOMODCACHE"],cwd="/tmp",env=dict(env,GOTOOLCHAIN="local"),text=True).strip()
+        bins=sorted(Path(cache).glob("golang.org/toolchain@v0.0.1-go*/bin/go"))
+        if bins:
+            env.update(GOTOOLCHAIN="local",PATH=str(bins[-1].parent)+os.pathsep+env["PATH"])
         env.update(GOPROXY="off", GOSUMDB="off", npm_config_offline="true", PIP_NO_INDEX="1", CARGO_NET_OFFLINE="true")
     if args.runtime=="python" and args.library in STANDALONE:
         return standalone(args.library,args.warm,output,env)
