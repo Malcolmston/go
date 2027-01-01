@@ -163,9 +163,8 @@ func Run(dir string) (Result, error) {
 // honouring an import alias. Matching on the local name rather than assuming
 // "react" is what lets the checks survive `import r "github.com/..."`.
 func reactImportAlias(file *ast.File) (string, bool) {
-	const path = `"goported.com/react"`
 	for _, imp := range file.Imports {
-		if imp.Path.Value != path {
+		if imp.Path.Value != `"goported.com/react"` && imp.Path.Value != `"github.com/malcolmston/react"` && imp.Path.Value != `"github.com/Malcolmston/react"` {
 			continue
 		}
 		if imp.Name != nil {
@@ -186,9 +185,27 @@ type fileAnalysis struct {
 	fset     *token.FileSet
 	alias    string
 	findings []Finding
+	reported map[struct {
+		pos   token.Pos
+		check string
+	}]bool
 }
 
 func (fa *fileAnalysis) report(pos token.Pos, sev Severity, check, msg, hint string) {
+	if fa.reported == nil {
+		fa.reported = make(map[struct {
+			pos   token.Pos
+			check string
+		}]bool)
+	}
+	key := struct {
+		pos   token.Pos
+		check string
+	}{pos, check}
+	if fa.reported[key] {
+		return
+	}
+	fa.reported[key] = true
 	fa.findings = append(fa.findings, Finding{
 		Severity: sev,
 		Pos:      fa.fset.Position(pos),
@@ -218,7 +235,7 @@ func (fa *fileAnalysis) reactCall(n ast.Node) (string, bool) {
 		return "", false
 	}
 	ident, ok := sel.X.(*ast.Ident)
-	if !ok || ident.Name != fa.alias {
+	if !ok || ident.Name != fa.alias || (ident.Obj != nil && ident.Obj.Kind != ast.Pkg) {
 		return "", false
 	}
 	return sel.Sel.Name, true
@@ -232,6 +249,7 @@ func (fa *fileAnalysis) isHookName(name string) bool {
 
 // check runs every rule over one file.
 func (fa *fileAnalysis) check(file *ast.File) {
+	fa.checkDependencies(file)
 	ast.Inspect(file, func(n ast.Node) bool {
 		switch node := n.(type) {
 		case *ast.FuncDecl:
@@ -439,7 +457,7 @@ func (fa *fileAnalysis) isReactType(e ast.Expr, name string) bool {
 		return false
 	}
 	ident, ok := sel.X.(*ast.Ident)
-	return ok && ident.Name == fa.alias && sel.Sel.Name == name
+	return ok && ident.Name == fa.alias && (ident.Obj == nil || ident.Obj.Kind == ast.Pkg) && sel.Sel.Name == name
 }
 
 // checkUnconvertedComponentType reports a top-level func declaration with a
@@ -511,6 +529,9 @@ func (fa *fileAnalysis) checkKeysInLoop(body *ast.BlockStmt) {
 			kv, isKV := elt.(*ast.KeyValueExpr)
 			if !isKV {
 				continue
+			}
+			if fa.isReactType(kv.Key, "KeyProp") {
+				return true
 			}
 			if lit, isLit := kv.Key.(*ast.BasicLit); isLit && lit.Value == `"key"` {
 				return true
