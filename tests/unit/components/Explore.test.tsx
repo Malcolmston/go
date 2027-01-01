@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Explore } from '../../../src/components/Explore';
+import { groupPackages, overview } from '../../../src/components/ExploreLayout';
 
 // The Explore tab talks to the serverless search + package-graph API when it is
 // available, and otherwise degrades to the data files bundled in web/public.
@@ -269,7 +270,7 @@ describe('Explore', () => {
     expect(input).toHaveFocus();
   });
 
-  it('explores a cluster progressively and groups the keyboard-accessible list by origin', async () => {
+  it('changes grouping on the graph, identifies links and keeps keyboard selection', async () => {
     vi.resetModules();
     const make = (id: string, library: string) => ({
       id, library, name: id.split('/').at(-1), importPath: id, symbolCount: 2, synopsis: '',
@@ -304,11 +305,21 @@ describe('Explore', () => {
     expect(plotted()).toHaveLength(13);
     await user.click(button('Show fewer'));
     expect(plotted()).toHaveLength(9);
-    await user.click(button('List'));
-    expect(screen.getByRole('heading', { name: /Node.js/ })).toBeVisible();
-    expect(screen.getByRole('heading', { name: /Python/ })).toBeVisible();
-    await user.click(button('Show packages in Express'));
-    await user.type(screen.getByRole('searchbox', { name: 'Filter package list' }), 'pkg11');
+    await user.click(button('Back to overview'));
+    expect(screen.queryByRole('button', { name: 'List' })).toBeNull();
+    expect(screen.getByRole('group', { name: 'Graph key' })).toHaveTextContent(/Library root.*Package.*Import/);
+    expect(button('Origin')).toHaveAttribute('aria-pressed', 'true');
+    expect(container.querySelector('.network-region')).toHaveTextContent('Node.js');
+    await user.click(button('Library'));
+    expect(container.querySelector('.network-region')).toHaveTextContent('Express');
+    await user.click(button('Connections'));
+    expect(button('Connections')).toHaveAttribute('aria-pressed', 'true');
+    expect(container.querySelectorAll('.network-region')).toHaveLength(3);
+    expect(container.querySelector('.network-region')).toHaveTextContent('Isolated');
+    expect(plotted()).toHaveLength(14);
+    await user.hover(button(root.id));
+    expect(container.querySelectorAll('.xpl-edges path')).toHaveLength(12);
+    await user.unhover(button(root.id));
     await user.click(button(root.id + '/pkg11'));
     expect(screen.getByRole('complementary')).toHaveAccessibleName('Details for ' + root.id + '/pkg11');
     await user.click(button('Back to overview'));
@@ -318,5 +329,69 @@ describe('Explore', () => {
     expect(screen.getByRole('complementary')).toHaveAccessibleName('Details for ' + root.id);
     await user.keyboard('{Escape}');
     await waitFor(() => expect(plotted()).toHaveLength(14));
+  });
+
+  it.each([
+    ['?package=goported.com%2Fexpress%2Frouter', 'goported.com/express/router'],
+    ['?library=express', 'goported.com/express'],
+    ['?module=goported.com%2Fexpress', 'goported.com/express'],
+    ['?q=Router', 'Router'],
+  ])('opens a link to Explore from Ask (%s)', async (params, expected) => {
+    vi.resetModules();
+    const payload = {
+      generatedAt: 'x', libraries: [], edges: [],
+      packages: ['goported.com/express/router', 'goported.com/express'].map(id => ({
+        id, library: 'express', importPath: id, name: id.split('/').at(-1), synopsis: '', symbolCount: 1,
+      })),
+    };
+    global.fetch = vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url).includes('/api/')) throw new Error('offline');
+      return Response.json(payload);
+    });
+    const original = location.href;
+    try {
+      history.replaceState({}, '', '/explore' + params);
+      const { Explore: Fresh } = await import('../../../src/components/Explore');
+      render(<Fresh />);
+      if (params.startsWith('?q=')) expect(screen.getByRole('combobox')).toHaveValue(expected);
+      else expect(await screen.findByRole('complementary')).toHaveAccessibleName('Details for ' + expected);
+    } finally {
+      history.replaceState({}, '', original);
+    }
+  });
+});
+
+describe('Explore graph layout', () => {
+  const packages = [['express', 203], ['numpy', 18], ['d3', 1]].flatMap(([library, total]) =>
+    Array.from({ length: Number(total) }, (_, i) => {
+      const id = String(library) + (i ? '/package' + i : '');
+      return { id, importPath: id, library: String(library), name: id, synopsis: '', symbolCount: 1 };
+    }));
+  const groups = groupPackages(packages);
+  const edges = packages.slice(1, 203).flatMap(({id}) => [
+    { source: id, target: 'express', kind: 'import' as const, weight: 1 },
+    { source: 'express', target: id, kind: 'same-library' as const, weight: 1 },
+  ]);
+
+  it.each(['Origin', 'Library', 'Connections'] as const)('allocates distinct, non-overlapping cells by %s', grouping => {
+    for (const size of [{width: 288, height: 440}, {width: 940, height: 570}]) {
+      const { positions, regions } = overview(groups, size, grouping, edges);
+      expect(positions.size).toBe(packages.length);
+      expect(regions.reduce((sum, r) => sum + r.count, 0)).toBe(packages.length);
+      if (grouping === 'Connections') {
+        // Both import and same-library point to one neighbor, not two.
+        expect(regions.map(r => [r.name, r.count])).toEqual([
+          ['Isolated', 19], ['1 neighbor', 202], ['5+ neighbors', 1],
+        ]);
+      }
+      const cells = [...positions.values()];
+      const overlap = cells.some((a, i) => {
+        const r = (a.spacing ?? 0) / 2;
+        if (r <= 0 || a.x < r || a.y < r || a.x + r > size.width || a.y + r > size.height) return true;
+        return cells.slice(0, i).some(b =>
+          Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) + .001 < r + (b.spacing ?? 0) / 2);
+      });
+      expect(overlap).toBe(false);
+    }
   });
 });

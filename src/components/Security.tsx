@@ -161,6 +161,16 @@ export function Security({ data, myCve }: { data: SecurityData; myCve?: ReactNod
 
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState('severity');
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const lib = params.get('library');
+    const id = params.get('finding');
+    const key = lib === 'socketio' ? 'socket.io' : lib;
+    if (key && findings.some(item => item.library === key)) {
+      setLibrary(key);
+      if (id && findings.some(item => item.library === key && item.id === id)) setQuery(id);
+    }
+  }, [findings]);
   const term = query.trim().toLowerCase();
   const shown = findings.filter(f =>
     (severity === 'all' || f.severity === severity) &&
@@ -258,7 +268,7 @@ export function Security({ data, myCve }: { data: SecurityData; myCve?: ReactNod
       {!shown.length && <p className="status-empty">
         No recorded finding matches this filter. {counts.total ? 'Try another package or clear the filters.' : 'No records are available in this build. Safety cannot be inferred from an empty record.'}
       </p>}
-      {shown.map(f => <Finding key={f.manifestPath + '#' + f.id} f={f} />)}
+      {shown.map(f => <Finding key={f.manifestPath + '#' + f.id + (f.id === query ? '-focused' : '')} f={f} focused={f.id === query && library === f.library} />)}
 
       </div>
       <section id="disclosure" className="status-method">
@@ -271,9 +281,9 @@ export function Security({ data, myCve }: { data: SecurityData; myCve?: ReactNod
   );
 }
 
-function Finding({ f }: { f: SecurityFinding }) {
+function Finding({ f, focused }: { f: SecurityFinding; focused: boolean }) {
   const lib = libForDir(f.library);
-  const [readNote, setReadNote] = useState(false);
+  const [readNote, setReadNote] = useState(focused);
   const resolve = (href: string) => href.startsWith('#') || /^\/(?!\/)/.test(href)
     ? href : resolveManifestHref(href, f.manifestPath);
   return (
@@ -290,7 +300,7 @@ function Finding({ f }: { f: SecurityFinding }) {
         <span>Affected <code>{f.affectedVersions}</code></span>
         {f.releasedVersion && <span>Released <code>{f.releasedVersion}</code></span>}
       </div>
-      <details className="sec-details" onToggle={e => setReadNote(e.currentTarget.open)}>
+      <details className="sec-details" open={readNote} onToggle={e => setReadNote(e.currentTarget.open)}>
         <summary>Evidence and release status{f.scopeNote && ' · includes scope note'}</summary>
         <p>{f.statusReason}</p>
         {f.nestedPackage && <p>This package lives inside {f.library} and has its own upstream comparison.</p>}

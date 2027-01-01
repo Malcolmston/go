@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { search, type SearchHit } from '../api/graph';
+import { docsLink } from '../askIndex';
 import { AceCode } from './AceCode';
 
 const suggestions = [
@@ -25,7 +26,7 @@ const kinds = {
 
 function Result({ hit }: { hit: SearchHit }) {
   const [expanded, setExpanded] = useState(false);
-  const path = '/lib/' + encodeURIComponent(hit.library) + '#doc/' + encodeURIComponent(hit.packageImportPath);
+  const path = docsLink(hit.library, hit.packageImportPath);
   const href = hit.anchor ? path + '/' + encodeURIComponent(hit.anchor) : path;
   const long = hit.doc?.length > 280;
   return (
@@ -45,8 +46,10 @@ function Result({ hit }: { hit: SearchHit }) {
   );
 }
 
-export function DocumentationSearch({ active = false }: { active?: boolean }) {
-  const [query, setQuery] = useState('');
+export function DocumentationSearch({ active = false, library, initial = '' }: {
+  active?: boolean; library?: string; initial?: string;
+}) {
+  const [query, setQuery] = useState(initial);
   const [submitted, setSubmitted] = useState('');
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [kind, setKind] = useState('');
@@ -70,7 +73,7 @@ export function DocumentationSearch({ active = false }: { active?: boolean }) {
     field.current?.focus();
   }
 
-  async function run(value: string) {
+  const run = useCallback(async (value: string) => {
     const q = value.trim();
     if (!q) return;
     const id = ++request.current;
@@ -82,14 +85,18 @@ export function DocumentationSearch({ active = false }: { active?: boolean }) {
     setHits([]);
     setKind('');
     try {
-      const res = await search(q, 12);
+      const res = library ? await search(q, 12, library) : await search(q, 12);
       if (id === request.current) setHits(res.hits);
     } catch {
       if (id === request.current) setFailed(true);
     } finally {
       if (id === request.current) setPending(false);
     }
-  }
+  }, [library]);
+
+  useEffect(() => {
+    if (initial) void run(initial);
+  }, [initial, run]);
 
   const availableKinds = [...new Set(hits.map(hit => hit.kind))];
   const shown = kind ? hits.filter(hit => hit.kind === kind) : hits;
@@ -110,7 +117,7 @@ export function DocumentationSearch({ active = false }: { active?: boolean }) {
           Search
         </button>
       </form>
-      <p className="answer-context">Results come directly from the Go API index. <Link href="/explore">Browse all libraries</Link></p>
+      <p className="answer-context">Results from {library ? library + ' in the Go API index' : 'the Go API index'}. <Link href="/explore">Browse all libraries</Link></p>
 
       <div role="status" className="sr-only">
         {pending ? 'Searching documentation…' : submitted && !failed && shown.length

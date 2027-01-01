@@ -1,7 +1,7 @@
 // /ask — the chat interface over the suite's own documentation.
 import type { Metadata } from 'next';
 import AskClient from './AskClient';
-import { DocumentationAsk } from '../../src/components/DocumentationAsk';
+import { loadSecurity } from '../../api/_lib/security';
 
 import { pageMetadata } from '../seo';
 import '../answers.css';
@@ -14,5 +14,10 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function Page() {
-  return process.env.CHAT_MODEL?.trim() ? <AskClient /> : <DocumentationAsk />;
+  // Only include public summary fields. Keep original notes and full reports on Security.
+  const records = loadSecurity().findings.map(f => ({
+    id: f.id, library: f.library, port: f.port, severity: f.severity, summary: f.summary,
+    status: f.status, fixedIn: f.fixedIn, affectedVersions: f.affectedVersions, hasScopeNote: Boolean(f.scopeNote),
+  }));
+  return <AskClient aiEnabled={Boolean(process.env.CHAT_MODEL?.trim())} records={records} />;
 }

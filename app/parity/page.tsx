@@ -26,6 +26,7 @@ export default function Page() {
   const unaudited = LIBS.filter((l) => !measured.has(l.id) && !measured.has(repoKey(l))).map((l) => ({
     id: l.id,
     name: l.name,
+    goModule: l.pkg,
   }));
   const origins = Object.fromEntries(LIBS.flatMap(lib => {
     const origin = ecosystemOf(lib);

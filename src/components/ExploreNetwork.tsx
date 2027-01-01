@@ -4,7 +4,7 @@ import type { GraphEdge, GraphPackage } from '../api/graph';
 import { libraryIcon, originColors } from '../libraryOrigins';
 import { EcosystemIcon } from './EcosystemIcon';
 import { groupPackages, libraryName, neighborhood, origin, overview, slug } from './ExploreLayout';
-import type { Groups, Point } from './ExploreLayout';
+import type { Grouping, Point } from './ExploreLayout';
 import './ExploreNetwork.css';
 
 type Neighbor = { pkg: GraphPackage; hops: number };
@@ -29,65 +29,18 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x-b.x, a.y-b.y);
 const mid = (a: Point, b: Point = a) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const displayName = (p: GraphPackage) => p.name && p.name !== 'main' ? p.name : p.importPath.split('/').pop() || p.importPath;
 
-function Directory({ groups, pick }: { groups: Groups; pick: (id:string) => void }) {
-  const [text, setText] = useState('');
-  const query = text.trim().toLowerCase();
-  const [unfold, setUnfold] = useState<Set<string>>(() => new Set());
-  const results = groups.map(([name, clusters]) => [name, clusters.flatMap(cluster => {
-    const packages = cluster.packages.filter(p => !query ||
-      (p.importPath + ' ' + p.name + ' ' + libraryName(p.library)).toLowerCase().includes(query));
-    return packages.length ? [{ ...cluster, packages }] : [];
-  })] as const).filter(([, clusters]) => clusters.length);
-  return (
-    <div className="network-directory">
-      <label className="discovery-search">
-        <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
-        <input aria-label="Filter package list" placeholder="Filter libraries and package paths"
-          type="search" value={text} onChange={e => setText(e.target.value)} />
-      </label>
-      {!results.length && <p className="discovery-empty">No matching packages. Try another name or path.</p>}
-      {results.map(([name, clusters]) => (
-        <section key={name} style={styles(name)}>
-          <h3><EcosystemIcon name={name} />{name} <small>{clusters.length}</small></h3>
-          <div className="network-list-grid">
-            {clusters.map(({ root, library, packages }) => {
-              const open = unfold.has(library);
-              const extra = packages.filter(p => p !== root);
-              return (
-                <div key={library}>
-                  <div className="network-index-row">
-                    <button type="button" onClick={() => pick(root.id)}>
-                      <i aria-hidden="true" className={libraryIcon(slug(library))} />
-                      {libraryName(library)}
-                    </button>
-                    {extra.length > 0 && !query && <button type="button" aria-expanded={open}
-                      aria-label={(open ? 'Hide' : 'Show') + ' packages in ' + libraryName(library)}
-                      onClick={() => setUnfold(previous => {
-                        const next = new Set(previous);
-                        if (open) next.delete(library); else next.add(library);
-                        return next;
-                      })}>
-                      {packages.length} <i aria-hidden="true" className={'fa-solid fa-chevron-' + (open ? 'up' : 'down')} />
-                    </button>}
-                  </div>
-                  {(open || query) && extra.map(p => (
-                    <button type="button" className="network-subpath" key={p.id} onClick={() => pick(p.id)}>
-                      {p.importPath}
-                    </button>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      ))}
-    </div>
-  );
+const groupOptions: Grouping[] = ['Origin', 'Library', 'Connections'];
+function connectionCaption(name: string, width: number) {
+  if (width >= 24 + name.length * 6) return name;
+  if (name === 'Isolated') return width >= 48 ? 'None' : '0';
+  return name.split(' ')[0];
 }
+const keyLabels = { 'same-library': 'Same library', import: 'Import', reference: 'Reference', 'shared-upstream': 'Shared upstream' };
 
 export function ExploreNetwork({ nodes, edges, selected, near, matched, dependenciesOnly, pick, clear, reset, focusPanel, children }: Props) {
   const [expanded, setExpanded] = useState(false);
-  const [list, setList] = useState(false);
+  const [grouping, setGrouping] = useState<Grouping>('Origin');
+  const [hovered, setHovered] = useState<string | null>(null);
   const [filter, setFilter] = useState('');
   const [limit, setLimit] = useState(8);
   const [size, setSize] = useState({ width: 920, height: 600 });
@@ -103,25 +56,31 @@ export function ExploreNetwork({ nodes, edges, selected, near, matched, dependen
   const connections = useMemo(() => near.slice(0, limit), [near, limit]);
   const plotted = useMemo(() => selected ? [selected, ...connections.map(n => n.pkg)]
     : visible.flatMap(([, clusters]) => clusters.flatMap(c => c.packages)), [selected, connections, visible]);
-  const positions = useMemo(() => selected
-    ? neighborhood(selected.id, connections.map(n => n.pkg.id), size)
-    : overview(visible, size), [selected, connections, size, visible]);
+  const { positions, regions } = useMemo(() => selected
+    ? { positions: neighborhood(selected.id, connections.map(n => n.pkg.id), size), regions: [] }
+    : overview(visible, size, grouping, edges), [selected, connections, size, visible, grouping, edges]);
+  const byId = useMemo(() => new Map(nodes.map(p => [p.id, p])), [nodes]);
   const hops = useMemo(() => new Map(connections.map(n => [n.pkg.id, n.hops])), [connections]);
   const paths = useMemo(() => edges.flatMap((edge, i) => {
     const a = positions.get(edge.source);
     const b = positions.get(edge.target);
     if (!a || !b || (selected && dependenciesOnly && edge.kind === 'same-library')) return [];
+    const traced = selected?.id ?? hovered;
+    const relevant = traced === edge.source || traced === edge.target;
     const highlighted = matched.has(edge.source) || matched.has(edge.target);
     const structural = edge.kind === 'same-library';
-    const relevant = selected && (edge.source === selected.id || edge.target === selected.id);
+    // In the overview, show links between libraries. Local links appear on
+    // hover or selection so dense modules don't obscure their own packages.
+    if (!selected && !relevant && !highlighted &&
+      (hovered || byId.get(edge.source)?.library === byId.get(edge.target)?.library)) return [];
     const width = relevant && !structural ? 2.25 : highlighted || !structural ? 1.5 : 1;
     const opacity = !selected && matched.size && !highlighted ? .08
-      : relevant ? .85 : selected ? .26 : structural ? .23 : .5;
+      : relevant ? .82 : selected ? .26 : structural ? .23 : .55;
     const bend = (b.x-a.x) * .3;
     return [<path key={i} d={'M' + a.x + ' ' + a.y + ' C' + (a.x+bend) + ' ' + a.y + ' ' + (b.x-bend) + ' ' + b.y + ' ' + b.x + ' ' + b.y}
       fill="none" stroke={color[edge.kind]} strokeOpacity={opacity} strokeWidth={width}
       strokeDasharray={structural ? '3 4' : undefined} vectorEffect="non-scaling-stroke" />];
-  }), [edges, positions, matched, selected, dependenciesOnly]);
+  }), [edges, positions, matched, selected, dependenciesOnly, hovered, byId]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -136,15 +95,15 @@ export function ExploreNetwork({ nodes, edges, selected, near, matched, dependen
   }, [expanded]);
 
   useEffect(() => {
-    if (selected) setList(false);
+    setHovered(null);
     setLimit(8);
   }, [selected, dependenciesOnly]);
   useEffect(() => {
-    if (matched.size) { setFilter(''); setList(false); }
+    if (matched.size) setFilter('');
   }, [matched]);
   useEffect(() => {
     const el = pane.current;
-    if (!el || list) return;
+    if (!el) return;
     const resize = () => {
       if (el.clientWidth && el.clientHeight) setSize({ width: el.clientWidth, height: el.clientHeight });
     };
@@ -153,7 +112,7 @@ export function ExploreNetwork({ nodes, edges, selected, near, matched, dependen
     const observer = new ResizeObserver(resize);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [list, expanded, selected]);
+  }, [expanded, selected]);
 
   useEffect(() => {
     const first = !selected && matched.size ? plotted.find(n => matched.has(n.id)) : null;
@@ -186,10 +145,9 @@ export function ExploreNetwork({ nodes, edges, selected, near, matched, dependen
     };
     host.addEventListener('wheel', wheel, { passive: false });
     return () => host.removeEventListener('wheel', wheel);
-  }, [list, expanded, zoom]);
+  }, [expanded, zoom]);
   const fit = () => { reset(); setView(identity); setFilter(''); };
   const focus = (id:string) => {
-    setList(false);
     pick(id);
     requestAnimationFrame(() => pane.current?.focus({ preventScroll: true }));
   };
@@ -227,30 +185,33 @@ export function ExploreNetwork({ nodes, edges, selected, near, matched, dependen
   };
   const heading = selected ? libraryName(selected.library) + ' / ' + displayName(selected)
     : filter || 'All ecosystems';
+  const preview = hovered && !selected ? positions.get(hovered) : null;
+  const previewHalfWidth = Math.min(150, size.width/2 - 4);
   const content = (
     <div className="network-wrap">
       <div className="network-top">
-        <div className="network-mode" role="group" aria-label="Package view">
-          <button type="button" aria-pressed={!list} onClick={() => setList(false)}>
-            <i className="fa-solid fa-diagram-project" aria-hidden="true" /> Map
-          </button>
-          <button type="button" aria-pressed={list} onClick={() => setList(true)}>
-            <i className="fa-solid fa-list" aria-hidden="true" /> List
-          </button>
-        </div>
-        {!list && <div className="network-heading">
+        {!selected && <div className="network-grouping" role="group" aria-label="Group packages by">
+          <span>Group by</span>
+          <div className="network-mode">
+            {groupOptions.map(option => (
+              <button type="button" key={option} aria-pressed={option === grouping}
+                onClick={() => setGrouping(option)}>{option}</button>
+            ))}
+          </div>
+        </div>}
+        <div className="network-heading">
           {selected && <button type="button" onClick={clear} aria-label="Back to overview"><i className="fa-solid fa-arrow-left" aria-hidden="true" /></button>}
           <strong>{heading}</strong>
           <span>{selected ? connections.length + ' of ' + near.length + ' neighbors' : plotted.length + ' packages'}</span>
-        </div>}
+        </div>
         <div className="network-actions">
-          {!list && <div className="network-mode">
+          <div className="network-mode">
             <button type="button" onClick={() => zoom(1 / 1.3)} aria-label="Zoom out"><i className="fa-solid fa-minus" aria-hidden="true" /></button>
             <button type="button" onClick={fit} aria-label="Fit all packages" title="Fit all packages">
               <i className="fa-solid fa-crosshairs" aria-hidden="true" /> {Math.round(view.k * 100)}%
             </button>
             <button type="button" onClick={() => zoom(1.3)} aria-label="Zoom in"><i className="fa-solid fa-plus" aria-hidden="true" /></button>
-          </div>}
+          </div>
           <button type="button" className="network-expand" title={expanded ? 'Exit full screen' : 'Expand graph'}
             aria-label={expanded ? 'Exit full screen' : 'Expand graph'} ref={expandButton}
             onClick={expanded ? closeModal : () => setExpanded(true)}>
@@ -259,7 +220,7 @@ export function ExploreNetwork({ nodes, edges, selected, near, matched, dependen
         </div>
       </div>
 
-      {(!selected || list) && <div className="network-origins" role="group" aria-label="Filter by original ecosystem">
+      {!selected && <div className="network-origins" role="group" aria-label="Filter by original ecosystem">
         <button type="button" aria-pressed={!filter} onClick={() => setFilter('')}>All</button>
         {groups.map(([name, clusters]) => (
           <button type="button" key={name} aria-pressed={filter === name} style={styles(name)}
@@ -269,7 +230,6 @@ export function ExploreNetwork({ nodes, edges, selected, near, matched, dependen
         ))}
       </div>}
 
-      {list ? <Directory groups={visible} pick={focus} /> : (
         <div className={'xpl-stage' + (selected ? ' has-panel' : '')}>
           <div className="network-canvas">
             <div ref={pane} className="xpl-pane" role="group" tabIndex={0}
@@ -290,6 +250,16 @@ export function ExploreNetwork({ nodes, edges, selected, near, matched, dependen
                 transform: 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.k + ')',
                 '--counter-scale': 1 / view.k,
               } as CSSProperties}>
+                {regions.map(({ x, y, width, height, name, count, caption, color }) => (
+                  <div className="network-region" key={name} aria-hidden="true"
+                    style={{ left: x, top: y, width, height, ...styles(color ?? '') }}>
+                    {caption && <span>
+                      {color && grouping === 'Origin' && <EcosystemIcon name={color} />}
+                      <strong>{grouping === 'Connections' ? connectionCaption(name, width) : name}</strong>
+                      {width > 55 + name.length * 7 && <small>{count}</small>}
+                    </span>}
+                  </div>
+                ))}
                 <svg className="xpl-edges" aria-hidden="true" width="1" height="1">{paths}</svg>
                 {plotted.map(pkg => {
                   const pos = positions.get(pkg.id);
@@ -298,14 +268,19 @@ export function ExploreNetwork({ nodes, edges, selected, near, matched, dependen
                   const hit = !selected && matched.has(pkg.id);
                   const root = roots.has(pkg.id);
                   const label = root ? libraryName(pkg.library) : displayName(pkg);
-                  const show = !!selected || hit || (root && pos.room * view.k >= 32 + label.length * 8);
+                  const spacing = pos.spacing ?? 0;
+                  const show = !!selected || (spacing * view.k >= 36 && pos.room * view.k >= 32 + label.length * 8);
                   const role = active ? 'active' : hit ? 'hit' : !selected && matched.size ? 'dim' : 'base';
                   return (
                     <button type="button" tabIndex={-1} key={pkg.id} title={pkg.importPath}
                       aria-label={pkg.importPath} aria-current={active ? 'true' : undefined}
                       className={'xpl-node is-' + role + (root ? ' is-root' : '') + (show ? ' has-label' : '')}
                       style={{ left: pos.x, top: pos.y, ...styles(origin(pkg.library)),
-                        maxWidth: show ? selected ? pos.room : hit ? 150 : pos.room * view.k : undefined }}
+                        ...(show ? { maxWidth: selected ? pos.room : pos.room * view.k }
+                          : { '--node-size': Math.min(root ? 13 : 6, spacing * (root ? .82 : .57)) + 'px' }),
+                      } as CSSProperties}
+                      onPointerEnter={e => { if (!selected && e.pointerType === 'mouse') setHovered(pkg.id); }}
+                      onPointerLeave={() => setHovered(null)}
                       onClick={() => focus(pkg.id)}>
                       {show && (root && (selected || pos.room * view.k > label.length * 8 + 49)
                         ? <i aria-hidden="true" className={libraryIcon(slug(pkg.library))} />
@@ -317,6 +292,11 @@ export function ExploreNetwork({ nodes, edges, selected, near, matched, dependen
                   );
                 })}
               </div>
+              {preview && <span className="network-preview" aria-hidden="true" style={{
+                left: Math.min(size.width - previewHalfWidth, Math.max(previewHalfWidth, preview.x * view.k + view.x)),
+                top: preview.y * view.k + view.y + (preview.y * view.k + view.y < 45 ? 16 : -44),
+                maxWidth: previewHalfWidth * 2,
+              }}>{hovered && byId.get(hovered)?.importPath}</span>}
             </div>
             {selected && <div className="network-neighbors">
               {near.length > connections.length && <button type="button" onClick={() => setLimit(limit + 8)}>
@@ -328,19 +308,28 @@ export function ExploreNetwork({ nodes, edges, selected, near, matched, dependen
           </div>
           {children}
         </div>
-      )}
-      {!list && <div className="network-key">
+      <div className="network-key" role="group" aria-label="Graph key">
         <div className="xpl-legend">
+          <strong>Key</strong>
+          {!selected && <>
+            <span className="xpl-leg"><i aria-hidden="true" className="network-key-root" />Library root</span>
+            <span className="xpl-leg"><i aria-hidden="true" className="network-key-dot" />Package</span>
+            <span>Color by origin</span>
+          </>}
           {(Object.entries(color)).map(([kind, line]) => (
             (!selected || !dependenciesOnly || kind !== 'same-library') &&
             <span className="xpl-leg" key={kind}>
               <span style={{ borderTop: '2px ' + (kind === 'same-library' ? 'dashed ' : 'solid ') + line }} />
-              {kind.replace('-', ' ')}
+              {keyLabels[kind as keyof typeof keyLabels]}
             </span>
           ))}
         </div>
-        <span id="network-help">{selected ? 'Numbers show hops from the center.' : 'Choose a package to see its neighbors.'} Drag to pan. Use + or − to zoom.</span>
-      </div>}
+        <span id="network-help">
+          {selected ? 'Numbers show hops from the center.' : 'Hover or select a package to trace its connections.'}
+          {' '}Drag to pan. Use + or − to zoom.
+          <span className="sr-only"> Arrow keys move the selection. Enter opens details. Escape returns to the overview.</span>
+        </span>
+      </div>
     </div>
   );
   if (expanded) return (

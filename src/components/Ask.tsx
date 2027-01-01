@@ -3,6 +3,9 @@
 import { useChat } from '@ai-sdk/react';
 import { isValidElement, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { AskTools, Spotlight, LibraryRoutes, modes, useGraph, type OpenTool } from './AskTools';
+import { shortcut, type AskMode, type RecordSummary } from '../askIndex';
+import { repoKey } from '../parityLookup';
 import { DocumentationSearch } from './DocumentationAsk';
 import { copyTextAsync } from 'go-ui';
 import { ReleaseMenu } from './ReleaseMenu';
@@ -29,7 +32,7 @@ const suggestions = [
   [
     ['fa-route', 'Routing', 'How do I add middleware to an Express route?'],
     ['fa-key', 'Authentication', 'How do I sign a JWT?'],
-    ['fa-tower-broadcast', 'Real time', 'When should I use Socket.IO instead of WebSockets?'],
+    ['fa-diagram-project', 'Graph', 'How are Express and Morgan connected?'],
     ['fa-table', 'Data', 'How do I read a CSV and group rows with pandas in Go?'],
   ],
   [
@@ -43,7 +46,7 @@ const focusedSuggestions = [
   [
     ['fa-box', 'Install', 'How do I install this library and import it in Go?'],
     ['fa-terminal', 'Quick start', 'Show me a complete example I can run.'],
-    ['fa-code-compare', 'Migration', 'Which APIs differ from the original library?'],
+    ['fa-diagram-project', 'Graph', 'What packages connect to this library and how?'],
     ['fa-flask', 'Testing', 'How can I test a small example with go test?'],
   ],
   [
@@ -169,6 +172,8 @@ function sourceLink(hit: ToolHit) {
 }
 
 const toolLabels: Record<string, [string, string]> = {
+  'tool-findLibraries': ['fa-cubes', 'Looking through the catalog…'],
+  'tool-getConnections': ['fa-diagram-project', 'Tracing package connections…'],
   'tool-searchSymbols': ['fa-magnifying-glass', 'Searching the API…'],
   'tool-getExample': ['fa-code', 'Retrieving an example…'],
   'tool-getSecurityNotes': ['fa-shield-halved', 'Checking recorded security findings…'],
@@ -204,17 +209,45 @@ function answerError(message: string) {
   return 'Try again or look up a package in the documentation.';
 }
 
-export function Ask() {
+function ToolLinks({ parts, open }: { parts: readonly ToolPart[]; open: OpenTool }) {
+  const links = new Map<string, string>();
+  for (const part of parts) {
+    if (part.state !== 'output-available' ||
+        !['tool-getConnections', 'tool-findLibraries', 'tool-getSecurityNotes', 'tool-getExample'].includes(part.type)) continue;
+    const values = Array.isArray(part.output) ? part.output : [part.output];
+    for (const value of values) {
+      if (!value || typeof value !== 'object') continue;
+      const result = value as Record<string, unknown>;
+      const label = String(result.name || result.library || 'Library');
+      if (typeof result.url === 'string' && /^\/(?:lib\/|security(?:\?|$))/.test(result.url)) {
+        links.set(result.url, part.type === 'tool-getSecurityNotes' ? 'Report · ' + result.id :
+          part.type === 'tool-getExample' ? 'Open example' : label);
+      }
+      if (part.type === 'tool-getConnections' && result.found && typeof result.package === 'string') {
+        links.set('map:' + result.package, 'Inspect ' + result.package.replace('goported.com/', ''));
+      }
+    }
+  }
+  if (!links.size) return null;
+  return <div className="ask-route-actions">{Array.from(links, ([url, label]) =>
+    url.startsWith('map:') ? <button key={url} onClick={() => open('connections', undefined, url.slice(4))}>{label}</button> :
+      <Link key={url} href={url}>{label} ↗</Link>)}</div>;
+}
+
+export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; records?: RecordSummary[] } = {}) {
   const [input, setInput] = useState('');
-  const [docs, setDocs] = useState(false);
-  const [visitedDocs, setVisitedDocs] = useState(false);
+  const [mode, setMode] = useState<AskMode>(aiEnabled ? 'chat' : 'docs');
+  const [initial, setInitial] = useState('');
+  const [requestedDocs, setRequestedDocs] = useState({ value: '', revision: 0 });
+  const [visitedDocs, setVisitedDocs] = useState(!aiEnabled);
+  const graph = useGraph();
   const [libraryId, setLibraryId] = useState('');
   const [ideaSet, setIdeaSet] = useState(0);
   const field = useRef<HTMLTextAreaElement>(null);
   const latestQuestion = useRef<HTMLDivElement>(null);
   const { messages, sendMessage, setMessages, status, error, regenerate, stop, clearError } = useChat();
   const busy = status === 'submitted' || status === 'streaming';
-  const chatting = !docs && messages.length > 0;
+  const chatting = mode === 'chat' && messages.length > 0;
   const library = LIBS.find(lib => lib.id === libraryId);
   const ideas = library ? focusedSuggestions : suggestions;
   const questionId = messages.findLast(message => message.role === 'user')?.id;
@@ -224,10 +257,33 @@ export function Ask() {
     if (questionId) latestQuestion.current?.scrollIntoView?.({ block: 'nearest' });
   }, [questionId]);
 
+  const open: OpenTool = (next, lib, query = '') => {
+    const target = next === 'chat' && !aiEnabled ? 'docs' : next;
+    if (lib) setLibraryId(lib.id);
+    if (next === 'find' && query && !lib) setLibraryId('');
+    setMode(target);
+    setInitial(query);
+    setIdeaSet(0);
+    if (target === 'docs') {
+      setVisitedDocs(true);
+      if (query) setRequestedDocs(prev => ({ value: query, revision: prev.revision + 1 }));
+    }
+    if (target === 'chat') {
+      if (query) setInput(value => value.trim() ? value.trimEnd() + '\n' + query : query);
+      requestAnimationFrame(() => field.current?.focus());
+    }
+  };
+
   function send(text: string, fromStarter = false) {
     const question = text.trim();
     if (!question || busy) return;
     clearError();
+    const direct = !fromStarter && shortcut(question, library);
+    if (direct) {
+      open(direct.mode, direct.lib, direct.query);
+      setInput('');
+      return;
+    }
     // The same context is visible in the conversation and on the wire.
     const context = library ? `I'm using ${library.name} (${library.pkg}).\n\n` : '';
     sendMessage({ text: context + question });
@@ -241,8 +297,7 @@ export function Ask() {
   }
 
   function openDocs() {
-    setVisitedDocs(true);
-    setDocs(true);
+    open('docs');
   }
   function reset() {
     clearError();
@@ -257,21 +312,31 @@ export function Ask() {
     <section className="view active answers-view ask-page" id="view-ask" data-conversation={chatting}>
       <header className="ask-heading">
         <h1><AssistantMark /> Ask GoPorted</h1>
-        <div className="ask-modes" role="group" aria-label="Answer mode">
-          <button type="button" aria-pressed={!docs} onClick={() => setDocs(false)}>
-            <i className="fa-regular fa-comment" aria-hidden="true" /> Ask AI
-          </button>
-          <button type="button" aria-pressed={docs} onClick={openDocs}>
-            <i className="fa-solid fa-magnifying-glass" aria-hidden="true" /> Search docs
-          </button>
+        <div className="ask-focus">
+          {!library && <i className="fa-solid fa-layer-group" aria-hidden="true" />}
+          <ReleaseMenu label="Library focus" hideLabel value={libraryId} options={libraryOptions}
+            onChange={value => {
+              setLibraryId(value);
+              setIdeaSet(0);
+              setInitial('');
+              setRequestedDocs({ value: '', revision: 0 });
+            }} />
         </div>
-        {!chatting && <p>{docs
-          ? 'Look up a function, type or package and jump to its API reference.'
-          : <>Get a Go example, compare APIs or plan a migration across {LIBS.length} libraries.</>}</p>}
       </header>
-
-      {visitedDocs && <div hidden={!docs}><DocumentationSearch active={docs} /></div>}
-      <div hidden={docs}>
+      <nav className="ask-modes" aria-label="Ask tools">
+        {modes.filter(([id]) => id !== 'chat' || aiEnabled).map(([id, label, icon]) => (
+          <button key={id} type="button" aria-pressed={mode === id} onClick={() => open(id)}>
+            <i className={icon} aria-hidden="true" />{label}
+          </button>
+        ))}
+      </nav>
+      {visitedDocs && <div hidden={mode !== 'docs'}>
+        <DocumentationSearch key={libraryId + '-' + requestedDocs.revision} initial={requestedDocs.value}
+          library={library && repoKey(library)} active={mode === 'docs'} />
+      </div>}
+      <AskTools key={[mode, libraryId, initial].join(':')} mode={mode} chat={aiEnabled}
+        graph={graph} records={records} open={open} library={library} initial={initial} />
+      <div hidden={mode !== 'chat'}>
         <div className="answer-log" role="log" aria-live="polite" aria-label="Conversation">
           {messages.map((message) => {
             const isUser = message.role === 'user';
@@ -304,6 +369,7 @@ export function Ask() {
                     );
                   })}
 
+                  {!isUser && complete && <ToolLinks parts={message.parts} open={open} />}
                   {sources.length > 0 && (
                     <div className="ask-sources">
                       <div className="ask-sources-h muted">API references</div>
@@ -365,15 +431,13 @@ export function Ask() {
                 }
               }}
               placeholder={library ? `Ask about ${library.name} in Go…`
-                : messages.length ? 'Ask a follow-up question…' : 'Ask a question or paste a code snippet…'}
+                : messages.length ? 'Ask a follow-up question…' : 'What are you building? Ask about a library, a package connection or your Go code…'}
               aria-label="Ask the go assistant"
             />
             <div className="ask-actions">
-              <div className="ask-focus">
-                {!library && <i className="fa-solid fa-layer-group" aria-hidden="true" />}
-                <ReleaseMenu label="Library focus" hideLabel value={libraryId} options={libraryOptions}
-                  onChange={value => { setLibraryId(value); setIdeaSet(0); }} />
-              </div>
+              <button type="button" className="ask-navigate" onClick={() => open('navigate', library)}>
+                <i className="fa-solid fa-location-arrow" aria-hidden="true" /> Go to a page
+              </button>
               {busy && <button className="btn" type="button" onClick={() => stop()}>Stop</button>}
               <button className="btn primary" type="submit" disabled={busy || !input.trim()}>
                 {busy ? 'Sending…' : 'Send'} <i className="fa-solid fa-arrow-up" aria-hidden="true" />
@@ -394,10 +458,12 @@ export function Ask() {
           </div>
         </div>
 
-        {!messages.length && !error && (
+        {library && <LibraryRoutes library={library} />}
+        {mode === 'chat' && !messages.length && !error && (
+          <div className="ask-launch">
           <section className="ask-starters" aria-labelledby="ask-ideas-title">
             <div className="ask-starter-head">
-              <h2 id="ask-ideas-title">{library ? 'Try ' + library.name : 'Try a question'}</h2>
+              <h2 id="ask-ideas-title">{library ? 'Try ' + library.name : 'Start with a question'}</h2>
               <button type="button" className="answer-action" disabled={busy}
                 onClick={() => setIdeaSet(index => (index + 1) % ideas.length)}>
                 <i className="fa-solid fa-shuffle" aria-hidden="true" /> More ideas
@@ -409,7 +475,7 @@ export function Ask() {
                   <button className="ask-suggestion" type="button" onClick={() => send(question, true)}
                     disabled={busy} aria-label={question}>
                     <span className="ask-topic-icon"><i className={'fa-solid ' + icon} aria-hidden="true" /></span>
-                    <span className="ask-topic">{topic}</span>
+                    <span className="sr-only">{topic}</span>
                     <span className="ask-question">{question}</span>
                     <i className="fa-solid fa-arrow-right" aria-hidden="true" />
                   </button>
@@ -421,6 +487,8 @@ export function Ask() {
               ))}
             </ul>
           </section>
+          <Spotlight graph={graph} library={library} open={open} />
+          </div>
         )}
       </div>
     </section>

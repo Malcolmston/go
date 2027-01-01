@@ -120,9 +120,11 @@ export async function graphql<T>(
 export async function apiSearch(
   q: string,
   first = 20,
+  library?: string,
 ): Promise<{ hits: SearchHit[]; backend: SearchBackend } | null> {
   try {
-    const url = `${apiBase()}/api/search?q=${encodeURIComponent(q)}&first=${first}`;
+    const url = `${apiBase()}/api/search?q=${encodeURIComponent(q)}&first=${first}`
+      + (library ? '&library=' + encodeURIComponent(library) : '');
     const res = await fetch(url);
     if (!res.ok) return null;
     const json = (await res.json()) as { hits?: SearchHit[]; backend?: SearchBackend };
@@ -271,17 +273,18 @@ export function hasApi(): Promise<boolean> {
  * Search the corpus using the local API, or the bundled browser index.
  * Never requires an external search credential.
  */
-export async function search(q: string, first = 20): Promise<SearchResult> {
+export async function search(q: string, first = 20, library?: string): Promise<SearchResult> {
   const query = q.trim();
   if (!query) return { hits: [], backend: 'fallback' };
 
   if (await hasApi()) {
-    const api = await apiSearch(query, first);
+    const api = await apiSearch(query, first, library);
     if (api) return { hits: api.hits, backend: api.backend };
   }
 
   const idx = await loadFallbackSymbols();
-  return { hits: rankSymbols(idx?.symbols ?? [], query, first), backend: 'fallback' };
+  const pool = idx?.symbols ?? [];
+  return { hits: rankSymbols(library ? pool.filter(s => s.library === library) : pool, query, first), backend: 'fallback' };
 }
 
 /**

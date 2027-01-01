@@ -50,9 +50,42 @@
 #view-parity .comparison-search input { padding-left: 2.25rem; }
 #view-parity .status-results { justify-content: flex-start; gap: .25rem .8rem; min-height: 2.35rem; margin-bottom: .45rem; }
 #view-parity .status-results [role=status] { margin-left: auto; }
-#view-parity .comparison-switch { font-weight: 500; color: var(--fg-muted); }
-#view-parity .comparison-switch[aria-pressed=true] { color: var(--link); }
-#view-parity .comparison-switch i { width: 1rem; margin-right: .35rem; }
+#view-parity .comparison-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  font-weight: 500;
+  color: var(--fg);
+  text-decoration: none;
+}
+#view-parity .comparison-switch span {
+  display: flex;
+  align-items: center;
+  width: 2.375rem;
+  height: 1.375rem;
+  border-radius: 1rem;
+  background: var(--fg-muted);
+}
+#view-parity .comparison-switch span::before {
+  content: '';
+  margin-inline-start: .1875rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--bg);
+}
+#view-parity .comparison-switch[aria-checked=true] span { background: var(--link); }
+#view-parity .comparison-switch[aria-checked=true] span::before { transform: translateX(1rem); }
+@media (prefers-reduced-motion: no-preference) {
+  #view-parity .comparison-switch span { transition: background-color .15s; }
+  #view-parity .comparison-switch span::before { transition: transform .15s; }
+}
+@media (forced-colors: active) {
+  #view-parity .comparison-switch span { forced-color-adjust: none; background: ButtonText; }
+  #view-parity .comparison-switch span::before { background: ButtonFace; }
+  #view-parity .comparison-switch[aria-checked=true] span { background: Highlight; }
+}
 .parity-comparisons table {
   border-collapse: collapse;
   table-layout: fixed;
@@ -89,8 +122,7 @@
 .comparison-counts [data-diff=true] { color: var(--status-alert); font-weight: 600; }
 .comparison-child { background: color-mix(in srgb, var(--bg-2) 60%, transparent); }
 .parity-comparisons .comparison-child th { padding-left: 1.5rem; }
-.parity-comparisons .comparison-more td { padding: .18rem .65rem; font-size: .84rem; }
-.comparison-more i { font-size: .72rem; margin-left: .45rem; }
+.comparison-unreported :is(.comparison-original,.comparison-score) { color: var(--fg-muted); }
 @container status (max-width: 740px) {
   .parity-comparisons :is(table,tbody) { display: block; }
   .parity-comparisons thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
