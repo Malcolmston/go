@@ -408,6 +408,28 @@ export function Explore() {
     if (opts?.focusPanel) requestAnimationFrame(() => panelRef.current?.focus());
   }, []);
 
+  // Ask links to a package by its exact Go import path or to a library by
+  // slug. Resolve only after the graph arrives, without blocking static export.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const query = params.get('q')?.trim();
+    if (query) setQ(query);
+  }, []);
+
+  useEffect(() => {
+    if (!sub.nodes.length) return;
+    const params = new URLSearchParams(window.location.search);
+    const path = (params.get('package') || params.get('module'))?.trim();
+    const library = params.get('library')?.trim();
+    if (!path && !library) return;
+    const root = library && sub.nodes
+      .filter(p => librarySlug(p.library) === librarySlug(library))
+      .sort((a, b) => a.importPath.length - b.importPath.length)[0];
+    const pkg = sub.nodes.find(p => p.importPath === path || p.id === path) || root;
+    if (pkg) pick(pkg.id);
+    else if (!params.has('q')) setQ(path || library || '');
+  }, [pick, sub.nodes]);
+
   // Clicking a search result highlights and focuses that package in the graph
   // rather than navigating away — the point of the search is to find it here.
   const focusHit = useCallback(

@@ -44,6 +44,34 @@ describe('Ask', () => {
     expect(chat.sendMessage).not.toHaveBeenCalled();
   });
 
+  it('opens the requested published report and navigates without spending an AI request', async () => {
+    const user = userEvent.setup();
+    render(<Ask records={[{
+      id: 'sample-one', library: 'express', port: 'Express', severity: 'medium',
+      summary: 'Example published record', affectedVersions: 'v1', status: 'unknown', fixedIn: null, hasScopeNote: false,
+    }]} />);
+    await user.type(screen.getByRole('textbox'), 'Show security issues for Express{Enter}');
+    expect(screen.getByRole('link', { name: /View recorded evidence/ })).toHaveAttribute(
+      'href', '/security?library=express&finding=sample-one',
+    );
+    expect(screen.getByText('Release status unverified')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ask AI' }));
+    await user.type(screen.getByRole('textbox'), 'Go to releases{Enter}');
+    expect(screen.getByRole('link', { name: 'Releases' })).toHaveAttribute('href', '/releases');
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('keeps searchable tools available when the model is disabled', async () => {
+    const user = userEvent.setup();
+    render(<Ask aiEnabled={false} />);
+    expect(screen.queryByRole('button', { name: 'Ask AI' })).toBeNull();
+    expect(screen.getByRole('searchbox', { name: 'Search documentation' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Find libraries' }));
+    await user.type(screen.getByRole('searchbox'), 'Express');
+    expect(screen.getByRole('link', { name: 'Express' })).toHaveAttribute('href', '/lib/express');
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+  });
+
   it('passes the selected library as visible context and resets it with a new chat', async () => {
     const user = userEvent.setup();
     const { rerender } = render(<Ask />);

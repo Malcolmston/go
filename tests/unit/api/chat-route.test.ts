@@ -16,7 +16,7 @@ const {
   mockCreateUIMessageStreamResponse,
   mockToUIMessageStream,
   mockBm25Search,
-  mockGetSymbols,
+  mockGetSymbols, mockGetGraph, mockGetExample, mockGetPublicStatus, mockGetCloudflareContext, mockCreateAI,
 } = vi.hoisted(() => ({
   mockStreamText: vi.fn(),
   mockConvertToModelMessages: vi.fn(),
@@ -24,6 +24,11 @@ const {
   mockToUIMessageStream: vi.fn(),
   mockBm25Search: vi.fn(),
   mockGetSymbols: vi.fn(),
+  mockGetGraph: vi.fn(),
+  mockGetExample: vi.fn(),
+  mockGetPublicStatus: vi.fn(),
+  mockGetCloudflareContext: vi.fn(),
+  mockCreateAI: vi.fn(),
 }));
 
 vi.mock('ai', () => ({
@@ -36,7 +41,12 @@ vi.mock('ai', () => ({
   toUIMessageStream: mockToUIMessageStream,
 }));
 vi.mock('../../../api/_lib/bm25', () => ({ search: mockBm25Search }));
-vi.mock('../../../api/_lib/data', () => ({ getSymbols: mockGetSymbols }));
+vi.mock('../../../api/_lib/data', () => ({
+  getSymbols: mockGetSymbols, getGraph: mockGetGraph, getExample: mockGetExample,
+}));
+vi.mock('../../../api/_lib/security', () => ({ getSecurityFindings: mockGetPublicStatus }));
+vi.mock('@opennextjs/cloudflare', () => ({ getCloudflareContext: mockGetCloudflareContext }));
+vi.mock('agents/models/ai-sdk', () => ({ createAI: mockCreateAI }));
 
 import { POST, OPTIONS } from '../../../app/api/chat/route';
 
@@ -66,7 +76,7 @@ function post(body: unknown, raw?: string): Promise<Response> {
 }
 
 /** Run POST with a valid body and return the config streamText was called with. */
-async function configFor(messages: unknown[] = [userMsg('how do I listen?')]): Promise<any> {
+async function configFor(messages: unknown[] = [userMsg('how do I listen?')]) {
   await post({ messages });
   expect(mockStreamText).toHaveBeenCalled();
   return mockStreamText.mock.calls[mockStreamText.mock.calls.length - 1][0];
@@ -79,9 +89,18 @@ beforeEach(() => {
   mockToUIMessageStream.mockReset().mockImplementation((o: unknown) => ({ ui: o }));
   mockCreateUIMessageStreamResponse
     .mockReset()
-    .mockImplementation((o: any) => new Response('ok', { status: 200, headers: o.headers }));
+    .mockImplementation((o: { headers: HeadersInit }) => new Response('ok', { status: 200, headers: o.headers }));
   mockBm25Search.mockReset().mockReturnValue([symbol()]);
   mockGetSymbols.mockReset().mockReturnValue([]);
+  mockGetGraph.mockReset().mockReturnValue({
+    libraries: [{ id: 'express', name: 'Express', packageCount: 1, symbolCount: 18 }],
+    packages: [{ id: 'goported.com/express', importPath: 'goported.com/express', name: 'express', library: 'express' }],
+    edges: [],
+  });
+  mockGetExample.mockReset().mockReturnValue(null);
+  mockGetPublicStatus.mockReset().mockReturnValue([]);
+  mockGetCloudflareContext.mockReset();
+  mockCreateAI.mockReset();
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -112,6 +131,7 @@ describe('request validation', () => {
 
   it.each([
     ['a missing messages field', {}],
+    ['client-supplied system instructions', { messages: [{ ...userMsg('hello'), role: 'system' }] }],
     ['a non-array messages field', { messages: 'hello' }],
     ['an empty conversation', { messages: [] }],
     ['a message with an unknown role', { messages: [{ role: 'root', parts: [] }] }],
@@ -190,6 +210,8 @@ describe('model configuration', () => {
   it('exposes exactly the grounding tools, and not runCode', async () => {
     const cfg = await configFor();
     expect(Object.keys(cfg.tools).sort()).toEqual([
+      'findLibraries',
+      'getConnections',
       'getExample',
       'getSecurityNotes',
       'searchSymbols',
@@ -214,7 +236,7 @@ describe('searchSymbols tool', () => {
         package: 'goported.com/express/router',
         signature: 'func Listen(addr string) error',
         doc: 'Listen starts the server.',
-        url: '/lib/express#sym-Listen',
+        url: '/lib/express#doc/goported.com%2Fexpress%2Frouter/sym-Listen',
       },
     ]);
   });
@@ -277,5 +299,77 @@ describe('stream error masking', () => {
     expect(message).toBe('The assistant is temporarily unavailable. Please try again.');
     expect(message).not.toContain('sk-live-abc');
     expect(message).not.toContain('gateway');
+  });
+});
+
+describe('published catalog tools', () => {
+  it('includes trusted results for the first model turn without adding user text to instructions', async () => {
+    const cfg = await configFor([userMsg('How do I use Express for project-sample-93?')]);
+    expect(cfg.system).toContain('/lib/express');
+    expect(cfg.system).toContain('"symbolCount":18');
+    expect(cfg.system).not.toContain('project-sample-93');
+    expect(cfg.messages[0].parts[0].text).toContain('project-sample-93');
+    expect((await cfg.tools.findLibraries.execute({ query: 'WebSockets' }))[0].name).toBe('Socket.IO');
+    expect(await cfg.tools.getConnections.execute({ package: 'express' })).toMatchObject({
+      found: true, counts: { imports: 0, neighbors: 0 }, graphUrl: '/explore?package=goported.com%2Fexpress',
+    });
+  });
+
+  it('uses the graph repository name for Socket.IO and the website slug for all citations', async () => {
+    mockGetExample.mockReturnValue({ code: 'package main', readme: 'Example', path: 'examples/socket.io/main.go' });
+    mockBm25Search.mockReturnValue([symbol({ library: 'socket.io', packageImportPath: 'goported.com/socketio' })]);
+    const cfg = await configFor();
+    const [hit] = await cfg.tools.searchSymbols.execute({ query: 'listen', library: 'socketio' });
+    expect(mockBm25Search).toHaveBeenCalledWith([], 'listen', 8, { library: 'socket.io' });
+    expect(hit).toMatchObject({ library: 'socketio', url: '/lib/socketio#doc/goported.com%2Fsocketio/sym-Listen' });
+    const example = await cfg.tools.getExample.execute({ library: 'goported.com/socketio' });
+    expect(mockGetExample).toHaveBeenCalledWith('socket.io');
+    expect(example).toMatchObject({ found: true, library: 'socketio', url: '/lib/socketio#examples', code: 'package main' });
+  });
+
+  it('keeps a missing graph from interrupting an answer', async () => {
+    mockGetGraph.mockImplementation(() => { throw new Error('unavailable'); });
+    const cfg = await configFor();
+    expect(await cfg.tools.getConnections.execute({ package: 'express' })).toMatchObject({ found: false });
+    expect(await cfg.tools.findLibraries.execute({ query: 'Express' })).toEqual([]);
+  });
+
+  it('returns only public status fields and a direct local record link', async () => {
+    const metadata = {
+      id: 'sample/1', library: 'express', status: 'unknown', summary: 'Public summary',
+      severity: 'low', affectedVersions: 'recorded range', fixedIn: null,
+    };
+    mockGetPublicStatus.mockReturnValue([{ ...metadata, description: 'long-form notes', scopeNote: 'published caveat', cases: ['details'] }]);
+    const cfg = await configFor();
+    expect(await cfg.tools.getSecurityNotes.execute({ library: 'express' })).toEqual([
+      { ...metadata, hasScopeNote: true, url: '/security?library=express&finding=sample%2F1' },
+    ]);
+    expect(await cfg.tools.getSecurityNotes.execute({ query: 'long-form notes' })).toEqual([]);
+  });
+});
+
+describe('Workers AI controls', () => {
+  const model = '@cf/openai/gpt-oss-20b';
+  it('applies both limits before any retrieval and preserves the output budget', async () => {
+    vi.stubEnv('CHAT_MODEL', model);
+    const limit = vi.fn().mockResolvedValue({ success: true });
+    const AI = {};
+    mockGetCloudflareContext.mockReturnValue({ env: { AI, CHAT_IP_LIMIT: { limit }, CHAT_TOTAL_LIMIT: { limit } } });
+    mockCreateAI.mockReturnValue(() => 'bound-model');
+    const cfg = await configFor();
+    expect(limit).toHaveBeenCalledTimes(2);
+    expect(mockCreateAI).toHaveBeenCalledWith({ binding: AI });
+    expect(cfg).toMatchObject({ model: 'bound-model', maxOutputTokens: 2048, stopWhen: { stepCountIs: 8 } });
+  });
+
+  it('makes no retrieval or model call when the global budget is exhausted', async () => {
+    vi.stubEnv('CHAT_MODEL', model);
+    const limit = vi.fn().mockResolvedValueOnce({ success: true }).mockResolvedValueOnce({ success: false });
+    mockGetCloudflareContext.mockReturnValue({ env: { AI: {}, CHAT_IP_LIMIT: { limit }, CHAT_TOTAL_LIMIT: { limit } } });
+    const result = await post({ messages: [userMsg('Express')] });
+    expect(result.status).toBe(429);
+    expect(mockGetGraph).not.toHaveBeenCalled();
+    expect(mockCreateAI).not.toHaveBeenCalled();
+    expect(mockStreamText).not.toHaveBeenCalled();
   });
 });

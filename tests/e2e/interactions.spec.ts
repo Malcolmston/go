@@ -314,6 +314,12 @@ test('in-page jump links scroll to an existing target', async ({ page }) => {
 
 test('documentation search navigates to the API tab and exact symbol', async ({ page }) => {
   await gotoTab(page, 'ask');
+  // AI-enabled deployments start in chat. Both builds have the same docs tool.
+  const docs = page.getByRole('button', { name: 'Search docs', exact: true });
+  await expect(docs).toBeVisible();
+  await page.waitForFunction(() => Object.keys(document.querySelector('.ask-modes button') ?? {})
+    .some(key => key.startsWith('__reactProps$')));
+  await docs.click();
   // The search form hydrates separately from the persistent navigation.
   await page.waitForFunction(() => Object.keys(document.querySelector('#ask-doc-query') ?? {})
     .some(key => key.startsWith('__reactProps$')));

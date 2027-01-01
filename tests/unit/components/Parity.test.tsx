@@ -7,14 +7,18 @@ import { parityFixture, summaryFixture } from './parityFixture';
 
 const rows = summaryFixture();
 const generatedAt = parityFixture().generatedAt;
-const unaudited = [{ id: 'lucene', name: 'Lucene' }];
+const unaudited = [
+  { id: 'd3', name: 'D3', goModule: 'goported.com/d3' },
+  { id: 'reactcli', name: 'React CLI', goModule: 'goported.com/reactcli' },
+];
+const origins = { d3: 'Node.js', reactcli: 'Go' };
 
 function renderPage() {
-  return render(<Parity generatedAt={generatedAt} rows={rows} unaudited={unaudited} />);
+  return render(<Parity generatedAt={generatedAt} rows={rows} unaudited={unaudited} origins={origins} />);
 }
 
 function libTable(): HTMLElement {
-  return screen.getByRole('group', { name: 'Measured libraries' }).querySelector('table') as HTMLElement;
+  return screen.getByRole('group', { name: 'Libraries' }).querySelector('table') as HTMLElement;
 }
 
 describe('Parity (index)', () => {
@@ -86,23 +90,39 @@ describe('Parity (index)', () => {
     renderPage();
     expect(screen.getByRole('heading', { name: /Node.js/ })).toBeVisible();
     expect(screen.getByRole('heading', { name: /Python/ })).toBeVisible();
-    expect(libTable().querySelectorAll('.comparison-origin .eco-icon')).toHaveLength(2);
-    const toggle = screen.getByRole('button', { name: 'Mismatches only' });
-    await userEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(libTable().querySelectorAll('.comparison-origin .eco-icon')).toHaveLength(3);
+    const toggle = screen.getByRole('switch', { name: 'Mismatches only' });
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+    toggle.focus();
+    await userEvent.keyboard(' ');
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent('1 of 4 libraries');
     expect(screen.queryByRole('link', { name: 'NumPy' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'D3' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Express' })).toBeVisible();
     expect(screen.getByRole('region', { name: 'Original vs Go' })).toHaveTextContent('87.5%');
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('status')).toHaveTextContent('4 libraries');
+    expect(screen.getByRole('link', { name: 'D3' })).toBeVisible();
   });
 
-  it('previews each ecosystem and expands within it', async () => {
-    const many = Array.from({ length: 6 }, (_, i) => ({ ...rows[0], name: 'Port ' + i, slug: 'port' + i, nested: [] }));
-    render(<Parity generatedAt="" rows={many} unaudited={[]} />);
-    expect(screen.queryByRole('link', { name: 'Port 5' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Show all 6 Node.js libraries' }));
-    expect(screen.getByRole('link', { name: 'Port 5' })).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Show fewer Node.js libraries' }));
-    expect(screen.queryByRole('link', { name: 'Port 5' })).toBeNull();
+  it('shows every library on initial load and after sorting or filtering', async () => {
+    const many = Array.from({ length: 104 }, (_, i) => ({ ...rows[0], name: 'Port ' + i, slug: 'port' + i, nested: [] }));
+    render(<Parity generatedAt="" rows={many} origins={origins} unaudited={unaudited} />);
+    const links = () => libTable().querySelectorAll('th[scope="row"] a');
+    expect(links()).toHaveLength(106);
+    expect(screen.getByRole('status')).toHaveTextContent('106 libraries');
+    expect(screen.queryByRole('button', { name: /show all/i })).toBeNull();
+    await userEvent.click(screen.getByRole('combobox', { name: 'Sort' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Highest parity' }));
+    expect(links()).toHaveLength(106);
+    expect(links()[104]).toHaveTextContent('D3');
+    expect(links()[105]).toHaveTextContent('React CLI');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Ecosystem' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Node.js' }));
+    expect(links()).toHaveLength(105);
+    expect(screen.getByRole('status')).toHaveTextContent('105 of 106 libraries');
   });
 
   it('uses the catalog origin for groups and leaves the actual reference package visible', async () => {
@@ -139,15 +159,37 @@ describe('Parity (index)', () => {
     );
   });
 
-  it('accounts for libraries with no harness instead of dropping them', () => {
+  it('groups unreported libraries with their origin, links to the library, and never invents a score', async () => {
     renderPage();
-    expect(screen.getByText(/1 library has no harness yet/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Lucene' })).toHaveAttribute('href', '/lib/lucene');
+    for (const { id, name } of unaudited) {
+      const link = within(libTable()).getByRole('link', { name });
+      expect(link).toHaveAttribute('href', '/lib/' + id);
+      expect(link.closest('tbody')).toHaveTextContent(origins[id as keyof typeof origins]);
+      const row = link.closest('tr');
+      expect(row).toHaveTextContent('Unscored');
+      expect(row).toHaveTextContent('No parity report');
+      expect(row).not.toHaveTextContent(/%|mismatch/i);
+    }
+    await userEvent.type(screen.getByLabelText('Find a library'), 'goported.com/reactcli');
+    expect(screen.getByRole('link', { name: 'React CLI' })).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('1 of 4 libraries');
+    await userEvent.click(screen.getByRole('switch', { name: 'Mismatches only' }));
+    expect(screen.getByText('No libraries match these filters.')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByRole('status')).toHaveTextContent('4 libraries');
+    expect(screen.getByRole('switch', { name: 'Mismatches only' })).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('keeps the catalog accessible if no reports were available at build time', () => {
+    render(<Parity generatedAt="" rows={[]} unaudited={unaudited} origins={origins} />);
+    expect(screen.getByText(/No parity dataset is available/)).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Original vs Go' })).toBeNull();
+    expect(within(libTable()).getAllByText('Unscored')).toHaveLength(2);
   });
 
   it('says so plainly when the dataset is missing rather than showing zeros', () => {
     render(<Parity generatedAt="" rows={[]} unaudited={[]} />);
     expect(screen.getByText(/No parity dataset is available in this build/)).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Measured libraries' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Libraries' })).toBeNull();
   });
 });
