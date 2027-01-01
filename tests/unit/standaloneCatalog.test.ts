@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LIBS } from '../../src/data';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 describe('standalone library collection', () => {
   it('has a submodule path and standalone GitHub link for every catalog entry', () => {
@@ -10,6 +10,9 @@ describe('standalone library collection', () => {
     for (const lib of LIBS) {
       expect(paths.has(lib.id === 'socketio' ? 'socket.io' : lib.id), lib.id).toBe(true);
       expect(lib.inRepo, lib.id).not.toBe(true);
+      const exampleDir = lib.id === 'socketio' ? 'socket.io' : lib.id;
+      expect(existsSync('examples/' + exampleDir + '/main.go'), lib.id).toBe(true);
+      expect(existsSync('examples/' + exampleDir + '/go.mod'), lib.id).toBe(true);
       expect(lib.repo, lib.id).not.toContain('/go/tree/main/');
     }
   });
