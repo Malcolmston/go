@@ -303,6 +303,50 @@ No cgo anywhere.
 
 ---
 
+## Run parity live from the website
+
+Open a library's **Parity** tab and select **Run live parity**. The Next.js
+server executes the pinned upstream and the exact Go submodule checkout on the
+same cases. A streamed response includes stages, the comparison counts,
+elapsed time, source commit and a fresh run ID. Older harnesses may return
+aggregate counts rather than fabricated per-case rows. The recorded reports
+below are historical; neither the live API nor the UI substitutes them for a
+failed run.
+
+- Lightweight runners ship as compressed, integrity-checked Linux executables
+  and version-locked upstream dependencies. The production deploy workflow
+  only **prepares** these artifacts; comparisons run on demand.
+- For heavier upstreams, operator-provisioned Vercel Sandbox snapshots contain
+  a warmed language toolchain and pinned source checkout. A live request
+  clones the verified snapshot, executes a fixed case corpus with networking
+  disabled, then stops the VM. No caller-provided code, shell commands or
+  credentials are accepted.
+- Sandbox access is opt-in with `LIVE_PARITY_SANDBOX_ENABLED=1`, subject to
+  the production rate limit and bounded execution time. Snapshots expire after
+  30 days; refresh with `scripts/live-parity/provision-sandbox.mjs <language>`,
+  `record-snapshots.py` and `sandbox-manifest.py` from an authenticated
+  operator checkout. Changed Go gitlinks or root oracle trees invalidate a
+  snapshot entry. Unverified/expired runners remain unavailable.
+- D3 has an explicit initial computational corpus against `d3@7.9.0`.
+  React CLI is a Go-specific toolchain, not a direct upstream port; it has no
+  fabricated upstream parity score.
+
+The public catalog is `GET /api/parity/live/catalog`; to run a listed library,
+POST `{"library":"uuid"}` to `/api/parity/live/<group>` using the catalog's
+group. The response format is newline-delimited JSON. A result is returned
+only after a fresh complete comparison.
+
+For a local production-artifact build, initialize the relevant top-level
+submodules (never recursively) and run:
+
+```sh
+python3 scripts/live-parity/prepare.py
+python3 scripts/live-parity/prepare-extra.py
+python3 scripts/live-parity/prepare-d3.py
+python3 scripts/live-parity/sandbox-manifest.py
+node --experimental-strip-types scripts/live-parity/test-live-parity.mjs
+```
+
 ## Measured parity
 
 Where a port is scored, it is scored by **running the original**. Each harness

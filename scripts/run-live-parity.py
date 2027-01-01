@@ -170,7 +170,7 @@ def top_level_test_completed(log_path, name):
     return found
 
 
-def execute(root, task, output, local, base_env):
+def execute(root, task, output, local, base_env, prepared=False):
     name, kind, native = task
     directory = root / name if native else root / "parity" / name
     output_dir = output / name
@@ -183,7 +183,10 @@ def execute(root, task, output, local, base_env):
         report_path = directory / relative_report
         env.update(switches)
     else:
-        cmd = ["go", "test", "-json", "-count=1", "-timeout=12m", "-run", "^TestParity$", "."]
+        cmd = ["go", "test", "-json", "-count=1", "-timeout=12m"]
+        if name not in ("pdfkit", "matplotlib"):
+            cmd += ["-run", "^TestParity$"]
+        cmd += ["."]
         report_path = directory / "parity.json"
     saved = save([report_path, directory / "go.mod", directory / "go.sum"])
     result = {"harness": name, "runtime": kind, "native": native, "status": "incomplete",
@@ -199,7 +202,14 @@ def execute(root, task, output, local, base_env):
                 cwd = directory if cmd[0] == "go" else directory / install_dir
             else:
                 result["localModules"] = use_local_port(directory, local, env, log)
-                setup(directory, kind, name, env, log)
+                if prepared:
+                    if kind == "python":
+                        venv = directory / "python" / ".venv" / "bin"
+                        if not (venv / "python").is_file():
+                            raise RuntimeError("prepared Python environment missing")
+                        env["PATH"] = str(venv) + os.pathsep + env["PATH"]
+                else:
+                    setup(directory, kind, name, env, log)
                 cwd = directory
             result["goSourceCommits"] = {name: git_head(local.get(name, directory)) for name in result["localModules"]}
             # All comparison commands execute their own upstream runner and Go runner.
@@ -210,17 +220,43 @@ def execute(root, task, output, local, base_env):
                     if name == "zod" else "TestParity")
             if not top_level_test_completed(log_path, test):
                 raise ValueError("upstream parity test did not complete (possibly skipped)")
+        if re.search(r'(?:upstream runner:|go runner:|reply id mismatch:|runner closed its output|broken pipe|ModuleNotFoundError:|cannot load such file --)', log_path.read_text(errors='replace'), re.I):
+            raise ValueError('comparison subprocess failed')
         if not report_path.is_file():
             raise ValueError("no fresh report produced")
         report = json.loads(report_path.read_text())
         (output_dir / "parity.json").write_text(json.dumps(report, indent=2) + "\n")
-        result["counts"] = report_counts(report)
+        deviation_only_exit = False
+        if name == "socket.io":
+            # This legacy report counts tagged deviations in both its match/
+            # mismatch totals. Normalize using actual failed IDs and the fixed
+            # checked-in case metadata, never by subtracting an assumed number.
+            cases = [c for file in sorted((directory/"cases").glob("*.json"))
+                     for c in json.loads(file.read_text())["cases"]]
+            ids = {c["id"] for c in cases}
+            deviations = {c["id"] for c in cases if c.get("deviation")}
+            failures = set(report["failingCases"] or [])
+            if len(ids) != len(cases) or len(ids) != report["total"] or len(deviations) != report["deviations"] or len(failures) != report["mismatch"] or not failures <= ids:
+                raise ValueError("socket.io report does not cover the fixed corpus")
+            result["counts"] = report_counts({"total":len(ids),"match":len(ids-failures-deviations),"mismatch":len(failures-deviations),"deviations":len(deviations)})
+            failed_subtests = set()
+            for line in log_path.read_text(errors="replace").splitlines():
+                try:
+                    event=json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                test=event.get("Test","")
+                if event.get("Action")=="fail" and test.startswith("TestParity/"):
+                    failed_subtests.add(test.removeprefix("TestParity/"))
+            deviation_only_exit = bool(failures) and failures <= deviations and failed_subtests == failures
+        else:
+            result["counts"] = report_counts(report)
         result["upstream"] = report.get("upstreamPackage", report.get("upstreamVersion", report.get("upstream", "")))
         result["status"] = ("error" if result["counts"]["errors"] else
                             "differences" if result["counts"]["mismatch"] else
-                            "error" if exit_code else "matched")
+                            "error" if exit_code and not deviation_only_exit else "matched")
         # A nonzero test exit is never cleared merely because a report exists.
-        if exit_code and result["status"] == "matched":
+        if exit_code and not deviation_only_exit and result["status"] == "matched":
             result["status"] = "error"
     except Exception as exc:
         result["reason"] = str(exc)

@@ -4,6 +4,7 @@ import type { Lib } from '../data';
 import { repoKey } from '../parityLookup';
 import { pct, scoredDenominator } from './ParityData';
 import { SecH } from './SecH';
+import { LiveParityPanel } from './LiveParityPanel';
 
 type Score = Pick<ParityLibrary, 'total' | 'match' | 'mismatch' | 'deviations' | 'parityPercent'> & {
   upstream: { raw: string };
@@ -36,6 +37,7 @@ export function ParityPanel({ lib, report }: { lib: Lib; report?: ParityPanelDat
     return (
       <div className="lib-parity">
         {heading}
+        <LiveParityPanel library={repoKey(lib)} />
         <p>{lib.name} is not yet audited against an upstream test suite in this snapshot.
           A score will appear once both implementations have run the same cases.</p>
         <div className="lib-parity-links">
@@ -54,8 +56,9 @@ export function ParityPanel({ lib, report }: { lib: Lib; report?: ParityPanelDat
   return (
     <div className="lib-parity">
       {heading}
+      <LiveParityPanel library={repoKey(lib)} />
       <p>
-        The Go port matched {upstream.raw ? <code>{upstream.raw}</code> : 'the original package'} in{' '}
+        The recorded report shows that the Go port matched {upstream.raw ? <code>{upstream.raw}</code> : 'the original package'} in{' '}
         <strong>{count(match)} of {count(scored)}</strong> scored cases.
         {' '}The score covers only the behavior these cases exercise.
       </p>
