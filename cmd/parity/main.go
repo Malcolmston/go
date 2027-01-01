@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	lib "github.com/malcolmston/prettybytes"
+	lib "goported.com/prettybytes"
 	"os"
 )
 

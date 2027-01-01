@@ -3,7 +3,7 @@
 Human-readable byte and bit quantities. Independent Go implementation of a scoped subset of [pretty-bytes](https://github.com/sindresorhus/pretty-bytes), compared against the published upstream release 7.2.0.
 
 ```sh
-go get github.com/malcolmston/prettybytes@v0.1.0
+go get goported.com/prettybytes@v0.2.0
 go run ./examples
 ```
 

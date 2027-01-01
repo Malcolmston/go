@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/prettybytes"
+	"goported.com/prettybytes"
 )
 
 func main() {

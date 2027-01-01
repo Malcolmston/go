@@ -1,3 +1,3 @@
-module github.com/malcolmston/prettybytes
+module goported.com/prettybytes
 
 go 1.24.0
