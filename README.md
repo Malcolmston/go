@@ -23,7 +23,7 @@ Python's matplotlib. It renders charts to both **PNG** (raster) and **SVG**
 ## Install
 
 ```sh
-go get github.com/malcolmston/matplotlib
+go get goported.com/matplotlib
 ```
 
 Requires Go 1.24 or newer.
@@ -33,7 +33,7 @@ Requires Go 1.24 or newer.
 ```go
 package main
 
-import "github.com/malcolmston/matplotlib"
+import "goported.com/matplotlib"
 
 func main() {
 	fig := matplotlib.NewFigure(640, 480)

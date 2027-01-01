@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/matplotlib',
+  module: 'goported.com/matplotlib',
   packages: [
     {
-      importPath: 'github.com/malcolmston/matplotlib',
+      importPath: 'goported.com/matplotlib',
       name: 'matplotlib',
       synopsis: 'Package matplotlib is a standard-library-only plotting and charting library for Go.',
       doc: 'Package matplotlib is a standard-library-only plotting and charting library for Go.',

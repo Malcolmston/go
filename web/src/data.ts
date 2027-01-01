@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const MATPLOTLIB: Lib = {
   id:"matplotlib", name:"matplotlib", icon:'<i class="fa-solid fa-chart-line"></i>', accent:"#11557c",
-  pkg:"github.com/malcolmston/matplotlib", node:"matplotlib/matplotlib",
+  pkg:"goported.com/matplotlib", node:"matplotlib/matplotlib",
   repo:"https://github.com/malcolmston/matplotlib", docs:"https://malcolmston.github.io/matplotlib/",
   tagline:"Matplotlib-style plotting and charting in pure Go.",
   blurb:"A small, dependency-free plotting library for Go, inspired by Python's matplotlib. It exposes a "+
@@ -50,7 +50,7 @@ ax.set_xlabel("x"); ax.set_ylabel("y")
 ax.legend(); ax.grid(True)
 fig.savefig("demo.png")`,
   go_code:
-`import "github.com/malcolmston/matplotlib"
+`import "goported.com/matplotlib"
 
 fig := matplotlib.NewFigure(640, 480)
 ax := fig.AddAxes()

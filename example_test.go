@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/malcolmston/matplotlib"
+	"goported.com/matplotlib"
 )
 
 // Example renders a tiny line plot to SVG and prints its dimensions and a

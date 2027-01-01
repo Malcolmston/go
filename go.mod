@@ -1,3 +1,3 @@
-module github.com/malcolmston/matplotlib
+module goported.com/matplotlib
 
 go 1.24
