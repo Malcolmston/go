@@ -1,0 +1,996 @@
+{
+  "library": "decimal",
+  "upstream": "decimal.js@10.6.0",
+  "upstreamEcosystem": "node",
+  "upstreamTool": "Node v22.6.0",
+  "goModule": "github.com/malcolmston/decimal",
+  "cases": 232,
+  "match": 231,
+  "mismatch": 0,
+  "deviations": 1,
+  "parityPercent": 100,
+  "groups": {
+    "constructor": {
+      "cases": 15,
+      "match": 15,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "errors": {
+      "cases": 7,
+      "match": 6,
+      "mismatch": 0,
+      "deviations": 1
+    },
+    "arithmetic": {
+      "cases": 40,
+      "match": 40,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "comparison": {
+      "cases": 20,
+      "match": 20,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "rounding": {
+      "cases": 98,
+      "match": 98,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "formatting": {
+      "cases": 8,
+      "match": 8,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "context": {
+      "cases": 32,
+      "match": 32,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "unary": {
+      "cases": 12,
+      "match": 12,
+      "mismatch": 0,
+      "deviations": 0
+    }
+  },
+  "caseResults": [
+    {
+      "id": "parse-0",
+      "status": "match"
+    },
+    {
+      "id": "parse-1",
+      "status": "match"
+    },
+    {
+      "id": "parse-2",
+      "status": "match"
+    },
+    {
+      "id": "parse-3",
+      "status": "match"
+    },
+    {
+      "id": "parse-4",
+      "status": "match"
+    },
+    {
+      "id": "parse-5",
+      "status": "match"
+    },
+    {
+      "id": "parse-6",
+      "status": "match"
+    },
+    {
+      "id": "parse-7",
+      "status": "match"
+    },
+    {
+      "id": "parse-8",
+      "status": "match"
+    },
+    {
+      "id": "parse-9",
+      "status": "match"
+    },
+    {
+      "id": "parse-10",
+      "status": "match"
+    },
+    {
+      "id": "parse-11",
+      "status": "match"
+    },
+    {
+      "id": "parse-12",
+      "status": "match"
+    },
+    {
+      "id": "parse-13",
+      "status": "match"
+    },
+    {
+      "id": "parse-14",
+      "status": "match"
+    },
+    {
+      "id": "invalid-0",
+      "status": "match"
+    },
+    {
+      "id": "invalid-1",
+      "status": "match"
+    },
+    {
+      "id": "invalid-2",
+      "status": "match"
+    },
+    {
+      "id": "invalid-3",
+      "status": "match"
+    },
+    {
+      "id": "invalid-4",
+      "status": "match"
+    },
+    {
+      "id": "invalid-5",
+      "status": "match"
+    },
+    {
+      "id": "plus-0",
+      "status": "match"
+    },
+    {
+      "id": "plus-1",
+      "status": "match"
+    },
+    {
+      "id": "plus-2",
+      "status": "match"
+    },
+    {
+      "id": "plus-3",
+      "status": "match"
+    },
+    {
+      "id": "plus-4",
+      "status": "match"
+    },
+    {
+      "id": "plus-5",
+      "status": "match"
+    },
+    {
+      "id": "plus-6",
+      "status": "match"
+    },
+    {
+      "id": "plus-7",
+      "status": "match"
+    },
+    {
+      "id": "plus-8",
+      "status": "match"
+    },
+    {
+      "id": "plus-9",
+      "status": "match"
+    },
+    {
+      "id": "minus-0",
+      "status": "match"
+    },
+    {
+      "id": "minus-1",
+      "status": "match"
+    },
+    {
+      "id": "minus-2",
+      "status": "match"
+    },
+    {
+      "id": "minus-3",
+      "status": "match"
+    },
+    {
+      "id": "minus-4",
+      "status": "match"
+    },
+    {
+      "id": "minus-5",
+      "status": "match"
+    },
+    {
+      "id": "minus-6",
+      "status": "match"
+    },
+    {
+      "id": "minus-7",
+      "status": "match"
+    },
+    {
+      "id": "minus-8",
+      "status": "match"
+    },
+    {
+      "id": "minus-9",
+      "status": "match"
+    },
+    {
+      "id": "times-0",
+      "status": "match"
+    },
+    {
+      "id": "times-1",
+      "status": "match"
+    },
+    {
+      "id": "times-2",
+      "status": "match"
+    },
+    {
+      "id": "times-3",
+      "status": "match"
+    },
+    {
+      "id": "times-4",
+      "status": "match"
+    },
+    {
+      "id": "times-5",
+      "status": "match"
+    },
+    {
+      "id": "times-6",
+      "status": "match"
+    },
+    {
+      "id": "times-7",
+      "status": "match"
+    },
+    {
+      "id": "times-8",
+      "status": "match"
+    },
+    {
+      "id": "times-9",
+      "status": "match"
+    },
+    {
+      "id": "div-0",
+      "status": "match"
+    },
+    {
+      "id": "div-1",
+      "status": "match"
+    },
+    {
+      "id": "div-2",
+      "status": "match"
+    },
+    {
+      "id": "div-3",
+      "status": "match"
+    },
+    {
+      "id": "div-4",
+      "status": "match"
+    },
+    {
+      "id": "div-5",
+      "status": "match"
+    },
+    {
+      "id": "div-6",
+      "status": "match"
+    },
+    {
+      "id": "div-7",
+      "status": "match"
+    },
+    {
+      "id": "div-8",
+      "status": "match"
+    },
+    {
+      "id": "div-9",
+      "status": "match"
+    },
+    {
+      "id": "cmp-0",
+      "status": "match"
+    },
+    {
+      "id": "cmp-1",
+      "status": "match"
+    },
+    {
+      "id": "cmp-2",
+      "status": "match"
+    },
+    {
+      "id": "cmp-3",
+      "status": "match"
+    },
+    {
+      "id": "cmp-4",
+      "status": "match"
+    },
+    {
+      "id": "cmp-5",
+      "status": "match"
+    },
+    {
+      "id": "cmp-6",
+      "status": "match"
+    },
+    {
+      "id": "cmp-7",
+      "status": "match"
+    },
+    {
+      "id": "cmp-8",
+      "status": "match"
+    },
+    {
+      "id": "cmp-9",
+      "status": "match"
+    },
+    {
+      "id": "eq-0",
+      "status": "match"
+    },
+    {
+      "id": "eq-1",
+      "status": "match"
+    },
+    {
+      "id": "eq-2",
+      "status": "match"
+    },
+    {
+      "id": "eq-3",
+      "status": "match"
+    },
+    {
+      "id": "eq-4",
+      "status": "match"
+    },
+    {
+      "id": "eq-5",
+      "status": "match"
+    },
+    {
+      "id": "eq-6",
+      "status": "match"
+    },
+    {
+      "id": "eq-7",
+      "status": "match"
+    },
+    {
+      "id": "eq-8",
+      "status": "match"
+    },
+    {
+      "id": "eq-9",
+      "status": "match"
+    },
+    {
+      "id": "round-0-False-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-0-False-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-0-False-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-0-False-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-0-True-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-0-True-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-0-True-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-0-True-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-1-False-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-1-False-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-1-False-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-1-False-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-1-True-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-1-True-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-1-True-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-1-True-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-2-False-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-2-False-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-2-False-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-2-False-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-2-True-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-2-True-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-2-True-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-2-True-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-3-False-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-3-False-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-3-False-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-3-False-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-3-True-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-3-True-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-3-True-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-3-True-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-4-False-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-4-False-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-4-False-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-4-False-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-4-True-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-4-True-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-4-True-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-4-True-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-5-False-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-5-False-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-5-False-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-5-False-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-5-True-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-5-True-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-5-True-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-5-True-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-6-False-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-6-False-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-6-False-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-6-False-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-6-True-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-6-True-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-6-True-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-6-True-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-7-False-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-7-False-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-7-False-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-7-False-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-7-True-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-7-True-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-7-True-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-7-True-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-8-False-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-8-False-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-8-False-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-8-False-2.49",
+      "status": "match"
+    },
+    {
+      "id": "round-8-True-2.5",
+      "status": "match"
+    },
+    {
+      "id": "round-8-True-3.5",
+      "status": "match"
+    },
+    {
+      "id": "round-8-True-2.51",
+      "status": "match"
+    },
+    {
+      "id": "round-8-True-2.49",
+      "status": "match"
+    },
+    {
+      "id": "fixed-0",
+      "status": "match"
+    },
+    {
+      "id": "places-0",
+      "status": "match"
+    },
+    {
+      "id": "fixed-1",
+      "status": "match"
+    },
+    {
+      "id": "places-1",
+      "status": "match"
+    },
+    {
+      "id": "fixed-2",
+      "status": "match"
+    },
+    {
+      "id": "places-2",
+      "status": "match"
+    },
+    {
+      "id": "fixed-3",
+      "status": "match"
+    },
+    {
+      "id": "places-3",
+      "status": "match"
+    },
+    {
+      "id": "fixed-4",
+      "status": "match"
+    },
+    {
+      "id": "places-4",
+      "status": "match"
+    },
+    {
+      "id": "fixed-5",
+      "status": "match"
+    },
+    {
+      "id": "places-5",
+      "status": "match"
+    },
+    {
+      "id": "fixed-6",
+      "status": "match"
+    },
+    {
+      "id": "places-6",
+      "status": "match"
+    },
+    {
+      "id": "fixed-7",
+      "status": "match"
+    },
+    {
+      "id": "places-7",
+      "status": "match"
+    },
+    {
+      "id": "sig-0-1",
+      "status": "match"
+    },
+    {
+      "id": "sig-0-3",
+      "status": "match"
+    },
+    {
+      "id": "sig-0-7",
+      "status": "match"
+    },
+    {
+      "id": "sig-1-1",
+      "status": "match"
+    },
+    {
+      "id": "sig-1-3",
+      "status": "match"
+    },
+    {
+      "id": "sig-1-7",
+      "status": "match"
+    },
+    {
+      "id": "sig-2-1",
+      "status": "match"
+    },
+    {
+      "id": "sig-2-3",
+      "status": "match"
+    },
+    {
+      "id": "sig-2-7",
+      "status": "match"
+    },
+    {
+      "id": "sig-3-1",
+      "status": "match"
+    },
+    {
+      "id": "sig-3-3",
+      "status": "match"
+    },
+    {
+      "id": "sig-3-7",
+      "status": "match"
+    },
+    {
+      "id": "sig-4-1",
+      "status": "match"
+    },
+    {
+      "id": "sig-4-3",
+      "status": "match"
+    },
+    {
+      "id": "sig-4-7",
+      "status": "match"
+    },
+    {
+      "id": "sig-5-1",
+      "status": "match"
+    },
+    {
+      "id": "sig-5-3",
+      "status": "match"
+    },
+    {
+      "id": "sig-5-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-plus-0-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-plus-0-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-plus-1-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-plus-1-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-plus-2-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-plus-2-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-plus-3-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-plus-3-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-minus-0-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-minus-0-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-minus-1-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-minus-1-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-minus-2-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-minus-2-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-minus-3-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-minus-3-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-times-0-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-times-0-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-times-1-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-times-1-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-times-2-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-times-2-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-times-3-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-times-3-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-div-0-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-div-0-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-div-1-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-div-1-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-div-2-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-div-2-7",
+      "status": "match"
+    },
+    {
+      "id": "ctx-div-3-3",
+      "status": "match"
+    },
+    {
+      "id": "ctx-div-3-7",
+      "status": "match"
+    },
+    {
+      "id": "neg-0",
+      "status": "match"
+    },
+    {
+      "id": "neg-1",
+      "status": "match"
+    },
+    {
+      "id": "neg-2",
+      "status": "match"
+    },
+    {
+      "id": "abs-0",
+      "status": "match"
+    },
+    {
+      "id": "abs-1",
+      "status": "match"
+    },
+    {
+      "id": "abs-2",
+      "status": "match"
+    },
+    {
+      "id": "isZero-0",
+      "status": "match"
+    },
+    {
+      "id": "isZero-1",
+      "status": "match"
+    },
+    {
+      "id": "isZero-2",
+      "status": "match"
+    },
+    {
+      "id": "isNegative-0",
+      "status": "match"
+    },
+    {
+      "id": "isNegative-1",
+      "status": "match"
+    },
+    {
+      "id": "isNegative-2",
+      "status": "match"
+    },
+    {
+      "id": "division-by-zero",
+      "status": "deviation"
+    }
+  ],
+  "mismatches": [],
+  "deviationCases": [
+    "division-by-zero"
+  ]
+}
