@@ -242,3 +242,37 @@ func TestParityEmptyAndNestedChildren(t *testing.T) {
 			react.H("i", nil, "e"),
 		))
 }
+
+// Moving element-valued props must not change whether children were declared,
+// and the server subtree used as a prop must keep its surrounding Go context.
+func TestElementValuedPropRetainsContextAndChildrenPresence(t *testing.T) {
+	ctx := react.CreateContext("default")
+	var label react.Component = func(react.Props) react.Node {
+		return react.H("strong", nil, react.UseContext(ctx))
+	}
+	button := Client("./src/Button.js", "Button", "static/button.js")
+	for _, explicitNull := range []bool{false, true} {
+		props := react.Props{"slot": react.CreateElement(label, nil)}
+		if explicitNull {
+			props[react.ChildrenKey] = nil
+		}
+		node := ctx.Provider("provider", button.El(props))
+		payload, err := RenderToString(node)
+		if err != nil {
+			t.Fatal(err)
+		}
+		model := parsePayload(t, payload)[0].model.([]any)
+		sent := model[3].(map[string]any)
+		children, present := sent["children"]
+		if present != explicitNull || children != nil {
+			t.Fatalf("children presence changed: %s", payload)
+		}
+		slot := sent["slot"].([]any)
+		if slot[1] != "strong" || slot[3].(map[string]any)["children"] != "provider" {
+			t.Fatalf("slot lost its original context: %s", payload)
+		}
+		if _, present := sent[propNamesKey]; present {
+			t.Fatalf("internal metadata escaped into the model: %s", payload)
+		}
+	}
+}

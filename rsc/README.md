@@ -46,9 +46,16 @@ The format is undocumented, so nothing here is written from a spec.
   bundler manifest, and render the result with `react-dom`. Opt-in:
 
   ```sh
-  cd testdata/roundtrip && npm install
+  (cd rsc/testdata/roundtrip && npm install --ignore-scripts)
   RSC_ROUNDTRIP=1 go test ./rsc/...
   ```
+
+The live suite also invokes the original production server encoder from
+`react-server-dom-webpack@19.2.8` with `--conditions=react-server` for the
+typed-model and element-valued prop cases. It compares wire models (ignoring
+object member order), and compares decoded values or HTML from both payloads.
+Setting the opt-in flag requires the installed harness: missing dependencies
+fail the test rather than silently skip it.
 
 The second kind is the one that proves compatibility. Two encoders can agree
 with each other and both be wrong about what the decoder accepts.
@@ -59,12 +66,13 @@ with each other and both be wrong about what the decoder accepts.
 | --- | --- |
 | Element tuples | `["$", type, key, props]`, keys as strings or `null` |
 | Server components | evaluated before serialization, exactly as React does |
-| Client references | `I` rows with hex chunk ids; one row per reference, reused |
-| Element-valued props | rendered **in place**, with surrounding context intact |
+| Client references | `I` rows with hex chunk ids; identical module metadata shares a row; lazy references in element type position and direct imported-component references as prop data |
+| Element-valued props | direct elements and element arrays rendered **in place**; authored children preserved independently of the slots |
 | Authored children shape | `null`, `false`, `true`, `0`, `""` preserved; nested arrays stay nested; a lone child is collapsed, matching `createElement` |
-| Numbers | stay numbers — the child `7` is not the child `"7"` |
+| Numbers | stay numbers — the child `7` is not the child `"7"`; `math/big.Int` (value or pointer) encodes a JavaScript BigInt |
 | Special values | `$undefined`, `$Infinity`, `$-Infinity`, `$NaN`, `$-0`, `$D<iso>` with JS millisecond precision |
-| `$` escaping | a literal `"$foo"` is sent as `"$$foo"` |
+| `$` escaping | a literal `"$foo"` is sent as `"$$foo"` in both value and key positions |
+| Null model values | explicitly null children retained rather than omitted; typed nil collection props encode null; named scalar types retain their underlying value |
 | JSON escaping | HTML characters left unescaped, matching React byte for byte |
 
 ## Limitations
@@ -78,12 +86,19 @@ than none.
   but rendered HTML can differ from React's in attribute *order*.
 - **No streaming.** The whole tree is rendered, then written. React's server can
   flush a shell and stream Suspense boundaries as data resolves; this cannot.
-  Consequently a suspended subtree serializes its **fallback**, not its content.
+  A suspended subtree may resolve to its fallback, or fail when the rendered
+  tree no longer matches the authored shape. No resumable Suspense protocol is
+  emitted.
 - **No Suspense boundaries in the payload.** Boundaries resolve during the Go
   render and are not transmitted, so a client component that suspends on the
   client has no boundary above it.
 - **No server actions / server references** (`$h` rows). Function props are
   rejected with an error rather than silently dropped.
+- **Server lifecycle differs.** This port's Go root runs its effects and their
+  cleanups, whereas React's server renderer does not execute client effects.
+- **No cyclic object graph or object identity protocol.** Cyclic prop data
+  fails explicitly; shared non-client-reference objects are serialized by
+  value. Elements nested inside arbitrary object/map props are not rendered.
 - **No async Go components.** React server components may be `async`; Go
   components are synchronous. Resolve data before rendering.
 - **A child cannot be `undefined`.** Go has one empty value. A `nil` child is

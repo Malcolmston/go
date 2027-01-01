@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"math/big"
 	"reflect"
+	"strconv"
 	"time"
 
 	"goported.com/react"
@@ -32,6 +34,7 @@ const (
 	prefixDate   = "$D"
 	prefixLazy   = "$L"
 	prefixSymbol = "$S"
+	prefixBigInt = "$n"
 
 	// isoMillis is JavaScript Date.toISOString: UTC, always three fractional
 	// digits, always a literal Z.
@@ -82,12 +85,44 @@ func encodeFloat(f float64) any {
 	}
 }
 
+type modelVisit struct {
+	typ    reflect.Type
+	ptr    uintptr
+	length int
+}
+
 // encodeValue converts an arbitrary Go prop value into its Flight model form.
 //
 // Node-valued props are not handled here: they are rendered as part of the tree
 // and reattached by the encoder, because rendering them anywhere else would cut
 // them off from the context they were written inside. See [Encoder.clientModel].
 func (e *Encoder) encodeValue(v any) (any, error) {
+	rv := reflect.ValueOf(v)
+	var visit modelVisit
+	switch rv.Kind() {
+	case reflect.Map, reflect.Ptr:
+		if !rv.IsNil() {
+			visit = modelVisit{typ: rv.Type(), ptr: uintptr(rv.UnsafePointer())}
+		}
+	case reflect.Slice:
+		if rv.Len() > 0 {
+			visit = modelVisit{typ: rv.Type(), ptr: uintptr(rv.UnsafePointer()), length: rv.Len()}
+		}
+	}
+	if visit.ptr != 0 {
+		if e.active[visit] {
+			return nil, fmt.Errorf("rsc: cyclic value of type %T is unsupported", v)
+		}
+		if e.active == nil {
+			e.active = make(map[modelVisit]bool)
+		}
+		e.active[visit] = true
+		defer delete(e.active, visit)
+	}
+	return e.encodeValueInner(v)
+}
+
+func (e *Encoder) encodeValueInner(v any) (any, error) {
 	switch t := v.(type) {
 	case nil:
 		return nil, nil
@@ -95,6 +130,24 @@ func (e *Encoder) encodeValue(v any) (any, error) {
 		return markerUndefined, nil
 	case Symbol:
 		return prefixSymbol + string(t), nil
+	case big.Int:
+		return prefixBigInt + t.String(), nil
+	case *big.Int:
+		if t == nil {
+			return nil, nil
+		}
+		return prefixBigInt + t.String(), nil
+	case *ClientRef:
+		if t == nil {
+			return nil, nil
+		}
+		id, err := e.allocate(t)
+		if err != nil {
+			return nil, err
+		}
+		// A reference-valued prop is the imported module/export itself.
+		// Only an element's type position carries the lazy $L marker.
+		return "$" + strconv.FormatInt(int64(id), 16), nil
 	case string:
 		return encodeString(t), nil
 	case bool:
@@ -110,10 +163,19 @@ func (e *Encoder) encodeValue(v any) (any, error) {
 		// byte-identical — string.
 		return prefixDate + t.UTC().Format(isoMillis), nil
 	case react.Props:
+		if t == nil {
+			return nil, nil
+		}
 		return e.encodeMap(map[string]any(t))
 	case map[string]any:
+		if t == nil {
+			return nil, nil
+		}
 		return e.encodeMap(t)
 	case *react.Element:
+		if t == nil {
+			return nil, nil
+		}
 		return nil, fmt.Errorf("rsc: an element appears in a prop that the encoder did not "+
 			"render; pass elements as children or as props of a client reference built with "+
 			"ClientRef.El, which renders them in place (offending value: %T)", v)
@@ -121,11 +183,20 @@ func (e *Encoder) encodeValue(v any) (any, error) {
 
 	rv := reflect.ValueOf(v)
 	switch rv.Kind() {
+	case reflect.String:
+		return encodeString(rv.String()), nil
+	case reflect.Bool:
+		return rv.Bool(), nil
+	case reflect.Float32, reflect.Float64:
+		return encodeFloat(rv.Float()), nil
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
 		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
 		return v, nil
 
 	case reflect.Slice, reflect.Array:
+		if rv.Kind() == reflect.Slice && rv.IsNil() {
+			return nil, nil
+		}
 		out := make([]any, rv.Len())
 		for i := range out {
 			encoded, err := e.encodeValue(rv.Index(i).Interface())
@@ -137,6 +208,9 @@ func (e *Encoder) encodeValue(v any) (any, error) {
 		return out, nil
 
 	case reflect.Map:
+		if rv.IsNil() {
+			return nil, nil
+		}
 		if rv.Type().Key().Kind() != reflect.String {
 			return nil, fmt.Errorf("rsc: cannot encode a map with %s keys; "+
 				"JavaScript object keys are strings", rv.Type().Key())

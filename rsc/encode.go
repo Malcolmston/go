@@ -34,18 +34,23 @@ type Encoder struct {
 
 	// refs remembers the chunk assigned to each client reference so that a
 	// component used twice is transmitted once and shares one module row.
-	refs map[*ClientRef]int
+	refs map[string]int
 
 	// rows holds the dependency rows — currently the `I` module rows — in
 	// allocation order. They are written before the root model, matching what
 	// React emits, so a client never has to block on a later row for a type it
 	// needs immediately.
 	rows []string
+
+	// Active objects are tracked only during recursive prop encoding. The
+	// port does not yet implement Flight object aliases/cycles, but rejects
+	// those cycles instead of recursing until Go stack exhaustion.
+	active map[modelVisit]bool
 }
 
 // NewEncoder returns an Encoder writing to w.
 func NewEncoder(w io.Writer) *Encoder {
-	return &Encoder{w: w, nextID: 1, refs: map[*ClientRef]int{}}
+	return &Encoder{w: w, nextID: 1, refs: map[string]int{}}
 }
 
 // Render renders node and writes its Flight payload to w.
@@ -112,18 +117,23 @@ func (e *Encoder) Encode(node react.Node) (err error) {
 // allocate returns the chunk id for a client reference, emitting its module row
 // the first time it is seen.
 func (e *Encoder) allocate(ref *ClientRef) (int, error) {
-	if id, ok := e.refs[ref]; ok {
-		return id, nil
+	if ref == nil {
+		return 0, fmt.Errorf("rsc: nil client reference")
 	}
-
-	id := e.nextID
-	e.nextID++
-	e.refs[ref] = id
-
 	payload, err := marshal(ref.manifestRow())
 	if err != nil {
 		return 0, fmt.Errorf("rsc: encoding the module row for %s: %w", ref, err)
 	}
+	// The row's module identity, not the Go pointer, is what the decoder sees.
+	// Reusing identical metadata preserves module identity even when two
+	// independently declared references point at the same export.
+	key := string(payload)
+	if id, ok := e.refs[key]; ok {
+		return id, nil
+	}
+	id := e.nextID
+	e.nextID++
+	e.refs[key] = id
 	// Row ids are hexadecimal on the wire: the client accumulates them nibble
 	// by nibble as it scans, so a decimal id above 9 would be misread.
 	e.rows = append(e.rows, strconv.FormatInt(int64(id), 16)+":I"+string(payload)+"\n")
@@ -151,10 +161,11 @@ func (e *Encoder) children(inst react.Instance) (any, error) {
 	}
 
 	rendered := make([]react.Instance, 0, len(inst.Children()))
+	_, movedProps := inst.Props()[propNamesKey].(clientPropChildren)
 	for _, kid := range inst.Children() {
-		// Children standing in for element-valued props belong to the parent's
-		// props, not its child list; clientModel pulls them out.
-		if strings.HasPrefix(kid.Key(), propChildKeyPrefix) {
+		// Synthetic fragments standing in for element-valued props belong to
+		// the parent's props; clientModel pulls them out.
+		if movedProps && strings.HasPrefix(kid.Key(), propChildKeyPrefix) {
 			continue
 		}
 		rendered = append(rendered, kid)
@@ -178,6 +189,9 @@ func authoredChildren(inst react.Instance) (any, bool) {
 		return out, true
 	}
 	props := inst.Props()
+	if metadata, ok := props[propNamesKey].(clientPropChildren); ok {
+		return metadata.authored, metadata.present
+	}
 	if !props.Has(react.ChildrenKey) {
 		return nil, false
 	}
@@ -296,7 +310,7 @@ func (e *Encoder) hostModel(inst react.Instance, tag string) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("in <%s>: %w", tag, err)
 	}
-	return []any{markerElement, tag, keyOf(inst), props}, nil
+	return []any{markerElement, encodeString(tag), keyOf(inst), props}, nil
 }
 
 // clientModel serializes a client component as ["$", "$L<id>", key, props],
@@ -313,9 +327,10 @@ func (e *Encoder) clientModel(inst react.Instance, ref *ClientRef) (any, error) 
 	}
 
 	// Reattach the element-valued props that were rendered as keyed children.
+	_, movedProps := inst.Props()[propNamesKey].(clientPropChildren)
 	for _, kid := range inst.Children() {
 		key := kid.Key()
-		if !strings.HasPrefix(key, propChildKeyPrefix) {
+		if !movedProps || !strings.HasPrefix(key, propChildKeyPrefix) {
 			continue
 		}
 		name := strings.TrimPrefix(key, propChildKeyPrefix)
@@ -361,7 +376,7 @@ func (e *Encoder) props(inst react.Instance) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	if children != nil {
+	if _, present := authoredChildren(inst); present {
 		out[react.ChildrenKey] = children
 	}
 	return out, nil
@@ -370,7 +385,7 @@ func (e *Encoder) props(inst react.Instance) (map[string]any, error) {
 // keyOf returns the element key as the client expects it: a string, or null.
 func keyOf(inst react.Instance) any {
 	if key := inst.Key(); key != "" {
-		return key
+		return encodeString(key)
 	}
 	return nil
 }
