@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import Link from 'next/link';
-import { CodeBlock, CompareCard, DocsApp, hi, hx } from 'go-ui';
+import { CodeBlock, CompareCard, DocsApp, esc, hi, hx } from 'go-ui';
 import type { Lib } from '../data';
 import { parityFor, repoKey, measuredParityFor } from '../parityLookup';
 import { withBase } from '../basePath';
@@ -39,6 +39,9 @@ export function LibView({ lib, example }: LibViewProps) {
   const parity = parityFor(lib);
   const measured = measuredParityFor(lib);
   const [sub, setSub] = useState<Sub>('overview');
+  // Keep tabs inert until this route (not just the persistent shell) has hydrated.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   // Search-result links have to open the API tab before the target can exist.
   useEffect(() => {
     const sync = () => {
@@ -87,13 +90,13 @@ export function LibView({ lib, example }: LibViewProps) {
               API sub-tab (rendered inline) rather than sending the reader off to
               the external github.io docs site. Source ≠ docs, so the GitHub pill
               above still points at the repository. */}
-          <button type="button" className="pill b" onClick={() => setSub('api')}><i className="fa-solid fa-book" /> API docs</button>{example && <button type="button" className="pill b" onClick={() => setSub('examples')}><i className="fa-solid fa-code" aria-hidden="true" /> Example project</button>}
+          <button type="button" className="pill b" disabled={!ready} onClick={() => setSub('api')}><i className="fa-solid fa-book" /> API docs</button>{example && <button type="button" className="pill b" disabled={!ready} onClick={() => setSub('examples')}><i className="fa-solid fa-code" aria-hidden="true" /> Example project</button>}
           {lib.inRepo ? <span className="pill">In-repo module</span> : <a className="pill b" href={`${lib.repo}/releases`} target="_blank" rel="noopener noreferrer"><i className="fa-solid fa-tag" aria-hidden="true" /> Releases</a>}
           <span className="pill">ports <b style={{ color: 'var(--fg)', marginLeft: '.25rem' }}>{lib.node}</b></span>
         </div>
       </div>
 
-      <p className="muted">{lib.blurb}</p>
+      <Html tag="p" className="muted" html={esc(lib.blurb).replace(/&lt;(\/?(?:b|code))&gt;/g, '<$1>')} />
 
       <div className="libtabs" role="tablist" aria-label={`${lib.name} sections`}>
         {SUBS.map((t) => (
@@ -101,6 +104,7 @@ export function LibView({ lib, example }: LibViewProps) {
             key={t.id}
             type="button"
             role="tab"
+            disabled={!ready}
             id={tabId(t.id)}
             aria-selected={sub === t.id}
             aria-controls={panelId(t.id)}
