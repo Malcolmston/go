@@ -11,6 +11,8 @@ describe('SiteTopbar', () => {
     const trigger = screen.getByRole('button', { name: 'Search documentation' });
     await userEvent.click(trigger);
     const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByRole('link', { name: 'Git' })).toHaveAttribute('href', 'https://git.goported.com/');
+    expect(within(dialog).getByRole('link', { name: 'Go Repository' })).toHaveAttribute('href', '/repository');
     const input = within(dialog).getByRole('searchbox');
     expect(input).toHaveFocus();
     await userEvent.type(input, 'express');

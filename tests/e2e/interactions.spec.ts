@@ -16,7 +16,7 @@ let pageErrors: string[] = [];
 
 // The fixed, non-library top-level sections (everything else is a library under
 // /lib/). Mirror of app/nav.ts.
-const TOP_LEVEL = ['parity', 'security', 'explore', 'releases', 'howto', 'faq', 'ai', 'ask', 'about'];
+const TOP_LEVEL = ['parity', 'security', 'explore', 'releases', 'howto', 'faq', 'ai', 'ask', 'repository', 'developers', 'about'];
 
 /** Map a tab id to its route path. */
 function pathForTab(id: string): string {
@@ -93,7 +93,7 @@ async function switchTab(page: Page, id: string) {
 // Read real route hrefs from the DOM so the navigation sweep automatically
 // covers newly added libraries and sections.
 async function tabHrefs(page: Page): Promise<string[]> {
-  return page.locator('nav.tabs a.tab').evaluateAll((els) =>
+  return page.locator('nav.tabs a.tab:not([target="_blank"])').evaluateAll((els) =>
     els.map((e) => (e as HTMLAnchorElement).getAttribute('href') || '').filter(Boolean),
   );
 }
@@ -144,6 +144,21 @@ test('theme toggle flips data-theme, persists it, and flips back', async ({ page
   expect(['light', 'dark'], 'second toggle sets the other explicit theme').toContain(flippedBack);
   expect(flippedBack, 'second toggle flips to the other theme').not.toBe(flipped);
   expect(await page.evaluate(() => localStorage.getItem('mgo-theme'))).toBe(flippedBack);
+});
+
+test('the Git tab opens the external repository browser and preserves the current page', async ({ page }) => {
+  await gotoHome(page);
+  await ensureMenuForTabs(page);
+  const git = page.locator('nav.tabs a.tab[href="https://git.goported.com/"]');
+  await expect(git).toHaveAttribute('target', '_blank');
+  await expect(git).toHaveAttribute('rel', /noopener/);
+  await page.context().route('https://git.goported.com/', route => route.fulfill({ body: 'Git' }));
+  const opened = page.waitForEvent('popup');
+  await git.click();
+  const tab = await opened;
+  await expect(tab).toHaveURL('https://git.goported.com/');
+  await tab.close();
+  await expect(page).toHaveURL(urlForTab('home'));
 });
 
 test('every nav tab is clickable and activates its view (menu opens on mobile)', async ({ page }) => {

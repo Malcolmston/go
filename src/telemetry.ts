@@ -4,7 +4,7 @@ export const analyticsEvents = new Set(['goported.page_view', 'goported.page_dwe
 export function safeRoute(path: string): string {
   const clean = path.split(/[?#]/, 1)[0];
   if (/^\/(lib|parity)\/[a-z0-9][a-z0-9.-]{0,70}$/i.test(clean)) return clean;
-  if (/^\/(|pipeline|releases|ask|security|faq|parity|about|explore|ai|howto|privacy|developers)$/.test(clean)) return clean;
+  if (/^\/(|pipeline|releases|ask|security|faq|parity|about|explore|ai|howto|privacy|developers|repository)$/.test(clean)) return clean;
   if (clean.startsWith('/api/')) return '/api/:route';
   return '/other';
 }
@@ -59,7 +59,7 @@ const aiValues = new Map<string, readonly string[]>([
   ['gen_ai.response.model', ['@cf/openai/gpt-oss-20b', 'gateway']],
   ['gen_ai.tool.name', ['findLibraries', 'getConnections', 'searchSymbols', 'getExample', 'getSecurityNotes', 'runCode', 'unknown']],
 ]);
-const apiPath = /^\/api\/(?:chat|search|health|graphql|versions|playground|module-discovery|security\/mycve|parity(?:\/live\/(?:node[0-4]|catalog|sandbox))?)$/;
+const apiPath = /^\/api\/(?:chat|search|repository|health|graphql|versions|playground|module-discovery|security\/mycve|parity(?:\/live\/(?:node[0-4]|catalog|sandbox))?)$/;
 function spanRoute(value: string) {
   const clean = value.split(/[?#]/, 1)[0];
   // Only retain the fixed API labels we supplied. Collapse raw request URLs.

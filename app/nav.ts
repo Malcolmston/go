@@ -25,6 +25,7 @@ const TOP_LEVEL_LABELS: Record<string, string> = {
   ask: 'Ask',
   about: 'About',
   developers: 'Developers',
+  repository: 'Go Repository',
 };
 
 const TOP_LEVEL = new Set(Object.keys(TOP_LEVEL_LABELS));

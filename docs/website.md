@@ -12,10 +12,40 @@ version in package.json.
     pnpm start
 
 The developer server and production prebuild generate the local graph, symbol
-and security data from the committed documentation and manifests. No private
-Font Awesome registry or external search index is needed. Search is ranked
-locally with BM25; filters are applied before the result limit. The browser
-has a compact bundled index as a fallback. GitHub release history is fetched only when the visitor requests a particular repository, through the cached API. If the API is unavailable, the browser requests only that repository’s public releases directly from GitHub. The aggregate catalog no longer loads every release badge at once, so ordinary browsing requires no GitHub credential.
+and security data from the committed documentation and manifests. Local search
+works without Cloudflare credentials. GitHub release history is fetched only when the visitor requests a particular repository, through the cached API. If the API is unavailable, the browser requests only that repository’s public releases directly from GitHub. The aggregate catalog no longer loads every release badge at once, so ordinary browsing requires no GitHub credential.
+
+## Website services
+
+- [Git](https://git.goported.com/) hosts source. Library links use `/repo/<slug>`.
+- [Go Repository](https://goported.com/repository) browses modules and versions from
+  [the Go proxy](https://repository.goported.com/v1/modules). Import paths remain
+  `goported.com/<slug>`. The website server requests the catalog and only the selected module's versions.
+- [Developers](https://goported.com/developers) links to the [REST API](https://api.goported.com/openapi.json),
+  [contribution dashboard](https://api.goported.com/dashboard), and the Streamable HTTP
+  endpoint at `https://mcp.goported.com/mcp`.
+
+## Cloudflare D1 documentation search
+
+The website search endpoint and Ask's symbol tool share the `DOCS_SEARCH`
+binding to `goported-docs-search`. The index contains public symbol records.
+FTS5 ranks names, packages, signatures and documentation with library and kind
+filters applied before the limit. If D1 has no match or is unavailable, the
+server uses the bundled BM25 ranker with typo tolerance. The browser also
+carries a compact offline index.
+
+Run `pnpm prebuild` followed by `pnpm search:sync` with Wrangler access to the
+search database before deploying changed documentation. The sync skips a
+complete index with the same content hash. It checks row count and a search
+result after importing. Each Worker build reads its own versioned table, so
+a previous deployment can continue to use its index. Retire unused tables
+only after their associated Worker versions are no longer needed for rollback.
+The website has no HTTP endpoint for database writes.
+
+Run `node --test scripts/test-d1-search.mjs` to check the importer locally.
+After deployment, `/api/health` should report `search: "d1"`.
+The production verification script checks the backend and an Express method
+query, plus the module catalog and published versions.
 
 ## Security data
 

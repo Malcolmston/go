@@ -18,6 +18,8 @@ const TOP_LEVEL = [
   'faq',
   'ai',
   'ask',
+  'repository',
+  'developers',
   'about',
 ] as const;
 

@@ -113,7 +113,7 @@ export function Releases() {
     <section className="view active status-page" id="view-releases">
       <header className="portal-page-head">
         <h1>Releases &amp; changelogs</h1>
-        <p className="lead">Choose a module to load recent tags, dates and release notes from GitHub. Each module follows its own release schedule.</p>
+        <p className="lead">Choose a module to load recent tags, dates and release notes from GitHub. Browse installable module versions in the <Link href="/repository">Go Repository</Link>.</p>
         <div className="status-links">
           <a href="https://github.com/malcolmston/go/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Collection changelog ↗</a>
           <Link href="/security">Security findings →</Link>

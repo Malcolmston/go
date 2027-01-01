@@ -1,3 +1,4 @@
+import { GO_GIT } from './services';
 import { LIBS, type Lib } from './data';
 import { ecosystemOf } from './libraryOrigins';
 import type { GraphData, GraphPackage } from './api/graph';
@@ -16,6 +17,9 @@ export const destinations = [
   ['Releases', '/releases', 'tag', 'releases?|versions?|changelogs?'],
   ['How-to', '/howto', 'book-open', 'how[ -]?to|guide|getting started'],
   ['API gaps', '/parity/gaps', 'code-compare', 'gaps|coverage'],
+  ['Go Repository', '/repository', 'box-open', 'go repository|repository|registry|go proxy|goproxy'],
+  ['Git', GO_GIT + '/', 'code-branch', 'git|git server'],
+  ['Developers', '/developers', 'code', 'developers?|rest api|mcp|contribut(e|ions?)'],
   ['FAQ', '/faq', 'circle-question', 'faq|frequently asked questions'],
   ['AI', '/ai', 'robot', 'ai|methodology'],
   ['About', '/about', 'circle-info', 'about'],
