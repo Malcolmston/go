@@ -51,10 +51,10 @@ describe('playground toolchains', () => {
     expect(stop).toHaveBeenCalledOnce();
   });
 
-  it('resolves real Go dependencies before denying egress for code execution', async () => {
+  it.each(['chalk', 'zod', 'jsonpatch', 'commander', 'xmlparser'])('resolves %s before denying egress for code execution', async (library) => {
     await run({
-      language: 'go', goModule: 'chalk',
-      files: [{ path: 'main.go', content: 'package main\nimport _ "github.com/malcolmston/chalk"\nfunc main() {}' }],
+      language: 'go', goModule: library,
+      files: [{ path: 'main.go', content: `package main\nimport _ "github.com/malcolmston/${library}"\nfunc main() {}` }],
     });
     expect(create).toHaveBeenCalledWith(expect.objectContaining({
       networkPolicy: { allow: ['proxy.golang.org', 'sum.golang.org', 'storage.googleapis.com'] },
