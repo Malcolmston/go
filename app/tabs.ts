@@ -1,5 +1,6 @@
 import type { Tab } from 'go-ui';
 import { LIBS } from '../src/data';
+import { ecosystemOf, groupByOrigin, libraryIcon, originColors } from '../src/libraryOrigins';
 import { pathForTab } from './nav';
 
 export const SITE_TABS: Tab[] = [
@@ -13,5 +14,8 @@ export const SITE_TABS: Tab[] = [
   { id: 'faq', label: 'FAQ', icon: 'fa-solid fa-circle-question', section: 'Resources' },
   { id: 'ai', label: 'AI', icon: 'fa-solid fa-robot', section: 'Resources' },
   { id: 'about', label: 'About', icon: 'fa-solid fa-circle-info', section: 'Resources' },
-  ...LIBS.map((l) => ({ id: l.id, label: l.name, dot: l.accent })),
+  ...groupByOrigin(LIBS, ecosystemOf).flatMap(([origin, libs]) =>
+    libs.slice().sort((a, b) => a.name.localeCompare(b.name, 'en')).map(lib => ({
+      id: lib.id, label: lib.name, dot: originColors[origin] ?? lib.accent, icon: libraryIcon(lib.id), origin,
+    }))),
 ].map(tab => ({ ...tab, href: pathForTab(tab.id) }));

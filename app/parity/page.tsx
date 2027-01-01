@@ -6,6 +6,7 @@
 import type { Metadata } from 'next';
 import '../status-pages.css';
 import { Parity } from '../../src/components/Parity';
+import { ecosystemOf } from '../../src/libraryOrigins';
 import { LIBS } from '../../src/data';
 import { repoKey } from '../../src/parityLookup';
 import { pageMetadata } from '../seo';
@@ -26,5 +27,9 @@ export default function Page() {
     id: l.id,
     name: l.name,
   }));
-  return <Parity generatedAt={data.generatedAt} rows={rows} unaudited={unaudited} />;
+  const origins = Object.fromEntries(LIBS.flatMap(lib => {
+    const origin = ecosystemOf(lib);
+    return [[lib.id, origin], [repoKey(lib), origin]];
+  }));
+  return <Parity generatedAt={data.generatedAt} rows={rows} unaudited={unaudited} origins={origins} />;
 }

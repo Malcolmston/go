@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { groupByOrigin } from '../libraryOrigins';
+import { LibraryMark } from './LibraryMark';
 import { LIBS } from '../data';
 import { EcosystemIcon, ecosystemOf } from './EcosystemIcon';
 import { ReleaseMenu } from './ReleaseMenu';
@@ -99,11 +101,12 @@ export function About() {
                 <th scope="col">Dependencies</th>
               </tr>
             </thead>
-            <tbody>
-              {filtered.map(({ lib, ecosystem }) => (
+            {groupByOrigin(filtered, row => row.ecosystem).map(([origin, rows]) => (
+            <tbody key={origin} aria-label={origin + ' libraries'} data-origin={origin}>
+              {rows.map(({ lib, ecosystem }) => (
                 <tr key={lib.id}>
                   <th scope="row">
-                    <Link prefetch={false} href={`/lib/${lib.id}`}>{lib.name}</Link>
+                    <Link prefetch={false} href={`/lib/${lib.id}`}><LibraryMark id={lib.id} origin={ecosystem} />{lib.name}</Link>
                   </th>
                   <td data-label="Upstream">{lib.node}</td>
                   <td data-label="Ecosystem"><span className="eco-name"><EcosystemIcon name={ecosystem} />{ecosystem}</span></td>
@@ -127,6 +130,7 @@ export function About() {
                 </tr>
               ))}
             </tbody>
+            ))}
           </table>
         )}
       </section>

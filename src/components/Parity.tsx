@@ -1,14 +1,17 @@
 'use client';
 
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { caseScore, type ParitySummary } from './ParityData';
+import { groupByOrigin } from '../libraryOrigins';
 import { ReleaseMenu } from './ReleaseMenu';
-import '../../app/parity-score.css';
+import { EcosystemIcon } from './EcosystemIcon';
+import { ComparisonBar, ParityScore } from './ParityScore';
 
 export interface ParityProps {
   generatedAt: string;
   rows: ParitySummary[];
+  origins?: Record<string, string>;
   unaudited: { id: string; name: string }[];
 }
 
@@ -23,7 +26,13 @@ const STAGES = [
 ];
 
 const PAGE_SIZE = 20;
+const ORIGIN_PREVIEW = 4;
+const ecosystemNames: Record<string, string> = {
+  node: 'Node.js', python: 'Python', java: 'Java', c: 'C', rust: 'Rust', elixir: 'Elixir', ruby: 'Ruby',
+};
+const originName = (key: string) => ecosystemNames[key] || key || 'Other';
 const sortOptions = [
+  { value: 'origin', label: 'By ecosystem' },
   { value: 'name', label: 'Name A–Z' },
   { value: 'parity', label: 'Highest parity' },
   { value: 'lowest', label: 'Lowest parity' },
@@ -33,13 +42,66 @@ const sortOptions = [
 const count = (n: number) => n.toLocaleString('en-US');
 const byName = (a: ParitySummary, b: ParitySummary) => a.name.localeCompare(b.name, 'en');
 
-export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
+function ComparisonCells({ row, origin }: { row: ParitySummary | ParitySummary['nested'][number]; origin?: string }) {
+  const score = caseScore(row);
+  const runner = originName(row.upstream.ecosystem);
+  return <>
+    <td className="comparison-original">
+      <span title={runner}><EcosystemIcon name={row.upstream.ecosystem} /></span>
+      <code>{row.upstream.raw || 'Unspecified'}</code>
+      {origin && origin !== runner && <small>{origin} · tested with {runner}</small>}
+    </td>
+    <td className="comparison-score"><ComparisonBar report={row} /></td>
+    <td className="comparison-counts">
+      {score.compared > 0 && <span data-diff={row.mismatch > 0}>{count(row.mismatch)} mismatch{row.mismatch === 1 ? '' : 'es'}</span>}
+      <small>{count(score.unscored)} unscored</small>
+    </td>
+  </>;
+}
+
+function ComparisonRow({ row, origin, open, toggle }: {
+  row: ParitySummary; origin: string; open: boolean; toggle: () => void;
+}) {
+  const href = '/parity/' + encodeURIComponent(row.slug);
+  return (
+    <>
+      <tr className="comparison-row">
+        <th scope="row">
+          <Link href={href} prefetch={false}>{row.name} <span aria-hidden="true">→</span></Link>
+          <small title={row.goModule}>{row.goModule.split(/[ @]/)[0]}</small>
+          {row.nested.length > 0 && (
+            <button type="button" aria-expanded={open} onClick={toggle}>
+              {open ? 'hide' : 'show'} {row.nested.length} nested {row.nested.length === 1 ? 'port' : 'ports'}
+            </button>
+          )}
+        </th>
+        <ComparisonCells row={row} origin={origin} />
+      </tr>
+      {open && row.nested.map(child => (
+        <tr className="comparison-row comparison-child" key={child.key}>
+          <th scope="row">
+            <Link href={`${href}#${row.slug}-nested-${child.key}`}>{child.name}</Link>
+            <small>Nested in {row.name}</small>
+          </th>
+          <ComparisonCells row={child} />
+        </tr>
+      ))}
+    </>
+  );
+}
+
+export function Parity({ generatedAt, rows, origins, unaudited }: ParityProps) {
   const [query, setQuery] = useState('');
   const [eco, setEco] = useState('');
-  const [sort, setSort] = useState('name');
+  const [sort, setSort] = useState('origin');
+  const [differencesOnly, setDifferencesOnly] = useState(false);
+  const [fullGroups, setFullGroups] = useState<Record<string, boolean>>({});
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const ecosystems = Array.from(new Set(rows.map(r => r.upstream.ecosystem).filter(Boolean))).sort();
+  // A catalog origin can differ from the reference implementation used in a test.
+  const originOf = useCallback((r: ParitySummary) =>
+    origins?.[r.slug] ?? originName(r.upstream.ecosystem), [origins]);
+  const ecosystems = useMemo(() => groupByOrigin(rows, originOf), [rows, originOf]);
 
   const totals = useMemo(() => {
     const runs = rows.flatMap(r => [r, ...r.nested]);
@@ -54,10 +116,9 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
     };
   }, [rows]);
 
-  const score = caseScore({ total: totals.cases, match: totals.matches, mismatch: totals.mismatches });
   const term = query.trim().toLowerCase();
   const matches = (...values: string[]) => values.some(value => value.toLowerCase().includes(term));
-  const filtered = rows.filter(r => (!eco || r.upstream.ecosystem === eco) && (
+  const filtered = rows.filter(r => (!differencesOnly || r.mismatch > 0) && (!eco || originOf(r) === eco) && (
     matches(r.name, r.slug, r.upstream.raw, r.goModule) ||
     r.nested.some(n => matches(n.name, n.upstream.raw, n.goModule))
   )).sort((a, b) => {
@@ -74,122 +135,97 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
       default: return byName(a, b);
     }
   });
-  const visible = filtered.slice(0, limit);
+  const grouped = sort === 'origin' && !eco;
+  const groups = grouped
+    ? groupByOrigin(filtered, originOf).map(([key, records]) => {
+      const visible = fullGroups[key] || term ? records : records.slice(0, ORIGIN_PREVIEW);
+      return { key, records, visible };
+    })
+    : [{ key: 'all', records: filtered, visible: filtered.slice(0, limit) }];
+  const shown = groups.reduce((n, group) => n + group.visible.length, 0);
   const nested = totals.runs - rows.length;
+  const active = query || eco || differencesOnly || sort !== 'origin';
 
   return (
     <section className="view active status-page" id="view-parity">
       <header className="portal-page-head">
         <h1>Library parity</h1>
-        <p className="lead">Compare each Go port with the original package on the same test cases. Open a library to inspect its results and see where the implementations differ.</p>
         <div className="status-links">
-          <Link href="/parity/gaps">Explore the ranked API gap audit <span aria-hidden="true">→</span></Link>
           <a href="#method">How scoring works</a>
-          <a href="https://github.com/Malcolmston/go/actions/workflows/live-parity.yml" target="_blank" rel="noopener noreferrer">Live checks on GitHub ↗</a>
+          <Link href="/parity/gaps">API gap audit <span aria-hidden="true">→</span></Link>
         </div>
       </header>
 
       {!rows.length ? <p className="status-empty">No parity dataset is available in this build. Measured scores will appear once the reports are available.</p> : (
         <>
-          <section className="parity-overall" aria-label="Original vs Go">
-            <strong>{score.label}</strong>
-            <div>
-              <h2>Original vs Go</h2>
-              {score.compared > 0 ? (
-                <p>{count(totals.matches)} of {count(score.compared)} comparable cases matched across all reports.</p>
-              ) : <p>No comparable cases were recorded.</p>}
-              <p>{count(score.unscored)} unscored. The score measures tested behavior. API coverage is tracked separately.</p>
-            </div>
-          </section>
-          <div className="status-metrics">
-            {[
-              [rows.length, 'libraries measured'], [totals.cases, 'test cases'], [totals.matches, 'matches'],
-              [totals.mismatches, 'mismatches'], [totals.deviations, 'deviations'], [totals.symbols, 'API symbols'],
-            ].map(([value, label]) => <div key={label}><strong>{count(Number(value))}</strong><span>{label}</span></div>)}
-          </div>
-          <p className="status-caption">
-            {generatedAt && <>Snapshot from <time dateTime={generatedAt}>{generatedAt.slice(0, 10)}</time> · </>}
-            {count(totals.runs)} harnesses, including {count(nested)} nested package port{nested === 1 ? '' : 's'}.
-          </p>
+          <ParityScore report={{ total: totals.cases, match: totals.matches, mismatch: totals.mismatches }} />
           <div className="status-filters" id="libraries">
-            <label>Find a library
-              <input type="search" placeholder="Name, package or Go module" value={query} onChange={e => {
+            <label className="comparison-search">
+              <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+              <input type="search" aria-label="Find a library" placeholder="Find a library or package" value={query} onChange={e => {
                 setQuery(e.target.value); setExpanded({}); setLimit(PAGE_SIZE);
               }} />
             </label>
-            <ReleaseMenu label="Ecosystem" ecosystem value={eco}
-              options={[{ value: '', label: 'All ecosystems' }, ...ecosystems.map(x => ({ value: x, label: x }))]}
+            <ReleaseMenu label="Ecosystem" hideLabel ecosystem value={eco}
+              options={[{ value: '', label: 'All ecosystems' }, ...ecosystems.map(([key, items]) => ({
+                value: key, label: key, count: items.length,
+              }))]}
               onChange={value => { setEco(value); setLimit(PAGE_SIZE); }} />
-            <ReleaseMenu label="Sort" value={sort} options={sortOptions}
+            <ReleaseMenu label="Sort" hideLabel value={sort} options={sortOptions}
               onChange={value => { setSort(value); setLimit(PAGE_SIZE); }} />
           </div>
           <div className="status-results">
-            <span role="status">{visible.length} of {filtered.length} libraries</span>
-            {(query || eco || sort !== 'name') && <button type="button" onClick={() => {
-              setQuery(''); setEco(''); setSort('name'); setExpanded({}); setLimit(PAGE_SIZE);
+            <button type="button" className="comparison-switch" aria-pressed={differencesOnly} onClick={() => {
+              setDifferencesOnly(!differencesOnly); setLimit(PAGE_SIZE);
+            }}>
+              <i className={differencesOnly ? 'fa-solid fa-square-check' : 'fa-regular fa-square'} aria-hidden="true" />
+              Mismatches only
+            </button>
+            <span role="status">{shown} of {filtered.length} libraries</span>
+            {active && <button type="button" onClick={() => {
+              setQuery(''); setEco(''); setSort('origin'); setExpanded({}); setFullGroups({});
+              setDifferencesOnly(false); setLimit(PAGE_SIZE);
             }}>Clear filters</button>}
           </div>
-          <div role="group" aria-label="Measured libraries" className="status-table">
+          <div role="group" aria-label="Measured libraries" className="parity-comparisons">
             <table aria-label="Library parity">
               <thead>
                 <tr>
-                  <th scope="col">Library</th><th scope="col">Original package</th>
-                  <th scope="col">Parity</th><th scope="col">Cases</th>
-                  <th scope="col">Mismatches</th><th scope="col">Deviations</th><th scope="col">Symbols</th>
+                  <th scope="col">Go port</th>
+                  <th scope="col">Reference package</th>
+                  <th scope="col">Case parity</th>
+                  <th scope="col">Differences</th>
                 </tr>
               </thead>
-              <tbody>
-                {visible.map(r => {
-                  const rowScore = caseScore(r);
-                  const open = expanded[r.slug] ?? !matches(r.name, r.slug, r.upstream.raw, r.goModule);
-                  const href = '/parity/' + encodeURIComponent(r.slug);
-                  return (
-                    <Fragment key={r.slug}>
-                      <tr className="status-library">
-                        <th scope="row">
-                          <Link href={href} prefetch={false}>{r.name}</Link>
-                          <small>{r.goModule}</small>
-                          {r.nested.length > 0 && (
-                            <button type="button" aria-expanded={open} onClick={() => setExpanded({ ...expanded, [r.slug]: !open })}>
-                              {open ? 'hide' : 'show'} {r.nested.length} nested {r.nested.length === 1 ? 'port' : 'ports'}
-                            </button>
-                          )}
-                        </th>
-                        <td className="status-package"><code>{r.upstream.raw || '—'}</code><small>{r.upstream.ecosystem}</small></td>
-                        <td className="status-score">
-                          <strong>{rowScore.label}</strong>
-                          {rowScore.compared > 0 && <small>{count(r.match)} / {count(rowScore.compared)} matched</small>}
-                          {rowScore.unscored > 0 && <small>{count(rowScore.unscored)} unscored</small>}
-                        </td>
-                        <td data-label="Cases">{count(r.total)}</td>
-                        <td data-label="Mismatches">{count(r.mismatch)}</td>
-                        <td data-label="Deviations">{count(r.deviations)}</td>
-                        <td data-label="Symbols">{count(r.symbolCount)}</td>
-                      </tr>
-                      {open && r.nested.length > 0 && (
-                        <tr className="status-nested">
-                          <td colSpan={7}>
-                            {r.nested.map(n => {
-                              const childScore = caseScore(n);
-                              return <div key={n.key}>
-                                <Link href={`${href}#${r.slug}-nested-${n.key}`}>{n.name}</Link>
-                                <span>ports {n.upstream.raw || 'an upstream package'}</span>
-                                <strong>{childScore.label}</strong>
-                                <span>{childScore.compared > 0 && <>{count(n.match)} / {count(childScore.compared)} matched · </>}
-                                  {count(childScore.unscored)} unscored · {count(n.symbolCount)} symbols</span>
-                              </div>;
-                            })}
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
+              {groups.map(({ key, records, visible }) => (
+                <tbody key={key}>
+                  {grouped && <tr className="comparison-origin">
+                    <th scope="rowgroup" colSpan={4}>
+                      <h2><EcosystemIcon name={key} />{key} <small>{records.length}</small></h2>
+                    </th>
+                  </tr>}
+                  {visible.map(row => {
+                    const open = expanded[row.slug] ?? !matches(row.name, row.slug, row.upstream.raw, row.goModule);
+                    return <ComparisonRow key={row.slug} row={row} origin={originOf(row)} open={open}
+                      toggle={() => setExpanded({ ...expanded, [row.slug]: !open })} />;
+                  })}
+                  {grouped && !term && records.length > ORIGIN_PREVIEW && (
+                    <tr className="comparison-more">
+                      <td colSpan={4}>
+                        <button type="button" aria-expanded={!!fullGroups[key]}
+                          onClick={() => setFullGroups({ ...fullGroups, [key]: !fullGroups[key] })}>
+                          {fullGroups[key] ? 'Show fewer' : 'Show all ' + records.length} {key} libraries
+                          <i aria-hidden="true" className={fullGroups[key] ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down'} />
+                        </button>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              ))}
             </table>
           </div>
-          {!visible.length && <p className="status-empty">No libraries match these filters.</p>}
-          {visible.length < filtered.length && (
+          {!shown && <p className="status-empty">No libraries match these filters.</p>}
+          {!grouped && shown < filtered.length && (
             <div className="status-more">
               <button type="button" onClick={() => setLimit(limit + PAGE_SIZE)}>Show {Math.min(filtered.length - limit, PAGE_SIZE)} more</button>
               {filtered.length - limit > PAGE_SIZE && <button type="button" onClick={() => setLimit(filtered.length)}>Show all {filtered.length}</button>}
@@ -206,11 +242,17 @@ export function Parity({ generatedAt, rows, unaudited }: ParityProps) {
 
       <section className="status-method" id="method">
         <h2>How every parity score is calculated</h2>
+        {rows.length > 0 && <p>
+          {generatedAt && <>Snapshot from <time dateTime={generatedAt}>{generatedAt.slice(0, 10)}</time>. </>}
+          <strong>{count(totals.cases)}</strong> cases across {count(totals.runs)} harnesses, including {count(nested)} nested package port{nested === 1 ? '' : 's'}.
+          {' '}The reports document {count(totals.deviations)} deviations and list {count(totals.symbols)} API symbols.
+        </p>}
         <p>Divide matches by the sum of matches and mismatches. The overall score combines these counts across all reports, including nested packages, so every comparable case carries equal weight. Filters only change the table.</p>
-        <p>Unscored cases have no match or mismatch in the saved totals. Some reports count deliberate differences as mismatches, while others leave them unscored. The deviations column records both kinds.</p>
+        <p>Unscored cases have no match or mismatch in the saved totals. Some reports count deliberate differences as mismatches, while others leave them unscored. Each library report lists its documented deviations. API coverage is tracked separately in the gap audit.</p>
         <h3>The stages of a run</h3>
         <ol>{STAGES.map(([title, body]) => <li key={title}><strong>{title}.</strong> {body}</li>)}</ol>
         <div className="status-links">
+          <a href="https://github.com/Malcolmston/go/actions/workflows/live-parity.yml" target="_blank" rel="noopener noreferrer">Live checks on GitHub ↗</a>
           <a href="https://github.com/malcolmston/go/blob/main/parity/HARNESS.md" target="_blank" rel="noopener noreferrer">Harness specification ↗</a>
           {rows.length > 0 && <a href="#libraries">Back to libraries ↑</a>}
         </div>

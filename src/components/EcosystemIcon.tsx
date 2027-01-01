@@ -1,14 +1,5 @@
-import type { Lib } from '../data';
+export { ecosystemOf } from '../libraryOrigins';
 import './EcosystemIcon.css';
-
-// A comparison snippet sometimes uses a client from a different ecosystem.
-const origins: Record<string, string> = {
-  matplotlib: 'Python', pandas: 'Python', numpy: 'Python', sqlite: 'C', gltf: 'Khronos',
-};
-
-export function ecosystemOf(lib: Pick<Lib, 'id' | 'source'>) {
-  return origins[lib.id] ?? lib.source ?? 'Node.js';
-}
 
 const brands: Record<string, string> = {
   'node.js': 'node-js', node: 'node-js', nodejs: 'node-js', npm: 'npm', javascript: 'js',

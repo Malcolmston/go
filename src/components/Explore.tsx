@@ -1,7 +1,8 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { LIBS } from '../data';
+import { ExploreNetwork } from './ExploreNetwork';
 import { EcosystemIcon, ecosystemOf } from './EcosystemIcon';
 import { withBase } from '../basePath';
 import './AccentText.css';
@@ -27,18 +28,7 @@ import type {
 // ---------------------------------------------------------------------------
 const NEAR_CAP = 10; // neighbours listed in the left panel
 const HIT_CAP = 24; // search hits requested / rendered
-const RING_CAP = 3; // hop rings that get their own shading; beyond this a node dims
 const PARITY_MAX_BYTES = 512 * 1024; // refuse an oversized parity payload (see below)
-
-// Layout of the single all-libraries graph. Each library becomes a cluster:
-// its module root sits at the cluster centre with the rest of its packages on
-// concentric rings, and the clusters themselves are packed into rings around
-// the origin, largest first. Ring capacity grows with the ring index so a big
-// library stays compact instead of stretching into one enormous circle.
-const NODE_RING_GAP = 48; // distance between concentric rings inside a cluster
-const NODE_RING_BASE = 6; // packages on the innermost ring; ring k holds k*this
-const CLUSTER_GAP = 56; // clear space between neighbouring clusters
-const LABEL_ZOOM = 0.55; // below this scale nodes render as bare dots
 
 // Colour per edge kind — shared with the legend.
 const KIND_COLOR: Record<EdgeKind, string> = {
@@ -83,27 +73,6 @@ function LibraryIcon({ library }: { library: string }) {
   return lib ? <EcosystemIcon name={ecosystemOf(lib)} /> : null;
 }
 
-interface XY {
-  x: number;
-  y: number;
-}
-interface Cluster {
-  id: string; // library id
-  x: number;
-  y: number;
-  r: number;
-  count: number;
-}
-interface FullGraph {
-  nodes: GraphPackage[];
-  edges: GraphEdge[];
-  pos: Record<string, XY>;
-  roots: Set<string>;
-  clusters: Cluster[];
-  clusterById: Map<string, Cluster>;
-  byId: Map<string, GraphPackage>;
-  extent: number; // furthest node from the origin, for fit-to-view
-}
 /** One undirected adjacency entry. `dir` records the original edge direction. */
 interface Link {
   id: string;
@@ -119,136 +88,12 @@ interface NearNode {
   dir: 'out' | 'in' | null;
 }
 
-// The "root" package of a library is its module root: the shortest importPath,
-// which the generator wires all same-library edges into (a star).
-function rootOf(pkgs: GraphPackage[]): GraphPackage | null {
-  if (!pkgs.length) return null;
-  return pkgs.reduce((best, p) => (p.importPath.length < best.importPath.length ? p : best), pkgs[0]);
-}
-
-// Lay a library's packages out around its own centre: root in the middle, the
-// rest on concentric rings. Returns local offsets and the radius they occupy.
-function layoutCluster(pkgs: GraphPackage[]): { local: Record<string, XY>; r: number } {
-  const local: Record<string, XY> = {};
-  const root = rootOf(pkgs);
-  if (root) local[root.id] = { x: 0, y: 0 };
-  const leaves = pkgs.filter((p) => p.id !== root?.id);
-
-  let i = 0;
-  let ring = 1;
-  let r = 0;
-  while (i < leaves.length) {
-    const capacity = ring * NODE_RING_BASE;
-    const inThisRing = Math.min(capacity, leaves.length - i);
-    r = ring * NODE_RING_GAP;
-    for (let j = 0; j < inThisRing; j++) {
-      const ang = (j / inThisRing) * Math.PI * 2;
-      local[leaves[i + j].id] = { x: r * Math.cos(ang), y: r * Math.sin(ang) };
-    }
-    i += inThisRing;
-    ring++;
-  }
-  // Even a single-package library needs enough room for its label.
-  return { local, r: Math.max(r, NODE_RING_GAP) };
-}
-
-// Pack the clusters into concentric rings around the origin, largest first, so
-// the biggest libraries sit in the middle and nothing overlaps.
-function packClusters(sized: { id: string; r: number; count: number }[]): Cluster[] {
-  const out: Cluster[] = [];
-  if (!sized.length) return out;
-
-  out.push({ ...sized[0], x: 0, y: 0 });
-  let inner = sized[0].r;
-  let i = 1;
-
-  while (i < sized.length) {
-    // Ring radius is set by the first (largest remaining) cluster on it.
-    const ringR = inner + CLUSTER_GAP + sized[i].r;
-    const batch: typeof sized = [];
-    let used = 0;
-    let widest = 0;
-    while (i < sized.length) {
-      // Angular width this cluster needs at this ring radius.
-      const need = 2 * Math.asin(Math.min(1, (sized[i].r + CLUSTER_GAP / 2) / ringR));
-      if (batch.length && used + need > Math.PI * 2) break;
-      batch.push(sized[i]);
-      used += need;
-      widest = Math.max(widest, sized[i].r);
-      i++;
-    }
-    // Distribute the leftover angle evenly so the ring looks deliberate.
-    const slack = Math.max(0, Math.PI * 2 - used) / batch.length;
-    let a = 0;
-    for (const c of batch) {
-      const need = 2 * Math.asin(Math.min(1, (c.r + CLUSTER_GAP / 2) / ringR));
-      a += need / 2;
-      out.push({ ...c, x: ringR * Math.cos(a), y: ringR * Math.sin(a) });
-      a += need / 2 + slack;
-    }
-    inner = ringR + widest;
-  }
-  return out;
-}
-
-// Build the single graph containing every package of every library. This is the
-// expensive step (layout for 600+ nodes) and is memoised on the graph data, so
-// it runs once per load and never on a keystroke or a selection.
-function buildFullGraph(graph: GraphData | null): FullGraph {
-  const empty: FullGraph = {
-    nodes: [],
-    edges: [],
-    pos: {},
-    roots: new Set(),
-    clusters: [],
-    clusterById: new Map(),
-    byId: new Map(),
-    extent: 0,
-  };
-  if (!graph || !graph.packages.length) return empty;
-
-  const byLib = new Map<string, GraphPackage[]>();
-  for (const p of graph.packages) {
-    const cur = byLib.get(p.library);
-    if (cur) cur.push(p);
-    else byLib.set(p.library, [p]);
-  }
-
-  const laid = [...byLib.entries()]
-    .map(([id, pkgs]) => ({ id, pkgs, ...layoutCluster(pkgs) }))
-    .sort((a, b) => b.r - a.r || b.pkgs.length - a.pkgs.length);
-
-  const placed = packClusters(laid.map((l) => ({ id: l.id, r: l.r, count: l.pkgs.length })));
-  const centre = new Map(placed.map((c) => [c.id, c]));
-
-  const pos: Record<string, XY> = {};
-  const roots = new Set<string>();
-  let extent = 0;
-  for (const l of laid) {
-    const c = centre.get(l.id);
-    if (!c) continue;
-    const root = rootOf(l.pkgs);
-    if (root) roots.add(root.id);
-    for (const p of l.pkgs) {
-      const o = l.local[p.id];
-      if (!o) continue;
-      const x = c.x + o.x;
-      const y = c.y + o.y;
-      pos[p.id] = { x, y };
-      extent = Math.max(extent, Math.hypot(x, y));
-    }
-  }
-
-  return {
-    nodes: graph.packages,
-    edges: graph.edges,
-    pos,
-    roots,
-    clusters: placed,
-    clusterById: centre,
-    byId: new Map(graph.packages.map((p) => [p.id, p])),
-    extent,
-  };
+function buildFullGraph(graph: GraphData | null) {
+  const nodes = graph?.packages ?? [];
+  const byId = new Map(nodes.map(node => [node.id, node]));
+  const edges = (graph?.edges ?? []).filter(e => byId.has(e.source) && byId.has(e.target));
+  const clusters = new Set(nodes.map(p => p.library));
+  return { nodes, byId, edges, clusters };
 }
 
 /**
@@ -371,11 +216,9 @@ export function Explore() {
   // Graph interaction state.
   const [selected, setSelected] = useState<string | null>(null);
   const [mode, setMode] = useState<DistMode>('all');
-  const paneRef = useRef<HTMLDivElement | null>(null);
+  const [nearLimit, setNearLimit] = useState(NEAR_CAP);
   const panelRef = useRef<HTMLElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [view, setView] = useState({ tx: 0, ty: 0, k: 1 });
-  const drag = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
   const reqId = useRef(0);
   const [currentHit, setCurrentHit] = useState<SearchHit | null>(null);
   const filter = q.trim().toLowerCase();
@@ -508,7 +351,7 @@ export function Explore() {
       if (aw !== bw) return bw - aw;
       return shortName(a.pkg).localeCompare(shortName(b.pkg));
     });
-    return out.slice(0, NEAR_CAP);
+    return out;
   }, [adj, dist, kinds, selected, sub.byId]);
 
   // How many packages sit on each hop ring, plus how much of the corpus the
@@ -519,26 +362,10 @@ export function Explore() {
     for (const [, d] of dist) {
       if (d === 0) continue;
       reachable += 1;
-      if (d <= RING_CAP) counts[d - 1] += 1;
+      if (d <= counts.length) counts[d - 1] += 1;
     }
     return { counts, reachable };
   }, [dist]);
-
-  // Where the selection sits inside its own library cluster: which concentric
-  // layout ring it occupies, out of how many the cluster has.
-  const clusterPos = useMemo(() => {
-    if (!selectedPkg) return null;
-    const c = sub.clusterById.get(selectedPkg.library);
-    const p = sub.pos[selectedPkg.id];
-    if (!c || !p) return null;
-    const radius = Math.hypot(p.x - c.x, p.y - c.y);
-    return {
-      ring: Math.round(radius / NODE_RING_GAP),
-      total: Math.max(1, Math.round(c.r / NODE_RING_GAP)),
-      size: c.count,
-      isRoot: sub.roots.has(selectedPkg.id),
-    };
-  }, [selectedPkg, sub.clusterById, sub.pos, sub.roots]);
 
   // Packages the query highlights: any package holding a matching symbol, plus
   // any package whose own name or import path matches. Joined on importPath,
@@ -568,111 +395,18 @@ export function Explore() {
     [graph, measuredParity],
   );
 
-  // Refit the overview when the viewport changes. Keep a selected package
-  // centered when the details column opens or switches to a stacked layout.
-  const fitGraph = useCallback(() => {
-    const pane = paneRef.current;
-    if (!pane) return;
-    const w = pane.clientWidth || 720;
-    const h = pane.clientHeight || 420;
-    const fit = sub.extent > 0 ? Math.min(1, (Math.min(w, h) / 2 - 22) / sub.extent) : 1;
-    setView({ tx: w / 2, ty: h / 2, k: Math.max(0.04, fit) });
-  }, [sub.extent]);
-
-  /** Pan (and optionally zoom) the view so a package sits in the middle. */
-  const centreOn = useCallback((id: string, zoomTo?: number) => {
-    const p = sub.pos[id];
-    const pane = paneRef.current;
-    if (!p || !pane) return;
-    const w = pane.clientWidth;
-    const h = pane.clientHeight;
-    setView((v) => {
-      const k = zoomTo ? Math.max(v.k, zoomTo) : v.k;
-      return { tx: w / 2 - p.x * k, ty: h / 2 - p.y * k, k };
-    });
-  }, [sub.pos]);
-
-  useEffect(() => {
-    const pane = paneRef.current;
-    const resize = () => selected ? centreOn(selected, LABEL_ZOOM + 0.2) : fitGraph();
-    resize();
-    if (!pane || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(resize);
-    observer.observe(pane);
-    return () => observer.disconnect();
-  }, [selected, centreOn, fitGraph]);
-
-  useEffect(() => {
-    if (!matched.size) {
-      if (!selected) fitGraph();
-      return;
-    }
-    if (selected) return;
-    const first = sub.nodes.find(n => n.importPath === hits[0]?.packageImportPath)
-      ?? sub.nodes.find(n => matched.has(n.id));
-    if (first) centreOn(first.id, LABEL_ZOOM + 0.2);
-  }, [matched, hits, sub.nodes, centreOn, fitGraph, selected]);
-
-  // --- pan / zoom handlers ---
-  const onPaneDown = (e: ReactPointerEvent) => {
-    if ((e.target as HTMLElement).closest('.xpl-node')) return; // node clicks handled separately
-    drag.current = { sx: e.clientX, sy: e.clientY, ox: view.tx, oy: view.ty };
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  };
-  const onPaneMove = (e: ReactPointerEvent) => {
-    const d = drag.current;
-    if (!d) return;
-    setView((v) => ({ ...v, tx: d.ox + (e.clientX - d.sx), ty: d.oy + (e.clientY - d.sy) }));
-  };
-  const onPaneUp = (e: ReactPointerEvent) => {
-    drag.current = null;
-    try {
-      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-    } catch {
-      /* pointer already released */
-    }
-  };
-  const zoom = useCallback((factor: number, point?: XY) => {
-    const pane = paneRef.current;
-    if (!pane) return;
-    const { x, y } = point ?? { x: pane.clientWidth / 2, y: pane.clientHeight / 2 };
-    setView(v => {
-      const k = Math.min(2.4, Math.max(0.04, v.k * factor));
-      return { tx: x - (x - v.tx) * k / v.k, ty: y - (y - v.ty) * k / v.k, k };
-    });
-  }, []);
-
-  // Leave page scrolling alone until the user has focused the map.
-  useEffect(() => {
-    const pane = paneRef.current;
-    if (!pane) return;
-    const onWheel = (event: WheelEvent) => {
-      if (!pane.contains(document.activeElement) || event.ctrlKey || event.metaKey) return;
-      event.preventDefault();
-      const r = pane.getBoundingClientRect();
-      zoom(event.deltaY < 0 ? 1.12 : 1 / 1.12, { x: event.clientX - r.left, y: event.clientY - r.top });
-    };
-    pane.addEventListener('wheel', onWheel, { passive: false });
-    return () => pane.removeEventListener('wheel', onWheel);
-  }, [zoom]);
-
   const accent = accentFor(selectedPkg?.library ?? '');
 
   const goLibrary = (library: string) => {
     if (library) router.push('/lib/' + encodeURIComponent(librarySlug(library)));
   };
 
-  /** Select a package and bring it into view; used by nodes, hits and chips. */
-  const pick = useCallback(
-    (id: string, opts?: { centre?: boolean; focusPanel?: boolean }) => {
-      setCurrentHit(null);
-      setSelected(id);
-      if (opts?.centre) centreOn(id, LABEL_ZOOM + 0.2);
-      if (opts?.focusPanel) requestAnimationFrame(() => panelRef.current?.focus());
-    },
-    [centreOn],
-  );
-  const onNodeSelect = useCallback((id: string) => pick(id), [pick]);
+  const pick = useCallback((id: string, opts?: { focusPanel?: boolean }) => {
+    setCurrentHit(null);
+    setSelected(id);
+    setNearLimit(NEAR_CAP);
+    if (opts?.focusPanel) requestAnimationFrame(() => panelRef.current?.focus());
+  }, []);
 
   // Clicking a search result highlights and focuses that package in the graph
   // rather than navigating away — the point of the search is to find it here.
@@ -683,7 +417,7 @@ export function Explore() {
         goLibrary(h.library); // package not in the graph (e.g. stale index)
         return;
       }
-      pick(node.id, { centre: true, focusPanel });
+      pick(node.id, { focusPanel });
       setCurrentHit(h);
     },
     // goLibrary closes over a stable router
@@ -719,68 +453,15 @@ export function Explore() {
     }
   };
 
-  // Arrow keys walk the graph without putting 600+ tab stops in the document:
-  // the pane is one tab stop and moves the selection.
-  const onPaneKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (!sub.nodes.length) return;
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-    if (step) {
-      e.preventDefault();
-      const at = selected ? sub.nodes.findIndex((n) => n.id === selected) : -1;
-      const next = sub.nodes[at === -1 && step < 0 ? sub.nodes.length - 1 : (at + step + sub.nodes.length) % sub.nodes.length];
-      if (next) pick(next.id, { centre: true });
-    } else if (e.key === 'Enter' && selected) {
-      e.preventDefault();
-      panelRef.current?.focus();
-    } else if (e.key === 'Escape' && selected) {
-      e.preventDefault();
-      setSelected(null);
-    }
-  };
-
   const closePanel = useCallback(() => {
     setSelected(null);
-    paneRef.current?.focus();
+    setCurrentHit(null);
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('#view-explore .xpl-pane')?.focus({ preventScroll: true }));
   }, []);
 
   const apiUrl = selectedPkg && '/lib/' + encodeURIComponent(librarySlug(selectedPkg.library)) +
     '#doc/' + encodeURIComponent(selectedPkg.importPath) + '/' + encodeURIComponent(currentHit?.anchor ?? '');
   const parity = selectedPkg ? parityFor(selectedPkg.library) : null;
-  const far = view.k < LABEL_ZOOM;
-
-  // Edge rendering, recomputed only when the graph, the selection or the match
-  // set changes — never while panning or zooming (that is a CSS transform).
-  const edgeEls = useMemo(
-    () =>
-      sub.edges.map((e, i) => {
-        const a = sub.pos[e.source];
-        const b = sub.pos[e.target];
-        if (!a || !b) return null;
-        const da = dist.get(e.source);
-        const db = dist.get(e.target);
-        // An edge is "on" when it is a step outward along the BFS front from the
-        // selection, i.e. it is one of the hops the distance readout counts.
-        const step = da !== undefined && db !== undefined ? Math.min(da, db) : -1;
-        const on =
-          da !== undefined && db !== undefined && Math.abs(da - db) === 1 && step < RING_CAP;
-        const hit = matched.size > 0 && (matched.has(e.source) || matched.has(e.target));
-        const muted = (matched.size > 0 && !hit && !on) || (selected !== null && !on && !hit);
-        return (
-          <line
-            key={i}
-            x1={a.x}
-            y1={a.y}
-            x2={b.x}
-            y2={b.y}
-            stroke={on ? RING_COLOR[step] ?? accent : KIND_COLOR[e.kind]}
-            strokeWidth={on ? 2 : 1}
-            strokeOpacity={on ? 0.9 : muted ? 0.05 : 0.4}
-          />
-        );
-      }),
-    [sub.edges, sub.pos, dist, matched, selected, accent],
-  );
-
   return (
     <section className="view active discovery" id="view-explore">
       <header className="portal-page-head">
@@ -909,7 +590,7 @@ export function Explore() {
         <h2>Package graph</h2>
         {sub.nodes.length > 0 ? (
           <span className="xpl-cap">
-            {sub.nodes.length.toLocaleString()} packages across {sub.clusters.length} libraries
+            {sub.nodes.length.toLocaleString()} packages across {sub.clusters.size} libraries · {sub.edges.length.toLocaleString()} connections
             {matched.size > 0 && (
               <>
                 {' · '}
@@ -933,104 +614,9 @@ export function Explore() {
       </div>
 
       {sub.nodes.length > 0 && (
-        <div className="xpl-toolbar">
-          <div className="discovery-examples">
-            <span>Focus on</span>
-            {sub.clusters.slice(0, 4).map(cluster => {
-              const root = sub.nodes.find(node => node.library === cluster.id && sub.roots.has(node.id));
-              if (!root) return null;
-              return (
-                <button type="button" key={root.id} aria-pressed={selected === root.id}
-                  onClick={() => pick(root.id, { centre: true, focusPanel: true })}>
-                  {catalog.get(librarySlug(root.library))?.name ?? root.name}
-                </button>
-              );
-            })}
-          </div>
-          <div className="xpl-zoom">
-            <button type="button" onClick={() => zoom(1 / 1.3)} aria-label="Zoom out">−</button>
-            <button type="button" onClick={() => { setQ(''); setSelected(null); fitGraph(); }} aria-label="Fit all packages">Fit</button>
-            <button type="button" onClick={() => zoom(1.3)} aria-label="Zoom in">+</button>
-          </div>
-        </div>
-      )}
-
-      <div className={`xpl-stage${selectedPkg ? ' has-panel' : ''}`} hidden={!sub.nodes.length}>
-        <div
-          className="xpl-pane"
-          ref={paneRef}
-          tabIndex={0}
-          role="group"
-          aria-label="Package graph — arrow keys move the selection"
-          onPointerDown={onPaneDown}
-          onPointerMove={onPaneMove}
-          onPointerUp={onPaneUp}
-          onPointerCancel={onPaneUp}
-          onKeyDown={onPaneKey}
-        >
-          <div className="xpl-bg" />
-          <div
-            className="xpl-world"
-            style={{ transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.k})` }}
-          >
-            <svg className="xpl-edges" width="1" height="1">
-              {edgeEls}
-            </svg>
-
-            {/* one label per cluster, so the map reads as libraries not a blob */}
-            {(far ? sub.clusters.slice(0, 4) : sub.clusters).map((c) => (
-              <span
-                key={c.id}
-                className="xpl-cluster-label acc-text"
-                style={accentVar(accentFor(c.id), {
-                  left: c.x, top: far ? c.y : c.y - c.r - 18,
-                  transform: `translate(-50%, -50%) scale(${far ? 1 / view.k : 1})`,
-                })}
-                aria-hidden
-              >
-                {catalog.get(librarySlug(c.id))?.name ?? c.id}
-              </span>
-            ))}
-
-            {sub.nodes.map((n) => {
-              const p = sub.pos[n.id];
-              if (!p) return null;
-              const hops = dist.get(n.id);
-              const active = selected === n.id;
-              const isHit = matched.has(n.id);
-              const state: NodeState = active
-                ? 'active'
-                : isHit
-                  ? 'hit'
-                  : matched.size > 0
-                    ? 'dim'
-                    : selected === null
-                      ? 'base'
-                      : hops !== undefined && hops <= RING_CAP
-                        ? (`n${hops}` as NodeState)
-                        : 'dim';
-              return (
-                <GraphNode
-                  key={n.id}
-                  id={n.id}
-                  x={p.x}
-                  y={p.y}
-                  label={shortName(n)}
-                  path={n.importPath}
-                  count={n.symbolCount}
-                  accent={accentFor(n.library)}
-                  isRoot={sub.roots.has(n.id)}
-                  state={state}
-                  hops={state.startsWith('n') ? hops ?? null : null}
-                  far={far}
-                  onSelect={onNodeSelect}
-                />
-              );
-            })}
-          </div>
-
-        </div>
-
+        <ExploreNetwork nodes={sub.nodes} edges={sub.edges} selected={selectedPkg} near={near}
+          matched={matched} dependenciesOnly={mode === 'deps'} pick={pick} clear={closePanel}
+          reset={() => { setQ(''); closePanel(); }} focusPanel={() => panelRef.current?.focus()}>
         {/* Details sit beside the graph on wide screens. */}
         {selectedPkg && (
           <aside
@@ -1075,15 +661,9 @@ export function Explore() {
                 <dt>{parity?.measured ? 'Parity (measured)' : 'Parity (declared)'}</dt>
                 <dd>{parity ? parity.value : 'not reported'}</dd>
               </div>
-              {clusterPos && (
-                <div>
-                  <dt>Cluster</dt>
-                  <dd>
-                    {clusterPos.isRoot ? 'module root' : `ring ${clusterPos.ring} of ${clusterPos.total}`} ·{' '}
-                    {clusterPos.size} pkgs
-                  </dd>
-                </div>
-              )}
+              <div>
+                <dt>Direct neighbors</dt><dd>{rings.counts[0]}</dd>
+              </div>
             </dl>
 
             <div className="xpl-panel-sec">
@@ -1095,7 +675,7 @@ export function Explore() {
                     type="button"
                     className={`xpl-modebtn${mode === m ? ' is-on' : ''}`}
                     aria-pressed={mode === m}
-                    onClick={() => setMode(m)}
+                    onClick={() => { setMode(m); setNearLimit(NEAR_CAP); }}
                   >
                     {MODE_LABEL[m]}
                   </button>
@@ -1126,9 +706,9 @@ export function Explore() {
               <div className="xpl-panel-sec">
                 <div className="xpl-panel-sec-t">Nearest packages</div>
                 <ul className="xpl-nearlist">
-                  {near.map((n) => (
+                  {near.slice(0, nearLimit).map((n) => (
                     <li key={n.pkg.id}>
-                      <button type="button" className="xpl-near" onClick={() => pick(n.pkg.id, { centre: true })} title={n.pkg.importPath}>
+                      <button type="button" className="xpl-near" onClick={() => pick(n.pkg.id, { focusPanel: true })} title={n.pkg.importPath}>
                         <span
                           className="xpl-near-hops acc-text"
                           style={accentVar(RING_COLOR[Math.min(n.hops - 1, RING_COLOR.length - 1)])}
@@ -1148,101 +728,15 @@ export function Explore() {
                     </li>
                   ))}
                 </ul>
+                {nearLimit < near.length && <button type="button" className="network-more" onClick={() => setNearLimit(nearLimit + NEAR_CAP)}>
+                  Show more packages ({near.length - nearLimit} remaining)
+                </button>}
               </div>
             )}
           </aside>
         )}
-      </div>
-
-      {sub.nodes.length > 0 && (
-        <div className="xpl-key">
-          {/* legend: edge kinds, or hop rings once something is selected */}
-          <div className="xpl-legend">
-            {selectedPkg
-              ? [0, 1, 2].map((i) => (
-                  <span key={i} className="xpl-leg">
-                    <span className="xpl-leg-dot" style={{ background: RING_COLOR[i] }} />
-                    {i + 1} hop{i ? 's' : ''} ({rings.counts[i]})
-                  </span>
-                ))
-              : (Object.keys(KIND_COLOR) as EdgeKind[]).map((k) => (
-                  <span key={k} className="xpl-leg">
-                    <span className="xpl-leg-sw" style={{ background: KIND_COLOR[k] }} />
-                    {k}
-                  </span>
-                ))}
-          </div>
-
-          <span>Drag to pan · Focus the graph to zoom with the scroll wheel</span>
-        </div>
+        </ExploreNetwork>
       )}
     </section>
   );
 }
-
-// ---------------------------------------------------------------------------
-// One package node. Memoised on primitive props so a selection change only
-// re-renders the handful of nodes whose state actually changed, not all 600.
-// ---------------------------------------------------------------------------
-type NodeState = 'base' | 'active' | 'hit' | 'dim' | 'n1' | 'n2' | 'n3';
-
-interface GraphNodeProps {
-  id: string;
-  x: number;
-  y: number;
-  label: string;
-  path: string;
-  count: number;
-  accent: string;
-  isRoot: boolean;
-  state: NodeState;
-  hops: number | null;
-  far: boolean;
-  onSelect: (id: string) => void;
-}
-
-const GraphNode = memo(function GraphNode({
-  id,
-  x,
-  y,
-  label,
-  path,
-  count,
-  accent,
-  isRoot,
-  state,
-  hops,
-  far,
-  onSelect,
-}: GraphNodeProps) {
-  const active = state === 'active';
-  const hit = state === 'hit';
-  return (
-    <button
-      className={`xpl-node is-${state}${isRoot ? ' is-root' : ''}${far ? ' is-far' : ''}`}
-      style={{
-        left: x,
-        top: y,
-        borderColor: hit ? 'var(--accent)' : active || isRoot ? accent : 'var(--edge)',
-        boxShadow: hit
-          ? '0 0 0 3px var(--accent), 0 0 18px 2px color-mix(in srgb, var(--accent) 60%, transparent)'
-          : active
-            ? `0 0 0 2px ${accent}, 0 6px 18px rgba(0,0,0,.28)`
-            : undefined,
-      }}
-      type="button"
-      // The graph is one tab stop (the pane); nodes are reached with the arrow
-      // keys or the search results, so 600 buttons do not flood the tab order.
-      tabIndex={-1}
-      onClick={() => onSelect(id)}
-      title={path}
-      aria-label={path}
-      aria-current={active ? 'true' : undefined}
-    >
-      <span className="xpl-node-dot" style={{ background: accent }} />
-      <span className="xpl-node-label">{label}</span>
-      {hops !== null && !far && <span className="xpl-node-hop">{hops}</span>}
-      {hops === null && count > 0 && <span className="xpl-node-count">{count}</span>}
-    </button>
-  );
-});

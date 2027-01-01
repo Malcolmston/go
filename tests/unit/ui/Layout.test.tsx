@@ -12,6 +12,25 @@ const tabs: Tab[] = [
 ];
 
 describe('Layout', () => {
+  it('groups by upstream origin and keeps search independent of collapsed groups', async () => {
+    const user = userEvent.setup();
+    render(<Layout brand={brand} active="home" onNav={() => {}} tabs={[
+      { id: 'home', label: 'Home' },
+      { id: 'express', label: 'Express', dot: '#abc', icon: 'fa-solid fa-route', origin: 'Node.js' },
+      { id: 'numpy', label: 'NumPy', dot: '#abc', origin: 'Python' },
+    ]} />);
+    expect(screen.getByRole('link', { name: 'Express' }).querySelector('.fa-route')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Collapse all ecosystems' }));
+    expect(screen.queryByRole('link', { name: 'NumPy' })).toBeNull();
+    const search = screen.getByRole('searchbox');
+    await user.type(search, 'python');
+    expect(screen.getByRole('link', { name: 'NumPy' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Express' })).toBeNull();
+    await user.clear(search);
+    await user.click(screen.getByRole('button', { name: /Node.js/ }));
+    expect(screen.getByRole('link', { name: 'Express' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'NumPy' })).toBeNull();
+  });
   it('offers real paths and filters only the library links', async () => {
     render(<Layout brand={brand} active="home" onNav={() => {}} tabs={[
       { id: 'home', label: 'Home', href: '/' },

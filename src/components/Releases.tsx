@@ -4,6 +4,8 @@ import { useState, useId } from 'react';
 import Link from 'next/link';
 import { ghrepo } from 'go-ui';
 import { getReleases, type Release } from '../../ui/src/versions';
+import { groupByOrigin } from '../libraryOrigins';
+import { LibraryMark } from './LibraryMark';
 import { LIBS } from '../data';
 import { EcosystemIcon, ecosystemOf } from './EcosystemIcon';
 import { Chevron, ReleaseMenu } from './ReleaseMenu';
@@ -67,7 +69,7 @@ function ReleaseRow({ lib }: { lib: ReleaseModule }) {
   return (
     <article className="rel-lib">
       <div className="rel-line">
-        <h3>{lib.id ? <Link href={'/lib/' + lib.id} prefetch={false}>{lib.name}</Link> : lib.name}</h3>
+        <h3><LibraryMark id={lib.id} origin={lib.source} />{lib.id ? <Link href={'/lib/' + lib.id} prefetch={false}>{lib.name}</Link> : lib.name}</h3>
         <span className="eco-name"><EcosystemIcon name={lib.source} />{lib.source}</span>
         <a href={lib.url + '/blob/main/CHANGELOG.md'} target="_blank" rel="noopener noreferrer" aria-label={lib.name + ' changelog'}>Changelog ↗</a>
         <button className="release-load" type="button" aria-expanded={open} aria-controls={panelId}
@@ -133,7 +135,12 @@ export function Releases() {
       </div>
       {!shown.length && <p className="status-empty">No repositories match these filters.</p>}
       <div id="rellist">
-        {shown.map(lib => <ReleaseRow key={lib.repo} lib={lib} />)}
+        {sort === 'collection' && !source ? groupByOrigin(shown, lib => lib.source).map(([origin, group]) => (
+          <section key={origin} aria-label={origin + ' releases'}>
+            <h2 className="origin-title"><EcosystemIcon name={origin} />{origin}<span>{group.length}</span></h2>
+            {group.map(lib => <ReleaseRow key={lib.repo} lib={lib} />)}
+          </section>
+        )) : shown.map(lib => <ReleaseRow key={lib.repo} lib={lib} />)}
       </div>
     </section>
   );

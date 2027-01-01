@@ -40,6 +40,7 @@ export function MyCveSummary({ initialFeed }: { initialFeed?: MyCveFeed | null }
   const [summary, setSummary] = useState<Summary | null>();
   const [attempt, setAttempt] = useState(0);
   const [expanded, setExpanded] = useState(false);
+  const [query, setQuery] = useState('');
   const listId = useId();
 
   useEffect(() => {
@@ -58,6 +59,8 @@ export function MyCveSummary({ initialFeed }: { initialFeed?: MyCveFeed | null }
   const { catalog, project } = summary ?? {};
   const feed = summary?.feed ?? initialFeed;
   const issues = feed?.issues.slice(0, 12) ?? [];
+  const term = query.trim().toLowerCase();
+  const visible = issues.filter(issue => !term || [issue.id, issue.title, issue.severity].join(' ').toLowerCase().includes(term));
   const failed = summary !== undefined && (!summary?.feed || project?.state === 'unavailable');
   return (
     <section className="mycve" aria-label="MyCVE advisories">
@@ -70,10 +73,14 @@ export function MyCveSummary({ initialFeed }: { initialFeed?: MyCveFeed | null }
         {failed && <button type="button" onClick={() => { setSummary(undefined); setAttempt(n => n + 1); }}>Retry</button>}
       </div>
       {feed && <>
-        <p>These public advisories cover all software. GoPorted’s parity test findings appear below.</p>
-        {issues.length ? (
+        <p>MyCVE covers software across all ecosystems. These advisories have no confirmed link to GoPorted. Select Go ports for library-specific findings.</p>
+        {issues.length ? (<>
+          <label className="sec-query">Search this update
+            <input type="search" placeholder="CVE ID, title or severity" value={query} onChange={e => setQuery(e.target.value)} />
+          </label>
+          {!visible.length && <p>No advisories match this search. <button type="button" onClick={() => setQuery('')}>Clear search</button></p>}
           <ul className="mycve-issues" id={listId}>
-            {issues.slice(0, expanded ? issues.length : previewSize).map(issue => (
+            {visible.slice(0, expanded || term ? visible.length : previewSize).map(issue => (
               <li key={issue.id}>
                 <span className="mycve-ref">
                   <code>{issue.id}</code>
@@ -87,8 +94,8 @@ export function MyCveSummary({ initialFeed }: { initialFeed?: MyCveFeed | null }
               </li>
             ))}
           </ul>
-        ) : <p>No published advisories in this update.</p>}
-        {issues.length > previewSize && (
+        </>) : <p>No published advisories in this update.</p>}
+        {!term && issues.length > previewSize && (
           <button className="mycve-toggle" type="button" aria-controls={listId} aria-expanded={expanded}
             onClick={() => setExpanded(value => !value)}>
             {expanded ? 'Show fewer advisories' : 'Show all ' + issues.length + ' advisories'}

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { About } from '../../../src/components/About';
 import userEvent from '@testing-library/user-event';
+import { ecosystemOf } from '../../../src/libraryOrigins';
 import { LIBS } from '../../../src/data';
 
 describe('About', () => {
@@ -17,12 +18,13 @@ describe('About', () => {
 
   it('lists every library, not just a hand-picked few', () => {
     render(<About />);
-    const body = screen.getByRole('table').querySelector('tbody');
-    expect(body).not.toBeNull();
-    // one row per library
-    expect(within(body as HTMLElement).getAllByRole('row').length).toBe(LIBS.length);
-    const names = within(body as HTMLElement).getAllByRole('rowheader').map(header => header.textContent);
-    expect(names).toEqual(LIBS.map(lib => lib.name));
+    const groups = screen.getByRole('table').querySelectorAll('tbody');
+    expect(groups.length).toBe(new Set(LIBS.map(ecosystemOf)).size);
+    expect(screen.getAllByRole('rowheader')).toHaveLength(LIBS.length);
+    for (const body of groups) {
+      const names = within(body).getAllByRole('rowheader').map(header => header.textContent);
+      expect(names).toEqual(LIBS.filter(lib => ecosystemOf(lib) === body.dataset.origin).map(lib => lib.name));
+    }
   });
 
   it('links each library row to its route', () => {

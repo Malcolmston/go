@@ -1,9 +1,12 @@
 'use client';
 
 import { useChat } from '@ai-sdk/react';
-import { isValidElement, useRef, useState, type ReactNode } from 'react';
+import { isValidElement, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { DocumentationSearch } from './DocumentationAsk';
+import { copyTextAsync } from 'go-ui';
+import { ReleaseMenu } from './ReleaseMenu';
+import { ecosystemOf, groupByOrigin } from '../libraryOrigins';
 import { LIBS } from '../data';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -21,12 +24,69 @@ interface ToolHit {
   url: string;
 }
 
-const SUGGESTIONS = [
-  ['fa-route', 'Express', 'How do I add middleware to an Express route?'],
-  ['fa-tower-broadcast', 'WebSockets', 'Which library handles WebSockets?'],
-  ['fa-key', 'Authentication', 'How do I sign a JWT?'],
-  ['fa-code', 'HTML', 'How can I parse HTML in Go?'],
+// Each set includes a small, concrete question that works without extra input.
+const suggestions = [
+  [
+    ['fa-route', 'Routing', 'How do I add middleware to an Express route?'],
+    ['fa-key', 'Authentication', 'How do I sign a JWT?'],
+    ['fa-tower-broadcast', 'Real time', 'When should I use Socket.IO instead of WebSockets?'],
+    ['fa-table', 'Data', 'How do I read a CSV and group rows with pandas in Go?'],
+  ],
+  [
+    ['fa-code', 'HTML', 'How do I extract links from HTML with cheerio?'],
+    ['fa-database', 'Storage', 'How do I cache a JSON response in Redis?'],
+    ['fa-code-compare', 'Migration', 'What changes when I port an Axios request to Go?'],
+    ['fa-image', 'Images', 'How do I make a thumbnail with sharp?'],
+  ],
 ];
+const focusedSuggestions = [
+  [
+    ['fa-box', 'Install', 'How do I install this library and import it in Go?'],
+    ['fa-terminal', 'Quick start', 'Show me a complete example I can run.'],
+    ['fa-code-compare', 'Migration', 'Which APIs differ from the original library?'],
+    ['fa-flask', 'Testing', 'How can I test a small example with go test?'],
+  ],
+  [
+    ['fa-book-open', 'Reference', 'Which functions or types should I learn first?'],
+    ['fa-circle-exclamation', 'Errors', 'How do I handle errors in a typical example?'],
+    ['fa-code', 'Integration', 'How would I use this library in a Go web service?'],
+    ['fa-arrows-left-right', 'Comparison', 'When would I use the Go standard library instead?'],
+  ],
+];
+
+const libraryOptions = [
+  { value: '', label: 'All libraries' },
+  ...groupByOrigin(LIBS, ecosystemOf).flatMap(([origin, libraries]) =>
+    libraries.map(({ id, name }) => ({ value: id, label: name, origin }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'en'))),
+];
+
+function AssistantMark() {
+  return (
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+      <path d="M11 3h18a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9H17l-8 5a1 1 0 0 1-1.5-.9v-4.8A9 9 0 0 1 2 24V12a9 9 0 0 1 9-9Z" />
+      <path d="m11 13 6 5-6 5m10 0h8" stroke="var(--portal-primary-text)" fill="none"
+        strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function CopyAnswer({ text }: { text: string }) {
+  const [result, setResult] = useState('');
+  useEffect(() => {
+    if (!result) return;
+    const timer = window.setTimeout(() => setResult(''), 2500);
+    return () => window.clearTimeout(timer);
+  }, [result]);
+
+  async function copy() {
+    setResult(await copyTextAsync(text) ? 'Copied' : 'Copy failed');
+  }
+
+  return <button type="button" className="ask-message-action" onClick={copy} aria-live="polite">
+    <i className="fa-regular fa-copy" aria-hidden="true" /> {result || 'Copy answer'}
+  </button>;
+}
 
 const languages: Record<string, Language> = {
   go: 'golang', golang: 'golang', sh: 'sh', shell: 'sh', bash: 'sh',
@@ -148,46 +208,55 @@ export function Ask() {
   const [input, setInput] = useState('');
   const [docs, setDocs] = useState(false);
   const [visitedDocs, setVisitedDocs] = useState(false);
+  const [libraryId, setLibraryId] = useState('');
+  const [ideaSet, setIdeaSet] = useState(0);
   const field = useRef<HTMLTextAreaElement>(null);
+  const latestQuestion = useRef<HTMLDivElement>(null);
   const { messages, sendMessage, setMessages, status, error, regenerate, stop, clearError } = useChat();
   const busy = status === 'submitted' || status === 'streaming';
+  const chatting = !docs && messages.length > 0;
+  const library = LIBS.find(lib => lib.id === libraryId);
+  const ideas = library ? focusedSuggestions : suggestions;
+  const questionId = messages.findLast(message => message.role === 'user')?.id;
 
-  const send = (text: string) => {
-    const t = text.trim();
-    if (!t || busy) return;
+  // Move to each new question once. Streaming text should never pull a reader away.
+  useEffect(() => {
+    if (questionId) latestQuestion.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [questionId]);
+
+  function send(text: string, fromStarter = false) {
+    const question = text.trim();
+    if (!question || busy) return;
     clearError();
-    sendMessage({ text: t });
-    setInput('');
+    // The same context is visible in the conversation and on the wire.
+    const context = library ? `I'm using ${library.name} (${library.pkg}).\n\n` : '';
+    sendMessage({ text: context + question });
+    if (!fromStarter) setInput('');
     field.current?.focus({ preventScroll: true });
-  };
+  }
 
-  const openDocs = () => {
+  function edit(question: string) {
+    setInput(current => current.trim() ? current.trimEnd() + '\n' + question : question);
+    field.current?.focus();
+  }
+
+  function openDocs() {
     setVisitedDocs(true);
     setDocs(true);
-  };
-  const reset = () => {
+  }
+  function reset() {
     clearError();
     setMessages([]);
     setInput('');
+    setLibraryId('');
+    setIdeaSet(0);
     field.current?.focus();
-  };
-  const chatting = !docs && messages.length > 0;
+  }
 
   return (
     <section className="view active answers-view ask-page" id="view-ask" data-conversation={chatting}>
       <header className="ask-heading">
-        <h1>
-          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor"
-            strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M11 5h18a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8H17l-9 6v-6.6A8 8 0 0 1 3 23V13a8 8 0 0 1 8-8Z" />
-            <path d="m12 14 5 4-5 4m10 0h6" />
-          </svg>
-          Ask GoPorted
-        </h1>
-        {!chatting && <p>Get a Go example or look up an API across {LIBS.length} libraries.</p>}
-      </header>
-
-      <div className="ask-toolbar">
+        <h1><AssistantMark /> Ask GoPorted</h1>
         <div className="ask-modes" role="group" aria-label="Answer mode">
           <button type="button" aria-pressed={!docs} onClick={() => setDocs(false)}>
             <i className="fa-regular fa-comment" aria-hidden="true" /> Ask AI
@@ -196,19 +265,27 @@ export function Ask() {
             <i className="fa-solid fa-magnifying-glass" aria-hidden="true" /> Search docs
           </button>
         </div>
-        {chatting && <button className="answer-action ask-reset" type="button" disabled={busy} onClick={reset}>
-          <i className="fa-solid fa-plus" aria-hidden="true" /> New chat
-        </button>}
-      </div>
-      {visitedDocs && <div hidden={!docs}><DocumentationSearch /></div>}
+        {!chatting && <p>{docs
+          ? 'Look up a function, type or package and jump to its API reference.'
+          : <>Get a Go example, compare APIs or plan a migration across {LIBS.length} libraries.</>}</p>}
+      </header>
+
+      {visitedDocs && <div hidden={!docs}><DocumentationSearch active={docs} /></div>}
       <div hidden={docs}>
         <div className="answer-log" role="log" aria-live="polite" aria-label="Conversation">
           {messages.map((message) => {
             const isUser = message.role === 'user';
             const sources = !isUser ? messageSources(message.parts as readonly ToolPart[]) : [];
+            const complete = !busy || message !== messages.at(-1);
+            const answer = !isUser && complete
+              ? message.parts.flatMap(part => part.type === 'text' ? [part.text] : []).join('\n\n') : '';
             return (
-              <div key={message.id} className={`ask-msg ask-msg-${isUser ? 'user' : 'ai'}`}>
-                <div className="ask-role">{isUser ? 'You' : 'GoPorted'}</div>
+              <div key={message.id} ref={message.id === questionId ? latestQuestion : null}
+                className={`ask-msg ask-msg-${isUser ? 'user' : 'ai'}`}>
+                <div className="ask-role">
+                  {isUser ? 'You' : <><AssistantMark /> GoPorted</>}
+                  {answer && <CopyAnswer text={answer} />}
+                </div>
                 <div className="ask-body">
                   {message.parts.map((part, i) => {
                     if (part.type === 'text') {
@@ -216,7 +293,7 @@ export function Ask() {
                         ? <div key={i} className="ask-user-text">{part.text}</div>
                         : <AnswerMarkdown key={i} text={part.text} />;
                     }
-                    if (!busy || message !== messages[messages.length - 1] ||
+                    if (complete ||
                         !('state' in part) || !['input-streaming', 'input-available'].includes(part.state ?? '') ||
                         !Object.hasOwn(toolLabels, part.type)) return null;
                     const [icon, label] = toolLabels[part.type];
@@ -251,7 +328,7 @@ export function Ask() {
 
           {busy && messages[messages.length - 1]?.role === 'user' && (
             <div className="ask-msg ask-msg-ai">
-              <div className="ask-role">GoPorted</div>
+              <div className="ask-role"><AssistantMark /> GoPorted</div>
               <div className="ask-body">
                 Looking up your question…
               </div>
@@ -271,50 +348,80 @@ export function Ask() {
           )}
         </div>
 
-        <form className="ask-compose" onSubmit={event => {
-          event.preventDefault();
-          send(input);
-        }}>
-          <textarea
-            ref={field}
-            value={input}
-            rows={2}
-            onChange={event => setInput(event.target.value)}
-            onKeyDown={event => {
-              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                event.preventDefault();
-                send(input);
-              }
-            }}
-            placeholder={messages.length ? 'Ask a follow-up question…' : 'What would you like to build in Go?'}
-            aria-label="Ask the go assistant"
-          />
-          <div className="ask-actions">
-            <span><kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</span>
-            {busy && <button className="btn" type="button" onClick={() => stop()}>Stop</button>}
-            <button className="btn primary" type="submit" disabled={busy || !input.trim()}>
-              {busy ? 'Sending…' : 'Send'} <i className="fa-solid fa-arrow-up" aria-hidden="true" />
-            </button>
+        <div className="ask-composer">
+          <form className="ask-compose" onSubmit={event => {
+            event.preventDefault();
+            send(input);
+          }}>
+            <textarea
+              ref={field}
+              value={input}
+              rows={2}
+              onChange={event => setInput(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  send(input);
+                }
+              }}
+              placeholder={library ? `Ask about ${library.name} in Go…`
+                : messages.length ? 'Ask a follow-up question…' : 'Ask a question or paste a code snippet…'}
+              aria-label="Ask the go assistant"
+            />
+            <div className="ask-actions">
+              <div className="ask-focus">
+                {!library && <i className="fa-solid fa-layer-group" aria-hidden="true" />}
+                <ReleaseMenu label="Library focus" hideLabel value={libraryId} options={libraryOptions}
+                  onChange={value => { setLibraryId(value); setIdeaSet(0); }} />
+              </div>
+              {busy && <button className="btn" type="button" onClick={() => stop()}>Stop</button>}
+              <button className="btn primary" type="submit" disabled={busy || !input.trim()}>
+                {busy ? 'Sending…' : 'Send'} <i className="fa-solid fa-arrow-up" aria-hidden="true" />
+              </button>
+            </div>
+          </form>
+          <div className="ask-meta">
+            {chatting && <button className="answer-action ask-reset" type="button" disabled={busy} onClick={reset}>
+              <i className="fa-solid fa-plus" aria-hidden="true" /> New chat
+            </button>}
+            <span className="answer-disclaimer">
+              AI can make mistakes. Verify answers in the{' '}
+              <Link href={library ? '/lib/' + library.id + '#doc/' + encodeURIComponent(library.pkg) : '/explore'}>
+                {library ? library.name + ' docs' : 'library docs'}
+              </Link>.
+            </span>
+            <span className="ask-keys"><kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</span>
           </div>
-        </form>
+        </div>
 
         {!messages.length && !error && (
-          <section className="ask-starters">
-            <h2>Try a question</h2>
-            <div>
-              {SUGGESTIONS.map(([icon, topic, question]) => (
-                <button key={question} type="button" onClick={() => send(question)} disabled={busy} aria-label={question}>
-                  <span><i className={'fa-solid ' + icon} aria-hidden="true" />{topic}</span>
-                  <strong>{question}</strong>
-                  <i className="fa-solid fa-arrow-right" aria-hidden="true" />
-                </button>
-              ))}
+          <section className="ask-starters" aria-labelledby="ask-ideas-title">
+            <div className="ask-starter-head">
+              <h2 id="ask-ideas-title">{library ? 'Try ' + library.name : 'Try a question'}</h2>
+              <button type="button" className="answer-action" disabled={busy}
+                onClick={() => setIdeaSet(index => (index + 1) % ideas.length)}>
+                <i className="fa-solid fa-shuffle" aria-hidden="true" /> More ideas
+              </button>
             </div>
+            <ul aria-live="polite">
+              {ideas[ideaSet].map(([icon, topic, question]) => (
+                <li key={question}>
+                  <button className="ask-suggestion" type="button" onClick={() => send(question, true)}
+                    disabled={busy} aria-label={question}>
+                    <span className="ask-topic-icon"><i className={'fa-solid ' + icon} aria-hidden="true" /></span>
+                    <span className="ask-topic">{topic}</span>
+                    <span className="ask-question">{question}</span>
+                    <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+                  </button>
+                  <button className="ask-edit" type="button" aria-label={'Edit question: ' + question}
+                    title="Add to draft" onClick={() => edit(question)}>
+                    <i className="fa-solid fa-pen" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
-        <p className="answer-disclaimer">AI answers can contain mistakes. Verify code against the{' '}
-          <Link href="/explore">library docs</Link>.
-        </p>
       </div>
     </section>
   );

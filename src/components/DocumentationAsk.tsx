@@ -1,12 +1,12 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { search, type SearchHit } from '../api/graph';
 import { AceCode } from './AceCode';
 
 const suggestions = [
-  ['Parse URL', 'URL helpers'],
+  ['Listen', 'Start a server'],
   ['WebSocket', 'Real-time connections'],
   ['JWT sign', 'Token signing'],
   ['HTML parser', 'Document parsing'],
@@ -45,7 +45,7 @@ function Result({ hit }: { hit: SearchHit }) {
   );
 }
 
-export function DocumentationSearch() {
+export function DocumentationSearch({ active = false }: { active?: boolean }) {
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [hits, setHits] = useState<SearchHit[]>([]);
@@ -54,6 +54,10 @@ export function DocumentationSearch() {
   const [failed, setFailed] = useState(false);
   const request = useRef(0);
   const field = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (active) field.current?.focus({ preventScroll: true });
+  }, [active]);
 
   function clear() {
     request.current++;
@@ -98,7 +102,7 @@ export function DocumentationSearch() {
         <input id="ask-doc-query" ref={field} type="search" value={query} maxLength={256}
           onChange={e => e.target.value ? setQuery(e.target.value) : clear()}
           onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); clear(); } }}
-          placeholder="Try Listen, ReadFile or parse URL" />
+          placeholder="Search symbols and packages…" />
         {(query || submitted) && <button className="answer-clear" type="button" aria-label="Clear search" onClick={clear}>
           <i className="fa-solid fa-xmark" aria-hidden="true" />
         </button>}
@@ -106,7 +110,7 @@ export function DocumentationSearch() {
           Search
         </button>
       </form>
-      <p className="answer-context">Search uses the project’s symbol index. <Link href="/explore">Browse all libraries</Link></p>
+      <p className="answer-context">Results come directly from the Go API index. <Link href="/explore">Browse all libraries</Link></p>
 
       <div role="status" className="sr-only">
         {pending ? 'Searching documentation…' : submitted && !failed && shown.length
@@ -153,7 +157,7 @@ export function DocumentationSearch() {
             ))}
           </section>
           <section>
-            <h2>Example projects</h2>
+            <h2>Runnable examples</h2>
             {examples.map(([id, title, hint]) => (
               <Link key={id} href={'/lib/' + id + '#examples'}>
                 <span>{title}</span><small>{hint}</small>

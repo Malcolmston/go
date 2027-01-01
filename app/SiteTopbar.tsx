@@ -2,6 +2,8 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { LibraryMark } from '../src/components/LibraryMark';
+import { ecosystemOf, groupByOrigin } from '../src/libraryOrigins';
 import { LIBS } from '../src/data';
 import { search, type SearchHit } from '../src/api/graph';
 import { labelForTab, pathForTab } from './nav';
@@ -17,7 +19,7 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
   const dialog = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
   const normalized = query.trim().toLowerCase();
-  const libraries = normalized ? LIBS.filter(lib => [lib.name,lib.id,lib.pkg,...lib.tags].join(' ').toLowerCase().includes(normalized)).slice(0, 6) : [];
+  const libraries = normalized ? LIBS.filter(lib => [lib.name,lib.id,lib.pkg,ecosystemOf(lib),...lib.tags].join(' ').toLowerCase().includes(normalized)).slice(0, 6) : [];
   const current = labelForTab(active);
   const isLibrary = pathname?.startsWith('/lib/');
 
@@ -90,7 +92,7 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
             {!normalized && <><p className="portal-result-label">Quick access</p>{[
               ['explore','Explore packages','fa-solid fa-compass'], ['ask','Documentation search','fa-solid fa-magnifying-glass'], ['howto','Getting started','fa-solid fa-book-open']
             ].map(([id,label, icon]) => <Link className="portal-result" key={id} href={pathForTab(id)} onClick={close}><i className={icon} aria-hidden="true" /><span>{label}</span><i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>)}</>}
-            {libraries.length > 0 && <><p className="portal-result-label">Libraries</p>{libraries.map(lib => <Link key={lib.id} className="portal-result" href={pathForTab(lib.id)} onClick={close}><span className="result-dot" style={{ background: lib.accent }} /><span><strong>{lib.name}</strong><small>{lib.pkg}</small></span><i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>)}</>}
+            {libraries.length > 0 && <><p className="portal-result-label">Libraries</p>{groupByOrigin(libraries, ecosystemOf).flatMap(([, group]) => group).map(lib => <Link key={lib.id} className="portal-result" href={pathForTab(lib.id)} onClick={close}><LibraryMark id={lib.id} origin={ecosystemOf(lib)} /><span><strong>{lib.name}</strong><small>{lib.pkg}</small></span><i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>)}</>}
             {normalized.length >= 2 && <><p className="portal-result-label">API symbols</p>
               {loading && <p className="portal-result-note" role="status">Searching indexed documentation…</p>}
               {failed && <p className="portal-result-note" role="status">Symbol search is unavailable. Library matches are still available.</p>}

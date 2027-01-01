@@ -56,7 +56,7 @@ describe('Parity (index)', () => {
     expect(within(libTable()).getAllByRole('row')[1]).toHaveTextContent('Express');
     expect(within(libTable()).getByText('Unscored')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
-    expect(sort).toHaveTextContent('Name A–Z');
+    expect(sort).toHaveTextContent('By ecosystem');
   });
 
   it('counts each stated verdict once, including deviations already in mismatches', () => {
@@ -67,7 +67,7 @@ describe('Parity (index)', () => {
 
   it('links each library to its own parity record, naming the pinned oracle', () => {
     renderPage();
-    const body = libTable().querySelector('tbody') as HTMLElement;
+    const body = libTable();
     const link = within(body).getByRole('link', { name: 'Express' });
     expect(link).toHaveAttribute('href', '/parity/express');
     expect(within(body).getByText('express@4.19.2')).toBeInTheDocument();
@@ -82,11 +82,45 @@ describe('Parity (index)', () => {
     expect(within(body).queryByRole('link', { name: 'Express' })).toBeNull();
   });
 
+  it('groups by origin with accessible headings and filters to recorded mismatches', async () => {
+    renderPage();
+    expect(screen.getByRole('heading', { name: /Node.js/ })).toBeVisible();
+    expect(screen.getByRole('heading', { name: /Python/ })).toBeVisible();
+    expect(libTable().querySelectorAll('.comparison-origin .eco-icon')).toHaveLength(2);
+    const toggle = screen.getByRole('button', { name: 'Mismatches only' });
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('link', { name: 'NumPy' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Express' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Original vs Go' })).toHaveTextContent('87.5%');
+  });
+
+  it('previews each ecosystem and expands within it', async () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({ ...rows[0], name: 'Port ' + i, slug: 'port' + i, nested: [] }));
+    render(<Parity generatedAt="" rows={many} unaudited={[]} />);
+    expect(screen.queryByRole('link', { name: 'Port 5' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Show all 6 Node.js libraries' }));
+    expect(screen.getByRole('link', { name: 'Port 5' })).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Show fewer Node.js libraries' }));
+    expect(screen.queryByRole('link', { name: 'Port 5' })).toBeNull();
+  });
+
+  it('uses the catalog origin for groups and leaves the actual reference package visible', async () => {
+    const gltf = { ...rows[0], slug: 'gltf', name: 'glTF', upstream: { ...rows[0].upstream, raw: '@gltf-transform/core' } };
+    render(<Parity generatedAt="" origins={{ gltf: 'Khronos' }} rows={[gltf, rows[1]]} unaudited={[]} />);
+    expect(screen.getByRole('heading', { name: /Khronos/ })).toBeVisible();
+    await userEvent.click(screen.getByRole('combobox', { name: 'Ecosystem' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Khronos' }));
+    expect(screen.getByText('Khronos · tested with Node.js')).toBeVisible();
+    expect(screen.getByText('@gltf-transform/core')).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'NumPy' })).toBeNull();
+  });
+
   it('filters by upstream ecosystem', async () => {
     renderPage();
     expect(document.querySelector('#view-parity select')).toBeNull();
     await userEvent.click(screen.getByRole('combobox', { name: 'Ecosystem' }));
-    await userEvent.click(screen.getByRole('option', { name: 'python' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Python' }));
     const body = libTable().querySelector('tbody') as HTMLElement;
     expect(within(body).queryByRole('link', { name: 'Express' })).toBeNull();
     expect(within(body).getByRole('link', { name: 'NumPy' })).toBeInTheDocument();
@@ -98,7 +132,7 @@ describe('Parity (index)', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(/ports qs@6.11.2/)).toBeInTheDocument();
+    expect(screen.getByText('qs@6.11.2')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'qs' })).toHaveAttribute(
       'href',
       '/parity/express#express-nested-qs',

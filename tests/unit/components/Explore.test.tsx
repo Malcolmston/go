@@ -268,4 +268,55 @@ describe('Explore', () => {
     await user.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(input).toHaveFocus();
   });
+
+  it('explores a cluster progressively and groups the keyboard-accessible list by origin', async () => {
+    vi.resetModules();
+    const make = (id: string, library: string) => ({
+      id, library, name: id.split('/').at(-1), importPath: id, symbolCount: 2, synopsis: '',
+    });
+    const root = make('goported.com/express', 'express');
+    const neighbors = Array.from({ length: 12 }, (_, n) => make(root.id + '/pkg' + n, 'express'));
+    const payload = {
+      generatedAt: 'x',
+      libraries: [{ id: 'express', name: 'Express' }, { id: 'numpy', name: 'numpy' }],
+      packages: [root, ...neighbors, make('goported.com/numpy', 'numpy')],
+      edges: neighbors.map(node => ({ source: node.id, target: root.id, weight: 1, kind: 'import' })),
+    };
+    global.fetch = vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url).includes('/api/')) throw new Error('offline');
+      return Response.json(payload);
+    });
+    const { Explore: Fresh } = await import('../../../src/components/Explore');
+    const user = userEvent.setup();
+    const { container } = render(<Fresh />);
+    const button = (name: string) => screen.getByRole('button', { name });
+    const plotted = () => container.querySelectorAll('.xpl-node');
+    await waitFor(() => expect(plotted()).toHaveLength(14));
+    await user.click(button('Zoom in'));
+    expect(button('Fit all packages')).toHaveTextContent('130%');
+    await user.click(button('Fit all packages'));
+    await user.click(screen.getByRole('button', { name: /Python 1/ }));
+    expect(plotted()).toHaveLength(1);
+    await user.click(button('All'));
+    await user.click(button(root.id));
+    expect(plotted()).toHaveLength(9);
+    await user.click(button('Show 4 more neighbors'));
+    expect(plotted()).toHaveLength(13);
+    await user.click(button('Show fewer'));
+    expect(plotted()).toHaveLength(9);
+    await user.click(button('List'));
+    expect(screen.getByRole('heading', { name: /Node.js/ })).toBeVisible();
+    expect(screen.getByRole('heading', { name: /Python/ })).toBeVisible();
+    await user.click(button('Show packages in Express'));
+    await user.type(screen.getByRole('searchbox', { name: 'Filter package list' }), 'pkg11');
+    await user.click(button(root.id + '/pkg11'));
+    expect(screen.getByRole('complementary')).toHaveAccessibleName('Details for ' + root.id + '/pkg11');
+    await user.click(button('Back to overview'));
+    const pane = screen.getByRole('group', { name: /Package graph/ });
+    pane.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('complementary')).toHaveAccessibleName('Details for ' + root.id);
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(plotted()).toHaveLength(14));
+  });
 });
