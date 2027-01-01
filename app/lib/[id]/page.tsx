@@ -1,19 +1,19 @@
-// Dynamic per-library route: /lib/<id> (e.g. /lib/express, /lib/socketio).
-//
-// This is a SERVER component so it can export generateStaticParams(), which the
-// static export (output:'export' on GitHub Pages) needs to know every library
-// page to emit. It resolves the route id and hands it to a small client child;
-// the actual view (LibView, which pulls in browser-only doc rendering) is loaded
-// client-only there, matching the aggregator's client-SPA model.
 import type { Metadata } from 'next';
 import { permanentRedirect, notFound } from 'next/navigation';
 import { LIBS } from '../../../src/data';
-import { getExample } from '../../../api/_lib/data';
+import { getExample, getParityFor } from '../../../api/_lib/data';
 import { repoKey } from '../../../src/parityLookup';
 import { notFoundMetadata } from '../../notFoundMetadata';
 import { pageMetadata } from '../../seo';
 import { aliasFor } from './alias';
 import LibClient from './LibClient';
+import { parityPanelData } from '../../../src/components/ParityPanel';
+import { libraryGuides } from '../../../src/libraryGuides';
+import { libraryFeatures } from '../../../src/libraryFeatures';
+import { quickStarts } from '../../../src/quickStarts';
+import '../../library.css';
+import '../../embedded-api.css';
+import '../../embedded-parity.css';
 
 // Emit one static page per library so `next build` with output:'export' writes
 // every /lib/<id>.html. Covers both plain ids (express) and dotted ones
@@ -79,6 +79,20 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   // static export, where an unknown id can only be served by the host's 404.
   const lib = LIBS.find(l => l.id === decoded);
   if (!lib) notFound();
-  const exampleId = getExample(lib.id) ? lib.id : getExample(repoKey(lib)) ? repoKey(lib) : undefined;
-  return <LibClient id={decoded} exampleId={exampleId} />;
+  const key = repoKey(lib);
+  const example = getExample(lib.id) ?? getExample(key);
+  const moduleLines = example?.goMod?.split('\n').map(line => line.trim().replace(/^require\s+/, '').split(/\s+/));
+  // Use the dependency pinned by this exact example, including require blocks
+  // and Go tools. Keep the project files out of the initial page payload.
+  const guide = {
+    ...libraryGuides[lib.id],
+    features: libraryFeatures[lib.id],
+    quickCode: quickStarts[lib.id],
+    version: moduleLines?.find(([pkg]) => pkg === lib.pkg)?.[1],
+    goVersion: moduleLines?.find(([pkg]) => pkg === 'go')?.[1],
+  };
+  return (
+    <LibClient id={decoded} exampleId={example?.library} guide={guide}
+      parityReport={parityPanelData(getParityFor(key))} />
+  );
 }

@@ -100,3 +100,59 @@ describe('DocsApp', () => {
     expect(crumb).toHaveTextContent('express');
   });
 });
+
+describe('DocsApp inside a library tab', () => {
+  const middleware = '#doc/' + encodeURIComponent(sample.packages[1].importPath);
+
+  it('uses the host navigation and keeps the reference directly in the tab', () => {
+    render(<DocsApp embedded index={sample} />);
+    expect(screen.queryByRole('main')).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Search symbols' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Package sections' })).toHaveTextContent('Functions');
+    expect(screen.getByText('More package documentation')).toBeInTheDocument();
+  });
+
+  it('filters packages by keyboard and keeps links qualified by import path', async () => {
+    const user = userEvent.setup();
+    render(<DocsApp embedded index={sample} />);
+    await user.click(screen.getByRole('button', { name: /Package express/ }));
+    await user.type(screen.getByRole('searchbox', { name: 'Filter packages' }), 'middle{Enter}');
+    expect(await screen.findByRole('link', { name: 'Gzip' })).toHaveAttribute('href', middleware + '/sym-Gzip');
+    expect(window.location.hash).toBe(middleware);
+    expect(screen.getByRole('link', { name: 'Functions' })).toHaveAttribute('href', middleware + '/api-functions');
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Package middleware/ })).toHaveFocus();
+  });
+
+  it('opens a symbol from search and restores the default package on #api', async () => {
+    const user = userEvent.setup();
+    render(<DocsApp embedded index={sample} />);
+    await user.type(screen.getByRole('combobox'), 'Gzip{Enter}');
+    expect(await screen.findByRole('heading', { name: 'func Gzip' })).toHaveAttribute('id', 'sym-Gzip');
+    expect(window.location.hash).toBe(middleware + '/sym-Gzip');
+    await act(async () => {
+      window.location.hash = '#api';
+      window.dispatchEvent(new Event('hashchange'));
+    });
+    expect(screen.getByRole('button', { name: /Package express/ })).toBeInTheDocument();
+  });
+
+  it('retries a failed fetch and removes the package switcher for a single package', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ ...sample, packages: [sample.packages[0]] }) });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      render(<DocsApp embedded url="/doc.json" />);
+      expect(await screen.findByRole('alert')).toHaveTextContent('Could not load');
+      await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      expect(await screen.findByRole('link', { name: 'Static' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Package express/ })).not.toBeInTheDocument();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

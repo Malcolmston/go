@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { memo, useEffect, useMemo, useState, useCallback } from 'react';
 import type { MouseEvent } from 'react';
 import type { DocIndex } from '../../docs/types';
-import { PackageNav } from './PackageNav';
-import { PackageView } from './PackageView';
+import { PackageNav, PackagePicker } from './PackageNav';
+import { docHref } from './SummaryTable';
+import { PackageView, type PackageViewProps } from './PackageView';
 import { SymbolSearch, buildIndex } from './SymbolSearch';
 import { docArray } from './docArray';
 import './godoc.css';
@@ -22,6 +23,11 @@ export interface DocsAppProps {
   // hash-routed — passes false so the renderer keeps package selection in local
   // state and does not fight the host router.
   hashRouting?: boolean;
+  // Render only the reference inside a host library tab. Its qualified
+  // #doc/<package>/<anchor> links take precedence over standalone routing.
+  embedded?: boolean;
+  // Supply the host's code renderer without requiring Ace in standalone docs.
+  exampleRenderer?: PackageViewProps['exampleRenderer'];
   // Optional local symbol search endpoint (the aggregator's /api/search)
   // and the current library id. When set, the header symbol search queries the
   // backend (scoped to `library`) and falls back to the local index on failure or
@@ -31,6 +37,10 @@ export interface DocsAppProps {
 }
 
 const PKG_PREFIX = 'pkg/';
+
+// A single package may have over a thousand exports. Keep its markup intact
+// while updating the current URL, selection and scroll target.
+const EmbeddedPackage = memo(PackageView);
 
 function readHashPkg(): string | null {
   if (typeof location === 'undefined') return null;
@@ -56,7 +66,9 @@ function shortModule(m: string): string {
 // two-column body (package sidebar + package documentation main). Selection is
 // hash-routable by import path (#pkg/<importPath>) when hashRouting is on.
 // Pass `index` directly, or a `url` to fetch a doc.json.
-export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint, library }: DocsAppProps) {
+export function DocsApp({ index, url, title, hashRouting: routePackages = true, searchEndpoint, library, embedded = false, exampleRenderer }: DocsAppProps) {
+  const hashRouting = routePackages && !embedded;
+  const [retry, setRetry] = useState(0);
   const [data, setData] = useState<DocIndex | null>(index ?? null);
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState<string>('');
@@ -104,7 +116,7 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
     return () => {
       cancelled = true;
     };
-  }, [index, url]);
+  }, [index, url, retry]);
 
   const packages = useMemo(() => docArray(data?.packages), [data]);
 
@@ -137,6 +149,11 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
     if (hashRouting || !packages.length || typeof window === 'undefined') return;
     const sync = () => {
       const raw = window.location.hash.slice(1);
+      if (embedded && raw === 'api') {
+        setActive(packages[0].importPath);
+        setPendingScroll(null);
+        return;
+      }
       let packagePath = '';
       let anchor = '';
       try {
@@ -148,7 +165,13 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
           anchor = decodeURIComponent(raw);
         } else return;
       } catch { return; }
-      const entries = buildIndex(packages);
+      const pkg = packages.find(p => p.importPath === packagePath);
+      if (embedded && pkg && (!anchor || anchor.startsWith('api-'))) {
+        setActive(pkg.importPath);
+        setPendingScroll(anchor || 'api-packages');
+        return;
+      }
+      const entries = buildIndex(pkg ? [pkg] : packages);
       const hit = entries.find(e => (!packagePath || e.importPath === packagePath) &&
         (e.anchorId === anchor || (anchor.startsWith('sym-') &&
           (e.kind === 'const' || e.kind === 'var') && e.label.split(', ').includes(anchor.slice(4)))));
@@ -157,19 +180,20 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
       setActive(target);
       setActiveSym(hit?.anchorId || null);
       if (hit) setPendingScroll(hit.anchorId);
+      else if (embedded && anchor.startsWith('sym-')) setPendingScroll(anchor);
     };
     sync();
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
-  }, [packages, hashRouting]);
+  }, [packages, hashRouting, embedded]);
 
   // Track the raw hash so the breadcrumb can show a `#sym-…` anchor segment.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (embedded || typeof window === 'undefined') return;
     const on = () => setHash(location.hash);
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
-  }, []);
+  }, [embedded]);
 
   // Scroll a freshly-selected symbol into view once its package has rendered.
   // Two rAFs so the new <main> subtree is laid out before we measure it.
@@ -179,7 +203,7 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
     const raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
         const el = document.getElementById(pendingScroll);
-        if (el) el.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+        if (el) el.scrollIntoView?.({ behavior: embedded ? 'auto' : 'smooth', block: 'start' });
         setPendingScroll(null);
       });
     });
@@ -187,7 +211,7 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
       cancelAnimationFrame(raf1);
       if (raf2) cancelAnimationFrame(raf2);
     };
-  }, [pendingScroll, active]);
+  }, [pendingScroll, active, embedded]);
 
   // Select a package. With hashRouting on the hash is authoritative; otherwise we
   // update local state directly.
@@ -235,6 +259,47 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
     return null;
   }, [hash, hashRouting, activeSym]);
   const symLabel = symId ? symId.replace(/^sym-/, '') : null;
+
+  if (embedded) {
+    // Native hash changes preserve browser history. A second click on the
+    // same link has no hashchange, so repeat its scroll here.
+    function navigate(importPath: string, anchor?: string) {
+      const href = docHref(importPath, anchor);
+      if (location.hash === href) setPendingScroll(anchor || 'api-packages');
+      else location.hash = href;
+    }
+    function repeatLink(event: MouseEvent<HTMLDivElement>) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#doc/"]');
+      if (link && link.hash === location.hash) {
+        event.preventDefault();
+        setPendingScroll(decodeURIComponent(link.hash.split('/')[2]));
+      }
+    }
+
+    return (
+      <div className="gd-root gd-embedded" onClick={repeatLink}>
+        {error ? (
+          <div className="gd-status" role="alert">
+            <span>Could not load the API reference.</span>
+            <button type="button" onClick={() => setRetry(n => n + 1)}>Try again</button>
+          </div>
+        ) : !data || !current ? (
+          <p className="gd-status" role="status">
+            {!data && url ? 'Loading API reference…' : 'No packages are documented for this library yet.'}
+          </p>
+        ) : (
+          <>
+            <div className="gd-tools" id="api-packages">
+              <PackagePicker packages={packages} active={current.importPath} onSelect={navigate} />
+              <SymbolSearch packages={packages} onPick={navigate} searchEndpoint={searchEndpoint} library={library} />
+            </div>
+            <EmbeddedPackage key={current.importPath} pkg={current} embedded exampleRenderer={exampleRenderer} />
+          </>
+        )}
+      </div>
+    );
+  }
 
   if (error) {
     return (

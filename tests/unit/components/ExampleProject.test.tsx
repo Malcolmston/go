@@ -6,12 +6,12 @@ describe('ExampleProject', () => {
   it('shows real project files, including pinned dependency files, and a local run command', async () => {
     render(<ExampleProject example={{ library:'express',path:'examples/express/main.go',code:'package main\nfunc main() {}',goMod:'module example\ngo 1.25.2',goSum:'example v1.0.0 h1:checksum',readme:'A runnable example' }}/>);
     const project=screen.getByRole('region',{name:'Runnable example project'});
-    expect(within(project).getByText(/package main/)).toBeInTheDocument();
+    expect(project.querySelector('.portal-example-code pre')).toHaveTextContent('package main');
     await userEvent.click(within(project).getByRole('button',{name:'go.mod'}));
-    expect(within(project).getByText(/module example/)).toBeInTheDocument();
+    expect(project.querySelector('.portal-example-code pre')).toHaveTextContent('module example');
     await userEvent.click(within(project).getByRole('button',{name:'go.sum'}));
-    expect(within(project).getByText(/h1:checksum/)).toBeInTheDocument();
-    expect(within(project).getByText(/GOWORK=off go run/)).toBeInTheDocument();
+    expect(project.querySelector('.portal-example-code pre')).toHaveTextContent('h1:checksum');
+    expect(project.querySelector('.lib-section pre')).toHaveTextContent('GOWORK=off go run');
     expect(within(project).getByRole('link',{name:'View source'})).toHaveAttribute('href','https://github.com/Malcolmston/go/tree/main/examples/express');
   });
   it('does not offer a truncated source as a complete download', () => {

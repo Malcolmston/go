@@ -824,7 +824,7 @@ _ = idx.Add(lucene.Document{ID: "1", Fields: map[string]string{
 res, _ := idx.SearchString("body:programming +body:go -rust", 10)
 fmt.Println("matches:", res.Total)
 for _, hit := range res.Hits {
-	fmt.Printf("  %s  %.3f\n", hit.ID, hit.Score)
+	fmt.Printf("  %s  %.3f\\n", hit.ID, hit.Score)
 }`,
   integrate:
 `<span class="tok-c">// Build a boolean query by hand — the programmatic form of a</span>
@@ -836,7 +836,7 @@ bq := lucene.NewBooleanQuery().
 
 res := idx.Search(bq, 10)
 for _, hit := range res.Hits {
-	fmt.Printf("%s  score=%.3f\n", hit.ID, hit.Score)
+	fmt.Printf("%s  score=%.3f\\n", hit.ID, hit.Score)
 }
 
 <span class="tok-c">// Prefix and range queries reach whole families of terms at once.</span>
@@ -3029,7 +3029,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { v5 } from \"uuid\";\nconsole.log(v5(\"example.com\", v5.DNS));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/uuid\"\n)\n\nfunc main() {\n\tu, e := uuid.V5(\"example.com\", uuid.DNS)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(u.String())\n}\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/uuid\"\n)\n\nfunc main() {\n\tu, e := uuid.V5(\"example.com\", uuid.DNS)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(u.String())\n}\n",
     "integrate": "go get github.com/malcolmston/uuid@v0.1.0"
   },
   {
@@ -3053,8 +3053,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against nanoid@6.0.2",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import { customAlphabet } from \"nanoid\";\nconsole.log(customAlphabet(\"0123456789\",12)());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/nanoid\"\n)\n\nfunc main() {\n\tid, e := nanoid.Custom(\"0123456789\", 12)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(\"Generated numeric ID of length\", len(id))\n}\n",
+    "node_code": "import { customAlphabet } from \"nanoid\";\nconsole.log(customAlphabet(\"0123456789\", 12)());",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/nanoid\"\n)\n\nfunc main() {\n\tid, e := nanoid.Custom(\"0123456789\", 12)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(\"Generated numeric ID of length\", len(id))\n}\n",
     "integrate": "go get github.com/malcolmston/nanoid@v0.1.0"
   },
   {
@@ -3078,8 +3078,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against lru-cache@11.6.9",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import { LRUCache } from \"lru-cache\";\nconst c = new LRUCache({max:2}); c.set(\"a\",1); c.set(\"b\",2); c.get(\"a\"); c.set(\"c\",3); console.log([...c.keys()]);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/lrucache\"\n)\n\nfunc main() {\n\tc, e := lrucache.New[string, int](2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tc.Set(\"a\", 1)\n\tc.Set(\"b\", 2)\n\tc.Get(\"a\")\n\tc.Set(\"c\", 3)\n\tfmt.Println(c.Keys())\n}\n",
+    "node_code": "import { LRUCache } from \"lru-cache\";\nconst c = new LRUCache({ max: 2 });\nc.set(\"a\", 1);\nc.set(\"b\", 2);\nc.get(\"a\");\nc.set(\"c\", 3);\nconsole.log([...c.keys()]);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/lrucache\"\n)\n\nfunc main() {\n\tc, e := lrucache.New[string, int](2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tc.Set(\"a\", 1)\n\tc.Set(\"b\", 2)\n\tc.Get(\"a\")\n\tc.Set(\"c\", 3)\n\tfmt.Println(c.Keys())\n}\n",
     "integrate": "go get github.com/malcolmston/lrucache@v0.1.0"
   },
   {
@@ -3103,8 +3103,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against eventemitter3@5.0.4",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import Emitter from \"eventemitter3\";\nconst e = new Emitter(); e.once(\"ready\",console.log); e.emit(\"ready\",\"started\");",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/eventemitter3\"\n)\n\nfunc main() {\n\te := eventemitter3.New()\n\te.Once(\"ready\", func(a ...any) { fmt.Println(a...) })\n\te.Emit(\"ready\", \"started\")\n\te.Emit(\"ready\", \"ignored\")\n}\n",
+    "node_code": "import Emitter from \"eventemitter3\";\nconst e = new Emitter();\ne.once(\"ready\", console.log);\ne.emit(\"ready\", \"started\");",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/eventemitter3\"\n)\n\nfunc main() {\n\te := eventemitter3.New()\n\te.Once(\"ready\", func(a ...any) { fmt.Println(a...) })\n\te.Emit(\"ready\", \"started\")\n\te.Emit(\"ready\", \"ignored\")\n}\n",
     "integrate": "go get github.com/malcolmston/eventemitter3@v0.1.0"
   },
   {
@@ -3128,8 +3128,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against mitt@3.0.1",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import mitt from \"mitt\";\nconst b=mitt(); b.on(\"*\",console.log); b.emit(\"ready\",true);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/mitt\"\n)\n\nfunc main() {\n\tb := mitt.New()\n\tb.On(\"*\", func(e string, v any) { fmt.Println(e, v) })\n\tb.Emit(\"ready\", true)\n}\n",
+    "node_code": "import mitt from \"mitt\";\nconst b = mitt();\nb.on(\"*\", console.log);\nb.emit(\"ready\", true);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/mitt\"\n)\n\nfunc main() {\n\tb := mitt.New()\n\tb.On(\"*\", func(e string, v any) { fmt.Println(e, v) })\n\tb.Emit(\"ready\", true)\n}\n",
     "integrate": "go get github.com/malcolmston/mitt@v0.1.0"
   },
   {
@@ -3154,7 +3154,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import prettyBytes from \"pretty-bytes\";\nconsole.log(prettyBytes(1234567));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/prettybytes\"\n)\n\nfunc main() {\n\ts, err := prettybytes.Format(1234567, prettybytes.Options{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/prettybytes\"\n)\n\nfunc main() {\n\ts, err := prettybytes.Format(1234567, prettybytes.Options{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
     "integrate": "go get github.com/malcolmston/prettybytes@v0.1.0"
   },
   {
@@ -3179,7 +3179,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import humanizeDuration from \"humanize-duration\";\nconsole.log(humanizeDuration(3661000));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/humanize-duration\"\n)\n\nfunc main() {\n\ts, err := humanizeduration.Humanize(3661000, humanizeduration.Options{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/humanize-duration\"\n)\n\nfunc main() {\n\ts, err := humanizeduration.Humanize(3661000, humanizeduration.Options{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
     "integrate": "go get github.com/malcolmston/humanize-duration@v0.1.0"
   },
   {
@@ -3203,8 +3203,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against filesize@11.0.45",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import { filesize } from \"filesize\";\nconsole.log(filesize(1048576,{base:2,standard:\"iec\"}));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/filesize\"\n)\n\nfunc main() {\n\ts, err := filesize.Format(1048576, filesize.Options{Base2: true, IEC: true})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
+    "node_code": "import { filesize } from \"filesize\";\nconsole.log(filesize(1048576, { base: 2, standard: \"iec\" }));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/filesize\"\n)\n\nfunc main() {\n\ts, err := filesize.Format(1048576, filesize.Options{Base2: true, IEC: true})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
     "integrate": "go get github.com/malcolmston/filesize@v0.1.0"
   },
   {
@@ -3229,7 +3229,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import dotenv from \"dotenv\";\nconsole.log(dotenv.parse(Buffer.from(\"MODE=development\")).MODE);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/dotenv\"\n)\n\nfunc main() { fmt.Println(dotenv.Parse(\"MODE=development\")[\"MODE\"]) }\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/dotenv\"\n)\n\nfunc main() {\n\tfmt.Println(dotenv.Parse(\"MODE=development\")[\"MODE\"])\n}\n",
     "integrate": "go get github.com/malcolmston/dotenv@v0.1.0"
   },
   {
@@ -3254,7 +3254,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import ini from \"ini\";\nconsole.log(ini.parse(\"[server]\\nport=8080\").server.port);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/ini\"\n)\n\nfunc main() {\n\tconfig := ini.Parse(\"[server]\\nport=8080\")\n\tfmt.Println(config[\"server\"].(map[string]any)[\"port\"])\n}\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/ini\"\n)\n\nfunc main() {\n\tconfig := ini.Parse(\"[server]\\nport=8080\")\n\tfmt.Println(config[\"server\"].(map[string]any)[\"port\"])\n}\n",
     "integrate": "go get github.com/malcolmston/ini@v0.1.0"
   },
   {
@@ -3278,8 +3278,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against papaparse@5.7.2",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import Papa from \"papaparse\";\nconsole.log(Papa.parse(\"name,score\\nAda,42\",{delimiter:\",\"}).data[1]);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/papaparse\"\n)\n\nfunc main() {\n\trows, e := papaparse.Parse(\"name,score\\nAda,42\", papaparse.Options{})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(rows[1][0], rows[1][1])\n}\n",
+    "node_code": "import Papa from \"papaparse\";\nconsole.log(Papa.parse(\"name,score\\nAda,42\", { delimiter: \",\" }).data[1]);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/papaparse\"\n)\n\nfunc main() {\n\trows, e := papaparse.Parse(\"name,score\\nAda,42\", papaparse.Options{})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(rows[1][0], rows[1][1])\n}\n",
     "integrate": "go get github.com/malcolmston/papaparse@v0.1.0"
   },
   {
@@ -3304,7 +3304,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import Big from \"big.js\";\nconsole.log(new Big(\"0.1\").plus(\"0.2\").toString());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/bigjs\"\n)\n\nfunc main() { a, _ := bigjs.New(\"0.1\"); b, _ := bigjs.New(\"0.2\"); fmt.Println(a.Plus(b)) }\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/bigjs\"\n)\n\nfunc main() {\n\ta, _ := bigjs.New(\"0.1\")\n\tb, _ := bigjs.New(\"0.2\")\n\tfmt.Println(a.Plus(b))\n}\n",
     "integrate": "go get github.com/malcolmston/bigjs@v0.1.0"
   },
   {
@@ -3329,7 +3329,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import Fraction from \"fraction.js\";\nconsole.log(new Fraction(\"1/3\").add(\"2/5\").toFraction());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/fractionjs\"\n)\n\nfunc main() { a, _ := fractionjs.New(\"1/3\"); b, _ := fractionjs.New(\"2/5\"); fmt.Println(a.Add(b)) }\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/fractionjs\"\n)\n\nfunc main() {\n\ta, _ := fractionjs.New(\"1/3\")\n\tb, _ := fractionjs.New(\"2/5\")\n\tfmt.Println(a.Add(b))\n}\n",
     "integrate": "go get github.com/malcolmston/fractionjs@v0.1.0"
   },
   {
@@ -3354,7 +3354,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import BigNumber from \"bignumber.js\";\nconsole.log(new BigNumber(\"0.1\").plus(\"0.2\").toString());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/bignumber\"\n)\n\nfunc main() { a, _ := bignumber.New(\"0.1\"); b, _ := bignumber.New(\"0.2\"); fmt.Println(a.Plus(b)) }\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/bignumber\"\n)\n\nfunc main() {\n\ta, _ := bignumber.New(\"0.1\")\n\tb, _ := bignumber.New(\"0.2\")\n\tfmt.Println(a.Plus(b))\n}\n",
     "integrate": "go get github.com/malcolmston/bignumber@v0.1.0"
   },
   {
@@ -3379,7 +3379,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import JSON5 from \"json5\";\nconsole.log(JSON5.parse(\"{answer:0x2a, ready:true,}\").answer);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/json5\"\n)\n\nfunc main() {\n\tv, e := json5.Parse(\"{answer:0x2a, /* config */ ready:true,}\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.(map[string]any)[\"answer\"])\n}\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/json5\"\n)\n\nfunc main() {\n\tv, e := json5.Parse(\"{answer:0x2a, /* config */ ready:true,}\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.(map[string]any)[\"answer\"])\n}\n",
     "integrate": "go get github.com/malcolmston/json5@v0.1.0"
   },
   {
@@ -3403,8 +3403,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against jsonc-parser@3.3.1",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import {parse} from \"jsonc-parser\";\nconsole.log(parse('{// config\\n\"retries\":3,}', [], {allowTrailingComma:true}).retries);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/jsonc\"\n)\n\nfunc main() {\n\tv, e := jsonc.Parse(\"{ // comment\\n\\\"retries\\\": 3,\\n}\", jsonc.Options{AllowTrailingComma: true})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.(map[string]any)[\"retries\"])\n}\n",
+    "node_code": "import { parse } from \"jsonc-parser\";\nconsole.log(\n  parse('{// config\\n\"retries\":3,}', [], { allowTrailingComma: true })\n    .retries,\n);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/jsonc\"\n)\n\nfunc main() {\n\tv, e := jsonc.Parse(\"{ // comment\\n\\\"retries\\\": 3,\\n}\", jsonc.Options{AllowTrailingComma: true})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.(map[string]any)[\"retries\"])\n}\n",
     "integrate": "go get github.com/malcolmston/jsonc@v0.1.0"
   },
   {
@@ -3428,8 +3428,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against query-string@10.0.1",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import queryString from \"query-string\";\nconsole.log(queryString.stringify({search:\"Go libraries\",page:2}));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/querystring\"\n)\n\nfunc main() {\n\tv, e := querystring.Stringify(map[string]any{\"search\": \"Go libraries\", \"page\": 2}, querystring.Options{})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v)\n}\n",
+    "node_code": "import queryString from \"query-string\";\nconsole.log(queryString.stringify({ search: \"Go libraries\", page: 2 }));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/querystring\"\n)\n\nfunc main() {\n\tv, e := querystring.Stringify(map[string]any{\"search\": \"Go libraries\", \"page\": 2}, querystring.Options{})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v)\n}\n",
     "integrate": "go get github.com/malcolmston/querystring@v0.1.0"
   },
   {
@@ -3453,8 +3453,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against he@2.0.0",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import he from \"he\";\nconsole.log(he.escape(\"<hello>&\")); console.log(he.decode(\"&copy;\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/he\"\n)\n\nfunc main() { fmt.Println(he.Escape(\"<hello>&\")); fmt.Println(he.Decode(\"&copy;\")) }\n",
+    "node_code": "import he from \"he\";\nconsole.log(he.escape(\"<hello>&\"));\nconsole.log(he.decode(\"&copy;\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/he\"\n)\n\nfunc main() {\n\tfmt.Println(he.Escape(\"<hello>&\"))\n\tfmt.Println(he.Decode(\"&copy;\"))\n}\n",
     "integrate": "go get github.com/malcolmston/he@v0.1.0"
   },
   {
@@ -3479,7 +3479,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import camelCase from \"camelcase\";\nconsole.log(camelCase(\"my favorite library\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/camelcase\"\n)\n\nfunc main() { fmt.Println(camelcase.Convert(\"my favorite library\", camelcase.Options{})) }\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/camelcase\"\n)\n\nfunc main() {\n\tfmt.Println(camelcase.Convert(\"my favorite library\", camelcase.Options{}))\n}\n",
     "integrate": "go get github.com/malcolmston/camelcase@v0.1.0"
   },
   {
@@ -3504,7 +3504,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import decamelize from \"decamelize\";\nconsole.log(decamelize(\"someURLThing\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/decamelize\"\n)\n\nfunc main() { fmt.Println(decamelize.Convert(\"someURLThing\", decamelize.Options{})) }\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/decamelize\"\n)\n\nfunc main() {\n\tfmt.Println(decamelize.Convert(\"someURLThing\", decamelize.Options{}))\n}\n",
     "integrate": "go get github.com/malcolmston/decamelize@v0.1.0"
   },
   {
@@ -3528,8 +3528,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against diff@10.0.1",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import {diffChars} from \"diff\";\nconsole.log(diffChars(\"hello\",\"hello!\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/diff\"\n)\n\nfunc main() {\n\tc, e := diff.DiffChars(\"hello\", \"hello!\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfor _, part := range c {\n\t\tfmt.Println(part.Added, part.Removed, part.Value)\n\t}\n}\n",
+    "node_code": "import { diffChars } from \"diff\";\nconsole.log(diffChars(\"hello\", \"hello!\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/diff\"\n)\n\nfunc main() {\n\tc, e := diff.DiffChars(\"hello\", \"hello!\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfor _, part := range c {\n\t\tfmt.Println(part.Added, part.Removed, part.Value)\n\t}\n}\n",
     "integrate": "go get github.com/malcolmston/diff@v0.1.0"
   },
   {
@@ -3553,8 +3553,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against simple-statistics@8.0.1",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import {mean, median} from \"simple-statistics\";\nconsole.log(mean([1,2,3]),median([1,2,3]));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/simple-statistics\"\n)\n\nfunc main() {\n\tm, e := simplestatistics.Mean([]float64{1, 2, 3, 4, 5})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(m)\n}\n",
+    "node_code": "import { mean, median } from \"simple-statistics\";\nconsole.log(mean([1, 2, 3]), median([1, 2, 3]));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/simple-statistics\"\n)\n\nfunc main() {\n\tm, e := simplestatistics.Mean([]float64{1, 2, 3, 4, 5})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(m)\n}\n",
     "integrate": "go get github.com/malcolmston/simple-statistics@v0.1.0"
   },
   {
@@ -3578,8 +3578,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against mathjs@15.3.0",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import {add, multiply} from \"mathjs\";\nconsole.log(add(2,3),multiply([1,2],2));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/mathjs\"\n)\n\nfunc main() {\n\tm, e := mathjs.MatrixMultiply([][]float64{{1, 2}, {3, 4}}, [][]float64{{2, 0}, {0, 2}})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(m)\n}\n",
+    "node_code": "import { add, multiply } from \"mathjs\";\nconsole.log(add(2, 3), multiply([1, 2], 2));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/mathjs\"\n)\n\nfunc main() {\n\tm, e := mathjs.MatrixMultiply([][]float64{{1, 2}, {3, 4}}, [][]float64{{2, 0}, {0, 2}})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(m)\n}\n",
     "integrate": "go get github.com/malcolmston/mathjs@v0.1.0"
   },
   {
@@ -3603,8 +3603,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against chroma-js@3.3.2",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import chroma from \"chroma-js\";\nconsole.log(chroma.mix(\"red\",\"blue\",0.5,\"rgb\").hex());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/chroma\"\n)\n\nfunc main() {\n\ta, e := chroma.New(\"#336699\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(a.Hex(), a.Luminance())\n}\n",
+    "node_code": "import chroma from \"chroma-js\";\nconsole.log(chroma.mix(\"red\", \"blue\", 0.5, \"rgb\").hex());",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/chroma\"\n)\n\nfunc main() {\n\ta, e := chroma.New(\"#336699\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(a.Hex(), a.Luminance())\n}\n",
     "integrate": "go get github.com/malcolmston/chroma@v0.1.0"
   },
   {
@@ -3629,7 +3629,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import Color from \"color\";\nconsole.log(Color(\"#336699\").lighten(0.2).hex());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/color\"\n)\n\nfunc main() {\n\ta, e := color.New(\"#336699\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(a.Hex(), a.Luminance())\n}\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/color\"\n)\n\nfunc main() {\n\ta, e := color.New(\"#336699\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(a.Hex(), a.Luminance())\n}\n",
     "integrate": "go get github.com/malcolmston/color@v0.1.0"
   },
   {
@@ -3654,7 +3654,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import validator from \"validator\";\nconsole.log(validator.isEmail(\"name@example.com\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/validator\"\n)\n\nfunc main() {\n\tfmt.Println(validator.IsEmail(\"alice@example.com\"), validator.IsInt(\"15\"), validator.IsIP(\"127.0.0.1\"))\n}\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/validator\"\n)\n\nfunc main() {\n\tfmt.Println(validator.IsEmail(\"alice@example.com\"), validator.IsInt(\"15\"), validator.IsIP(\"127.0.0.1\"))\n}\n",
     "integrate": "go get github.com/malcolmston/validator@v0.1.0"
   },
   {
@@ -3678,8 +3678,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against ajv@8.21.0",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import Ajv from \"ajv\";\nconsole.log(new Ajv().compile({type:\"integer\",minimum:1})(3));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/ajv\"\n)\n\nfunc main() {\n\tv, err := ajv.Compile(ajv.Schema{\"type\": \"object\", \"required\": []string{\"name\"}})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(v.Validate(map[string]any{\"name\": \"Ada\"}))\n}\n",
+    "node_code": "import Ajv from \"ajv\";\nconsole.log(new Ajv().compile({ type: \"integer\", minimum: 1 })(3));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/ajv\"\n)\n\nfunc main() {\n\tv, err := ajv.Compile(ajv.Schema{\"type\": \"object\", \"required\": []string{\"name\"}})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(v.Validate(map[string]any{\"name\": \"Ada\"}))\n}\n",
     "integrate": "go get github.com/malcolmston/ajv@v0.1.0"
   },
   {
@@ -3703,8 +3703,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against joi@18.3.2",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import Joi from \"joi\";\nconsole.log(Joi.string().min(3).validate(\"hello\",{convert:false}));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/joi\"\n)\n\nfunc main() {\n\ts := joi.Object(map[string]joi.Schema{\"name\": joi.String().Required().Min(2), \"active\": joi.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
+    "node_code": "import Joi from \"joi\";\nconsole.log(Joi.string().min(3).validate(\"hello\", { convert: false }));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/joi\"\n)\n\nfunc main() {\n\ts := joi.Object(map[string]joi.Schema{\"name\": joi.String().Required().Min(2), \"active\": joi.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
     "integrate": "go get github.com/malcolmston/joi@v0.1.0"
   },
   {
@@ -3728,8 +3728,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against yup@1.7.1",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import * as yup from \"yup\";\nconsole.log(yup.string().min(3).isValidSync(\"hello\",{strict:true}));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/yup\"\n)\n\nfunc main() {\n\ts := yup.Object(map[string]yup.Schema{\"name\": yup.String().Required().Min(2), \"active\": yup.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
+    "node_code": "import * as yup from \"yup\";\nconsole.log(yup.string().min(3).isValidSync(\"hello\", { strict: true }));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/yup\"\n)\n\nfunc main() {\n\ts := yup.Object(map[string]yup.Schema{\"name\": yup.String().Required().Min(2), \"active\": yup.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
     "integrate": "go get github.com/malcolmston/yup@v0.1.0"
   },
   {
@@ -3753,8 +3753,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against superstruct@2.0.2",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import {is,string,size} from \"superstruct\";\nconsole.log(is(\"hello\",size(string(),3,10)));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/superstruct\"\n)\n\nfunc main() {\n\ts := superstruct.Object(map[string]superstruct.Schema{\"name\": superstruct.String().Required().Min(2), \"active\": superstruct.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
+    "node_code": "import { is, string, size } from \"superstruct\";\nconsole.log(is(\"hello\", size(string(), 3, 10)));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/superstruct\"\n)\n\nfunc main() {\n\ts := superstruct.Object(map[string]superstruct.Schema{\"name\": superstruct.String().Required().Min(2), \"active\": superstruct.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
     "integrate": "go get github.com/malcolmston/superstruct@v0.1.0"
   },
   {
@@ -3778,8 +3778,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against quick-lru@8.0.0",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import QuickLRU from \"quick-lru\";\nconst c=new QuickLRU({maxSize:2}); c.set(\"a\",1); console.log(c.get(\"a\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/quicklru\"\n)\n\nfunc main() {\n\tc, e := quicklru.New[string, int](2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tc.Set(\"x\", 42)\n\tv, _ := c.Get(\"x\")\n\tfmt.Println(v, c.Len())\n}\n",
+    "node_code": "import QuickLRU from \"quick-lru\";\nconst c = new QuickLRU({ maxSize: 2 });\nc.set(\"a\", 1);\nconsole.log(c.get(\"a\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/quicklru\"\n)\n\nfunc main() {\n\tc, e := quicklru.New[string, int](2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tc.Set(\"x\", 42)\n\tv, _ := c.Get(\"x\")\n\tfmt.Println(v, c.Len())\n}\n",
     "integrate": "go get github.com/malcolmston/quicklru@v0.1.0"
   },
   {
@@ -3803,8 +3803,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against minimatch@11.0.33",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import {minimatch} from \"minimatch\";\nconsole.log(minimatch(\"src/main.go\",\"src/*.go\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/minimatch\"\n)\n\nfunc main() { fmt.Println(minimatch.Match(\"src/lib/main.go\", \"**/*.go\", minimatch.Options{})) }\n",
+    "node_code": "import { minimatch } from \"minimatch\";\nconsole.log(minimatch(\"src/main.go\", \"src/*.go\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/minimatch\"\n)\n\nfunc main() {\n\tfmt.Println(minimatch.Match(\"src/lib/main.go\", \"**/*.go\", minimatch.Options{}))\n}\n",
     "integrate": "go get github.com/malcolmston/minimatch@v0.1.0"
   },
   {
@@ -3828,8 +3828,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against p-limit@7.3.3",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import pLimit from \"p-limit\";\nconst limit=pLimit(2); console.log(await Promise.all([1,2,3].map(x=>limit(()=>x*2))));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/plimit\"\n)\n\nfunc main() {\n\tl, e := plimit.New(2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tr := <-l.Submit(func() (any, error) { return \"done\", nil })\n\tif r.Err != nil {\n\t\tpanic(r.Err)\n\t}\n\tfmt.Println(r.Value)\n}\n",
+    "node_code": "import pLimit from \"p-limit\";\nconst limit = pLimit(2);\nconsole.log(await Promise.all([1, 2, 3].map((x) => limit(() => x * 2))));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/plimit\"\n)\n\nfunc main() {\n\tl, e := plimit.New(2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tr := <-l.Submit(func() (any, error) { return \"done\", nil })\n\tif r.Err != nil {\n\t\tpanic(r.Err)\n\t}\n\tfmt.Println(r.Value)\n}\n",
     "integrate": "go get github.com/malcolmston/plimit@v0.1.0"
   },
   {
@@ -3853,8 +3853,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against micromatch@4.0.8",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import micromatch from \"micromatch\";\nconsole.log(micromatch([\"a.go\",\"b.js\"],\"*.go\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/micromatch\"\n)\n\nfunc main() {\n\tfmt.Println(micromatch.Match([]string{\"a.go\", \"b.js\", \"test.go\"}, []string{\"*.go\", \"!test.go\"}, micromatch.Options{}))\n}\n",
+    "node_code": "import micromatch from \"micromatch\";\nconsole.log(micromatch([\"a.go\", \"b.js\"], \"*.go\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/micromatch\"\n)\n\nfunc main() {\n\tfmt.Println(micromatch.Match([]string{\"a.go\", \"b.js\", \"test.go\"}, []string{\"*.go\", \"!test.go\"}, micromatch.Options{}))\n}\n",
     "integrate": "go get github.com/malcolmston/micromatch@v0.1.0"
   },
   {
@@ -3878,8 +3878,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against glob@15.0.21",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import {globSync} from \"glob\";\nconsole.log(globSync(\"*.go\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/glob\"\n\t\"testing/fstest\"\n)\n\nfunc main() {\n\troot := fstest.MapFS{\"a.go\": &fstest.MapFile{}, \"src/b.go\": &fstest.MapFile{}, \"notes.txt\": &fstest.MapFile{}}\n\tmatches, e := glob.GlobFS(root, \"**/*.go\", glob.Options{NoDir: true})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(matches)\n}\n",
+    "node_code": "import { globSync } from \"glob\";\nconsole.log(globSync(\"*.go\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/glob\"\n\t\"testing/fstest\"\n)\n\nfunc main() {\n\troot := fstest.MapFS{\"a.go\": &fstest.MapFile{}, \"src/b.go\": &fstest.MapFile{}, \"notes.txt\": &fstest.MapFile{}}\n\tmatches, e := glob.GlobFS(root, \"**/*.go\", glob.Options{NoDir: true})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(matches)\n}\n",
     "integrate": "go get github.com/malcolmston/glob@v0.1.0"
   },
   {
@@ -3903,8 +3903,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against luxon@3.7.2",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import {DateTime} from \"luxon\";\nconsole.log(DateTime.fromISO(\"2026-01-01\",{zone:\"utc\"}).plus({days:1}).toISODate());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/luxon\"\n)\n\nfunc main() {\n\td, e := luxon.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
+    "node_code": "import { DateTime } from \"luxon\";\nconsole.log(\n  DateTime.fromISO(\"2026-01-01\", { zone: \"utc\" })\n    .plus({ days: 1 })\n    .toISODate(),\n);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/luxon\"\n)\n\nfunc main() {\n\td, e := luxon.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
     "integrate": "go get github.com/malcolmston/luxon@v0.1.0"
   },
   {
@@ -3928,8 +3928,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against date-fns@4.4.0",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import {addDays,format} from \"date-fns\";\nconsole.log(format(addDays(new Date(2026,0,1),1),\"yyyy-MM-dd\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/datefns\"\n)\n\nfunc main() {\n\td, e := datefns.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
+    "node_code": "import { addDays, format } from \"date-fns\";\nconsole.log(format(addDays(new Date(2026, 0, 1), 1), \"yyyy-MM-dd\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/datefns\"\n)\n\nfunc main() {\n\td, e := datefns.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
     "integrate": "go get github.com/malcolmston/datefns@v0.1.0"
   },
   {
@@ -3953,8 +3953,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against dayjs@1.11.23",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import dayjs from \"dayjs\";\nconsole.log(dayjs(\"2026-01-01\").add(1,\"day\").format(\"YYYY-MM-DD\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/dayjs\"\n)\n\nfunc main() {\n\td, e := dayjs.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
+    "node_code": "import dayjs from \"dayjs\";\nconsole.log(dayjs(\"2026-01-01\").add(1, \"day\").format(\"YYYY-MM-DD\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/dayjs\"\n)\n\nfunc main() {\n\td, e := dayjs.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
     "integrate": "go get github.com/malcolmston/dayjs@v0.1.0"
   },
   {
@@ -3978,8 +3978,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against cron-parser@5.12.1",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import {CronExpressionParser} from \"cron-parser\";\nconsole.log(CronExpressionParser.parse(\"0 12 * * *\",{currentDate:\"2026-01-01T00:00:00Z\",tz:\"UTC\"}).next().toISOString());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/cronparser\"\n\t\"time\"\n)\n\nfunc main() {\n\te, err := cronparser.Parse(\"*/15 9-17 * * MON-FRI\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tn, err := e.Next(time.Date(2024, 1, 1, 9, 7, 0, 0, time.UTC))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(n.Format(time.RFC3339))\n}\n",
+    "node_code": "import { CronExpressionParser } from \"cron-parser\";\nconsole.log(\n  CronExpressionParser.parse(\"0 12 * * *\", {\n    currentDate: \"2026-01-01T00:00:00Z\",\n    tz: \"UTC\",\n  })\n    .next()\n    .toISOString(),\n);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/cronparser\"\n\t\"time\"\n)\n\nfunc main() {\n\te, err := cronparser.Parse(\"*/15 9-17 * * MON-FRI\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tn, err := e.Next(time.Date(2024, 1, 1, 9, 7, 0, 0, time.UTC))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(n.Format(time.RFC3339))\n}\n",
     "integrate": "go get github.com/malcolmston/cronparser@v0.1.0"
   },
   {
@@ -4003,8 +4003,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against ical.js@2.2.1",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import ICAL from \"ical.js\";\nconsole.log(ICAL.parse(\"BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nEND:VCALENDAR\\r\\n\")[0]);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/icaljs\"\n)\n\nfunc main() {\n\tc, e := icaljs.Parse(\"BEGIN:VCALENDAR\\nBEGIN:VEVENT\\nUID:demo\\nSUMMARY:Example\\nDTSTART:20240301T120000Z\\nEND:VEVENT\\nEND:VCALENDAR\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tevents, e := c.Events()\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(events[0].Summary, events[0].Start)\n}\n",
+    "node_code": "import ICAL from \"ical.js\";\nconsole.log(\n  ICAL.parse(\"BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nEND:VCALENDAR\\r\\n\")[0],\n);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/icaljs\"\n)\n\nfunc main() {\n\tc, e := icaljs.Parse(\"BEGIN:VCALENDAR\\nBEGIN:VEVENT\\nUID:demo\\nSUMMARY:Example\\nDTSTART:20240301T120000Z\\nEND:VEVENT\\nEND:VCALENDAR\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tevents, e := c.Events()\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(events[0].Summary, events[0].Start)\n}\n",
     "integrate": "go get github.com/malcolmston/icaljs@v0.1.0"
   },
   {
@@ -4028,8 +4028,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against mustache@4.2.0",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import Mustache from \"mustache\";\nconsole.log(Mustache.render(\"Hello {{name}}\",{name:\"Go\"}));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/mustache\"\n)\n\nfunc main() {\n\ts, e := mustache.Render(\"Hello {{name}}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "node_code": "import Mustache from \"mustache\";\nconsole.log(Mustache.render(\"Hello {{name}}\", { name: \"Go\" }));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/mustache\"\n)\n\nfunc main() {\n\ts, e := mustache.Render(\"Hello {{name}}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
     "integrate": "go get github.com/malcolmston/mustache@v0.1.0"
   },
   {
@@ -4053,8 +4053,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against ejs@7.0.2",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import ejs from \"ejs\";\nconsole.log(ejs.render(\"Hello <%= name %>\",{name:\"Go\"}));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/ejs\"\n)\n\nfunc main() {\n\ts, e := ejs.Render(\"Hello <%= name %>!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "node_code": "import ejs from \"ejs\";\nconsole.log(ejs.render(\"Hello <%= name %>\", { name: \"Go\" }));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/ejs\"\n)\n\nfunc main() {\n\ts, e := ejs.Render(\"Hello <%= name %>!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
     "integrate": "go get github.com/malcolmston/ejs@v0.1.0"
   },
   {
@@ -4078,8 +4078,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against fflate@0.8.4",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import {compressSync,decompressSync,strToU8,strFromU8} from \"fflate\";\nconsole.log(strFromU8(decompressSync(compressSync(strToU8(\"Go\")))));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/fflate\"\n)\n\nfunc main() {\n\tb, e := fflate.Gzip([]byte(\"hello world\"), 6)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tx, e := fflate.Gunzip(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(string(x))\n}\n",
+    "node_code": "import { compressSync, decompressSync, strToU8, strFromU8 } from \"fflate\";\nconsole.log(strFromU8(decompressSync(compressSync(strToU8(\"Go\")))));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/fflate\"\n)\n\nfunc main() {\n\tb, e := fflate.Gzip([]byte(\"hello world\"), 6)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tx, e := fflate.Gunzip(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(string(x))\n}\n",
     "integrate": "go get github.com/malcolmston/fflate@v0.1.0"
   },
   {
@@ -4104,7 +4104,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import pako from \"pako\";\nconsole.log(new TextDecoder().decode(pako.inflate(pako.deflate(\"Go\"))));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/pako\"\n)\n\nfunc main() {\n\tb, e := pako.Gzip([]byte(\"hello world\"), 6)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tx, e := pako.Ungzip(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(string(x))\n}\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/pako\"\n)\n\nfunc main() {\n\tb, e := pako.Gzip([]byte(\"hello world\"), 6)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tx, e := pako.Ungzip(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(string(x))\n}\n",
     "integrate": "go get github.com/malcolmston/pako@v0.1.0"
   },
   {
@@ -4128,8 +4128,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against nunjucks@3.2.5",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import nunjucks from \"nunjucks\";\nconsole.log(nunjucks.renderString(\"Hello {{ name }}\",{name:\"Go\"}));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/nunjucks\"\n)\n\nfunc main() {\n\ts, e := nunjucks.Render(\"Hello {{ name }}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "node_code": "import nunjucks from \"nunjucks\";\nconsole.log(nunjucks.renderString(\"Hello {{ name }}\", { name: \"Go\" }));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/nunjucks\"\n)\n\nfunc main() {\n\ts, e := nunjucks.Render(\"Hello {{ name }}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
     "integrate": "go get github.com/malcolmston/nunjucks@v0.1.0"
   },
   {
@@ -4153,8 +4153,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against liquidjs@10.31.2",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import {Liquid} from \"liquidjs\";\nconsole.log(await new Liquid().parseAndRender(\"Hello {{ name }}\",{name:\"Go\"}));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/liquidjs\"\n)\n\nfunc main() {\n\ts, e := liquidjs.Render(\"Hello {{ name }}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "node_code": "import { Liquid } from \"liquidjs\";\nconsole.log(\n  await new Liquid().parseAndRender(\"Hello {{ name }}\", { name: \"Go\" }),\n);",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/liquidjs\"\n)\n\nfunc main() {\n\ts, e := liquidjs.Render(\"Hello {{ name }}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
     "integrate": "go get github.com/malcolmston/liquidjs@v0.1.0"
   },
   {
@@ -4179,7 +4179,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import TurndownService from \"turndown\";\nconsole.log(new TurndownService().turndown(\"<strong>Go</strong>\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/turndown\"\n)\n\nfunc main() {\n\ts, e := turndown.Turndown(\"<h1>Hello Go</h1><p><strong>Markdown</strong></p>\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/turndown\"\n)\n\nfunc main() {\n\ts, e := turndown.Turndown(\"<h1>Hello Go</h1><p><strong>Markdown</strong></p>\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
     "integrate": "go get github.com/malcolmston/turndown@v0.1.0"
   },
   {
@@ -4204,7 +4204,7 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import * as csstree from \"css-tree\";\nconsole.log(csstree.generate(csstree.parse(\"a { color: red; }\")));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/csstree\"\n)\n\nfunc main() {\n\tr, e := csstree.Parse(\"h1 { color: red; font-size: 24px; }\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(csstree.Generate(r))\n}\n",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/csstree\"\n)\n\nfunc main() {\n\tr, e := csstree.Parse(\"h1 { color: red; font-size: 24px; }\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(csstree.Generate(r))\n}\n",
     "integrate": "go get github.com/malcolmston/csstree@v0.1.0"
   },
   {
@@ -4228,8 +4228,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against jszip@3.10.2",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import JSZip from \"jszip\";\nconst zip=new JSZip(); zip.file(\"hello.txt\",\"Go\"); console.log(await zip.file(\"hello.txt\").async(\"string\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/jszip\"\n)\n\nfunc main() {\n\tb, e := jszip.Create([]jszip.Entry{{Name: \"hello.txt\", Data: []byte(\"hello\")}}, true)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfiles, e := jszip.Load(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Printf(\"%s: %s\\n\", files[0].Name, files[0].Data)\n}\n",
+    "node_code": "import JSZip from \"jszip\";\nconst zip = new JSZip();\nzip.file(\"hello.txt\", \"Go\");\nconsole.log(await zip.file(\"hello.txt\").async(\"string\"));",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/jszip\"\n)\n\nfunc main() {\n\tb, e := jszip.Create([]jszip.Entry{{Name: \"hello.txt\", Data: []byte(\"hello\")}}, true)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfiles, e := jszip.Load(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Printf(\"%s: %s\\n\", files[0].Name, files[0].Data)\n}\n",
     "integrate": "go get github.com/malcolmston/jszip@v0.1.0"
   },
   {
@@ -4253,8 +4253,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Pinned upstream comparison against tar@8.2.4",
       "Standalone module with a runnable example"
     ],
-    "node_code": "import * as tar from \"tar\";\nawait tar.list({file:\"example.tar\",onReadEntry:e=>console.log(e.path)});",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\t\"github.com/malcolmston/tar\"\n)\n\nfunc main() {\n\tb, e := tar.Create([]tar.Entry{{Name: \"hello.txt\", Data: []byte(\"hello\")}})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfiles, e := tar.Load(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Printf(\"%s: %s\\n\", files[0].Name, files[0].Data)\n}\n",
+    "node_code": "import * as tar from \"tar\";\nawait tar.list({\n  file: \"example.tar\",\n  onReadEntry: (e) => console.log(e.path),\n});",
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/tar\"\n)\n\nfunc main() {\n\tb, e := tar.Create([]tar.Entry{{Name: \"hello.txt\", Data: []byte(\"hello\")}})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfiles, e := tar.Load(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Printf(\"%s: %s\\n\", files[0].Name, files[0].Data)\n}\n",
     "integrate": "go get github.com/malcolmston/tar@v0.1.0"
   }
 ];
