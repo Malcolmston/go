@@ -58,10 +58,21 @@ func CreateElement(typ any, props Props, children ...Node) *Element {
 		}
 	}
 
-	if len(children) > 0 {
-		el.Props[ChildrenKey] = children
-	}
+	setElementChildren(el.Props, children)
 	return el
+}
+
+// setElementChildren stores a single child directly, as React.createElement
+// and React.cloneElement do. Multiple children are copied so modifying the
+// caller's variadic backing slice does not mutate the element.
+func setElementChildren(props Props, children []Node) {
+	switch len(children) {
+	case 0:
+	case 1:
+		props[ChildrenKey] = children[0]
+	default:
+		props[ChildrenKey] = append([]Node(nil), children...)
+	}
 }
 
 // elementKeyString renders a reserved "key" prop as the string stored in
@@ -153,9 +164,7 @@ func CloneElement(el *Element, props Props, children ...Node) *Element {
 		}
 	}
 
-	if len(children) > 0 {
-		out.Props[ChildrenKey] = children
-	}
+	setElementChildren(out.Props, children)
 	return out
 }
 
