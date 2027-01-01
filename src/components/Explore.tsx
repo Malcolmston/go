@@ -743,8 +743,7 @@ export function Explore() {
       <SecH h="h2">Explore</SecH>
       <p className="muted">
         Search every exported symbol across all ports, and browse how every library's packages connect — one graph, the
-        whole ecosystem. Search is served by the live GraphQL + Upstash Search API when it's deployed, and falls back to
-        the data bundled with this site everywhere else.
+        whole ecosystem. Search uses this deployment's bundled symbol corpus, with a browser-side index when the API is unavailable.
       </p>
 
       {/* mode badge */}
@@ -755,7 +754,7 @@ export function Explore() {
           </span>
         ) : live ? (
           <span className="xpl-badge xpl-badge-live">
-            <span className="xpl-dot" /> Live API — GraphQL + Upstash Search
+            <span className="xpl-dot" /> Live API — local symbol index
           </span>
         ) : (
           <span className="xpl-badge xpl-badge-fallback">
@@ -820,7 +819,7 @@ export function Explore() {
                 )}
                 {backend && (
                   <span className="xpl-results-backend">
-                    via {backend === 'upstash' ? 'Upstash Search' : backend === 'memory' ? 'in-memory BM25' : 'bundled index'}
+                    via {backend === 'memory' ? 'local symbol index' : 'bundled index'}
                   </span>
                 )}
               </>

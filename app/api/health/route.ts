@@ -5,12 +5,9 @@
 //   GET /api/health      -> { ok: true, es: <boolean> }
 //   OPTIONS preflight    -> 204
 //
-// The frontend hits this to detect whether the API is reachable (and whether
-// Upstash Search is configured) before deciding to use the live API or the
-// bundled fallback data. `es` mirrors esEnabled() from es.ts: true iff the
-// Upstash Search env vars are configured. CORS is permissive (Allow-Origin: *).
+// The frontend uses this to detect a reachable, self-contained search API.
+// The legacy es boolean is always false; no external search service is used.
 
-import { esEnabled } from '../../../api/_lib/es';
 import { getGraph, getSymbols, getParitySummary, getExamples } from '../../../api/_lib/data';
 import { loadSecurity } from '../../../api/_lib/security';
 
@@ -95,7 +92,8 @@ export async function GET(): Promise<Response> {
   return Response.json(
     {
       ok: true,
-      es: esEnabled(),
+      es: false, // legacy field; search uses the bundled corpus
+      search: 'memory',
       data: {
         ok:
           dataOk &&

@@ -34,11 +34,18 @@ describe('Home', () => {
     // The count used to be hard-coded (33) and drifted from LIBS (38).
     const { container } = render(<Home go={() => {}} />);
     const stat = Array.from(container.querySelectorAll('.stat')).find((s) =>
-      s.textContent?.includes('drop-in libraries'),
+      s.textContent?.includes('Go libraries'),
     );
     expect(stat).toBeDefined();
     expect(stat!.querySelector('b')?.textContent).toBe(String(LIBS.length));
     expect(container.querySelectorAll('.card.lib').length).toBe(LIBS.length);
+  });
+
+  it('uses measured catalog totals rather than hard-coded claims', () => {
+    render(<Home go={() => {}} stats={{ packages: 670, symbols: 33121, parityReports: 54 }} />);
+    expect(screen.getByText('670')).toBeInTheDocument();
+    expect(screen.getByText('33,121')).toBeInTheDocument();
+    expect(screen.getByText('54')).toBeInTheDocument();
   });
 
   it('includes the four previously missing modules', () => {
@@ -50,14 +57,22 @@ describe('Home', () => {
     const search = screen.getByRole('searchbox', { name: 'Search libraries' });
     await userEvent.type(search, 'Sequelize');
     expect(container.querySelectorAll('.card.lib')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: /Sequelize/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Sequelize/ })).toBeInTheDocument();
     await userEvent.clear(search);
+    expect(container.querySelectorAll('.card.lib')).toHaveLength(LIBS.length);
+  });
+
+  it('filters by the upstream ecosystem without altering the catalog', async () => {
+    const { container } = render(<Home go={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Python' }));
+    expect(container.querySelectorAll('.card.lib')).toHaveLength(LIBS.filter(l => l.source === 'Python').length);
+    await userEvent.click(screen.getByRole('button', { name: 'All ecosystems' }));
     expect(container.querySelectorAll('.card.lib')).toHaveLength(LIBS.length);
   });
 
   it('makes every library card keyboard-reachable', () => {
     render(<Home go={() => {}} />);
-    // Every card is a click target, so every card must be a focusable button.
-    expect(screen.getAllByRole('button').length).toBeGreaterThanOrEqual(LIBS.length);
+    // Real links support keyboard navigation and opening in a new tab.
+    expect(screen.getAllByRole('link').filter(link => link.classList.contains('lib'))).toHaveLength(LIBS.length);
   });
 });

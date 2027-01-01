@@ -7,8 +7,7 @@
 //   - GET  /api/graphql?query=...&variables=...&operationName=...
 //   - OPTIONS preflight -> 204
 // Responds with { data, errors } JSON and permissive CORS. All graph reads go
-// through graphstore.js; `search` uses Upstash Search (es.ts) when enabled and
-// falls back to the in-memory BM25 backend (bm25.js) over getSymbols().
+// through graphstore.js; `search` ranks getSymbols() with local BM25.
 
 import {
   GraphQLSchema,
@@ -43,14 +42,11 @@ import type { RelatedEdge, SubgraphEdge, SubgraphNode } from '../../../api/_lib/
 
 import { getSymbols } from '../../../api/_lib/data';
 import type { GraphPackage } from '../../../api/_lib/data';
-import { esEnabled, esSearch } from '../../../api/_lib/es';
-import type { SearchHit } from '../../../api/_lib/es';
 import { search as bm25Search } from '../../../api/_lib/bm25';
 import type { SearchResult } from '../../../api/_lib/bm25';
 
-// A hit as the `search` field returns it: Upstash-backed or BM25-backed. Both
-// satisfy the SearchHit SDL type; the union avoids widening to `any`.
-type GqlSearchHit = SearchHit | SearchResult;
+// A ranked hit from the local symbol index.
+type GqlSearchHit = SearchResult;
 
 // Arguments of the `packages` root field.
 interface PackagesArgs {
@@ -190,7 +186,7 @@ const GraphType = new GraphQLObjectType({
 });
 
 // ---------------------------------------------------------------------------
-// search resolver: Upstash Search when enabled, BM25 fallback otherwise.
+// search resolver: local BM25 over the bundled corpus.
 // ---------------------------------------------------------------------------
 
 // Hard caps on caller-supplied list sizes. GraphQL `Int` accepts up to 2^31-1,
@@ -216,14 +212,7 @@ async function resolveSearch(q: unknown, first: unknown): Promise<GqlSearchHit[]
   const limit = clampFirst(first, 20);
   if (q == null || String(q).trim() === '') return [];
 
-  const query = String(q);
-  if (esEnabled()) {
-    try {
-      return await esSearch(query, limit);
-    } catch {
-      // Fall through to BM25 on any Upstash Search failure.
-    }
-  }
+  const query = String(q).slice(0, 256);
   return bm25Search(getSymbols(), query, limit);
 }
 

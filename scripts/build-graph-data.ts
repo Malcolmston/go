@@ -53,8 +53,8 @@ const OUT_DIRS = [
 // /ask tool needs no runtime fetch, but clip very large ones to keep the data
 // file — which ships in the serverless bundle — to a sane size. The chat tool
 // clips again before handing text to the model.
-const EXAMPLE_CODE_MAX = 20_000; // chars of main.go kept per library
-const EXAMPLE_README_MAX = 2_000; // chars of README kept per library
+const EXAMPLE_CODE_MAX = 64_000; // chars of main.go kept per library
+const EXAMPLE_README_MAX = 32_000; // chars of README kept per library
 
 // Library ids are generated slugs; the examples/<id>/ dir name is the id. Guard
 // the directory listing against anything that is not a plausible id.
@@ -152,6 +152,8 @@ interface ExampleOut {
   codeTruncated: boolean;
   readme: string;        // README text (clipped/summarized)
   readmeTruncated: boolean;
+  goMod?: string;
+  goSum?: string;
 }
 
 interface PkgState {
@@ -456,6 +458,14 @@ function buildExamples(knownLibraries: Set<string>): {
     } catch {
       readme = '';
     }
+    const readProjectFile = (name: string): string | undefined => {
+      try {
+        const contents = fs.readFileSync(path.join(EXAMPLES_DIR, id, name), 'utf8');
+        return contents.length <= 64_000 ? contents : undefined;
+      } catch { return undefined; }
+    };
+    const goMod = readProjectFile('go.mod');
+    const goSum = readProjectFile('go.sum');
     const clippedCode = clipText(code, EXAMPLE_CODE_MAX);
     const clippedReadme = clipText(readme, EXAMPLE_README_MAX);
     examples[id] = {
@@ -465,6 +475,8 @@ function buildExamples(knownLibraries: Set<string>): {
       codeTruncated: clippedCode.truncated,
       readme: clippedReadme.text,
       readmeTruncated: clippedReadme.truncated,
+      ...(goMod !== undefined ? { goMod } : {}),
+      ...(goSum !== undefined ? { goSum } : {}),
     };
     seen.add(id);
   }
@@ -1693,9 +1705,8 @@ function main(): void {
     fs.mkdirSync(dir, { recursive: true });
   }
   // -------- runnable examples corpus --------
-  // Deterministic: keyed and iterated by sorted library id. Only api/_data gets
-  // this file — it is read server-side by the /ask tool and embedded in the
-  // function bundle; the frontend never fetches it, so no public/ copy.
+  // The full corpus supports server-side Ask. Individual static JSON files
+  // are fetched only when a visitor opens the example tab.
   const knownLibraries = new Set(finalLibraries.map((l) => l.id));
   const { examples: exampleMap, missing: missingExamples } = buildExamples(knownLibraries);
   const sortedExamples: Record<string, ExampleOut> = {};
@@ -1738,6 +1749,11 @@ function main(): void {
   fs.writeFileSync(path.join(OUT_DIRS[1], 'graph.json'), graphJson);
   fs.writeFileSync(path.join(OUT_DIRS[1], 'search-index.json'), browserIndexJson);
   fs.writeFileSync(path.join(OUT_DIRS[1], 'parity.json'), paritySummaryJson);
+  const publicExamples = path.join(OUT_DIRS[1], 'example-projects');
+  fs.mkdirSync(publicExamples, { recursive: true });
+  for (const [id, example] of Object.entries(sortedExamples)) {
+    if (/^[a-z0-9._-]+$/.test(id)) fs.writeFileSync(path.join(publicExamples, id + '.json'), JSON.stringify(example) + '\n');
+  }
 
   const kindCounts: Record<string, number> = {};
   for (const e of finalEdges) kindCounts[e.kind] = (kindCounts[e.kind] || 0) + 1;

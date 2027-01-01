@@ -7,7 +7,7 @@ import remarkGfm from 'remark-gfm';
 import { SecH } from './SecH';
 
 // Ask — the AI assistant tab. Chats with /api/chat, which grounds answers in
-// the symbol corpus (Upstash Search) and cites in-site deep links. Answers and
+// the build-generated symbol corpus and cites in-site deep links. Answers and
 // the links they cite are surfaced so users can jump straight to the source.
 
 interface ToolHit {

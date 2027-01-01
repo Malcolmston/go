@@ -60,7 +60,6 @@ jobs:
         shard: ${{ fromJSON(needs.config.outputs.shards) }}
     env:
       E2E_FULL: ${{ needs.config.outputs.full }}
-      FONTAWESOME_PACKAGE_TOKEN: ${{ secrets.FONTAWESOME_PACKAGE_TOKEN }}
     steps:
       - uses: actions/checkout@v7
         with: { submodules: true }

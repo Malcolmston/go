@@ -1,0 +1,23 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, it, expect, vi } from 'vitest';
+import SiteTopbar from '../../../app/SiteTopbar';
+const { lookup } = vi.hoisted(() => ({ lookup: vi.fn() }));
+vi.mock('../../../src/api/graph', () => ({ search: lookup }));
+describe('SiteTopbar', () => {
+  it('opens the search dialog, finds libraries and exact symbols, and restores focus', async () => {
+    lookup.mockResolvedValue({ hits: [{ id:'symbol',name:'New',library:'express',kind:'func',packageImportPath:'github.com/malcolmston/express',anchor:'sym-New' }] });
+    render(<SiteTopbar active="home" pathname="/" />);
+    const trigger = screen.getByRole('button', { name: 'Search documentation' });
+    await userEvent.click(trigger);
+    const dialog = screen.getByRole('dialog');
+    const input = within(dialog).getByRole('searchbox');
+    expect(input).toHaveFocus();
+    await userEvent.type(input, 'express');
+    expect(await within(dialog).findByRole('link',{name:/New/})).toHaveAttribute('href','/lib/express#doc/github.com%2Fmalcolmston%2Fexpress/sym-New');
+    expect(within(dialog).getByRole('link',{name:/^Express/})).toHaveAttribute('href','/lib/express');
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+});

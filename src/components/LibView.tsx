@@ -1,14 +1,18 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import Link from 'next/link';
-import { CodeBlock, CompareCard, DocsApp, VersionBadge, hi, hx, ghrepo } from 'go-ui';
+import { CodeBlock, CompareCard, DocsApp, esc, hi, hx } from 'go-ui';
 import type { Lib } from '../data';
 import { parityFor, repoKey, measuredParityFor } from '../parityLookup';
 import { withBase } from '../basePath';
 import { Html } from './Html';
+import type { ExampleDoc } from '../../api/_lib/data';
+import { ExampleProject } from './ExampleProject';
 
 export interface LibViewProps {
   lib: Lib;
+  example?: ExampleDoc | null;
+  exampleId?: string;
 }
 
 // docKey derives the bundled doc-index filename for a library from its GitHub
@@ -30,12 +34,43 @@ const SUBS: { id: Sub; label: string }[] = [
 // LibView renders a single library's page. The content is split into sub-tabs
 // (Overview / Examples / API / Parity) under a persistent hero, so each concern
 // is its own view instead of one long scroll.
-export function LibView({ lib }: LibViewProps) {
+export function LibView({ lib, example, exampleId }: LibViewProps) {
   const idb = lib.id;
   const source = lib.source ?? 'Node.js';
   const parity = parityFor(lib);
   const measured = measuredParityFor(lib);
   const [sub, setSub] = useState<Sub>('overview');
+  // Keep tabs inert until this route (not just the persistent shell) has hydrated.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  // Search-result links have to open the API tab before the target can exist.
+  useEffect(() => {
+    const sync = () => {
+      if (/^#(?:sym-|doc\/)/.test(window.location.hash)) setSub('api');
+      else if (window.location.hash === '#examples') setSub('examples');
+    };
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+  const [loadedExample, setLoadedExample] = useState<ExampleDoc | null>(null);
+  const [exampleFailed, setExampleFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const project = example ?? loadedExample;
+  useEffect(() => {
+    if (sub !== 'examples' || !exampleId || project) return;
+    const controller = new AbortController();
+    setExampleFailed(false);
+    fetch(withBase('example-projects/' + encodeURIComponent(exampleId) + '.json'), { signal: controller.signal })
+      .then(response => { if (!response.ok) throw new Error('Example unavailable'); return response.json(); })
+      .then((value: ExampleDoc) => {
+        if (typeof value.code !== 'string' || typeof value.path !== 'string') throw new Error('Invalid example');
+        if (!controller.signal.aborted) setLoadedExample(value);
+      })
+      .catch(() => { if (!controller.signal.aborted) setExampleFailed(true); });
+    return () => controller.abort();
+  }, [sub, exampleId, project, retry]);
+
   const tabRefs = useRef<Partial<Record<Sub, HTMLButtonElement | null>>>({});
 
   const tabId = (id: Sub) => `${idb}-tab-${id}`;
@@ -59,11 +94,11 @@ export function LibView({ lib }: LibViewProps) {
 
   return (
     <section className="view active" id={`view-${lib.id}`}>
-      <div className="libhero" style={{ '--lib-soft': hx(lib.accent, '1f'), '--lib-accent': lib.accent } as CSSProperties}>
+      <div className="libhero portal-libhero" style={{ '--lib-soft': hx(lib.accent, '1f'), '--lib-accent': lib.accent } as CSSProperties}>
         <div className="row">
           <Html html={lib.icon} className="mono" />
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <h2>{lib.name} <span className="muted" style={{ fontWeight: 400, fontSize: '1rem' }}>for Go</span></h2>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="portal-lib-source">{source} → Go</div><h2>{lib.name} <span className="muted portal-lib-suffix">for Go</span></h2>
             <div className="pkg mono">{lib.pkg}</div>
             <p className="tagline">{lib.tagline}</p>
           </div>
@@ -74,13 +109,13 @@ export function LibView({ lib }: LibViewProps) {
               API sub-tab (rendered inline) rather than sending the reader off to
               the external github.io docs site. Source ≠ docs, so the GitHub pill
               above still points at the repository. */}
-          <button type="button" className="pill b" onClick={() => setSub('api')}><i className="fa-solid fa-book" /> API docs</button>
-          {lib.inRepo ? <span className="pill">In-repo module</span> : <VersionBadge repo={ghrepo(lib)} href={`${lib.repo}/releases`} />}
+          <button type="button" className="pill b" disabled={!ready} onClick={() => setSub('api')}><i className="fa-solid fa-book" /> API docs</button>{(example || exampleId) && <button type="button" className="pill b" disabled={!ready} onClick={() => setSub('examples')}><i className="fa-solid fa-code" aria-hidden="true" /> Example project</button>}
+          {lib.inRepo ? <span className="pill">In-repo module</span> : <a className="pill b" href={`${lib.repo}/releases`} target="_blank" rel="noopener noreferrer"><i className="fa-solid fa-tag" aria-hidden="true" /> Releases</a>}
           <span className="pill">ports <b style={{ color: 'var(--fg)', marginLeft: '.25rem' }}>{lib.node}</b></span>
         </div>
       </div>
 
-      <p className="muted">{lib.blurb}</p>
+      <Html tag="p" className="muted" html={esc(lib.blurb).replace(/&lt;(\/?(?:b|code))&gt;/g, '<$1>')} />
 
       <div className="libtabs" role="tablist" aria-label={`${lib.name} sections`}>
         {SUBS.map((t) => (
@@ -88,6 +123,7 @@ export function LibView({ lib }: LibViewProps) {
             key={t.id}
             type="button"
             role="tab"
+            disabled={!ready}
             id={tabId(t.id)}
             aria-selected={sub === t.id}
             aria-controls={panelId(t.id)}
@@ -134,6 +170,9 @@ export function LibView({ lib }: LibViewProps) {
           aria-labelledby={tabId('examples')}
           tabIndex={0}
         >
+          {project ? <ExampleProject example={project} /> : exampleId && <section className="card" aria-label="Runnable example project" aria-busy={!exampleFailed}>
+            {exampleFailed ? <><p>Couldn't load the example project.</p><button className="btn" type="button" onClick={() => setRetry(value => value + 1)}>Try again</button></> : <p role="status">Loading example project…</p>}
+          </section>}
           {!lib.tool && <><div className="sec-h" id={`${idb}-cmp`}><span className="bar" /><h3 style={{ margin: 0 }}>{source} → Go</h3></div>
           <p className="muted">Examples of the upstream {source} API and the independently implemented Go port. See the parity report for measured compatibility.</p>
           <div className="compare">
@@ -165,7 +204,7 @@ export function LibView({ lib }: LibViewProps) {
           {/* Full Javadoc-style reference rendered inline. hashRouting is off so the
               renderer does not fight the aggregator's hash-based tab router. The
               doc index is the per-library file bundled by gendocs at build time.
-              The header symbol search is backed by the Upstash Search /api/search
+              The header symbol search uses the local BM25 /api/search
               endpoint scoped to this library (docKey mirrors symbols.library),
               falling back to the local index on GitHub Pages / any failure. */}
           <DocsApp

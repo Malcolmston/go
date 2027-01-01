@@ -6,7 +6,7 @@ import { waitForHydration } from './hydrate';
 //   home    -> '/'
 //   <top>   -> '/<top>'         (parity, explore, releases, howto, faq, ai, about)
 //   <libId> -> '/lib/<libId>'   (every ecosystem library from src/data LIBS)
-// The go-ui <Layout> still renders each nav link with an href of `#<id>`, but its
+// The go-ui <Layout> renders each nav link with its real route, and its
 // onClick routes through the Next router, so the URL after navigation is the PATH
 // (mirrors app/nav.ts pathForTab / tabForPath).
 const TOP_LEVEL = [
@@ -21,9 +21,9 @@ const TOP_LEVEL = [
   'about',
 ] as const;
 
-// The nav, in order: home, then every library, then the top-level sections —
+// The nav, in order: home, then top-level sections, then every library —
 // exactly the tab list ClientRoot feeds to <Layout>.
-const TAB_IDS: string[] = ['home', ...LIBS.map((l) => l.id), ...TOP_LEVEL];
+const TAB_IDS: string[] = ['home', ...TOP_LEVEL, ...LIBS.map((l) => l.id)];
 
 /** Map a tab id to its route path (mirror of app/nav.ts pathForTab). */
 function pathForTab(id: string): string {
@@ -95,9 +95,9 @@ async function gotoTab(page: Page, id: string) {
 // Dispatching the click event exercises the same React onClick -> router.push
 // handler on every layout; genuine pointer-click coverage lives in the
 // "internal navigation links actually navigate" test below. The link href is
-// still `#<id>` (go-ui Layout), even though navigation lands on the real path.
+// the real route path, matching the browser destination.
 async function activateTab(page: Page, id: string) {
-  await page.locator(`nav.tabs a.tab[href="#${id}"]`).dispatchEvent('click');
+  await page.locator(`nav.tabs a.tab[href="${pathForTab(id)}"]`).dispatchEvent('click');
 }
 
 // Client-side switch to a tab and wait for its view to paint. Unlike gotoTab
@@ -186,7 +186,7 @@ test('every link is valid (internal targets exist, external links are safe)', as
         expect(rel, `external link ${href} must have rel*=noopener`).toContain('noopener');
       } else if (href.startsWith('/')) {
         // Internal route path (Next <Link>): '/', '/parity', '/lib/express', …
-        const clean = href.replace(/\/+$/, '') || '/';
+        const clean = href.split('#')[0].replace(/\/+$/, '') || '/';
         expect(
           knownPaths.has(clean) ||
             knownPaths.has(href) ||

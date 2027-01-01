@@ -8,30 +8,22 @@
 // mocked too, so the tests cover the route's own responsibilities — request
 // validation, tool-argument bounding, graceful degradation, and not leaking
 // provider errors — without any network or data files.
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const {
   mockStreamText,
   mockConvertToModelMessages,
   mockCreateUIMessageStreamResponse,
   mockToUIMessageStream,
-  mockEsEnabled,
-  mockEsSearch,
   mockBm25Search,
   mockGetSymbols,
-  mockQaSearchPast,
-  mockQaRecord,
 } = vi.hoisted(() => ({
   mockStreamText: vi.fn(),
   mockConvertToModelMessages: vi.fn(),
   mockCreateUIMessageStreamResponse: vi.fn(),
   mockToUIMessageStream: vi.fn(),
-  mockEsEnabled: vi.fn(),
-  mockEsSearch: vi.fn(),
   mockBm25Search: vi.fn(),
   mockGetSymbols: vi.fn(),
-  mockQaSearchPast: vi.fn(),
-  mockQaRecord: vi.fn(),
 }));
 
 vi.mock('ai', () => ({
@@ -43,13 +35,8 @@ vi.mock('ai', () => ({
   createUIMessageStreamResponse: mockCreateUIMessageStreamResponse,
   toUIMessageStream: mockToUIMessageStream,
 }));
-vi.mock('../../../api/_lib/es', () => ({ esEnabled: mockEsEnabled, esSearch: mockEsSearch }));
 vi.mock('../../../api/_lib/bm25', () => ({ search: mockBm25Search }));
 vi.mock('../../../api/_lib/data', () => ({ getSymbols: mockGetSymbols }));
-vi.mock('../../../api/_lib/qa', () => ({
-  qaSearchPast: mockQaSearchPast,
-  qaRecord: mockQaRecord,
-}));
 
 import { POST, OPTIONS } from '../../../app/api/chat/route';
 
@@ -86,20 +73,19 @@ async function configFor(messages: unknown[] = [userMsg('how do I listen?')]): P
 }
 
 beforeEach(() => {
+  vi.stubEnv('CHAT_MODEL', 'anthropic/claude-sonnet-4.6');
   mockStreamText.mockReset().mockReturnValue({ stream: 'STREAM' });
   mockConvertToModelMessages.mockReset().mockImplementation(async (m: unknown) => m);
   mockToUIMessageStream.mockReset().mockImplementation((o: unknown) => ({ ui: o }));
   mockCreateUIMessageStreamResponse
     .mockReset()
     .mockImplementation((o: any) => new Response('ok', { status: 200, headers: o.headers }));
-  mockEsEnabled.mockReset().mockReturnValue(false);
-  mockEsSearch.mockReset().mockResolvedValue([]);
   mockBm25Search.mockReset().mockReturnValue([symbol()]);
   mockGetSymbols.mockReset().mockReturnValue([]);
-  mockQaSearchPast.mockReset().mockResolvedValue([]);
-  mockQaRecord.mockReset().mockResolvedValue(undefined);
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('OPTIONS', () => {
   it('returns 204 with CORS headers', async () => {
@@ -180,6 +166,13 @@ describe('request validation', () => {
 });
 
 describe('model configuration', () => {
+  it('never calls a provider unless a model is explicitly configured', async () => {
+    vi.stubEnv('CHAT_MODEL', '');
+    const res = await post({ messages: [userMsg('hello')] });
+    expect(res.status).toBe(503);
+    expect(mockStreamText).not.toHaveBeenCalled();
+  });
+
   it('addresses the model as a provider/model gateway string', async () => {
     const cfg = await configFor();
     expect(cfg.model).toBe('anthropic/claude-sonnet-4.6');
@@ -199,7 +192,6 @@ describe('model configuration', () => {
     expect(Object.keys(cfg.tools).sort()).toEqual([
       'getExample',
       'getSecurityNotes',
-      'searchPastAnswers',
       'searchSymbols',
     ]);
     expect(Object.keys(cfg.tools)).not.toContain('runCode');
@@ -247,41 +239,22 @@ describe('searchSymbols tool', () => {
   });
 
   it('applies a well-formed library scope', async () => {
-    mockBm25Search.mockReturnValue([symbol(), symbol({ id: 's2', library: 'axios' })]);
+    mockBm25Search.mockReturnValue([symbol()]);
     const hits = await runTool({ query: 'listen', library: 'Express' });
     expect(hits).toHaveLength(1);
     expect(hits[0].library).toBe('express');
-    // scoped searches over-fetch so the post-filter list still fills up
-    expect(mockBm25Search).toHaveBeenCalledWith([], 'listen', 48);
+    // scope is passed directly to the local ranker
+    expect(mockBm25Search).toHaveBeenCalledWith([], 'listen', 8, { library: 'express' });
   });
 
   it('ignores a malformed library id rather than filtering on it', async () => {
     mockBm25Search.mockReturnValue([symbol(), symbol({ id: 's2', library: 'axios' })]);
     const hits = await runTool({ query: 'listen', library: '../../etc/passwd' });
     expect(hits).toHaveLength(2);
-    expect(mockBm25Search).toHaveBeenCalledWith([], 'listen', 8);
+    expect(mockBm25Search).toHaveBeenCalledWith([], 'listen', 8, { library: undefined });
   });
 
-  it('uses Upstash when enabled', async () => {
-    mockEsEnabled.mockReturnValue(true);
-    mockEsSearch.mockResolvedValue([symbol()]);
-    const hits = await runTool({ query: 'listen' });
-    expect(hits).toHaveLength(1);
-    expect(mockEsSearch).toHaveBeenCalledWith('listen', 8);
-    expect(mockBm25Search).not.toHaveBeenCalled();
-  });
-
-  it('falls back to BM25 when Upstash fails', async () => {
-    mockEsEnabled.mockReturnValue(true);
-    mockEsSearch.mockRejectedValue(new Error('upstash down'));
-    const hits = await runTool({ query: 'listen' });
-    expect(hits).toHaveLength(1);
-    expect(mockBm25Search).toHaveBeenCalled();
-  });
-
-  it('degrades to no results (never aborts the stream) when both backends throw', async () => {
-    mockEsEnabled.mockReturnValue(true);
-    mockEsSearch.mockRejectedValue(new Error('down'));
+  it('degrades to no results (never aborts the stream) when the local corpus is unavailable', async () => {
     mockBm25Search.mockImplementation(() => {
       throw new Error('corpus missing');
     });
@@ -293,82 +266,6 @@ describe('searchSymbols tool', () => {
     const [hit] = await runTool({ query: 'listen' });
     expect(hit.signature).toHaveLength(301); // 300 + ellipsis
     expect(hit.doc).toHaveLength(501);
-  });
-});
-
-describe('searchPastAnswers tool', () => {
-  const runTool = async (args: Record<string, unknown>) => {
-    const cfg = await configFor();
-    return cfg.tools.searchPastAnswers.execute(args);
-  };
-
-  it('returns clipped recalled answers', async () => {
-    mockQaSearchPast.mockResolvedValue([
-      { question: 'q', answer: 'a'.repeat(1_000), sources: [{ label: 'L', url: '/lib/express' }] },
-    ]);
-    const out = await runTool({ query: 'listen' });
-    expect(out[0].answer).toHaveLength(601);
-    expect(out[0].sources).toEqual([{ label: 'L', url: '/lib/express' }]);
-  });
-
-  it('degrades to [] when recall throws', async () => {
-    mockQaSearchPast.mockRejectedValue(new Error('upstash down'));
-    await expect(runTool({ query: 'listen' })).resolves.toEqual([]);
-  });
-});
-
-describe('Q&A recording (onFinish)', () => {
-  it('records the question, answer and cited in-site sources', async () => {
-    const cfg = await configFor([userMsg('how do I listen?')]);
-    await cfg.onFinish({ text: 'Use [Listen](/lib/express#sym-Listen) and [Get](/lib/axios).' });
-    expect(mockQaRecord).toHaveBeenCalledTimes(1);
-    const [question, answer, sources] = mockQaRecord.mock.calls[0];
-    expect(question).toBe('how do I listen?');
-    expect(answer).toContain('Listen');
-    expect(sources).toEqual([
-      { label: 'Listen', url: '/lib/express#sym-Listen' },
-      { label: 'Get', url: '/lib/axios' },
-    ]);
-  });
-
-  it('de-duplicates repeated source links', async () => {
-    const cfg = await configFor();
-    await cfg.onFinish({ text: '[a](/lib/express) then [b](/lib/express)' });
-    expect(mockQaRecord.mock.calls[0][2]).toEqual([{ label: 'a', url: '/lib/express' }]);
-  });
-
-  it('ignores external links, recording only in-site /lib paths', async () => {
-    const cfg = await configFor();
-    await cfg.onFinish({ text: 'see [x](https://evil.test/lib/express)' });
-    expect(mockQaRecord.mock.calls[0][2]).toEqual([]);
-  });
-
-  it('uses the latest user turn as the question', async () => {
-    const cfg = await configFor([
-      userMsg('first'),
-      { role: 'assistant', parts: [{ type: 'text', text: 'answer' }] },
-      userMsg('second'),
-    ]);
-    await cfg.onFinish({ text: 'ok' });
-    expect(mockQaRecord.mock.calls[0][0]).toBe('second');
-  });
-
-  it('caps the recorded question length', async () => {
-    const cfg = await configFor([userMsg('q'.repeat(9_000))]);
-    await cfg.onFinish({ text: 'ok' });
-    expect(mockQaRecord.mock.calls[0][0]).toHaveLength(4_000);
-  });
-
-  it('does not record when there is no answer text', async () => {
-    const cfg = await configFor();
-    await cfg.onFinish({ text: '' });
-    expect(mockQaRecord).not.toHaveBeenCalled();
-  });
-
-  it('swallows a recording failure instead of rejecting', async () => {
-    mockQaRecord.mockRejectedValue(new Error('upstash down'));
-    const cfg = await configFor();
-    await expect(cfg.onFinish({ text: 'ok' })).resolves.toBeUndefined();
   });
 });
 

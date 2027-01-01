@@ -23,6 +23,27 @@ describe('LibView', () => {
     expect(container.querySelectorAll('ul.feat li').length).toBe(express.features.length);
   });
 
+  it('fetches a static example only when its tab is opened', async () => {
+    const example = { library: 'express', path: 'examples/express/main.go', code: 'package main', goMod: 'module example', goSum: 'example v1 checksum', readme: 'Example' };
+    vi.mocked(global.fetch).mockResolvedValueOnce({ ok: true, json: async () => example } as Response);
+    render(<LibView lib={express} exampleId="express" />);
+    expect(global.fetch).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('tab', { name: 'Examples' }));
+    expect(await screen.findByRole('button', { name: /^main\.go$/ })).toBeInTheDocument();
+    expect(global.fetch).toHaveBeenCalledWith('/example-projects/express.json', expect.objectContaining({ signal: expect.any(AbortSignal) }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Overview' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Examples' }));
+    expect(screen.getByRole('button', { name: /^main\.go$/ })).toBeInTheDocument();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers retry when a static example cannot load', async () => {
+    vi.mocked(global.fetch).mockRejectedValueOnce(new Error('offline'));
+    render(<LibView lib={express} exampleId="express" />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Examples' }));
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+
   it('renders external doc/repo links opening in a new tab', () => {
     render(<LibView lib={express} />);
     // Several GitHub links now render (the hero repo link plus the parity

@@ -99,6 +99,8 @@ describe('GET /api/versions?repo=', () => {
     const body = await res.json();
     expect(body.tag).toBeNull();
     expect(body.releases).toEqual([]);
+    expect(body.unavailable).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(res.headers.get('Cache-Control')).toContain('s-maxage=60');
   });
 

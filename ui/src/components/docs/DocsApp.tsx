@@ -5,7 +5,7 @@ import type { MouseEvent } from 'react';
 import type { DocIndex } from '../../docs/types';
 import { PackageNav } from './PackageNav';
 import { PackageView } from './PackageView';
-import { SymbolSearch } from './SymbolSearch';
+import { SymbolSearch, buildIndex } from './SymbolSearch';
 import { docArray } from './docArray';
 import './godoc.css';
 
@@ -22,7 +22,7 @@ export interface DocsAppProps {
   // hash-routed — passes false so the renderer keeps package selection in local
   // state and does not fight the host router.
   hashRouting?: boolean;
-  // Optional Elasticsearch-backed search endpoint (the aggregator's /api/search)
+  // Optional local symbol search endpoint (the aggregator's /api/search)
   // and the current library id. When set, the header symbol search queries the
   // backend (scoped to `library`) and falls back to the local index on failure or
   // where the endpoint is absent (GitHub Pages, standalone per-library sites).
@@ -131,6 +131,38 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, hashRouting]);
 
+  // Embedded docs support deep links from global search, including the
+  // package-qualified form (which disambiguates duplicate symbol names).
+  useEffect(() => {
+    if (hashRouting || !packages.length || typeof window === 'undefined') return;
+    const sync = () => {
+      const raw = window.location.hash.slice(1);
+      let packagePath = '';
+      let anchor = '';
+      try {
+        if (raw.startsWith('doc/')) {
+          const parts = raw.slice(4).split('/');
+          packagePath = decodeURIComponent(parts[0] || '');
+          anchor = decodeURIComponent(parts[1] || '');
+        } else if (raw.startsWith('sym-')) {
+          anchor = decodeURIComponent(raw);
+        } else return;
+      } catch { return; }
+      const entries = buildIndex(packages);
+      const hit = entries.find(e => (!packagePath || e.importPath === packagePath) &&
+        (e.anchorId === anchor || (anchor.startsWith('sym-') &&
+          (e.kind === 'const' || e.kind === 'var') && e.label.split(', ').includes(anchor.slice(4)))));
+      const target = hit?.importPath || packagePath;
+      if (!packages.some(p => p.importPath === target)) return;
+      setActive(target);
+      setActiveSym(hit?.anchorId || null);
+      if (hit) setPendingScroll(hit.anchorId);
+    };
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, [packages, hashRouting]);
+
   // Track the raw hash so the breadcrumb can show a `#sym-…` anchor segment.
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -198,8 +230,8 @@ export function DocsApp({ index, url, title, hashRouting = true, searchEndpoint,
   // from local state. anchorId is `sym-<name>`; strip the prefix for display.
   const symId = useMemo(() => {
     const raw = hash.replace(/^#/, '');
-    if (raw.startsWith('sym-')) return raw;
     if (!hashRouting && activeSym) return activeSym;
+    if (raw.startsWith('sym-')) return raw;
     return null;
   }, [hash, hashRouting, activeSym]);
   const symLabel = symId ? symId.replace(/^sym-/, '') : null;

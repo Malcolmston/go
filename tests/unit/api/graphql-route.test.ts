@@ -19,8 +19,6 @@ const {
   mockRelated,
   mockSubgraph,
   mockGetSymbols,
-  mockEsEnabled,
-  mockEsSearch,
   mockBm25Search,
 } = vi.hoisted(() => ({
   mockPkg: vi.fn(),
@@ -31,8 +29,6 @@ const {
   mockRelated: vi.fn(),
   mockSubgraph: vi.fn(),
   mockGetSymbols: vi.fn(),
-  mockEsEnabled: vi.fn(),
-  mockEsSearch: vi.fn(),
   mockBm25Search: vi.fn(),
 }));
 
@@ -46,7 +42,6 @@ vi.mock('../../../api/_lib/graphstore', () => ({
   subgraph: mockSubgraph,
 }));
 vi.mock('../../../api/_lib/data', () => ({ getSymbols: mockGetSymbols }));
-vi.mock('../../../api/_lib/es', () => ({ esEnabled: mockEsEnabled, esSearch: mockEsSearch }));
 vi.mock('../../../api/_lib/bm25', () => ({ search: mockBm25Search }));
 
 import { GET, POST, OPTIONS } from '../../../app/api/graphql/route';
@@ -101,8 +96,6 @@ beforeEach(() => {
     .mockReset()
     .mockReturnValue({ nodes: [{ id: 'x/b', label: 'b', library: 'express', symbolCount: 3 }], edges: [] });
   mockGetSymbols.mockReset().mockReturnValue([]);
-  mockEsEnabled.mockReset().mockReturnValue(false);
-  mockEsSearch.mockReset().mockResolvedValue([]);
   mockBm25Search.mockReset().mockReturnValue([hit()]);
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -134,18 +127,10 @@ describe('query execution', () => {
     expect(body.data.package.related).toEqual([{ kind: 'import', weight: 2 }]);
   });
 
-  it('resolves search through BM25 when Upstash is off', async () => {
+  it('resolves search through local BM25', async () => {
     const body = await (await post({ query: '{ search(q: "listen") { name score } }' })).json();
     expect(body.data.search).toEqual([{ name: 'Listen', score: 1.5 }]);
     expect(mockBm25Search).toHaveBeenCalledWith([], 'listen', 20);
-  });
-
-  it('falls back to BM25 when Upstash rejects', async () => {
-    mockEsEnabled.mockReturnValue(true);
-    mockEsSearch.mockRejectedValue(new Error('upstash down'));
-    const body = await (await post({ query: '{ search(q: "listen") { name } }' })).json();
-    expect(body.data.search).toEqual([{ name: 'Listen' }]);
-    expect(mockBm25Search).toHaveBeenCalled();
   });
 
   it('supports variables and operationName', async () => {

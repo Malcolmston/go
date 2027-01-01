@@ -8,11 +8,8 @@ import { waitForHydration } from './hydrate';
 // full device matrix, so the desktop-inline vs phone-dropdown nav layouts are
 // both exercised for real.
 //
-// Since the Next.js App Router migration, each nav tab is a real route. The
-// go-ui <Layout> still renders every tab link with an href of `#<id>`, but its
-// onClick routes through the Next router, so the URL after a click is the PATH
-// (mirror of app/nav.ts pathForTab). Direct navigation therefore uses the path,
-// while the tab-link selector still keys off the `#<id>` href.
+// Each navigation tab exposes its real App Router href. Direct navigation and
+// link selection use the same paths (mirror of app/nav.ts pathForTab).
 
 const IGNORED_HOSTS = ['kit.fontawesome.com', 'api.github.com'];
 let pageErrors: string[] = [];
@@ -26,6 +23,10 @@ function pathForTab(id: string): string {
   if (id === 'home') return '/';
   if (TOP_LEVEL.includes(id)) return `/${id}`;
   return `/lib/${id}`;
+}
+
+function tabIdForHref(href: string): string {
+  return href === '/' ? 'home' : href.startsWith('/lib/') ? decodeURIComponent(href.slice(5)) : href.slice(1);
 }
 
 /** A regex that matches when the browser URL ends at this tab's path. */
@@ -85,13 +86,12 @@ async function gotoTab(page: Page, id: string) {
 // SPA per tab, so cumulative reload latency can't push a slow device past the
 // per-navigation timeout.
 async function switchTab(page: Page, id: string) {
-  await page.locator(`nav.tabs a.tab[href="#${id}"]`).dispatchEvent('click');
+  await page.locator(`nav.tabs a.tab[href="${pathForTab(id)}"]`).dispatchEvent('click');
   await expect(page.locator(`.view.active#view-${id}`)).toBeVisible({ timeout: 20_000 });
 }
 
-// Read the nav tab hrefs (`#<id>`) straight from the DOM so this spec is repo-
-// agnostic (go has home + 33 libraries + 8 top-level sections). The id is
-// href.slice(1); pathForTab(id) gives the route the click will land on.
+// Read real route hrefs from the DOM so the navigation sweep automatically
+// covers newly added libraries and sections.
 async function tabHrefs(page: Page): Promise<string[]> {
   return page.locator('nav.tabs a.tab').evaluateAll((els) =>
     els.map((e) => (e as HTMLAnchorElement).getAttribute('href') || '').filter(Boolean),
@@ -124,6 +124,7 @@ async function ensureMenuForTabs(page: Page) {
 
 test('theme toggle flips data-theme, persists it, and flips back', async ({ page }) => {
   await gotoHome(page);
+  await ensureMenuForTabs(page);
   const html = page.locator('html');
   const btn = page.locator('button.iconbtn[aria-label^="Toggle colour theme"]');
   await expect(btn).toBeVisible();
@@ -154,7 +155,7 @@ test('every nav tab is clickable and activates its view (menu opens on mobile)',
   expect(hrefs.length, 'nav should expose tabs').toBeGreaterThan(0);
 
   for (const href of hrefs) {
-    const id = href.slice(1);
+    const id = tabIdForHref(href);
     await ensureMenuForTabs(page);
     const link = page.locator(`nav.tabs a.tab[href="${href}"]`);
     // Prefer a genuine pointer click; fall back to dispatch if the layout makes
@@ -175,11 +176,12 @@ test('every nav tab is clickable and activates its view (menu opens on mobile)',
 test('brand logo returns to the first tab', async ({ page }) => {
   await gotoHome(page);
   const hrefs = await tabHrefs(page);
-  const firstId = hrefs[0].slice(1);
-  const other = hrefs.map((h) => h.slice(1)).find((id) => id !== firstId);
+  const firstId = tabIdForHref(hrefs[0]);
+  const other = hrefs.map(tabIdForHref).find((id) => id !== firstId);
   test.skip(!other, 'need at least two tabs');
+  if (!other) return;
   // Go somewhere else, then click the brand — it must route back to the first tab.
-  await page.locator(`nav.tabs a.tab[href="#${other}"]`).dispatchEvent('click');
+  await page.locator(`nav.tabs a.tab[href="${pathForTab(other)}"]`).dispatchEvent('click');
   await expect(page.locator('.view.active')).toHaveAttribute('id', `view-${other}`);
   await page.locator('a.brand').dispatchEvent('click');
   await expect(page.locator('.view.active')).toHaveAttribute('id', `view-${firstId}`);
@@ -227,7 +229,7 @@ test('Copy buttons respond on every page that has them', async ({ page }) => {
   let clickedAny = false;
 
   for (const href of hrefs) {
-    await switchTab(page, href.slice(1));
+    await switchTab(page, tabIdForHref(href));
     const copies = page.locator('button.copy');
     const n = await copies.count();
     for (let i = 0; i < n; i++) {
@@ -253,7 +255,7 @@ test('every accordion (FAQ / releases / doc examples) toggles open and closed', 
   const hrefs = await tabHrefs(page);
 
   for (const href of hrefs) {
-    await switchTab(page, href.slice(1));
+    await switchTab(page, tabIdForHref(href));
     const summaries = page.locator('.view.active details > summary');
     const n = await summaries.count();
     for (let i = 0; i < n; i++) {
@@ -285,10 +287,10 @@ test('in-page jump links scroll to an existing target', async ({ page }) => {
   test.slow();
   await gotoHome(page);
   const hrefs = await tabHrefs(page);
-  const tabIds = hrefs.map((h) => h.slice(1));
+  const tabIds = hrefs.map(tabIdForHref);
 
   for (const href of hrefs) {
-    const tabId = href.slice(1);
+    const tabId = tabIdForHref(href);
     await switchTab(page, tabId);
     // Links that point at an in-page id (not another tab): e.g. the "on this
     // page" jump links inside a section view.
@@ -310,76 +312,83 @@ test('in-page jump links scroll to an existing target', async ({ page }) => {
   }
 });
 
-test('API-docs navigation: filter, open a package, and jump to a symbol', async ({ page }) => {
-  await gotoHome(page);
-  const hrefs = await tabHrefs(page);
-  const docsHref = hrefs.find((h) => h === '#docs');
-  test.skip(!docsHref, 'this site has no API-docs tab');
-
-  await gotoTab(page, docsHref!.slice(1));
-  const shell = page.locator('.docs-shell');
-  await expect(shell).toBeVisible();
-
-  // doc.json is generated for the server; if it genuinely failed to load the
-  // renderer shows an error — treat that as a skip, not a failure.
-  if (await page.locator('.docs-error').count()) test.skip(true, 'doc.json unavailable in this run');
-
-  const links = page.locator('.docs-pkg-link');
-  await expect(links.first()).toBeVisible();
-  const total = await links.count();
-  expect(total, 'docs should list packages').toBeGreaterThan(0);
-
-  // Search filters the package list.
-  const search = page.locator('.docs-nav-search');
-  const firstName = (await page.locator('.docs-pkg-link .docs-pkg-name').first().innerText()).trim();
-  await search.fill(firstName);
-  await expect.poll(async () => links.count()).toBeLessThanOrEqual(total);
-  await expect(links.first()).toBeVisible();
-  await search.fill('');
-
-  // Opening a package updates the package view and the hash.
-  await links.first().click();
-  await expect(page.locator('.pkg-view .pkg-title')).toBeVisible();
-  await expect(page).toHaveURL(/#pkg\//);
-
-  // A symbol anchor deep-links to that symbol.
-  const anchors = page.locator('.sym-card .sym-anchor');
-  if (await anchors.count()) {
-    const href = await anchors.first().getAttribute('href');
-    await anchors.first().click();
-    expect(href, 'symbol anchor should be a hash link').toMatch(/^#/);
-    await expect(page).toHaveURL(new RegExp(`${href!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
-  }
+test('documentation search navigates to the API tab and exact symbol', async ({ page }) => {
+  await gotoTab(page, 'ask');
+  await page.getByRole('searchbox', { name: 'Search documentation' }).fill('Listen');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  const hit = page.locator('.doc-hit-title a[href*="/sym-"]').first();
+  await expect(hit).toBeVisible({ timeout: 20000 });
+  const anchor = decodeURIComponent((await hit.getAttribute('href'))!.split('/').pop()!);
+  await hit.click();
+  await expect(page.getByRole('tab', { name: 'API', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('[id="' + anchor + '"]')).toBeVisible({ timeout: 20000 });
 });
 
-// The rest of the suite runs with reduced motion (see playwright.config) so the
-// wormhole resolves instantly; this block opts back into motion to prove the
-// transition itself works end to end.
-test.describe('wormhole page transition', () => {
-  test('navigating warps through the wormhole canvas, then the target view arrives', async ({ page }) => {
-    // The wormhole swaps the page at the throat of a requestAnimationFrame-driven
-    // ~760ms animation. Under 4-way sharding + 24 workers, rAF on the slowest
-    // emulated device projects can be throttled hard, so the nominal timings
-    // stretch well past a few seconds. Mark the test slow and give each phase a
-    // generous budget so a throttled-but-correct transition never flakes.
-    test.slow();
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await gotoHome(page);
-    const hrefs = await tabHrefs(page);
-    const current = (await page.locator('.view.active').getAttribute('id'))?.replace('view-', '');
-    const target = hrefs.map((h) => h.slice(1)).find((id) => id !== current);
-    test.skip(!target, 'need at least two tabs to transition between');
-
-    // Trigger the nav (dispatch is layout-robust across the device matrix).
-    await page.locator(`nav.tabs a.tab[href="#${target}"]`).dispatchEvent('click');
-
-    // The wormhole canvas lights up during the warp...
-    await expect(page.locator('canvas.wormhole')).toHaveClass(/on/, { timeout: 5000 });
-    // ...the target page arrives (swapped at the throat of the tunnel)...
-    await expect(page.locator('.view.active')).toHaveAttribute('id', `view-${target}`, { timeout: 15_000 });
-    await expect(page).toHaveURL(urlForTab(target!));
-    // ...and the overlay clears once the animation completes.
-    await expect(page.locator('canvas.wormhole')).not.toHaveClass(/on/, { timeout: 15_000 });
-    expect(pageErrors, 'wormhole must not throw').toEqual([]);
+test('release history loads only the selected repository', async ({ page }) => {
+  const requests: string[] = [];
+  await page.route('**/api/versions**', async (route) => {
+    requests.push(new URL(route.request().url()).search);
+    await route.fulfill({ json: {
+      repo: 'express', tag: 'v1.2.3', releases: [{
+        id: 1, tag_name: 'v1.2.3', published_at: '2026-01-01T00:00:00Z',
+        html_url: 'https://github.com/malcolmston/express/releases/tag/v1.2.3', body: 'Test release',
+      }],
+    } });
   });
+  await gotoHome(page);
+  expect(requests).toEqual([]);
+  await gotoTab(page, 'releases');
+  expect(requests).toEqual([]);
+  await page.getByRole('button', { name: 'Load release history for Express' }).click();
+  await expect(page.getByText('v1.2.3', { exact: true })).toBeVisible();
+  expect(requests).toEqual(['?repo=express']);
+});
+
+test('sidebar filter keeps section navigation available', async ({ page }) => {
+  await gotoHome(page);
+  await ensureMenuForTabs(page);
+  const filter = page.getByRole('searchbox', { name: 'Filter navigation libraries' });
+  await filter.fill('axios');
+  await expect(page.locator('nav.tabs a[href="/lib/axios"]')).toBeVisible();
+  await expect(page.locator('nav.tabs a[href="/lib/express"]')).toHaveCount(0);
+  await expect(page.locator('nav.tabs a[href="/explore"]')).toBeVisible();
+});
+
+test('navigation does not mount an opaque animation canvas', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await gotoHome(page);
+  await switchTab(page, 'howto');
+  await expect(page).toHaveURL(/\/howto$/);
+  await expect(page.locator('canvas.wormhole')).toHaveCount(0);
+});
+
+test('global search opens exact symbol documentation', async ({ page }) => {
+  await gotoHome(page);
+  await page.getByRole('button', { name: 'Search documentation' }).click();
+  const modal = page.getByRole('dialog', { name: 'Search the collection' });
+  await expect(modal).toBeVisible();
+  await modal.getByRole('searchbox').fill('ReadFile');
+  const hit = modal.locator('a[href*="#doc/"]').first();
+  await expect(hit).toBeVisible();
+  await hit.click();
+  await expect(page.getByRole('tab', { name: 'API' })).toHaveAttribute('aria-selected', 'true');
+  await expect(modal).toHaveCount(0);
+});
+
+test('every library has a real example project with pinned dependencies', async ({ page }) => {
+  test.slow();
+  await gotoHome(page);
+  const hrefs = (await tabHrefs(page)).filter(href => href.startsWith('/lib/'));
+  for (const href of hrefs) {
+    // Follow the real library navigation, preserving the application shell.
+    // Direct page loads and hydration are covered independently in site.spec.
+    await switchTab(page, tabIdForHref(href));
+    await page.getByRole('tab', { name: 'Examples' }).click();
+    const project = page.getByRole('region', { name: 'Runnable example project' });
+    await expect(project).toBeVisible();
+    await expect(project.getByRole('button', { name: 'main.go', exact: true })).toBeVisible();
+    await project.getByRole('button', { name: 'go.mod', exact: true }).click();
+    await expect(project.locator('.portal-example-code pre').first()).toContainText('module ');
+    await expect(project.getByRole('link', { name: 'View source' })).toHaveAttribute('href', /github.com\/Malcolmston\/go\/tree\/main\/examples\//);
+  }
 });
