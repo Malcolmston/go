@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0
+
+- Move the Go module and imports to `goported.com/sharp`. Existing GitHub-path releases remain unchanged.
+
 All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and this project adheres to
 semantic versioning.

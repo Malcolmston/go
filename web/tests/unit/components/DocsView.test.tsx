@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/sharp',
+  module: 'goported.com/sharp',
   packages: [
     {
-      importPath: 'github.com/malcolmston/sharp',
+      importPath: 'goported.com/sharp',
       name: 'sharp',
       synopsis: 'Package sharp is a fluent, standard-library-only image-processing library for Go.',
       doc: 'Package sharp is a fluent, standard-library-only image-processing library for Go.',

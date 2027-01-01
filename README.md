@@ -9,7 +9,7 @@ uncompressed TIFF codecs are implemented in-package.
 ## Install
 
 ```sh
-go get github.com/malcolmston/sharp
+go get goported.com/sharp
 ```
 
 Requires Go 1.24 or newer.
@@ -24,7 +24,7 @@ package main
 import (
 	"log"
 
-	"github.com/malcolmston/sharp"
+	"goported.com/sharp"
 )
 
 func main() {

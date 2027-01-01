@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const SHARP: Lib = {
   id:"sharp", name:"sharp", icon:'<i class="fa-solid fa-wand-magic-sparkles"></i>', accent:"#14b8a6",
-  pkg:"github.com/malcolmston/sharp", node:"lovell/sharp",
+  pkg:"goported.com/sharp", node:"lovell/sharp",
   repo:"https://github.com/malcolmston/sharp", docs:"https://malcolmston.github.io/sharp/",
   tagline:"Fluent, chainable image processing for Go.",
   blurb:"A from-scratch, standard-library-only Go take on the ergonomics of Node's sharp: build a "+
@@ -47,7 +47,7 @@ sharp("input.jpg")
   .jpeg({ quality: 85 })
   .toFile("output.jpg");`,
   go_code:
-`import "github.com/malcolmston/sharp"
+`import "goported.com/sharp"
 
 buf, _ := sharp.FromFile("input.jpg").
 	Resize(sharp.ResizeOptions{Width: 800, Fit: sharp.FitContain}).

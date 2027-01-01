@@ -5,7 +5,7 @@ import (
 	"image"
 	"image/color"
 
-	"github.com/malcolmston/sharp"
+	"goported.com/sharp"
 )
 
 // Example builds a small gradient image, resizes it, and prints the resulting
