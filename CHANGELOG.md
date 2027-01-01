@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.0
+
+- Move the Go module and imports to `goported.com/jq`. Existing GitHub-path releases remain unchanged.
+
 All notable changes to this project are documented in this file. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/), and the
 project aims to follow semantic versioning.
