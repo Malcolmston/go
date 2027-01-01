@@ -6,3 +6,5 @@ await mkdir(target, { recursive: true });
 for (const file of ['graph.json', 'symbols.json', 'parity.json', 'examples.json', 'security.json']) {
   await copyFile(new URL('../api/_data/' + file, import.meta.url), new URL(file, target));
 }
+
+await copyFile(new URL('./cloudflare-sentry-worker.mjs', import.meta.url), new URL('../.open-next/sentry-worker.mjs', import.meta.url));

@@ -8,7 +8,7 @@ On 2027-01-01 the owner approved moving the public site to Cloudflare while nati
 - Public HTTPS returned 200 for both hosts before reinstating the original www-to-apex 307 redirect; the Cloudflare redirect preserves the path and query string. Always Use HTTPS is enabled.
 - `pnpm cf:verify https://goported.com` passed against production: core APIs, all 106 library routes and all 106 Go vanity import paths. A direct Go CLI lookup also succeeded: goported.com/react returned v0.1.0 and v0.2.0.
 - The assistant uses Workers AI and documentation tools. Live streaming and searchSymbols execution were verified against the production hostname (HTTP 200, streamed text, tool output, normal finish). A Python urllib probe was blocked by the zone’s browser-integrity protection with Cloudflare 1010; the Node fetch smoke test and direct Go CLI lookup succeeded. The assistant is limited to 2,048 output tokens, 3 requests/minute per IP and 20 requests/minute per Cloudflare location (approximate rate limits, not a hard global budget).
-- Sentry browser DSN is configured. Server event delivery and source maps remain unverified. Cloudflare observability is sampled to avoid excessive log charges.
+- Sentry browser DSN and a dedicated CI source-map token are configured. The Cloudflare-specific Next.js Sentry entrypoint was deployed (version ec34f6d2-4a71-4583-80e3-465bd8b46d88); Node, Edge and browser source maps uploaded successfully. Sentry received production server request, page view, page dwell, interaction and component dwell logs from an opted-in synthetic browser session. Sampled trace and error symbolication verification remains pending. Cloudflare observability is sampled to avoid excessive log charges.
 
 ## Build and deployment
 
@@ -31,14 +31,14 @@ pnpm cf:deploy
 pnpm cf:verify https://goported.com
 ```
 
-The production manual workflow is prepared, not yet run or merged. Repository secrets for Cloudflare account ID and Sentry DSN are set. Cloudflare rejected the creation of a per-Worker scoped deployment token through CLI OAuth; configure an account-owned token with Editor scoped to this Worker through Cloudflare, then set it as the GitHub encrypted secret. Do not grant account-wide Workers write access merely to work around the rejection. The workflow requires explicit production confirmation on main. The current deployment was built with the preview telemetry label; the next build uses the production label.
+The production manual workflow is prepared, not yet run or merged. Repository secrets for Cloudflare account ID and Sentry DSN are set. Cloudflare rejected the creation of a per-Worker scoped deployment token through CLI OAuth; configure an account-owned token with Editor scoped to this Worker through Cloudflare, then set it as the GitHub encrypted secret. Do not grant account-wide Workers write access merely to work around the rejection. The workflow requires explicit production confirmation on main. The current deployment uses the production telemetry label.
 
 ## Remaining gates before Vercel removal
 
 - Replace Vercel snapshot-based playground and live parity services with isolated, short-lived Cloudflare compute. Preserve no-secret/no-network isolation where required, file/output/time bounds, rate limits, cleanup and cost controls. Native Go binaries and other languages cannot execute directly inside Workers.
 - Migrate the live-parity artifacts and test evidence and identity checks for each runner. Regenerate and verify example dependency caches for all 106 libraries without reusing Vercel snapshot IDs.
 - Verify optional assistant isolated execution; native sandbox flags remain disabled.
-- Verify Sentry browser and server delivery and encrypted build-time source-map upload; existing sensitive source-map token could not be exported. Review other credentials for actual use.
+- Sentry browser/server logs and source-map uploads verified; check sampled traces and error symbolication. Review other credentials for actual use.
 - Finish and test GitHub deployment and transition off the Vercel pipeline.
 - Remove the temporary wildcard Vercel DNS record once any remaining subdomain dependencies are ruled out. Remove only this project's Vercel deployment, credentials and associated sandbox resources following production feature parity; do not touch other Vercel projects or the domain registration before registrar transfer.
 
