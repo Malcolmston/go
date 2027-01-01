@@ -59,7 +59,10 @@ async function runSearch(
         library: library || undefined,
         kinds,
       });
-      return { hits, backend: 'upstash', upstashUsed: true };
+      if (hits.length > 0) return { hits, backend: 'upstash', upstashUsed: true };
+      // The remote index may lag a freshly deployed library. The bundled
+      // corpus is regenerated for every deployment, so empty remote results
+      // must not hide symbols that are already present locally.
     } catch {
       // Fall through to BM25 on any Upstash Search failure.
     }

@@ -227,6 +227,15 @@ describe('GET', () => {
     });
   });
 
+  it('finds newly deployed library symbols when the remote index has no matches', async () => {
+    mockEsEnabled.mockReturnValue(true);
+    mockEsSearch.mockResolvedValue([]);
+    mockBm25Search.mockReturnValue([bmHit({ library: 'uuid', name: 'UUID', kind: 'type' })]);
+    const body = await (await get('q=uuid&library=uuid')).json();
+    expect(body).toMatchObject({ backend: 'memory', total: 1, reranked: false });
+    expect(body.hits[0]).toMatchObject({ library: 'uuid', name: 'UUID' });
+  });
+
   it('falls back to BM25 when Upstash rejects, over-fetching when a filter is active', async () => {
     mockEsEnabled.mockReturnValue(true);
     mockEsSearch.mockRejectedValue(new Error('down'));
