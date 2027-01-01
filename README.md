@@ -19,7 +19,7 @@ middleware/telemetry, and shuts down gracefully by draining in-flight work.
 ## Install
 
 ```sh
-go get github.com/malcolmston/oban
+go get goported.com/oban
 ```
 
 Requires Go 1.24 or newer.
@@ -34,7 +34,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/malcolmston/oban"
+	"goported.com/oban"
 )
 
 func main() {

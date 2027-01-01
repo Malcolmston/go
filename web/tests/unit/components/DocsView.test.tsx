@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/oban',
+  module: 'goported.com/oban',
   packages: [
     {
-      importPath: 'github.com/malcolmston/oban',
+      importPath: 'goported.com/oban',
       name: 'oban',
       synopsis: 'Package oban is a standard-library-only background job system for Go.',
       doc: 'Package oban is a standard-library-only background job system for Go.',

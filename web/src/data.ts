@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const OBAN: Lib = {
   id:"oban", name:"Oban", icon:'<i class="fa-solid fa-list-check"></i>', accent:"#a855f7",
-  pkg:"github.com/malcolmston/oban", node:"sorentwo/oban",
+  pkg:"goported.com/oban", node:"sorentwo/oban",
   repo:"https://github.com/malcolmston/oban", docs:"https://malcolmston.github.io/oban/",
   tagline:"Background job processing for Go, standard library only.",
   blurb:"An Oban/Sidekiq-style background job system for Go built on nothing but the standard library. "+
@@ -53,7 +53,7 @@ end
 |> MyApp.EmailWorker.new()
 |> Oban.insert()`,
   go_code:
-`import "github.com/malcolmston/oban"
+`import "goported.com/oban"
 
 engine, _ := oban.New(oban.Config{
     Store:  oban.NewInMemoryStore(),

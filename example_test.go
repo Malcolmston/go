@@ -7,7 +7,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/malcolmston/oban"
+	"goported.com/oban"
 )
 
 // Example demonstrates enqueuing a job and processing it with a registered

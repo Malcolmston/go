@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0
+
+- Move the Go module and imports to `goported.com/oban`. Existing GitHub-path releases remain unchanged.
+
 All notable changes to this project are documented here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/), and the project aims
 to follow semantic versioning.
