@@ -10,7 +10,6 @@ export interface Tab {
   dot?: string;
   origin?: string;
   href?: string;
-  external?: boolean;
   section?: string; // Optional navigation grouping
   icon?: string; // Font Awesome classes, e.g. 'fa-solid fa-house'
 }
@@ -69,7 +68,7 @@ export function Layout({ brand, tabs, active, onNav, github, renderOriginIcon, f
   // Only page-changing links route — in-page anchors and external/new-tab links
   // fall through to the browser untouched.
   useEffect(() => {
-    const tabIds = new Set(tabs.filter(t => !t.external).map((t) => t.id));
+    const tabIds = new Set(tabs.map((t) => t.id));
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as HTMLElement | null)?.closest?.('a');
@@ -78,7 +77,8 @@ export function Layout({ brand, tabs, active, onNav, github, renderOriginIcon, f
       const href = a.getAttribute('href') || '';
       if (!href.startsWith('#') || href.length < 2) return;
       const id = href.slice(1);
-      if (!tabIds.has(id)) return;      // in-page anchor (not a tab) → leave alone
+      // An actual section anchor (e.g. #git on /developers) takes precedence.
+      if (document.getElementById(id) || !tabIds.has(id)) return;
       e.preventDefault();
       if (id === active) return;         // already here → nothing to do
       nav(id);
@@ -89,20 +89,16 @@ export function Layout({ brand, tabs, active, onNav, github, renderOriginIcon, f
 
   const renderTab = (t: Tab) => (
     <a key={t.id} className={`tab${active === t.id ? ' active' : ''}`} href={t.href ?? `#${t.id}`}
-      target={t.external ? '_blank' : undefined}
-      rel={t.external ? 'noopener noreferrer' : undefined}
       data-origin={t.origin}
       style={t.origin ? { '--origin': t.dot } as React.CSSProperties : undefined}
       aria-current={active === t.id ? 'page' : undefined}
       onClick={(e) => {
-        if (t.external) { setMenuOpen(false); return; }
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         nav(t.id);
       }}>
       {t.icon ? <i className={`tab-ico ${t.icon}`} aria-hidden="true" /> : t.dot && <span className="dot" style={{ background: t.dot }} />}
       <span>{t.label}</span>
-      {t.external && <i className="fa-solid fa-arrow-up-right-from-square tab-external" aria-hidden="true" />}
     </a>
   );
 

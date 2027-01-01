@@ -1,7 +1,6 @@
 import type { Tab } from 'go-ui';
 import { LIBS } from '../src/data';
 import { ecosystemOf, groupByOrigin, libraryIcon, originColors } from '../src/libraryOrigins';
-import { GO_GIT } from '../src/services';
 import { pathForTab } from './nav';
 
 export const SITE_TABS: Tab[] = [
@@ -12,7 +11,7 @@ export const SITE_TABS: Tab[] = [
   { id: 'parity', label: 'Parity', icon: 'fa-solid fa-scale-balanced', section: 'Quality' },
   { id: 'security', label: 'Security', icon: 'fa-solid fa-shield-halved', section: 'Quality' },
   { id: 'releases', label: 'Releases', icon: 'fa-solid fa-tag', section: 'Quality' },
-  { id: 'git', label: 'Git', icon: 'fa-solid fa-code-branch', section: 'Platform', href: GO_GIT + '/', external: true },
+  { id: 'git', label: 'Git', icon: 'fa-solid fa-code-branch', section: 'Platform' },
   { id: 'repository', label: 'Go Repository', icon: 'fa-solid fa-box-open', section: 'Platform' },
   { id: 'developers', label: 'Developers', icon: 'fa-solid fa-code', section: 'Platform' },
   { id: 'faq', label: 'FAQ', icon: 'fa-solid fa-circle-question', section: 'Resources' },
@@ -22,4 +21,4 @@ export const SITE_TABS: Tab[] = [
     libs.slice().sort((a, b) => a.name.localeCompare(b.name, 'en')).map(lib => ({
       id: lib.id, label: lib.name, dot: originColors[origin] ?? lib.accent, icon: libraryIcon(lib.id), origin,
     }))),
-].map(tab => ({ ...tab, href: 'href' in tab ? tab.href : pathForTab(tab.id) }));
+].map(tab => ({ ...tab, href: pathForTab(tab.id) }));

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AceCode } from '../../src/components/AceCode';
-import { gitSource, GO_API, GO_GIT, GO_MCP, GO_PROXY, GO_REPOSITORY } from '../../src/services';
+import { gitPage, GO_API, GO_GIT, GO_MCP, GO_PROXY, GO_REPOSITORY } from '../../src/services';
 import { pageMetadata } from '../seo';
 import './developers.css';
 
@@ -28,17 +28,18 @@ export default function DevelopersPage() {
           <p>Browse files, branches and tags without signing in. Clone the Express source to inspect the latest code locally.</p>
           <AceCode language="sh" label="Clone Express" text={`git -c http.version=HTTP/1.1 clone --depth 1 ${GO_GIT}/express.git`} />
           <div className="developer-links">
-            <a target="_blank" rel="noopener noreferrer" href={GO_GIT}>Browse Git <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" /></a>
-            <a target="_blank" rel="noopener noreferrer" href={gitSource('express')}>View Express source</a>
+            <Link href="/git">Browse Git <i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>
+            <Link href={gitPage('express')}>View Express source</Link>
           </div>
         </section>
 
         <section id="repository">
           <h2><i className="fa-solid fa-box-open" aria-hidden="true" />Go repository</h2>
           <p>Install a published version from your Go project. This command uses the GoPorted proxy for one download and leaves your settings unchanged.</p>
-          <AceCode language="sh" label="Install Express" text={`GOPROXY=${GO_PROXY} go get goported.com/express@v0.6.0`} />
+          <AceCode language="sh" label="Install Express" text={`GOPROXY=${GO_PROXY},https://proxy.golang.org,direct go get goported.com/express@v0.6.0`} />
           <div className="developer-links">
             <Link href={GO_REPOSITORY}>Browse modules <i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>
+            <Link href="/repository#setup">Set up GOPROXY</Link>
             <Link href="/howto#howto-install">Installation guide</Link>
           </div>
         </section>

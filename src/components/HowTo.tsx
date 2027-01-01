@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { gitSource, GO_PROXY, GO_REPOSITORY } from '../services';
+import { gitPage, GO_PROXY, GO_REPOSITORY } from '../services';
 import { AceCode } from './AceCode';
 import { LIBS } from '../data';
 import { SecH } from './SecH';
@@ -26,10 +26,11 @@ export function HowTo() {
         <div className="card"><span className="guide-step">3</span><h3>Run an example</h3><p>Edit main.go in your browser and press Run to see the output. Each run starts in a fresh sandbox.</p><Link href="/lib/express#examples">Open an example</Link></div>
       </div>
       <SecH id="howto-install">Install a Go module</SecH>
-      <p>Start in an empty directory with a Go version compatible with the module’s <a target="_blank" rel="noopener noreferrer" href={`${gitSource('express')}?path=go.mod&view=file`}>go.mod</a>.
-        This example uses the GoPorted proxy for one command. Your import path stays <code>goported.com/express</code>.</p>
-      <AceCode language="sh" label="Terminal" text={`go mod init example\nGOPROXY=${GO_PROXY} go get goported.com/express@v0.6.0\ngo doc goported.com/express`}/>
-      <p>To read the implementation, open <a target="_blank" rel="noopener noreferrer" href={gitSource('express')}>Express in GoPorted Git</a>.
+      <p>Start in an empty directory with a Go version compatible with the module’s <Link href={gitPage('express', 'go.mod')}>go.mod</Link>.
+        This example uses the GoPorted proxy for one command. To reuse it across projects, <Link href="/repository#setup">set up GOPROXY</Link>.
+        Your import path stays <code>goported.com/express</code>.</p>
+      <AceCode language="sh" label="Terminal" text={`go mod init example\nGOPROXY=${GO_PROXY},https://proxy.golang.org,direct go get goported.com/express@v0.6.0\ngo doc goported.com/express`}/>
+      <p>To read the implementation, open <Link href={gitPage('express')}>Express in GoPorted Git</Link>.
         The <Link href="/developers#git">developer guide</Link> includes a clone command.</p>
       <SecH id="howto-run">Run the standalone example</SecH>
       <p>The website repository on GitHub contains the example projects. From a separate directory, clone it and start the Express example.</p>

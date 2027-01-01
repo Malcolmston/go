@@ -264,9 +264,7 @@ export function SiteLinks({ query = '', library }: { query?: string; library?: L
     {library && <LibraryRoutes library={library} />}
     <div className="ask-site-links">
       {(matches.length ? matches : destinations).map(([title, href, icon]) => (
-        href.startsWith('https://') ?
-          <a href={href} key={href} target="_blank" rel="noopener noreferrer"><i aria-hidden="true" className={'fa-solid fa-' + icon} />{title} ↗</a> :
-          <Link href={href} key={href}><i aria-hidden="true" className={'fa-solid fa-' + icon} />{title}</Link>
+        <Link href={href} key={href}><i aria-hidden="true" className={'fa-solid fa-' + icon} />{title}</Link>
       ))}
     </div>
   </section>;
