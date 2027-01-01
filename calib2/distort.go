@@ -102,10 +102,18 @@ func InitUndistortRectifyMap(k CameraMatrix, d DistortionCoeffs, rect [3][3]floa
 	}
 	mapX = make([][]float64, rows)
 	mapY = make([][]float64, rows)
+	// An unchanged, distortion-free camera has an exact identity map.
+	// Avoid tiny roundoff at the image boundary that can otherwise make
+	// Remap mistake edge pixels for samples outside the source.
+	identity := d.IsZero() && k == newK && rect == Mat3Identity()
 	for v := 0; v < rows; v++ {
 		mapX[v] = make([]float64, cols)
 		mapY[v] = make([]float64, cols)
 		for u := 0; u < cols; u++ {
+			if identity {
+				mapX[v][u], mapY[v][u] = float64(u), float64(v)
+				continue
+			}
 			// Destination pixel -> normalized ray in destination frame.
 			xn, yn := pixelToNormalized(float64(u), float64(v), newK)
 			// Undo the rectification rotation to reach the source camera frame.

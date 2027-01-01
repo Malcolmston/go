@@ -1,6 +1,9 @@
 package cv
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 // ExampleInvert inverts a 2×2 matrix and confirms M·M⁻¹ is the identity.
 func ExampleInvert() {
@@ -9,7 +12,7 @@ func ExampleInvert() {
 	inv, ok := Invert(m)
 	prod := Gemm(m, inv, 1, nil, 0, false, false)
 	fmt.Println(ok)
-	fmt.Printf("%.0f %.0f %.0f %.0f\n", prod.Data[0], prod.Data[1], prod.Data[2], prod.Data[3])
+	fmt.Printf("%d %d %d %d\n", int(math.Round(prod.Data[0])), int(math.Round(prod.Data[1])), int(math.Round(prod.Data[2])), int(math.Round(prod.Data[3])))
 	// Output:
 	// true
 	// 1 0 0 1

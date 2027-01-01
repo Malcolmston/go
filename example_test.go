@@ -1,6 +1,9 @@
 package cv
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 func ExampleCvtColor() {
 	// A single white RGB pixel converts to full-intensity gray.
@@ -69,7 +72,7 @@ func ExampleGetPerspectiveTransform() {
 	dst := [4]Point{{0, 0}, {100, 0}, {100, 100}, {0, 100}}
 	m := GetPerspectiveTransform(src, dst)
 	w := m[6]*80 + m[7]*30 + m[8]
-	fmt.Printf("%.0f,%.0f\n", (m[0]*80+m[1]*30+m[2])/w, (m[3]*80+m[4]*30+m[5])/w)
+	fmt.Printf("%d,%d\n", int(math.Round((m[0]*80+m[1]*30+m[2])/w)), int(math.Round((m[3]*80+m[4]*30+m[5])/w)))
 	// Output: 100,0
 }
 

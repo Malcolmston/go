@@ -2,6 +2,7 @@ package stitching_test
 
 import (
 	"fmt"
+	"math"
 
 	cv "github.com/malcolmston/opencv"
 	"github.com/malcolmston/opencv/stitching"
@@ -61,7 +62,7 @@ func ExampleStitcher_EstimateTransform() {
 		return
 	}
 	// h maps the right image into the left image's frame: a +40 px shift in x.
-	fmt.Printf("dx=%.0f dy=%.0f\n", h[2], h[5])
+	fmt.Printf("dx=%d dy=%d\n", int(math.Round(h[2])), int(math.Round(h[5])))
 	// Output: dx=40 dy=0
 }
 

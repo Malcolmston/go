@@ -223,10 +223,10 @@ func TestBlockMeanHashKnownAnswer(t *testing.T) {
 }
 
 func TestPHashRampRegression(t *testing.T) {
-	// Golden value produced by this implementation on a fixed 32x32 ramp; guards
-	// against unintended changes to the DCT front end.
+	// A horizontal ramp has no vertical frequency content. The hash must
+	// not depend on the sign of floating-point roundoff in those terms.
 	h := NewPHash().Compute(hRamp(32, 32))
-	want, _ := ParseHash("aaa8472afcaaaaaa")
+	want, _ := ParseHash("aa00000000000000")
 	if !h.Equal(want) {
 		t.Fatalf("pHash ramp = %s, want %s", h, want)
 	}
@@ -421,5 +421,13 @@ func BenchmarkColorMomentHash(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		_ = h.ComputeFloat(img)
+	}
+}
+
+func TestPHashConstantImage(t *testing.T) {
+	h := NewPHash().Compute(grayMat(32, 32, func(y, x int) uint8 { return 128 }))
+	want, _ := ParseHash("8000000000000000")
+	if !h.Equal(want) {
+		t.Fatalf("pHash constant = %s, want only DC bit %s", h, want)
 	}
 }

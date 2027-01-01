@@ -99,3 +99,15 @@ func TestRemapShiftKnown(t *testing.T) {
 		}
 	}
 }
+
+func TestIdentityUndistortRectifyMapExact(t *testing.T) {
+	k := CameraMatrix{Fx: 50, Fy: 51, Cx: 15.5, Cy: 11.5, Skew: 0.1}
+	x, y := InitUndistortRectifyMap(k, DistortionCoeffs{}, Mat3Identity(), k, 24, 32)
+	for v := range x {
+		for u := range x[v] {
+			if x[v][u] != float64(u) || y[v][u] != float64(v) {
+				t.Fatalf("identity map (%d,%d) = (%g,%g)", u, v, x[v][u], y[v][u])
+			}
+		}
+	}
+}

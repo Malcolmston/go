@@ -2,6 +2,7 @@ package imghash2
 
 import (
 	"fmt"
+	"math"
 
 	cv "github.com/malcolmston/opencv"
 )
@@ -77,13 +78,20 @@ func (h PHash) LowFrequencies(img *cv.Mat) []float64 {
 	return low
 }
 
-// Compute returns the 8-byte perceptual hash of img.
+// Compute returns the 8-byte perceptual hash of img. Coefficients within
+// floating-point roundoff of the median are treated as tied, so flat and
+// one-dimensional images hash consistently across processor architectures.
+// Hashes produced by earlier versions may differ for such near-tied inputs.
 func (h PHash) Compute(img *cv.Mat) Hash {
 	low := h.LowFrequencies(img)
 	thr := Median(low)
+	// Ignore differences on the scale of DCT roundoff. In particular,
+	// mathematically zero frequencies of flat or one-dimensional images
+	// can otherwise produce different threshold bits on different CPUs.
+	epsilon := math.Abs(low[0]) * 1e-12
 	out := make([]bool, 64)
 	for i, v := range low {
-		out[i] = v > thr
+		out[i] = v-thr > epsilon
 	}
 	return packBits(out)
 }
