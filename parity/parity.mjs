@@ -10,7 +10,7 @@ const input=JSON.parse(fs.readFileSync(path.join(cwd,'parity/cases.json'),'utf8'
 const metadata=JSON.parse(fs.readFileSync(path.join(cwd,'parity/package.json'),'utf8'));
 const [name,version]=Object.entries(metadata.dependencies)[0];
 const library=metadata.name.replace(/-parity$/,'');
-const report={library,upstream:name+'@'+version,upstreamEcosystem:'node',upstreamTool:'Node '+process.version,goModule:'github.com/malcolmston/'+library,cases:input.length,match:0,mismatch:0,deviations:0,parityPercent:0,groups:{},caseResults:[],mismatches:[],deviationCases:[]};
+const report={library,upstream:name+'@'+version,upstreamEcosystem:'node',upstreamTool:'Node '+process.version,goModule:fs.readFileSync(path.join(cwd,'go.mod'),'utf8').match(/^module\s+(\S+)/m)[1],cases:input.length,match:0,mismatch:0,deviations:0,parityPercent:0,groups:{},caseResults:[],mismatches:[],deviationCases:[]};
 const eq=(a,b)=>typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b)):Array.isArray(a)&&Array.isArray(b)?a.length===b.length&&a.every((v,i)=>eq(v,b[i])):a!==null&&b!==null&&typeof a==='object'&&typeof b==='object'?Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&eq(a[k],b[k])):a===b;
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),library+'-oracle-'));
 try{

@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	lib "goported.com/mathjs"
 	"os"
 )
@@ -21,6 +22,48 @@ func run(c Case) (any, error) {
 	i := c.Input
 	a, b := i.A, i.B
 	switch c.Fn {
+	case "abs":
+		return lib.Abs(a)
+	case "sign":
+		return lib.Sign(a)
+	case "ceil":
+		return lib.Ceil(a)
+	case "floor":
+		return lib.Floor(a)
+	case "fix":
+		return lib.Fix(a)
+	case "sin":
+		return lib.Sin(a)
+	case "cos":
+		return lib.Cos(a)
+	case "tan":
+		return lib.Tan(a)
+	case "exp":
+		return lib.Exp(a)
+	case "log":
+		return lib.Log(a)
+	case "log10":
+		return lib.Log10(a)
+	case "cbrt":
+		return lib.Cbrt(a)
+	case "asin":
+		return lib.Asin(a)
+	case "acos":
+		return lib.Acos(a)
+	case "atan":
+		return lib.Atan(a)
+	case "min":
+		return lib.Min(i.X)
+	case "max":
+		return lib.Max(i.X)
+	case "median":
+		return lib.Median(i.X)
+	case "prod":
+		return lib.Prod(i.X)
+	case "variance":
+		return lib.Variance(i.X)
+	case "std":
+		return lib.Std(i.X)
 	case "add":
 		return lib.Add(a, b), nil
 	case "subtract":
@@ -61,8 +104,10 @@ func run(c Case) (any, error) {
 		return lib.MatrixMultiply(i.Xmat, i.Ymat)
 	case "transpose":
 		return lib.Transpose(i.Xmat)
-	default:
+	case "det":
 		return lib.Determinant(i.Xmat)
+	default:
+		return nil, fmt.Errorf("unknown function: %s", c.Fn)
 	}
 }
 func main() {
