@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const REDIS: Lib = {
   id:"redis", name:"Redis", icon:'<i class="fa-solid fa-database"></i>', accent:"#dc382d",
-  pkg:"github.com/malcolmston/redis", node:"redis/redis",
+  pkg:"goported.com/redis", node:"redis/redis",
   repo:"https://github.com/malcolmston/redis", docs:"https://malcolmston.github.io/redis/",
   tagline:"An embeddable, Redis-style in-memory data store in pure Go.",
   blurb:"A thread-safe, Redis-style keyspace built entirely on the Go standard library — no cgo and no third-party "+
@@ -43,7 +43,7 @@ LRANGE tasks 0 -1    # 1) "a" 2) "b" 3) "c"
 ZADD board 25 bob
 ZREVRANK board bob   # (integer) 0`,
   go_code:
-`import "github.com/malcolmston/redis"
+`import "goported.com/redis"
 
 s := redis.New()
 

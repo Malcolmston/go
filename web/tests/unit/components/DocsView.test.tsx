@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/redis',
+  module: 'goported.com/redis',
   packages: [
     {
-      importPath: 'github.com/malcolmston/redis',
+      importPath: 'goported.com/redis',
       name: 'redis',
       synopsis: 'Package redis is a standard-library-only, Redis-style in-memory data store.',
       doc: 'Package redis is a standard-library-only, Redis-style in-memory data store.',

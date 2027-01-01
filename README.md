@@ -2,7 +2,7 @@
 
 Embeddable in-memory data structure store for Go.
 
-`github.com/malcolmston/redis` is a thread-safe, Redis-style keyspace built
+`goported.com/redis` is a thread-safe, Redis-style keyspace built
 entirely on the Go standard library. It has no third-party dependencies and no
 cgo. It offers the core Redis data types and commands, a RESP (REdis
 Serialization Protocol) codec, an in-process command dispatcher, and an optional
@@ -11,7 +11,7 @@ TCP server that speaks RESP to real Redis clients.
 ## Install
 
 ```sh
-go get github.com/malcolmston/redis
+go get goported.com/redis
 ```
 
 Requires Go 1.24 or newer.
@@ -26,7 +26,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/malcolmston/redis"
+	"goported.com/redis"
 )
 
 func main() {

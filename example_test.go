@@ -3,7 +3,7 @@ package redis_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/redis"
+	"goported.com/redis"
 )
 
 // Example demonstrates the in-process command dispatcher across several data
