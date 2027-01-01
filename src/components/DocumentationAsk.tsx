@@ -102,7 +102,7 @@ export function DocumentationSearch({ active = false }: { active?: boolean }) {
         <input id="ask-doc-query" ref={field} type="search" value={query} maxLength={256}
           onChange={e => e.target.value ? setQuery(e.target.value) : clear()}
           onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); clear(); } }}
-          placeholder="Search symbols and packages…" />
+          placeholder="Search symbols…" />
         {(query || submitted) && <button className="answer-clear" type="button" aria-label="Clear search" onClick={clear}>
           <i className="fa-solid fa-xmark" aria-hidden="true" />
         </button>}
