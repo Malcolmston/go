@@ -40,7 +40,9 @@ jobs:
         # nested submodules are never touched.
         # Every top-level submodule now ships a Go module. Let .gitmodules
         # drive membership so new libraries are not silently skipped.
-        run: git submodule update --init --remote
+        run: |
+          git submodule update --init --remote
+          git -C react submodule update --init -- reactcli
 
 
       - name: Set up Go

@@ -42,7 +42,7 @@ func main() {
 	out := flag.String("out", filepath.Join("public", "docs"), "output directory for the per-library <lib>.json files")
 	flag.Parse()
 
-	subs, err := submodulePaths(filepath.Join(*root, ".gitmodules"))
+	subs, err := librarySubmodulePaths(*root)
 	if err != nil {
 		fatal(err)
 	}
@@ -99,6 +99,28 @@ type manifestEntry struct {
 	Module   string `json:"module"`
 	Packages int    `json:"packages"`
 	Symbols  int    `json:"symbols"`
+}
+
+// librarySubmodulePaths includes the intentionally nested React CLI module.
+// Never recurse into all submodules: web/vendor/go links back to the aggregator.
+func librarySubmodulePaths(root string) ([]string, error) {
+	paths, err := submodulePaths(filepath.Join(root, ".gitmodules"))
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range paths {
+		if p == "react" {
+			// Avoid duplicate output if using an older checkout with a top-level CLI.
+			for _, other := range paths {
+				if other == "reactcli" {
+					return paths, nil
+				}
+			}
+			paths = append(paths, filepath.Join(p, "reactcli"))
+			break
+		}
+	}
+	return paths, nil
 }
 
 // submodulePaths parses the `path = ...` entries out of a .gitmodules file.
@@ -173,6 +195,12 @@ func collectPackages(root, modPath string) ([]pkgInfo, error) {
 			strings.HasPrefix(base, ".") || base == "node_modules" ||
 			base == "web" || base == "vendor" || base == "docs" || base == "examples") {
 			return filepath.SkipDir
+		}
+		// A nested Go module has a different import path and its own doc index.
+		if path != root {
+			if _, err := os.Stat(filepath.Join(path, "go.mod")); err == nil {
+				return filepath.SkipDir
+			}
 		}
 		p, ok := parsePackage(path, root, modPath)
 		if ok {

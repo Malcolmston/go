@@ -26,6 +26,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: true
+      - name: Initialize nested React CLI
+        run: git -C react submodule update --init -- reactcli
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.work
@@ -37,7 +39,7 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          mapfile -t libs < <(go work edit -json go.work | jq -r '.Use[].DiskPath | sub("^\\./"; "") | select(contains("/") | not)' | sort -u)
+          mapfile -t libs < <(go work edit -json go.work | jq -r '.Use[].DiskPath | sub("^\\./"; "") | select(startswith("examples/") | not)' | sort -u)
           if [ "${#libs[@]}" -eq 0 ]; then
             echo "::error::No workspace modules found"
             exit 1
@@ -47,8 +49,13 @@ jobs:
             if (( i % 8 != SHARD )); then continue; fi
             lib="${libs[$i]}"
             echo "::group::$lib"
-            if [[ "$EVENT" == schedule ]] && git ls-files --stage -- "$lib" | grep -q '^160000 '; then
-              if ! git submodule update --remote --checkout -- "$lib"; then
+            if [[ "$EVENT" == schedule ]] && { [[ "$lib" == react/reactcli ]] || git ls-files --stage -- "$lib" | grep -q '^160000 '; }; then
+              if [[ "$lib" == react || "$lib" == react/reactcli ]]; then
+                update=(git submodule update --remote --checkout -- react)
+              else
+                update=(git submodule update --remote --checkout -- "$lib")
+              fi
+              if ! "${update[@]}" || { [[ "$lib" == react || "$lib" == react/reactcli ]] && ! git -C react submodule update --init -- reactcli; }; then
                 echo "::error::$lib upstream checkout failed"
                 failed=1
                 echo "::endgroup::"
@@ -79,6 +86,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: true
+      - name: Initialize nested React CLI
+        run: git -C react submodule update --init -- reactcli
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.work

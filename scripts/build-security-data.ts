@@ -204,7 +204,7 @@ function readJsonOrNull(file: string): unknown {
 // whole basis of the fixed/unfixed call, so it is read from the library itself
 // and never from the manifest that declares the finding.
 function releasedVersionFor(libDir: string): string | null {
-  const raw = readTextOrNull(path.join(REPO_ROOT, libDir, 'VERSION'));
+  const raw = readTextOrNull(path.join(REPO_ROOT, libDir === 'reactcli' ? 'react/reactcli' : libDir, 'VERSION'));
   if (raw === null) return null;
   const v = raw.trim().split(/\s+/)[0] ?? '';
   return v === '' ? null : v;
