@@ -1,0 +1,492 @@
+{
+  "library": "he",
+  "upstream": "he@2.0.0",
+  "upstreamEcosystem": "node",
+  "goModule": "github.com/malcolmston/he",
+  "mode": "live",
+  "cases": 75,
+  "match": 75,
+  "mismatch": 0,
+  "deviations": 0,
+  "parityPercent": 100,
+  "groups": {
+    "encode": {
+      "cases": 48,
+      "match": 48,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "decode": {
+      "cases": 18,
+      "match": 18,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "escape": {
+      "cases": 6,
+      "match": 6,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "unescape": {
+      "cases": 3,
+      "match": 3,
+      "mismatch": 0,
+      "deviations": 0
+    }
+  },
+  "mismatches": [],
+  "deviationCases": [],
+  "caseResults": [
+    {
+      "id": "encode-001",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    },
+    {
+      "id": "encode-002",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    },
+    {
+      "id": "encode-003",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    },
+    {
+      "id": "encode-004",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    },
+    {
+      "id": "encode-005",
+      "status": "match",
+      "go": "ASCII ordinary",
+      "upstream": "ASCII ordinary"
+    },
+    {
+      "id": "encode-006",
+      "status": "match",
+      "go": "ASCII ordinary",
+      "upstream": "ASCII ordinary"
+    },
+    {
+      "id": "encode-007",
+      "status": "match",
+      "go": "ASCII ordinary",
+      "upstream": "ASCII ordinary"
+    },
+    {
+      "id": "encode-008",
+      "status": "match",
+      "go": "&#x41;&#x53;&#x43;&#x49;&#x49;&#x20;&#x6F;&#x72;&#x64;&#x69;&#x6E;&#x61;&#x72;&#x79;",
+      "upstream": "&#x41;&#x53;&#x43;&#x49;&#x49;&#x20;&#x6F;&#x72;&#x64;&#x69;&#x6E;&#x61;&#x72;&#x79;"
+    },
+    {
+      "id": "encode-009",
+      "status": "match",
+      "go": "&#x3C;a&#x3E;&#x26;&#x22;&#x27;&#x60;",
+      "upstream": "&#x3C;a&#x3E;&#x26;&#x22;&#x27;&#x60;"
+    },
+    {
+      "id": "encode-010",
+      "status": "match",
+      "go": "&#60;a&#62;&#38;&#34;&#39;&#96;",
+      "upstream": "&#60;a&#62;&#38;&#34;&#39;&#96;"
+    },
+    {
+      "id": "encode-011",
+      "status": "match",
+      "go": "<a>&\"'`",
+      "upstream": "<a>&\"'`"
+    },
+    {
+      "id": "encode-012",
+      "status": "match",
+      "go": "&#x3C;&#x61;&#x3E;&#x26;&#x22;&#x27;&#x60;",
+      "upstream": "&#x3C;&#x61;&#x3E;&#x26;&#x22;&#x27;&#x60;"
+    },
+    {
+      "id": "encode-013",
+      "status": "match",
+      "go": "caf&#xE9; &#x1F600;",
+      "upstream": "caf&#xE9; &#x1F600;"
+    },
+    {
+      "id": "encode-014",
+      "status": "match",
+      "go": "caf&#233; &#128512;",
+      "upstream": "caf&#233; &#128512;"
+    },
+    {
+      "id": "encode-015",
+      "status": "match",
+      "go": "caf&#xE9; &#x1F600;",
+      "upstream": "caf&#xE9; &#x1F600;"
+    },
+    {
+      "id": "encode-016",
+      "status": "match",
+      "go": "&#x63;&#x61;&#x66;&#xE9;&#x20;&#x1F600;",
+      "upstream": "&#x63;&#x61;&#x66;&#xE9;&#x20;&#x1F600;"
+    },
+    {
+      "id": "encode-017",
+      "status": "match",
+      "go": "&#xA9; &#x26; &#x2122;",
+      "upstream": "&#xA9; &#x26; &#x2122;"
+    },
+    {
+      "id": "encode-018",
+      "status": "match",
+      "go": "&#169; &#38; &#8482;",
+      "upstream": "&#169; &#38; &#8482;"
+    },
+    {
+      "id": "encode-019",
+      "status": "match",
+      "go": "&#xA9; & &#x2122;",
+      "upstream": "&#xA9; & &#x2122;"
+    },
+    {
+      "id": "encode-020",
+      "status": "match",
+      "go": "&#xA9;&#x20;&#x26;&#x20;&#x2122;",
+      "upstream": "&#xA9;&#x20;&#x26;&#x20;&#x2122;"
+    },
+    {
+      "id": "encode-021",
+      "status": "match",
+      "go": "&#xE9; &#xF4; &#xDF; &#x4F60;",
+      "upstream": "&#xE9; &#xF4; &#xDF; &#x4F60;"
+    },
+    {
+      "id": "encode-022",
+      "status": "match",
+      "go": "&#233; &#244; &#223; &#20320;",
+      "upstream": "&#233; &#244; &#223; &#20320;"
+    },
+    {
+      "id": "encode-023",
+      "status": "match",
+      "go": "&#xE9; &#xF4; &#xDF; &#x4F60;",
+      "upstream": "&#xE9; &#xF4; &#xDF; &#x4F60;"
+    },
+    {
+      "id": "encode-024",
+      "status": "match",
+      "go": "&#xE9;&#x20;&#xF4;&#x20;&#xDF;&#x20;&#x4F60;",
+      "upstream": "&#xE9;&#x20;&#xF4;&#x20;&#xDF;&#x20;&#x4F60;"
+    },
+    {
+      "id": "encode-025",
+      "status": "match",
+      "go": "&#x2264; &#x2265;",
+      "upstream": "&#x2264; &#x2265;"
+    },
+    {
+      "id": "encode-026",
+      "status": "match",
+      "go": "&#8804; &#8805;",
+      "upstream": "&#8804; &#8805;"
+    },
+    {
+      "id": "encode-027",
+      "status": "match",
+      "go": "&#x2264; &#x2265;",
+      "upstream": "&#x2264; &#x2265;"
+    },
+    {
+      "id": "encode-028",
+      "status": "match",
+      "go": "&#x2264;&#x20;&#x2265;",
+      "upstream": "&#x2264;&#x20;&#x2265;"
+    },
+    {
+      "id": "encode-029",
+      "status": "match",
+      "go": "A|B=Z + / ! ? * { }",
+      "upstream": "A|B=Z + / ! ? * { }"
+    },
+    {
+      "id": "encode-030",
+      "status": "match",
+      "go": "A|B=Z + / ! ? * { }",
+      "upstream": "A|B=Z + / ! ? * { }"
+    },
+    {
+      "id": "encode-031",
+      "status": "match",
+      "go": "A|B=Z + / ! ? * { }",
+      "upstream": "A|B=Z + / ! ? * { }"
+    },
+    {
+      "id": "encode-032",
+      "status": "match",
+      "go": "&#x41;&#x7C;&#x42;&#x3D;&#x5A;&#x20;&#x2B;&#x20;&#x2F;&#x20;&#x21;&#x20;&#x3F;&#x20;&#x2A;&#x20;&#x7B;&#x20;&#x7D;",
+      "upstream": "&#x41;&#x7C;&#x42;&#x3D;&#x5A;&#x20;&#x2B;&#x20;&#x2F;&#x20;&#x21;&#x20;&#x3F;&#x20;&#x2A;&#x20;&#x7B;&#x20;&#x7D;"
+    },
+    {
+      "id": "encode-033",
+      "status": "match",
+      "go": "\n\r&#x9;\u0000",
+      "upstream": "\n\r&#x9;\u0000"
+    },
+    {
+      "id": "encode-034",
+      "status": "match",
+      "go": "\n\r&#9;\u0000",
+      "upstream": "\n\r&#9;\u0000"
+    },
+    {
+      "id": "encode-035",
+      "status": "match",
+      "go": "\n\r&#x9;\u0000",
+      "upstream": "\n\r&#x9;\u0000"
+    },
+    {
+      "id": "encode-036",
+      "status": "match",
+      "go": "&#xA;&#xD;&#x9;\u0000",
+      "upstream": "&#xA;&#xD;&#x9;\u0000"
+    },
+    {
+      "id": "encode-037",
+      "status": "match",
+      "go": "&#x26;amp;",
+      "upstream": "&#x26;amp;"
+    },
+    {
+      "id": "encode-038",
+      "status": "match",
+      "go": "&#38;amp;",
+      "upstream": "&#38;amp;"
+    },
+    {
+      "id": "encode-039",
+      "status": "match",
+      "go": "&amp;",
+      "upstream": "&amp;"
+    },
+    {
+      "id": "encode-040",
+      "status": "match",
+      "go": "&#x26;&#x61;&#x6D;&#x70;&#x3B;",
+      "upstream": "&#x26;&#x61;&#x6D;&#x70;&#x3B;"
+    },
+    {
+      "id": "encode-041",
+      "status": "match",
+      "go": "&#x1D11E;",
+      "upstream": "&#x1D11E;"
+    },
+    {
+      "id": "encode-042",
+      "status": "match",
+      "go": "&#119070;",
+      "upstream": "&#119070;"
+    },
+    {
+      "id": "encode-043",
+      "status": "match",
+      "go": "&#x1D11E;",
+      "upstream": "&#x1D11E;"
+    },
+    {
+      "id": "encode-044",
+      "status": "match",
+      "go": "&#x1D11E;",
+      "upstream": "&#x1D11E;"
+    },
+    {
+      "id": "encode-045",
+      "status": "match",
+      "go": "&#x1;&#x7F;",
+      "upstream": "&#x1;&#x7F;"
+    },
+    {
+      "id": "encode-046",
+      "status": "match",
+      "go": "&#1;&#127;",
+      "upstream": "&#1;&#127;"
+    },
+    {
+      "id": "encode-047",
+      "status": "match",
+      "go": "&#x1;&#x7F;",
+      "upstream": "&#x1;&#x7F;"
+    },
+    {
+      "id": "encode-048",
+      "status": "match",
+      "go": "&#x1;&#x7F;",
+      "upstream": "&#x1;&#x7F;"
+    },
+    {
+      "id": "decode-049",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    },
+    {
+      "id": "decode-050",
+      "status": "match",
+      "go": "hello",
+      "upstream": "hello"
+    },
+    {
+      "id": "decode-051",
+      "status": "match",
+      "go": "& < > \" ' `",
+      "upstream": "& < > \" ' `"
+    },
+    {
+      "id": "decode-052",
+      "status": "match",
+      "go": "©",
+      "upstream": "©"
+    },
+    {
+      "id": "decode-053",
+      "status": "match",
+      "go": "'",
+      "upstream": "'"
+    },
+    {
+      "id": "decode-054",
+      "status": "match",
+      "go": "'",
+      "upstream": "'"
+    },
+    {
+      "id": "decode-055",
+      "status": "match",
+      "go": "😀",
+      "upstream": "😀"
+    },
+    {
+      "id": "decode-056",
+      "status": "match",
+      "go": " ",
+      "upstream": " "
+    },
+    {
+      "id": "decode-057",
+      "status": "match",
+      "go": "¬it;",
+      "upstream": "¬it;"
+    },
+    {
+      "id": "decode-058",
+      "status": "match",
+      "go": "&=",
+      "upstream": "&="
+    },
+    {
+      "id": "decode-059",
+      "status": "match",
+      "go": "&invalid;",
+      "upstream": "&invalid;"
+    },
+    {
+      "id": "decode-060",
+      "status": "match",
+      "go": "�",
+      "upstream": "�"
+    },
+    {
+      "id": "decode-061",
+      "status": "match",
+      "go": "€",
+      "upstream": "€"
+    },
+    {
+      "id": "decode-062",
+      "status": "match",
+      "go": "😀",
+      "upstream": "😀"
+    },
+    {
+      "id": "decode-063",
+      "status": "match",
+      "go": "AA",
+      "upstream": "AA"
+    },
+    {
+      "id": "decode-064",
+      "status": "match",
+      "go": "é ß",
+      "upstream": "é ß"
+    },
+    {
+      "id": "decode-065",
+      "status": "match",
+      "go": "�",
+      "upstream": "�"
+    },
+    {
+      "id": "decode-066",
+      "status": "match",
+      "go": "&amp;",
+      "upstream": "&amp;"
+    },
+    {
+      "id": "escape-067",
+      "status": "match",
+      "go": "plain",
+      "upstream": "plain"
+    },
+    {
+      "id": "escape-068",
+      "status": "match",
+      "go": "&lt;a&gt;&amp;&quot;&#x27;&#x60;",
+      "upstream": "&lt;a&gt;&amp;&quot;&#x27;&#x60;"
+    },
+    {
+      "id": "escape-069",
+      "status": "match",
+      "go": "café 😀",
+      "upstream": "café 😀"
+    },
+    {
+      "id": "escape-070",
+      "status": "match",
+      "go": "&amp;amp;",
+      "upstream": "&amp;amp;"
+    },
+    {
+      "id": "escape-071",
+      "status": "match",
+      "go": "\t\n",
+      "upstream": "\t\n"
+    },
+    {
+      "id": "escape-072",
+      "status": "match",
+      "go": "a &lt; b &gt; c",
+      "upstream": "a &lt; b &gt; c"
+    },
+    {
+      "id": "unescape-073",
+      "status": "match",
+      "go": "&",
+      "upstream": "&"
+    },
+    {
+      "id": "unescape-074",
+      "status": "match",
+      "go": "©",
+      "upstream": "©"
+    },
+    {
+      "id": "unescape-075",
+      "status": "match",
+      "go": "😀",
+      "upstream": "😀"
+    }
+  ]
+}
