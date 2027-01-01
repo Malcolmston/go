@@ -1,6 +1,6 @@
 # Cloudflare migration — production website cutover
 
-On 2027-01-01 the owner approved moving the public site to Cloudflare while native execution remains disabled. The existing Worker (internal name `goported-migration-preview`) now serves both the apex and www hostnames. The Vercel project is retained for rollback and the registration remains with Vercel. This is not full functional parity yet.
+On 2027-01-01 the owner approved moving the public site to Cloudflare while native execution remains disabled. The existing Worker (internal name `goported-migration-preview`) now serves both the apex and www hostnames. The owner subsequently confirmed permanent removal of the Vercel hosting project on 2027-01-01; the registration remains with Vercel and the Cloudflare deployment is now the only hosting path. This is not full functional parity yet.
 
 ## Verified live
 
@@ -31,20 +31,20 @@ pnpm cf:deploy
 pnpm cf:verify https://goported.com
 ```
 
-The production manual workflow is prepared, not yet run or merged. Repository secrets for Cloudflare account ID and Sentry DSN are set. Cloudflare rejected the creation of a per-Worker scoped deployment token through CLI OAuth; configure an account-owned token with Editor scoped to this Worker through Cloudflare, then set it as the GitHub encrypted secret. Do not grant account-wide Workers write access merely to work around the rejection. The workflow requires explicit production confirmation on main. The current deployment uses the production telemetry label.
+The production manual workflow is prepared. The account-owned Cloudflare deployment token was created using the authenticated dashboard on the owner’s Mac after CLI OAuth refused provisioning; it grants only Individual Workers Editor on goported-migration-preview and expires on 2028-01-01. The token was stored directly as the encrypted GitHub Actions secret CLOUDFLARE_API_TOKEN and a Worker settings GET returned HTTP 200. The workflow validates the scoped token and bundle on the migration branch. Production requires explicit confirmation on main and uploads/activates a Worker version without rewriting DNS/custom-domain triggers. GitHub-hosted execution of this workflow remains unverified. The current deployment uses the production telemetry label.
 
 ## Cloudflare native compute preparation
 
 - The Linux amd64 Go 1.25.2 playground image includes only the dependency cache for the committed 106 examples. All 106 builds succeeded during image preparation and again in a network-disabled local container. The registry image is pinned by digest in `cloudflare-runner/wrangler.jsonc`. The private `goported-runner-staging` Worker and verification Durable Object were deployed (version 5dd67bb7-3387-4d4e-b64d-855cb76768d4). This is a fixed React example verification service, not a public editable runner; an authenticated Wrangler remote preview service binding returned HTTP 200 from the real container, Go 1.25.2 linux/amd64 and `<p>hello</p>` in 23.5 seconds. The application reported zero live container instances after cleanup. Local remote-bindings mode had returned HTTP 503, so use `wrangler dev --remote --config cloudflare-runner/wrangler.smoke.jsonc --port 8792` for this one trusted smoke request via the local CLI proxy, and terminate the preview immediately afterward. Do not publish the smoke proxy.
 - Seven language-specific build contexts prepare the 43 existing pinned oracle harnesses. They validate parent and submodule commits, compare fresh evidence against the expected identity, and repeat verification without network access in the image build. A build-only GitHub Actions matrix runs at most two jobs at a time, with bounded job duration, no deployment credentials or registry publishing. No language runtime is marked live until the image and the real Cloudflare runtime are independently verified. GitHub validation run: https://github.com/Malcolmston/go/actions/runs/53151648318.
 
-## Remaining gates before Vercel removal
+## Remaining migration gates
 
 - Replace Vercel snapshot-based playground and live parity services with isolated, short-lived Cloudflare compute. Preserve no-secret/no-network isolation where required, file/output/time bounds, rate limits, cleanup and cost controls. Native Go binaries and other languages cannot execute directly inside Workers.
 - Migrate the live-parity artifacts and test evidence and identity checks for each runner. Regenerate and verify example dependency caches for all 106 libraries without reusing Vercel snapshot IDs.
 - Verify optional assistant isolated execution; native sandbox flags remain disabled.
 - Sentry browser/server logs and source-map uploads verified; check sampled traces and error symbolication. Review other credentials for actual use.
-- Finish and test GitHub deployment and transition off the Vercel pipeline.
-- Remove the temporary wildcard Vercel DNS record once any remaining subdomain dependencies are ruled out. Remove only this project's Vercel deployment, credentials and associated sandbox resources following production feature parity; do not touch other Vercel projects or the domain registration before registrar transfer.
+- Finish and test GitHub deployment. The owner authorized removing the Vercel project before full parity: the project was deleted, its GitHub workflow disabled and its three repository-specific Vercel secrets removed. A production smoke test reverified 106 library routes and 106 vanity imports after deletion. The former Vercel deployment is no longer available for rollback.
+- Remove the temporary wildcard Vercel DNS record once any remaining subdomain dependencies are ruled out. Do not touch other Vercel projects or the domain registration before registrar transfer.
 
 The domain was registered with Vercel on 2027-01-01. The 60-day registrar transfer restriction is separate from DNS hosting; check eligibility around 2027-03-02. Keep registration and renewal intact until transfer completes.
