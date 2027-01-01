@@ -197,9 +197,19 @@ async function handleGET(req: Request): Promise<Response> {
         { status: 404, headers: { ...CORS_HEADERS, 'Cache-Control': 'no-store' } }
       );
     }
+    // Cloudflare does not automatically store Worker-generated responses.
+    // Reuse only successful public histories at this edge, by canonical repo.
+    const edge = (globalThis.caches as (CacheStorage & { default?: Cache }) | undefined)?.default;
+    const key = new URL('/api/versions?repo=' + encodeURIComponent(known), req.url).href;
+    if (edge) {
+      try {
+        const hit = await edge.match(key);
+        if (hit) return hit;
+      } catch { /* cache availability must never prevent a live lookup */ }
+    }
     const releases = await releasesFor(known);
     const latest = releases?.[0];
-    return Response.json(
+    const response = Response.json(
       {
         generatedAt: new Date().toISOString(),
         repo: known,
@@ -210,6 +220,12 @@ async function handleGET(req: Request): Promise<Response> {
       },
       { headers: { ...CORS_HEADERS, ...(releases !== null ? CACHE_HEADERS : SOFT_CACHE_HEADERS) } }
     );
+    if (edge && releases !== null) {
+      try {
+        await edge.put(key, response.clone());
+      } catch { /* still serve a successful lookup when the cache is full */ }
+    }
+    return response;
   }
 
   // Legacy summary for consumers of the public API. The aggregate website no

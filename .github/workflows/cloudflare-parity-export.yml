@@ -1,0 +1,50 @@
+name: Cloudflare parity image export (manual)
+# A credential-free build-and-export handoff. The authorized operator installs
+# the already verified archives into the Cloudflare registry; CI never receives
+# the Mac's account credentials. Artifacts expire after a day.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-parity-image-export
+  cancel-in-progress: false
+jobs:
+  export:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        runtime: [node, python, java, ruby, elixir, rust, c]
+    env:
+      RUNTIME: ${{ matrix.runtime }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Prepare pinned image context
+        run: node scripts/prepare-cloudflare-parity-context.mjs "$RUNTIME" "$RUNNER_TEMP/parity-context"
+      - name: Build and execute verified original and Go harnesses
+        run: docker build --platform linux/amd64 --progress plain --tag "goported-parity-$RUNTIME:cloudflare" "$RUNNER_TEMP/parity-context"
+      - name: Export only the verified image
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/image-export"
+          docker save "goported-parity-$RUNTIME:cloudflare" | gzip -1 > "$RUNNER_TEMP/image-export/image.tar.gz"
+          cd "$RUNNER_TEMP/image-export"
+          sha256sum image.tar.gz > image.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-parity-${{ matrix.runtime }}
+          path: ${{ runner.temp }}/image-export/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
