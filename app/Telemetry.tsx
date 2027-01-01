@@ -168,7 +168,8 @@ export default function Telemetry() {
       window.clearInterval(timer);
     };
   }, [allowed, pathname]);
-  if (!ready) return null;
+  // Only hide the preference row. Keep the existing consent and tracking lifecycle.
+  if (!ready || pathname === '/') return null;
   return <div className="small dim" style={{ marginTop: '.4rem' }}>
     <button type="button" className="btn" onClick={toggle} aria-pressed={allowed}>
       Optional analytics: {allowed ? 'on' : 'off'}

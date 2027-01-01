@@ -1,6 +1,7 @@
 // /releases — the published version of every module.
 import type { Metadata } from 'next';
 import '../status-pages.css';
+import '../release-menus.css';
 import ReleasesClient from './ReleasesClient';
 import { pageMetadata } from '../seo';
 

@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import Link from 'next/link';
 import { ghrepo } from 'go-ui';
 import { getReleases, type Release } from '../../ui/src/versions';
 import { LIBS } from '../data';
+import { Chevron, ReleaseMenu } from './ReleaseMenu';
 import { StatusMarkdown } from './StatusMarkdown';
 
 const modules = [
@@ -13,9 +14,39 @@ const modules = [
   })),
   { id: '', name: 'malcolmston/go', repo: 'go', url: 'https://github.com/malcolmston/go', source: 'Collection' },
 ];
-const sources = [...new Set(modules.map(lib => lib.source))].sort();
+const sources = [
+  { value: '', label: 'All ecosystems', count: modules.length },
+  ...[...new Set(modules.map(lib => lib.source))].sort().map(source => ({
+    value: source, label: source, count: modules.filter(lib => lib.source === source).length,
+  })),
+];
+const orders = [
+  { value: 'collection', label: 'Collection order' },
+  { value: 'name', label: 'Name A–Z' },
+  { value: 'reverse', label: 'Name Z–A' },
+];
 
 type ReleaseModule = typeof modules[number];
+
+function ReleaseNotes({ release, latest, repo }: { release: Release; latest: boolean; repo: string }) {
+  const [expanded, setExpanded] = useState(latest);
+  const id = useId();
+  return (
+    <div className="release-version">
+      <button type="button" className="release-toggle" aria-expanded={expanded} aria-controls={id}
+        onClick={() => setExpanded(!expanded)}>
+        <code>{release.tag_name}</code>
+        {latest && <strong>Latest</strong>}
+        {release.published_at && <time dateTime={release.published_at}>{release.published_at.slice(0, 10)}</time>}
+        <Chevron />
+      </button>
+      <div hidden={!expanded} id={id}>
+        {expanded && (release.body.trim() ? <StatusMarkdown text={release.body} /> : <p>No release notes.</p>)}
+        <a href={release.html_url || repo + '/releases'} target="_blank" rel="noopener noreferrer">Open release on GitHub ↗</a>
+      </div>
+    </div>
+  );
+}
 
 function ReleaseRow({ lib }: { lib: ReleaseModule }) {
   const [open, setOpen] = useState(false);
@@ -43,7 +74,7 @@ function ReleaseRow({ lib }: { lib: ReleaseModule }) {
             setOpen(!open);
             if (state === 'idle') void load();
           }}>
-          {open ? 'Hide history' : 'View history'} <span aria-hidden="true">{open ? '−' : '+'}</span>
+          {open ? 'Hide history' : 'View history'} <Chevron />
         </button>
       </div>
       <div id={panelId} hidden={!open} className="rel-items">
@@ -55,15 +86,7 @@ function ReleaseRow({ lib }: { lib: ReleaseModule }) {
         )}
         {Array.isArray(state) && !state.length && <p role="status">No releases yet.</p>}
         {Array.isArray(state) && state.map((rel, index) => (
-          <details key={rel.id} open={index === 0}>
-            <summary>
-              <code>{rel.tag_name}</code>
-              {!index && <strong>Latest</strong>}
-              {rel.published_at && <time dateTime={rel.published_at}>{rel.published_at.slice(0, 10)}</time>}
-            </summary>
-            {rel.body.trim() ? <StatusMarkdown text={rel.body} /> : <p>No release notes.</p>}
-            <a href={rel.html_url || lib.url + '/releases'} target="_blank" rel="noopener noreferrer">Open release on GitHub ↗</a>
-          </details>
+          <ReleaseNotes key={rel.id} release={rel} latest={index === 0} repo={lib.url} />
         ))}
       </div>
     </article>
@@ -97,23 +120,14 @@ export function Releases() {
         <label>Find a module
           <input type="search" value={query} placeholder="Module or repository name" onChange={e => setQuery(e.target.value)} />
         </label>
-        <label>Original ecosystem
-          <select value={source} onChange={e => setSource(e.target.value)}>
-            <option value="">All ecosystems</option>
-            {sources.map(s => <option key={s}>{s}</option>)}
-          </select>
-        </label>
-        <label>Sort
-          <select value={sort} onChange={e => setSort(e.target.value)}>
-            <option value="collection">Collection order</option>
-            <option value="name">Name A–Z</option>
-            <option value="reverse">Name Z–A</option>
-          </select>
-        </label>
+        <ReleaseMenu label="Original ecosystem" value={source} options={sources} onChange={setSource} />
+        <ReleaseMenu label="Sort" value={sort} options={orders} onChange={setSort} />
       </div>
       <div className="status-results">
         <span role="status">{shown.length} of {modules.length} repositories</span>
-        {(source || query) && <button type="button" onClick={() => { setQuery(''); setSource(''); }}>Clear filters</button>}
+        {(source || query || sort !== 'collection') && (
+          <button type="button" onClick={() => { setQuery(''); setSource(''); setSort('collection'); }}>Clear filters</button>
+        )}
       </div>
       {!shown.length && <p className="status-empty">No repositories match these filters.</p>}
       <div id="rellist">

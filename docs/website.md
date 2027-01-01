@@ -17,6 +17,18 @@ Font Awesome registry or external search index is needed. Search is ranked
 locally with BM25; filters are applied before the result limit. The browser
 has a compact bundled index as a fallback. GitHub release history is fetched only when the visitor requests a particular repository, through the existing cached API. The aggregate catalog no longer loads every release badge at once, so ordinary browsing requires no GitHub credential.
 
+## Security data
+
+The Security page reads the public CVE catalog sync time from MyCVE through
+`/api/security/mycve`. The page lists the port test findings from the generated
+parity manifests separately. A delayed or unavailable sync leaves those records usable.
+
+To publish severity totals for one approved project, set `MYCVE_PUBLIC_PROJECT_ID`
+and `MYCVE_WORKSPACE_ID` on the server and provide a read-only `MYCVE_TOKEN` as
+a runtime secret. Leave the public project ID unset to keep all project data private.
+The route checks the project and workspace identity and only returns aggregate
+open counts. Responses can be cached for five minutes.
+
 ## Optional AI and execution
 Without CHAT_MODEL, /ask is documentation search, and /api/chat declines model
 requests. To explicitly opt into hosted AI, set CHAT_MODEL (provider/model)
