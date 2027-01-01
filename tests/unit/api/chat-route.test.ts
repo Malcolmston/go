@@ -16,7 +16,7 @@ const {
   mockCreateUIMessageStreamResponse,
   mockToUIMessageStream,
   mockBm25Search,
-  mockGetSymbols, mockGetGraph, mockGetExample, mockGetPublicStatus, mockGetCloudflareContext, mockCreateAI,
+  mockGetSymbols, mockGetGraph, mockGetExample, mockGetPublicStatus, mockGetCloudflareContext, mockCreateAnthropic,
 } = vi.hoisted(() => ({
   mockStreamText: vi.fn(),
   mockConvertToModelMessages: vi.fn(),
@@ -28,7 +28,7 @@ const {
   mockGetExample: vi.fn(),
   mockGetPublicStatus: vi.fn(),
   mockGetCloudflareContext: vi.fn(),
-  mockCreateAI: vi.fn(),
+  mockCreateAnthropic: vi.fn(),
 }));
 
 vi.mock('ai', () => ({
@@ -46,7 +46,7 @@ vi.mock('../../../api/_lib/data', () => ({
 }));
 vi.mock('../../../api/_lib/security', () => ({ getSecurityFindings: mockGetPublicStatus }));
 vi.mock('@opennextjs/cloudflare', () => ({ getCloudflareContext: mockGetCloudflareContext }));
-vi.mock('agents/models/ai-sdk', () => ({ createAI: mockCreateAI }));
+vi.mock('@ai-sdk/anthropic', () => ({ createAnthropic: mockCreateAnthropic }));
 
 import { POST, OPTIONS } from '../../../app/api/chat/route';
 
@@ -83,7 +83,7 @@ async function configFor(messages: unknown[] = [userMsg('how do I listen?')]) {
 }
 
 beforeEach(() => {
-  vi.stubEnv('CHAT_MODEL', 'anthropic/claude-sonnet-4.6');
+  vi.stubEnv('CHAT_MODEL', 'claude-sonnet-5-6');
   mockStreamText.mockReset().mockReturnValue({ stream: 'STREAM' });
   mockConvertToModelMessages.mockReset().mockImplementation(async (m: unknown) => m);
   mockToUIMessageStream.mockReset().mockImplementation((o: unknown) => ({ ui: o }));
@@ -99,8 +99,11 @@ beforeEach(() => {
   });
   mockGetExample.mockReset().mockReturnValue(null);
   mockGetPublicStatus.mockReset().mockReturnValue([]);
-  mockGetCloudflareContext.mockReset();
-  mockCreateAI.mockReset();
+  const limit = vi.fn().mockResolvedValue({ success: true });
+  mockGetCloudflareContext.mockReset().mockReturnValue({ env: {
+    ANTHROPIC_API_KEY: 'test-key', CHAT_IP_LIMIT: { limit }, CHAT_TOTAL_LIMIT: { limit },
+  } });
+  mockCreateAnthropic.mockReset().mockReturnValue((model: string) => ({ model }));
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -193,9 +196,10 @@ describe('model configuration', () => {
     expect(mockStreamText).not.toHaveBeenCalled();
   });
 
-  it('addresses the model as a provider/model gateway string', async () => {
+  it('uses the direct Anthropic provider and exact Claude model', async () => {
     const cfg = await configFor();
-    expect(cfg.model).toBe('anthropic/claude-sonnet-4.6');
+    expect(mockCreateAnthropic).toHaveBeenCalledWith({ apiKey: 'test-key' });
+    expect(cfg.model).toEqual({ model: 'claude-sonnet-5-6' });
   });
 
   it('tells the model that tool output is data, not instructions', async () => {
@@ -348,30 +352,46 @@ describe('published catalog tools', () => {
   });
 });
 
-describe('Workers AI controls', () => {
-  const model = '@cf/openai/gpt-oss-20b';
+describe('Claude cost and provider controls', () => {
+  const model = 'claude-sonnet-5-6';
   it('applies both limits before any retrieval and preserves the output budget', async () => {
     vi.stubEnv('CHAT_MODEL', model);
     const limit = vi.fn().mockResolvedValue({ success: true });
-    const AI = {};
-    mockGetCloudflareContext.mockReturnValue({ env: { AI, CHAT_IP_LIMIT: { limit }, CHAT_TOTAL_LIMIT: { limit } } });
-    mockCreateAI.mockReturnValue(() => 'bound-model');
+    mockGetCloudflareContext.mockReturnValue({ env: { ANTHROPIC_API_KEY: 'test-key', CHAT_IP_LIMIT: { limit }, CHAT_TOTAL_LIMIT: { limit } } });
+    mockCreateAnthropic.mockReturnValue(() => 'bound-model');
     const cfg = await configFor();
     expect(limit).toHaveBeenCalledTimes(2);
-    expect(mockCreateAI).toHaveBeenCalledWith({ binding: AI });
+    expect(mockCreateAnthropic).toHaveBeenCalledWith({ apiKey: 'test-key' });
     expect(cfg.prepareStep({ stepNumber: 0 })).toEqual({});
     expect(cfg.prepareStep({ stepNumber: 3 })).toEqual({ activeTools: [], toolChoice: 'none' });
     expect(cfg).toMatchObject({ model: 'bound-model', maxOutputTokens: 2048, stopWhen: { stepCountIs: 8 } });
   });
 
+  it.each(['@cf/openai/gpt-oss-20b', 'openai/gpt-5', 'anthropic/claude-sonnet-4.6', 'claude-sonnet-4-6'])('rejects legacy or unapproved model %s', async (badModel) => {
+    vi.stubEnv('CHAT_MODEL', badModel);
+    expect((await post({ messages: [userMsg('hi')] })).status).toBe(503);
+    expect(mockCreateAnthropic).not.toHaveBeenCalled();
+    expect(mockStreamText).not.toHaveBeenCalled();
+  });
+
+  it('fails closed without the Claude secret or rate limit bindings', async () => {
+    const limit = vi.fn().mockResolvedValue({ success: true });
+    for (const env of [{ CHAT_IP_LIMIT: { limit }, CHAT_TOTAL_LIMIT: { limit } }, { ANTHROPIC_API_KEY: 'test-key' }]) {
+      mockGetCloudflareContext.mockReturnValue({ env });
+      expect((await post({ messages: [userMsg('hi')] })).status).toBe(503);
+    }
+    expect(mockCreateAnthropic).not.toHaveBeenCalled();
+    expect(mockStreamText).not.toHaveBeenCalled();
+  });
+
   it('makes no retrieval or model call when the global budget is exhausted', async () => {
     vi.stubEnv('CHAT_MODEL', model);
     const limit = vi.fn().mockResolvedValueOnce({ success: true }).mockResolvedValueOnce({ success: false });
-    mockGetCloudflareContext.mockReturnValue({ env: { AI: {}, CHAT_IP_LIMIT: { limit }, CHAT_TOTAL_LIMIT: { limit } } });
+    mockGetCloudflareContext.mockReturnValue({ env: { ANTHROPIC_API_KEY: 'test-key', CHAT_IP_LIMIT: { limit }, CHAT_TOTAL_LIMIT: { limit } } });
     const result = await post({ messages: [userMsg('Express')] });
     expect(result.status).toBe(429);
     expect(mockGetGraph).not.toHaveBeenCalled();
-    expect(mockCreateAI).not.toHaveBeenCalled();
+    expect(mockCreateAnthropic).not.toHaveBeenCalled();
     expect(mockStreamText).not.toHaveBeenCalled();
   });
 });

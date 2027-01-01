@@ -1,3 +1,4 @@
+import { claudeConfigured } from '../../src/claudeConfig';
 // /ask — the chat interface over the suite's own documentation.
 import type { Metadata } from 'next';
 import AskClient from './AskClient';
@@ -19,5 +20,5 @@ export default function Page() {
     id: f.id, library: f.library, port: f.port, severity: f.severity, summary: f.summary,
     status: f.status, fixedIn: f.fixedIn, affectedVersions: f.affectedVersions, hasScopeNote: Boolean(f.scopeNote),
   }));
-  return <AskClient aiEnabled={Boolean(process.env.CHAT_MODEL?.trim())} records={records} />;
+  return <AskClient aiEnabled={claudeConfigured()} records={records} />;
 }

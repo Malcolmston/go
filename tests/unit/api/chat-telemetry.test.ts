@@ -31,7 +31,7 @@ function assertPrivate() {
 
 describe('Ask agent monitoring', () => {
   it('uses actual AI SDK streaming lifecycle events without recording model data', async () => {
-    const monitor = monitorAsk(true, new AbortController().signal);
+    const monitor = monitorAsk(new AbortController().signal);
     const model = new MockLanguageModelV4({
       doStream: {
         stream: new ReadableStream({
@@ -77,7 +77,7 @@ describe('Ask agent monitoring', () => {
 
   it('closes overlapping operations once on cancellation without reporting an error', () => {
     const request = new AbortController();
-    const monitor = monitorAsk(false, request.signal);
+    const monitor = monitorAsk(request.signal);
     monitor.callbacks.onLanguageModelCallStart({ callId: privateText });
     for (const id of ['first', 'second']) {
       monitor.callbacks.onToolExecutionStart({ toolCall: { toolName: privateText, toolCallId: id } });
@@ -97,7 +97,7 @@ describe('Ask agent monitoring', () => {
   });
 
   it('reports a stream error once, with a fixed exception and no model payload', () => {
-    const monitor = monitorAsk(true, new AbortController().signal);
+    const monitor = monitorAsk(new AbortController().signal);
     monitor.callbacks.onLanguageModelCallStart({ callId: privateText });
     monitor.callbacks.onStepError();
     monitor.fail();
@@ -110,7 +110,7 @@ describe('Ask agent monitoring', () => {
   });
 
   it('preserves synchronous failures and reports only a fixed error', () => {
-    const monitor = monitorAsk(false, new AbortController().signal);
+    const monitor = monitorAsk(new AbortController().signal);
     expect(() => monitor.setup(() => { throw new Error(privateText); })).toThrow(privateText);
     expect(sentry.captureException).toHaveBeenCalledOnce();
     assertPrivate();
