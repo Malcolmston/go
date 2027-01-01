@@ -1,5 +1,8 @@
 # API deviations from ExcelJS 4.4.0
 
+The pinned upstream parity harness overrides the transitive unzipper dependency
+to 0.12.5 for its security fix; the ExcelJS reference stays at 4.4.0.
+
 - Go methods return errors and use an explicit workbook/worksheet API instead
   of overloaded JavaScript calls. Values are ordinary Go types; numerics are
   stored as binary64, as in Excel's usual numeric cell representation.
