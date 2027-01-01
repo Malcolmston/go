@@ -21,6 +21,7 @@ export type GapRow = {
   flags: string[];
   examples: { missing: string[]; differs: string[]; untested: string[] };
   route: string | null;
+  discovery?: { package: string; version: string; names: number; candidates: number | null }[];
   current: { match: number; total: number; mismatch: number; deviations: number; module: string } | null;
 };
 
@@ -72,7 +73,8 @@ export default function GapDashboard({ rows, baseline, generatedAt }: { rows: Ga
       The audit is a saved baseline; current site reports (when available) are identified separately in each row. Neither is a fresh live execution.
       {' '}<a href="https://github.com/Malcolmston/go/blob/main/docs/PORT-GAP-AUDIT.md">Full report</a>{' · '}
       <a href="https://github.com/Malcolmston/go/actions/workflows/api-gap-inventory.yml">Refresh inventory</a>{' · '}
-      <a href="https://github.com/Malcolmston/go/actions/workflows/live-parity.yml">Run differential tests</a>.
+      <a href="https://github.com/Malcolmston/go/actions/workflows/live-parity.yml">Run differential tests</a>{' · '}
+      <a href="https://github.com/Malcolmston/go/actions/workflows/original-export-discovery.yml">Discover original npm exports</a>.
     </div>
     <div className="parity-filters">
       <label htmlFor="gap-query">Search</label>
@@ -106,6 +108,10 @@ export default function GapDashboard({ rows, baseline, generatedAt }: { rows: Ga
               {(['missing','differs','untested'] as const).map(k => r.examples[k].length > 0 &&
                 <div key={k}><b>{k === 'missing' ? 'Missing examples' : k === 'differs' ? 'Behavior differences' : 'Untested examples'}</b>
                   <ul>{r.examples[k].map((s,i)=><li key={i}><code>{s}</code></li>)}</ul></div>)}
+              {r.discovery && r.discovery.length > 0 && <div><b>Direct original export discovery</b>
+                <ul>{r.discovery.map(d => <li key={d.package}>{d.package}@{d.version}: {n(d.names)} reflected names, {n(d.candidates)} without a simple Go name match.</li>)}</ul>
+                <p className="muted">Candidates only: names, helpers, aliases and different API shapes require review; this is not a count of confirmed missing APIs.</p>
+              </div>}
               {r.current && <p><b>Site-saved report:</b> {n(r.current.match)} / {n(r.current.total)} matched; {n(r.current.mismatch)} mismatches; {n(r.current.deviations)} deviations.<br/>Port: <code>{r.current.module || 'Not recorded'}</code>
                 {generatedAt && <><br/>Corpus generated: {generatedAt}</>}</p>}
               {r.current && <Link href={'/parity/'+encodeURIComponent(r.library)}>Full case record →</Link>}

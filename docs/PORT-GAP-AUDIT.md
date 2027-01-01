@@ -141,3 +141,7 @@ Missing/diff/untested are **inventory rows**. Cases show matches/total, with rep
 ## Repeatable audit
 
 From a checkout with submodules initialized, run `python3 scripts/api-gap-audit.py` to regenerate a current JSON inventory into `data/port-gap-current.json`. This reports measured artifacts separately from API inventories and flags missing evidence or changed pins. Run each original-backed parity suite against the current Go gitlink before treating the case counts as current. React CLI is discovered under either the old root path or the nested React submodule.
+
+## Direct original export discovery
+
+The on-demand `original-export-discovery` workflow installs exact npm originals from the committed harness lockfiles, or exact package pins from scoped Node reports when no dedicated lockfile exists. Run `node scripts/audit-upstream-exports.mjs mathjs datefns react` locally with npm and Node available. The [sample](../data/upstream-export-sample.json) reflects actual MathJS 15.3.0, date-fns 4.4.0, React 19.2.7 and react-dom 19.2.7 exports and their public prototype names. For a scoped report without a lockfile, transitive dependencies are resolved afresh; the direct package remains pinned. Indirect oracles are excluded. Name differences are **candidate gaps**, not verified missing APIs or behavioral parity. The probe does not execute exported functions or getters, and it does not enumerate deep/subpath exports. The workflow has read-only repository permissions, disables install scripts and keeps downloads in temporary directories.

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import audit from '../../../data/port-gap-audit.json';
+import discovery from '../../../data/upstream-export-sample.json';
 import { pageMetadata } from '../../seo';
 import { libRoute, loadParityData, paritySummaries } from '../load';
 import GapDashboard, { type GapRow } from './GapDashboard';
@@ -18,6 +19,9 @@ export default function Page() {
       ...r,
       upstream: typeof r.upstream === 'string' ? r.upstream : r.upstream ? Array.from(new Set(Object.values(r.upstream))).join(' · ') : null,
       route: libRoute(r.library),
+      discovery: discovery.scans.filter(d => d.library === r.library && d.status === 'scanned').map(d => ({
+        package: d.package, version: d.version, names: d.publicNames, candidates: d.unmappedNameCandidates?.length ?? null,
+      })),
       current: report ? { match: report.match, total: report.total, mismatch: report.mismatch, deviations: report.deviations, module: report.goModule } : null,
     };
   });
