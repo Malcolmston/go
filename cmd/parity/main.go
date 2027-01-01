@@ -3,7 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	p "github.com/malcolmston/papaparse"
+	p "goported.com/papaparse"
 	"os"
 )
 
