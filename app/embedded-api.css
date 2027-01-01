@@ -1,0 +1,155 @@
+/* The library's API tab shares its surrounding typography and theme.
+   The standalone docs site continues to use its own shell and colors. */
+.route-content .libpanel .gd-root.gd-embedded {
+  --gd-font-head: system-ui, sans-serif;
+  --gd-font-body: system-ui, sans-serif;
+  --gd-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --gd-bg: var(--bg);
+  --gd-fg: var(--fg);
+  --gd-muted: var(--fg-muted);
+  --gd-link: var(--link);
+  --gd-link-hover: var(--accent);
+  --gd-section-fg: var(--fg);
+  --gd-search-bg: var(--glass);
+  --gd-search-bg-focus: var(--glass);
+  --gd-search-fg: var(--fg);
+  --gd-search-ph: var(--fg-muted);
+  --gd-search-menu-bg: var(--glass);
+  --gd-search-menu-border: var(--edge);
+  --gd-search-menu-shadow: var(--shadow);
+  --gd-search-item-active: var(--portal-selected);
+  --gd-search-item-path: var(--fg-muted);
+  --gd-sig-bg: var(--code-bg);
+  --gd-sig-border: var(--edge);
+  --gd-detail-border: var(--edge);
+  --gd-detail-name-fg: var(--fg);
+  --gd-table-border: var(--edge);
+  --gd-thead-bg: var(--glass-2);
+  --gd-th-fg: var(--fg-muted);
+  --gd-zebra: transparent;
+  --gd-row-hover: var(--glass-2);
+  --gd-maxw: 100%;
+  min-height: 0;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  color: var(--fg);
+  background: transparent;
+  font: inherit;
+}
+
+.route-content .gd-embedded :is([id^="api-"], [id^="sym-"]) { scroll-margin-top: 86px; }
+.route-content .gd-embedded .gd-status { display: flex; align-items: center; gap: 12px; color: var(--fg-muted); }
+.route-content .gd-embedded .gd-status button { background: none; color: var(--link); font: inherit; cursor: pointer; border: 0; }
+
+/* A single control row replaces the standalone toolbar and package sidebar. */
+.route-content .gd-embedded .gd-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.route-content .gd-embedded .gd-package-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.route-content .gd-embedded .gd-package-name strong { color: var(--fg); font: 650 15px var(--gd-font-mono); }
+.route-content .gd-embedded .gd-package-name strong + span { padding-left: 10px; border-left: 1px solid var(--edge); font-size: 12px; white-space: nowrap; }
+.route-content .gd-embedded .gd-package-name i { font-size: 10px; margin-left: auto; }
+.route-content .gd-embedded .gd-picker { min-width: 0; position: relative; }
+.route-content .gd-embedded :is(button.gd-package-name, .gd-search, .gd-picker input) {
+  min-height: 40px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 7px 12px;
+  background: var(--glass);
+  width: 100%;
+}
+.route-content .gd-embedded button.gd-package-name { cursor: pointer; }
+.route-content .gd-embedded button.gd-package-name:hover,
+.route-content .gd-embedded .gd-search:focus-within { border-color: var(--link); }
+.route-content .gd-embedded .gd-search:focus-within { box-shadow: 0 0 0 2px var(--portal-selected); }
+.route-content .gd-embedded .gd-picker-menu {
+  position: absolute;
+  inset: calc(100% + 6px) auto auto 0;
+  width: min(410px, 100vw - 48px);
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow);
+  border-radius: 10px;
+  padding: 9px;
+  z-index: 10;
+}
+.route-content .gd-embedded .gd-picker input { color: var(--fg); font-size: 14px; }
+.route-content .gd-embedded .gd-picker-list { max-height: min(40vh, 350px); overflow-y: auto; margin-top: 8px; }
+.route-content .gd-embedded .gd-picker-list button {
+  width: 100%;
+  display: grid;
+  gap: 3px;
+  padding: 9px;
+  text-align: left;
+  color: var(--fg);
+  font: 13px var(--gd-font-mono);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  outline-offset: -2px;
+}
+.route-content .gd-embedded .gd-picker-list span { color: var(--fg-muted); font-size: 11px; }
+.route-content .gd-embedded .gd-picker-list button:is([aria-current], :hover, :focus-visible) { background: var(--portal-selected); }
+.route-content .gd-embedded .gd-search { flex: 1 1 245px; max-width: 420px; min-width: 0; gap: 10px; }
+.route-content .gd-embedded .gd-search-ico { font-size: 0; }
+.route-content .gd-embedded .gd-search-ico::before { content: "\f002"; font: var(--fa-font-solid); font-size: 13px; }
+.route-content .gd-embedded .gd-search-menu { border-radius: 9px; margin-top: 10px; min-width: 0; }
+.route-content .gd-embedded .gd-search-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; }
+.route-content .gd-embedded .gd-search-item .gd-search-item-label { white-space: normal; }
+.route-content .gd-embedded .gd-search-item-path { grid-column: 2; margin: 0; text-align: left; max-width: 100%; white-space: normal; }
+.route-content .gd-embedded .gd-search-filter { border-radius: 5px; min-height: 28px; }
+
+/* Reading and scanning: let the document scroll, wrap summary declarations. */
+.route-content .gd-embedded .gd-import { display: block; margin-bottom: 14px; background: none; border: 0; padding: 0; color: var(--fg-muted); }
+.route-content .gd-embedded .gd-jumps { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 15px; }
+.route-content .gd-embedded .gd-jumps a { color: var(--link); font-size: 13px; font-weight: 650; padding: 4px 0; }
+.route-content .gd-embedded .gd-jumps a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.route-content .gd-embedded .gd-prose p { color: var(--fg-muted); font-size: 14.5px; line-height: 1.65; max-width: 86ch; }
+.route-content .gd-embedded .gd-section-h { margin: 28px 0 12px; padding: 0; font-size: 18px; border: 0; }
+.route-content .gd-embedded .gd-count { font-size: 13px; font-weight: 500; }
+.route-content .gd-embedded .gd-example-fold { border-top: 1px solid var(--edge); }
+.route-content .gd-embedded .gd-package-notes { margin-top: -14px; }
+.route-content .gd-embedded .gd-package-notes h4 { font-size: 16px; margin: 14px 0 8px; }
+.route-content .gd-embedded :is(.gd-package-notes, .gd-example-fold) summary { cursor: pointer; color: var(--link); font-weight: 600; font-size: 14px; padding: 10px 0; }
+.route-content .gd-embedded .gd-example { border-radius: 8px; }
+.route-content .gd-embedded .gd-table { border: 0; }
+.route-content .gd-embedded .gd-table th:first-child { width: 26%; border-radius: 6px 0 0 6px; }
+.route-content .gd-embedded .gd-table th:last-child { border-radius: 0 6px 6px 0; }
+.route-content .gd-embedded .gd-table th { font-size: 12px; font-weight: 600; border: 0; }
+.route-content .gd-embedded .gd-table tbody td { padding: 12px; font-size: 14px; color: var(--fg-muted); }
+.route-content .gd-embedded .gd-table tbody td:first-child { font-weight: 600; font-size: 13px; }
+.route-content .gd-embedded .gd-sig-inline { white-space: pre-wrap; overflow: visible; color: var(--fg); margin-bottom: 2px; }
+.route-content .gd-embedded .gd-detail-name { font-size: 16px; letter-spacing: -.02em; }
+.route-content .gd-embedded .gd-sig-plain { margin: 0 0 12px; padding: 0; border: 0; background: none; overflow: visible; white-space: normal; }
+.route-content .gd-embedded .gd-sig-plain .code { display: flex; flex-direction: row-reverse; align-items: flex-start; border-radius: 8px; }
+.route-content .gd-embedded .gd-sig-plain .code-hd { background: none; padding: 8px; border: 0; }
+.route-content .gd-embedded .gd-sig-plain .lang { display: none; }
+.route-content .gd-embedded .gd-sig-plain pre { flex: 1; padding: 12px; min-width: 0; }
+.route-content .gd-embedded .gd-sig-plain pre code { white-space: pre-wrap; }
+.route-content .gd-embedded .gd-prose .code pre { border: 0; margin: 0; }
+
+@media (max-width: 680px) {
+  .route-content .gd-embedded .gd-tools { flex-direction: column; align-items: stretch; gap: 10px; }
+  .route-content .gd-embedded .gd-search { flex: none; max-width: none; }
+  .route-content .gd-embedded .gd-picker-menu { width: 100%; }
+  .route-content .gd-embedded .gd-tools input { font-size: 16px; }
+  .route-content .gd-embedded .gd-package-name { gap: 7px; }
+  .route-content .gd-embedded .gd-jumps { gap: 4px 14px; }
+  .route-content .gd-embedded .gd-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .route-content .gd-embedded .gd-table :is(tbody, tr) { display: block; }
+  .route-content .gd-embedded .gd-table tbody tr { padding: 12px 0; border-bottom: 1px solid var(--edge); }
+  .route-content .gd-embedded .gd-table tbody tr td { display: block; width: 100%; border: 0; padding: 0; }
+  .route-content .gd-embedded .gd-table tbody tr td + td:not(:empty) { margin-top: 4px; }
+}

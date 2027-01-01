@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { LibView } from '../../../src/components/LibView';
+import { LibView, type LibViewProps } from '../../../src/components/LibView';
 import { LIBS } from '../../../src/data';
 
 // Suggest libraries whose id or name overlaps the bad id, so a typo or an old
@@ -20,7 +20,9 @@ function suggestionsFor(id: string) {
 // than crashing the client render. It deliberately does NOT call notFound():
 // the GitHub Pages build is a static export where only the pre-rendered
 // /lib/<id> pages exist, so this fallback is what an unknown id has to show.
-export default function LibClient({ id, exampleId }: { id: string; exampleId?: string }) {
+type Props = { id: string } & Pick<LibViewProps, 'exampleId' | 'parityReport' | 'guide'>;
+
+export default function LibClient({ id, ...props }: Props) {
   const lib = LIBS.find((l) => l.id === id);
 
   if (!lib) {
@@ -48,5 +50,5 @@ export default function LibClient({ id, exampleId }: { id: string; exampleId?: s
     );
   }
 
-  return <LibView lib={lib} exampleId={exampleId} key={lib.id} />;
+  return <LibView lib={lib} {...props} key={lib.id} />;
 }

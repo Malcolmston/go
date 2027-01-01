@@ -1,14 +1,19 @@
+import { createContext, useContext, type ComponentType } from 'react';
 import type { DocPackage, DocValue, DocFunc, DocType, DocExample } from '../../docs/types';
 import { hi } from '../../highlight';
 import { DocText } from './DocText';
 import { SymbolCard } from './SymbolCard';
-import { SummaryTable, isDeprecated } from './SummaryTable';
+import { SummaryTable, docHref, isDeprecated } from './SummaryTable';
 import type { SummaryRow } from './SummaryTable';
 import { docArray } from './docArray';
 
 export interface PackageViewProps {
   pkg: DocPackage;
+  embedded?: boolean;
+  exampleRenderer?: ComponentType<{ code: string }>;
 }
+
+const ExampleRenderer = createContext<PackageViewProps['exampleRenderer']>(undefined);
 
 // Anchor-id helpers — MUST match the shared scheme so sidebar links and
 // summary-table links resolve to the rendered detail cards.
@@ -35,14 +40,17 @@ function firstLine(sig: string): string {
   return line;
 }
 
-function Example({ ex, headingLevel = 3 }: { ex: DocExample; headingLevel?: 3 | 4 }) {
+function Example({ ex, headingLevel = 3, labeled = true }: { ex: DocExample; headingLevel?: 3 | 4; labeled?: boolean }) {
+  const Renderer = useContext(ExampleRenderer);
   return (
     <div className="gd-detail-example">
-      <div className="gd-detail-label">Example{ex.name ? ` (${ex.name})` : ''}</div>
+      {labeled && <div className="gd-detail-label">Example{ex.name ? ` (${ex.name})` : ''}</div>}
       {ex.doc ? <DocText text={ex.doc} headingLevel={headingLevel} /> : null}
-      <pre className="gd-example">
-        <code dangerouslySetInnerHTML={{ __html: hi(ex.code) }} />
-      </pre>
+      {Renderer ? <Renderer code={ex.code} /> : (
+        <pre className="gd-example">
+          <code dangerouslySetInnerHTML={{ __html: hi(ex.code) }} />
+        </pre>
+      )}
       {ex.output ? (
         <>
           <div className="gd-detail-label">Output:</div>
@@ -79,12 +87,36 @@ function typeRows(types: DocType[]): SummaryRow[] {
   }));
 }
 
+// Package comments can run to several thousand words. Keep the lead in
+// view, with longer Go documentation and its named sections one click away.
+function PackageNotes({ text }: { text: string }) {
+  const separator = /\r?\n[ \t]*\r?\n/.exec(text);
+  const rest = separator ? text.slice(separator.index + separator[0].length).trimEnd() : '';
+  if (!separator || !rest) return <DocText text={text} headingLevel={4} />;
+  const [body, ...sections] = rest.split(/^# (.+)$/m);
+  return (
+    <>
+      <DocText text={text.slice(0, separator.index)} headingLevel={4} />
+      <details className="gd-package-notes">
+        <summary>More package documentation</summary>
+        <DocText text={body} headingLevel={4} />
+        {sections.map((title, i) => i % 2 === 0 && (
+          <div key={i}>
+            <h4>{title}</h4>
+            <DocText text={sections[i + 1]} headingLevel={5} />
+          </div>
+        ))}
+      </details>
+    </>
+  );
+}
+
 // PackageView renders a single Go package in a Javadoc/godoc layout: a package
 // label + title with optional command badge, status pills, the package doc,
 // then summary tables (Constants / Variables / Types / Functions + per-type
 // method summaries), and finally a Detail area of deep-linkable SymbolCards for
 // every symbol. Every symbol is anchored via #sym-<...> per the shared scheme.
-export function PackageView({ pkg }: PackageViewProps) {
+export function PackageView({ pkg, embedded = false, exampleRenderer }: PackageViewProps) {
   const consts = docArray(pkg.consts);
   const vars = docArray(pkg.vars);
   const types = docArray(pkg.types);
@@ -97,55 +129,103 @@ export function PackageView({ pkg }: PackageViewProps) {
   const typesWithFuncs = types.filter((t) => docArray(t.funcs).length > 0 || docArray(t.methods).length > 0);
   const pkgExamples = docArray(pkg.examples);
 
+  const path = embedded ? pkg.importPath : undefined;
+  const summaries = [
+    { id: 'api-constants', label: 'Constants', title: 'Constant Summary', rows: valueRows(consts) },
+    { id: 'api-variables', label: 'Variables', title: 'Variable Summary', rows: valueRows(vars) },
+    { id: 'api-types', label: 'Types', title: 'Type Summary', rows: typeRows(types) },
+    { id: 'api-functions', label: 'Functions', title: 'Function Summary', rows: funcRows(funcs) },
+  ].filter(section => section.rows.length > 0);
+
   return (
     <article className="gd-pkg-view">
-      <div className="gd-pkg-label">Package {pkg.importPath}</div>
-      <h1 className="gd-title" id={`sym-${pkg.name}`}>
-        package {pkg.name}
-        {pkg.isCommand ? <span className="gd-cmd">command</span> : null}
-      </h1>
+      <ExampleRenderer.Provider value={exampleRenderer}>
+      {embedded ? (
+        <>
+          <code className="gd-import" id={'sym-' + pkg.name}>
+            {pkg.isCommand ? pkg.importPath : 'import "' + pkg.importPath + '"'}
+          </code>
+          {(hasSummary || pkgExamples.length > 0) && (
+            <nav className="gd-jumps" aria-label="Package sections">
+              {pkgExamples.length > 0 && <a href={docHref(pkg.importPath, 'api-examples')}>Examples</a>}
+              {summaries.map(({ id, label }) => (
+                <a key={id} href={docHref(pkg.importPath, id)}>{label}</a>
+              ))}
+              {typesWithFuncs.length > 0 && <a href={docHref(pkg.importPath, 'api-methods')}>Type members</a>}
+              {hasSummary && <a href={docHref(pkg.importPath, 'api-details')}>Details</a>}
+            </nav>
+          )}
+          {!hasSummary && !pkgExamples.length && !pkg.doc && !pkg.synopsis && (
+            <p className="gd-status">This package has no documented exports.</p>
+          )}
+        </>
+      ) : (
+        <>
+          <div className="gd-pkg-label">Package {pkg.importPath}</div>
+          <h1 className="gd-title" id={`sym-${pkg.name}`}>
+            package {pkg.name}
+            {pkg.isCommand ? <span className="gd-cmd">command</span> : null}
+          </h1>
 
-      <div className="gd-pills">
-        <span className="gd-pill gd-pill-info">import "{pkg.importPath}"</span>
-        {pkg.isCommand ? <span className="gd-pill gd-pill-ok">command</span> : null}
-        {pkgExamples.length > 0 ? (
-          <span className="gd-pill gd-pill-info">
-            {pkgExamples.length} example{pkgExamples.length === 1 ? '' : 's'}
-          </span>
-        ) : null}
-      </div>
+          <div className="gd-pills">
+            <span className="gd-pill gd-pill-info">import "{pkg.importPath}"</span>
+            {pkg.isCommand ? <span className="gd-pill gd-pill-ok">command</span> : null}
+            {pkgExamples.length > 0 ? (
+              <span className="gd-pill gd-pill-info">
+                {pkgExamples.length} example{pkgExamples.length === 1 ? '' : 's'}
+              </span>
+            ) : null}
+          </div>
+        </>
+      )}
 
-      <DocText text={pkg.doc || pkg.synopsis} headingLevel={2} />
+      {embedded
+        ? <PackageNotes text={pkg.doc || pkg.synopsis || ''} />
+        : <DocText text={pkg.doc || pkg.synopsis} headingLevel={2} />}
 
       {pkgExamples.length > 0 ? (
-        <section className="gd-summary">
+        <section className="gd-summary" id={embedded ? 'api-examples' : undefined}>
           <h2 className="gd-section-h">
             Examples
             <span className="gd-count">{pkgExamples.length}</span>
           </h2>
-          {pkgExamples.map((ex, i) => (
-            <Example key={i} ex={ex} />
-          ))}
+          {pkgExamples.map((ex, i) => embedded ? (
+            <details key={i} className="gd-example-fold">
+              <summary>{ex.name || 'Example ' + (i + 1)}</summary>
+              <Example ex={ex} labeled={false} />
+            </details>
+          ) : <Example key={i} ex={ex} />)}
         </section>
       ) : null}
 
       {hasSummary ? (
         <>
-          <SummaryTable title="Constant Summary" rows={valueRows(consts)} />
-          <SummaryTable title="Variable Summary" rows={valueRows(vars)} />
-          <SummaryTable title="Type Summary" rows={typeRows(types)} />
-          <SummaryTable title="Function Summary" rows={funcRows(funcs)} />
-          {typesWithFuncs.map((t) => (
+          {summaries.map(({ id, label, title, rows }) => (
             <SummaryTable
+              key={id}
+              id={embedded ? id : undefined}
+              packagePath={path}
+              title={embedded ? label : title}
+              rows={rows}
+            />
+          ))}
+          {typesWithFuncs.map((t, i) => (
+            <SummaryTable
+              id={embedded && i === 0 ? 'api-methods' : undefined}
+              packagePath={path}
               key={`sum-${t.name}`}
-              title={`type ${t.name} — Methods`}
+              title={embedded ? t.name + ' members' : `type ${t.name} — Methods`}
               rows={[...funcRows(docArray(t.funcs)), ...funcRows(docArray(t.methods))]}
             />
           ))}
         </>
       ) : null}
 
-      {hasSummary ? <h2 className="gd-section-h gd-detail-h">Detail</h2> : null}
+      {hasSummary && (
+        <h2 className="gd-section-h gd-detail-h" id={embedded ? 'api-details' : undefined}>
+          {embedded ? 'Details' : 'Detail'}
+        </h2>
+      )}
 
       {funcs.map((fn) => (
         <SymbolCard
@@ -183,6 +263,7 @@ export function PackageView({ pkg }: PackageViewProps) {
           deprecated={isDeprecated(v.doc)}
         />
       ))}
+      </ExampleRenderer.Provider>
     </article>
   );
 }

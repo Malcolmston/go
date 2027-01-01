@@ -21,6 +21,8 @@ export interface SummaryTableProps {
   // Section heading rendered above the table, e.g. "Function Summary".
   title: string;
   rows: SummaryRow[];
+  id?: string;
+  packagePath?: string;
 }
 
 // isDeprecated reports whether a doc comment carries a "Deprecated:" line, per
@@ -41,10 +43,16 @@ export function firstSentence(doc?: string): string {
   return m ? m[1] : firstPara;
 }
 
-export function SummaryTable({ title, rows }: SummaryTableProps) {
+// The portal reserves the hash for library tabs. Qualify anchors so links
+// to identically named symbols in different packages reopen the right tab.
+export function docHref(packagePath: string, anchor?: string): string {
+  return '#doc/' + encodeURIComponent(packagePath) + (anchor ? '/' + encodeURIComponent(anchor) : '');
+}
+
+export function SummaryTable({ title, rows, id, packagePath }: SummaryTableProps) {
   if (rows.length === 0) return null;
   return (
-    <section className="gd-summary">
+    <section className="gd-summary" id={id}>
       <h2 className="gd-section-h">
         {title}
         <span className="gd-count">{rows.length}</span>
@@ -63,7 +71,7 @@ export function SummaryTable({ title, rows }: SummaryTableProps) {
             return (
               <tr key={`${row.id}-${i}`} className={i % 2 === 1 ? 'gd-row-alt' : undefined}>
                 <td>
-                  <a href={`#${row.id}`}>{row.name}</a>
+                  <a href={packagePath ? docHref(packagePath, row.id) : '#' + row.id}>{row.name}</a>
                   {dep ? <span className="gd-dep-badge">Deprecated</span> : null}
                 </td>
                 <td>

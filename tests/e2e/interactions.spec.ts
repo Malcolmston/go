@@ -392,3 +392,30 @@ test('every library has a real example project with pinned dependencies', async 
     await expect(project.getByRole('link', { name: 'View source' })).toHaveAttribute('href', /github.com\/Malcolmston\/go\/tree\/main\/examples\//);
   }
 });
+
+test('individual library sections share the page and preserve highlighted, copyable code', async ({ page }) => {
+  await gotoTab(page, 'express');
+  const panel = page.getByRole('tabpanel');
+  await expect(panel.locator('.lib-intro')).toContainText('Node.js');
+  await expect(panel.locator('.lib-code .ace_string').first()).toBeAttached();
+  await panel.getByRole('button', { name: 'Open example project' }).click();
+  await expect(page).toHaveURL(/#examples$/);
+  const project = panel.locator('.portal-example-code');
+  await expect(project.locator('.ace_keyword, .ace_storage').first()).toBeAttached();
+  const jump = project.getByRole('combobox', { name: 'Jump to function' });
+  await jump.selectOption({ index: 2 });
+  await expect.poll(() => project.locator('pre').evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  await project.getByRole('button', { name: 'Wrap lines' }).click();
+  await panel.getByRole('button', { name: 'go.mod', exact: true }).click();
+  await project.getByRole('button', { name: 'Copy' }).click();
+  await expect(project.getByText('Copied', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'API', exact: true }).click();
+  await expect(panel.locator('.gd-embedded .gd-search-input')).toBeVisible();
+  await expect(panel.locator('.gd-topbar, .gd-sidebar')).toHaveCount(0);
+  await panel.locator('.gd-example-fold summary').first().click();
+  await expect(panel.locator('.gd-example-fold[open] .lib-code .ace_string').first()).toBeAttached();
+  await page.getByRole('tab', { name: 'Parity' }).click();
+  await expect(panel.getByRole('link', { name: 'Full parity report' })).toHaveAttribute('href', '/parity/express');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('tab', { name: 'Parity' })).toHaveAttribute('aria-selected', 'true');
+});

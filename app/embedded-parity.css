@@ -1,0 +1,76 @@
+/* A library's Parity tab uses the same page flow as its overview. */
+.libpanel .lib-parity {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  color: var(--fg-muted);
+}
+.libpanel .lib-parity .sec-h,
+.libpanel .lib-parity strong,
+.libpanel .lib-parity code {
+  color: var(--fg);
+}
+.libpanel .lib-parity p {
+  max-width: 78ch;
+  margin: .55rem 0;
+}
+.libpanel .lib-parity code {
+  font-size: .91em;
+  white-space: normal;
+}
+.libpanel .lib-parity-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+  padding: 1rem 0;
+  border-block: 1px solid var(--edge);
+}
+.libpanel .lib-parity-metrics > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: .3rem;
+}
+.libpanel .lib-parity-metrics dt {
+  font-size: .85rem;
+  line-height: 1.35;
+}
+.libpanel .lib-parity-metrics dd {
+  margin: 0;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.6rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+.libpanel .lib-parity-metrics > div:first-child dd {
+  color: var(--link);
+}
+.libpanel .lib-parity-example h4 {
+  color: var(--fg);
+  margin: 1.4rem 0 .5rem;
+  font-size: 1rem;
+  letter-spacing: -.015em;
+}
+.libpanel .lib-parity-example p {
+  margin-top: .25rem;
+}
+.libpanel .lib-parity-links {
+  display: flex;
+  gap: .25rem 1.4rem;
+  flex-wrap: wrap;
+  margin-top: 1.1rem;
+  font-size: .91rem;
+  font-weight: 600;
+}
+.libpanel .lib-parity-links a {
+  padding-block: .45rem;
+  text-underline-offset: .22em;
+}
+.libpanel .lib-parity-links a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+@container (max-width: 680px) {
+  .libpanel .lib-parity-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

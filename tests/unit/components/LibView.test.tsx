@@ -9,6 +9,7 @@ const express = LIBS.find((l) => l.id === 'express')!;
 
 describe('LibView', () => {
   beforeEach(() => {
+    window.history.replaceState(null, '', '/lib/express');
     global.fetch = vi.fn().mockReturnValue(new Promise(() => {}));
   });
 
@@ -97,16 +98,16 @@ describe('LibView', () => {
   });
 
   it('shows the measured parity numbers on the Parity sub-tab', async () => {
-    render(<LibView lib={express} />);
+    const report = { upstream: { raw: 'express@5' }, total: 184, match: 182, mismatch: 2,
+      deviations: 0, parityPercent: 98.91 };
+    render(<LibView lib={express} parityReport={report} />);
     await userEvent.click(screen.getByRole('tab', { name: 'Parity' }));
-    const parity = parityFor(express);
-    expect(parity).toBeDefined();
-    expect(screen.getAllByText(parity!.after).length).toBeGreaterThan(0);
+    expect(screen.getByText('98.9%')).toBeInTheDocument();
     expect(screen.getByText('cases asked of both')).toBeInTheDocument();
   });
 
   it('says so plainly when a library has no upstream parity score', async () => {
-    // opencv has no parity.json entry, so its Parity tab must not imply one.
+    // No report was passed to this view, so the panel must not infer a score.
     const opencv = LIBS.find((l) => l.id === 'opencv')!;
     expect(parityFor(opencv)).toBeUndefined();
     render(<LibView lib={opencv} />);
@@ -115,7 +116,7 @@ describe('LibView', () => {
     expect(screen.queryByText('measured parity')).toBeNull();
   });
 
-  it('jumps to the API reference from the hero "API docs" pill', async () => {
+  it('jumps to the API reference from the overview', async () => {
     render(<LibView lib={express} />);
     await userEvent.click(screen.getByRole('button', { name: /API docs/ }));
     expect(screen.getByRole('tab', { name: 'API' })).toHaveAttribute('aria-selected', 'true');
