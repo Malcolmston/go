@@ -1,3 +1,3 @@
-module github.com/malcolmston/zod
+module goported.com/zod
 
 go 1.24.7

@@ -113,7 +113,7 @@ func TestUpstreamParity(t *testing.T) {
 		t.Fatal("oracle case count differs")
 	}
 	schemas := registry()
-	r := report{Library: "zod", Upstream: "zod@4.6.7", GoModule: "github.com/malcolmston/zod", Groups: map[string]*counts{}}
+	r := report{Library: "zod", Upstream: "zod@4.6.7", GoModule: "goported.com/zod", Groups: map[string]*counts{}}
 	for i, c := range cases {
 		schema, ok := schemas[c.Schema]
 		if !ok {

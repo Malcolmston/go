@@ -2,14 +2,14 @@
 
 A standard-library-only Go implementation of a **scoped** subset of Zod v4's runtime validation API. The port uses Go errors, immutable schema builders, JSON-compatible values and structured error paths. It is an independent implementation, not affiliated with Zod.
 
-Install the initial standalone module: `go get github.com/malcolmston/zod@v0.1.0`.
+Install the initial standalone module: `go get goported.com/zod@v0.2.0`.
 
 ```go
 package main
 
 import (
     "fmt"
-    "github.com/malcolmston/zod"
+    "goported.com/zod"
 )
 
 func main() {
