@@ -19,7 +19,7 @@ for file in sorted((root/"live-parity-artifacts").glob("sandbox-*.json")):
         report_path="parity/"+id+"/parity.json"
         history=json.loads(subprocess.check_output(["git","show",s["sourceCommit"]+":"+report_path],cwd=root,text=True))
         slug="socketio" if id=="socket.io" else id
-        module="github.com/malcolmston/"+slug
+        module="goported.com/"+slug if str(history.get("goModule","")).startswith("goported.com/") else "github.com/malcolmston/"+slug
         oracle_mod=subprocess.run(["git","show",s["sourceCommit"]+":parity/"+id+"/go.mod"],cwd=root,text=True,capture_output=True)
         if oracle_mod.returncode==0:
             matches=re.findall(r"(?:github\.com/malcolmston/|goported\.com/)"+re.escape(slug)+r"(?=\s)",oracle_mod.stdout)

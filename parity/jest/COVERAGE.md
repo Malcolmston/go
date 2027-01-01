@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Go module | `github.com/malcolmston/jest v0.0.0-20260810111534-fc19c60ec8b3` (consumed as a published module; no `replace`) |
+| Go module | `goported.com/jest v0.4.0` (consumed as a published module; no `replace`) |
 | Upstream oracle | `expect@29.7.0`, plus `jest-mock@29.7.0` for the mock cases |
 | Upstream repo | `jestjs/jest`, ecosystem **node** → `parity/jest/node/` |
 | Case files | `cases/*.json` (9 groups) |
@@ -11,7 +11,7 @@
 
 ## Why `expect` is the oracle, not the jest CLI
 
-`github.com/malcolmston/jest` is a port of jest's *assertion engine*, not of its
+`goported.com/jest` is a port of jest's *assertion engine*, not of its
 test runner: the Go package exposes `Expect`/`Matcher` plus mocks and timers, and
 its failures go to a `TestReporter` (i.e. `*testing.T`) rather than to a jest
 reporter. The jest CLI would add everything that is *not* being ported —

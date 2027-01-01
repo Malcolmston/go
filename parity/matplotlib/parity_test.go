@@ -338,10 +338,10 @@ func goModuleVersion(t *testing.T) string {
 	}
 	for _, line := range strings.Split(string(b), "\n") {
 		f := strings.Fields(line)
-		if len(f) >= 2 && f[0] == "github.com/malcolmston/matplotlib" {
+		if len(f) >= 2 && f[0] == "goported.com/matplotlib" {
 			return f[0] + "@" + f[1]
 		}
-		if len(f) >= 3 && f[0] == "require" && f[1] == "github.com/malcolmston/matplotlib" {
+		if len(f) >= 3 && f[0] == "require" && f[1] == "goported.com/matplotlib" {
 			return f[1] + "@" + f[2]
 		}
 	}

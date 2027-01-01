@@ -1,7 +1,7 @@
 # `express/semver` vs npm `semver` — API coverage
 
 Oracle: **semver@7.8.5** (npm `latest`, pinned in `node/package.json`).
-Port: **github.com/malcolmston/express/semver** (measured against the local
+Port: **goported.com/express/semver** (measured against the local
 submodule via the `replace` in `go.mod`).
 
 Score: **320 cases, 313 compared, 313 match, 0 mismatch, 7 documented

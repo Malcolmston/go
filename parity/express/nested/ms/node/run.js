@@ -1,5 +1,5 @@
 // Upstream parity runner for vercel/ms — the oracle for the
-// github.com/malcolmston/express/ms port.
+// goported.com/express/ms port.
 //
 // The pinned oracle is ms@4.0.0-nightly.202508271359, the published build of
 // vercel/ms main. That is the revision this port was written against (its

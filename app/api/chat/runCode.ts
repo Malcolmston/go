@@ -47,7 +47,7 @@ const LANGUAGES = ['go', 'node', 'typescript', 'python'] as const;
 type Language = (typeof LANGUAGES)[number];
 
 // Library ids are generated slugs (mirrors LIBRARY_RE in route.ts); a Go module
-// fetch target must look like one before we build github.com/malcolmston/<id>.
+// fetch target must look like one before we resolve goported.com/<id>.
 const LIBRARY_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 
 // A relative, non-escaping path: no leading slash, no "..", no NUL.

@@ -1,5 +1,5 @@
 // Package parity drives the upstream (panva/jose, node) and Go
-// (github.com/malcolmston/jose) runners over the same cases and compares their
+// (goported.com/jose) runners over the same cases and compares their
 // answers.
 //
 // Two case shapes exist:
@@ -572,11 +572,11 @@ func goModuleVersion(t *testing.T) string {
 		return "unknown"
 	}
 	for _, line := range strings.Split(string(data), "\n") {
-		if strings.Contains(line, "github.com/malcolmston/jose") {
+		if strings.Contains(line, "goported.com/jose") {
 			f := strings.Fields(line)
 			for i, tok := range f {
-				if tok == "github.com/malcolmston/jose" && i+1 < len(f) {
-					return "github.com/malcolmston/jose " + f[i+1]
+				if tok == "goported.com/jose" && i+1 < len(f) {
+					return "goported.com/jose " + f[i+1]
 				}
 			}
 		}

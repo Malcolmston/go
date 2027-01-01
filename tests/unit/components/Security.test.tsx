@@ -11,7 +11,7 @@ function finding(over: Partial<SecurityFinding>): SecurityFinding {
     nestedPackage: null,
     port: 'express',
     repo: 'express',
-    module: 'github.com/malcolmston/express',
+    module: 'goported.com/express',
     manifestPath: 'parity/express/security.json',
     severity: 'high',
     summary: 'Something unsafe',

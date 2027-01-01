@@ -1,5 +1,5 @@
 // Package parity drives the upstream `expect` runner and the
-// github.com/malcolmston/jest runner over the same case files and compares
+// goported.com/jest runner over the same case files and compares
 // their answers.
 //
 // The comparable artefact for every case is a single boolean: whether the
@@ -269,7 +269,7 @@ type mismatch struct {
 
 func goModuleVersion(t *testing.T) string {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/jest")
+	cmd := exec.Command("go", "list", "-m", "goported.com/jest")
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err := cmd.Output()
 	if err != nil {

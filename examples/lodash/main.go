@@ -1,4 +1,4 @@
-// Command lodash-example exercises a broad slice of the github.com/malcolmston/lodash
+// Command lodash-example exercises a broad slice of the goported.com/lodash
 // port: collection/array helpers, object and deep-path helpers, string case
 // conversion and templating, lang predicates, function combinators, and the
 // chain wrappers. It also probes generics behaviour and edge cases (empty
@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	lodash "github.com/malcolmston/lodash"
+	lodash "goported.com/lodash"
 )
 
 type user struct {

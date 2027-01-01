@@ -1,4 +1,4 @@
-# `github.com/malcolmston/opencv` — worked example
+# `goported.com/opencv` — worked example
 
 A single runnable program that exercises the pure-Go OpenCV port as an outside
 consumer would: the dependency is resolved from the module proxy, there is **no
@@ -8,10 +8,10 @@ Every input is synthesised in memory.
 ## Module version under test
 
 ```
-github.com/malcolmston/opencv v0.8.0
+goported.com/opencv v0.9.0
 ```
 
-Resolved with `GOWORK=off go get github.com/malcolmston/opencv@latest`. The repo
+Resolved with `GOWORK=off go get goported.com/opencv@latest`. The repo
 does carry semver tags, so this is a real release tag, not a
 `v0.0.0-<date>-<sha>` pseudo-version.
 

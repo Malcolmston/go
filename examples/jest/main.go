@@ -1,4 +1,4 @@
-// Command jest-example exercises github.com/malcolmston/jest outside of `go
+// Command jest-example exercises goported.com/jest outside of `go
 // test`. jest.Expect accepts any jest.TestReporter (not just *testing.T), so
 // this program plugs in a recording reporter and prints a PASS/FAIL line per
 // assertion. Mocks, spies, fake timers, asymmetric matchers and custom
@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/jest"
+	"goported.com/jest"
 )
 
 // reporter implements jest.TestReporter and records failures instead of

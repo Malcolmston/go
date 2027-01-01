@@ -48,8 +48,8 @@ import { GET, POST, OPTIONS } from '../../../app/api/graphql/route';
 import { depthLimitRule, MAX_QUERY_DEPTH } from '../../../app/api/graphql/depthLimit';
 
 const PKG_A = {
-  id: 'github.com/malcolmston/express/router',
-  importPath: 'github.com/malcolmston/express/router',
+  id: 'goported.com/express/router',
+  importPath: 'goported.com/express/router',
   name: 'router',
   library: 'express',
   synopsis: 'HTTP routing',

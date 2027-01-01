@@ -67,7 +67,8 @@ def pack(m,entry,target,init):
   if archive.stat().st_size>MAX_ARCHIVE:archive.unlink();raise ValueError('runner exceeds compressed size budget')
  case_doc=json.loads((p/'cases.json').read_text()); cases=case_doc.get('cases') if isinstance(case_doc,dict) else case_doc
  if not isinstance(cases,list) or not cases:raise ValueError('invalid pinned case corpus')
- meta=dict(id=m,group=group,upstream=entry['upstream'],goModule='github.com/malcolmston/'+m,gitSha=sha,
+ identity=json.loads((ROOT/'parity'/m/'parity.json').read_text())
+ meta=dict(id=m,group=group,upstream=identity['upstream'],goModule=identity['goModule'],gitSha=sha,
      cases=len(cases),entry=invocation[1],archiveBytes=archive.stat().st_size,rawBytes=raw,
      sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),mode='live',target=target)
  return meta

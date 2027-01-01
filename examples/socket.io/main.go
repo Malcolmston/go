@@ -1,4 +1,4 @@
-// Command socketio-example exercises github.com/malcolmston/socketio end to end:
+// Command socketio-example exercises goported.com/socketio end to end:
 // it starts a Socket.IO server on a random loopback port, connects to it with
 // the library's own Go client, and drives every headline feature — events with
 // arguments, acknowledgements in both directions, namespaces with connection
@@ -24,8 +24,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	socketio "github.com/malcolmston/socketio"
-	"github.com/malcolmston/socketio/client"
+	socketio "goported.com/socketio"
+	"goported.com/socketio/client"
 )
 
 const (

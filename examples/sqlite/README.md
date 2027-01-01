@@ -1,7 +1,7 @@
-# Example: `github.com/malcolmston/sqlite`
+# Example: `goported.com/sqlite`
 
 A self-checking example program that validates the published
-`github.com/malcolmston/sqlite` module as an **outside consumer** would: the
+`goported.com/sqlite` module as an **outside consumer** would: the
 dependency is fetched from the module proxy, with **no `replace` directive** and
 no reference to the sibling `../../sqlite` working tree.
 
@@ -21,7 +21,7 @@ functions such as `Abs`, `Substr`, `Coalesce`, `Glob`).
 ## Resolved module version
 
 ```
-github.com/malcolmston/sqlite v0.0.0-20260719021424-60a28147f11e
+goported.com/sqlite v0.3.0
 ```
 
 (The repository has no semver tags, so `@latest` resolves to a pseudo-version.

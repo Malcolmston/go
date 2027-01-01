@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/malcolmston/express/prettybytes"
+	"goported.com/express/prettybytes"
 )
 
 type request struct {

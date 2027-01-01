@@ -14,7 +14,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/express/striptags"
+	"goported.com/express/striptags"
 )
 
 type request struct {

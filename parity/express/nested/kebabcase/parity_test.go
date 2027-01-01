@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Node/change-case) runner and the Go
-// (github.com/malcolmston/express/kebabcase) runner over an identical set of
+// (goported.com/express/kebabcase) runner over an identical set of
 // cases and compares their answers. See ../../../HARNESS.md.
 //
 // This is a NESTED harness: the oracle is change-case, the package the Go
@@ -242,7 +242,7 @@ type gp struct {
 }
 
 func goModuleVersion() string {
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/express")
+	cmd := exec.Command("go", "list", "-m", "goported.com/express")
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
 	out, err := cmd.Output()
 	if err != nil {
@@ -289,7 +289,7 @@ func TestParity(t *testing.T) {
 		Library:   "express/kebabcase",
 		Upstream:  upstream,
 		GoModule:  goModuleVersion(),
-		GoPackage: "github.com/malcolmston/express/kebabcase",
+		GoPackage: "goported.com/express/kebabcase",
 		GoVersion: strings.TrimSpace(runOut("go", "version")),
 		Generated: "GOWORK=off go test ./parity/express/nested/kebabcase/",
 		Groups:    map[string]*gp{},

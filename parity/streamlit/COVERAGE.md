@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | upstream oracle | `streamlit==1.61.1` (PyPI), installed into `python/.venv` — never globally |
-| Go module | `github.com/malcolmston/streamlit v0.3.0` (resolved by `GOWORK=off go get …@latest`, no `replace`) |
+| Go module | `goported.com/streamlit v0.5.0` (resolved by `GOWORK=off go get …@latest`, no `replace`) |
 | cases | 55 |
 | case parity | **38 / 55 = 69.09 %** (see `parity.json`) |
 | symbol parity | **29 / 44 = 65.91 %** of the symbols actually compared; 29 / 106 = 27.36 % of the whole upstream surface |

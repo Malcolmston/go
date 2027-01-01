@@ -1,6 +1,6 @@
 # INI runnable example
 
-Read and write INI configuration as nested Go values. Consumes the published `github.com/malcolmston/ini@v0.1.0` module, without a replacement.
+Read and write INI configuration as nested Go values. Consumes the published `goported.com/ini@v0.2.0` module, without a replacement.
 
 ```sh
 GOWORK=off go mod tidy

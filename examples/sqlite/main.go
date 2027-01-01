@@ -1,4 +1,4 @@
-// Example program exercising github.com/malcolmston/sqlite, a pure-Go
+// Example program exercising goported.com/sqlite, a pure-Go
 // in-memory SQL engine that registers a database/sql driver named "mstsqlite".
 //
 // It runs two suites:
@@ -16,7 +16,7 @@ import (
 	"os"
 	"strings"
 
-	mst "github.com/malcolmston/sqlite"
+	mst "goported.com/sqlite"
 )
 
 var failures int
@@ -44,7 +44,7 @@ func section(title string) {
 }
 
 func main() {
-	fmt.Printf("library: github.com/malcolmston/sqlite\n")
+	fmt.Printf("library: goported.com/sqlite\n")
 	fmt.Printf("driver name constant: %q\n", mst.DriverName)
 
 	databaseSQLSuite()

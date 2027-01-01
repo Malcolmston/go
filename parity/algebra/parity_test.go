@@ -29,7 +29,7 @@ const (
 	caseTimeout = 60 * time.Second
 
 	upstreamPin = "sympy@1.14.0"
-	goModulePin = "github.com/malcolmston/algebra@v0.8.0"
+	goModulePin = "goported.com/algebra@v0.8.0"
 )
 
 // ---------------------------------------------------------------- case loading

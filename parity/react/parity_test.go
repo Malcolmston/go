@@ -1,5 +1,5 @@
 // Package parity drives real React (react-dom/server, pinned in node/) and the
-// Go port (github.com/malcolmston/react) over an identical corpus of trees and
+// Go port (goported.com/react) over an identical corpus of trees and
 // compares the HTML they produce. Upstream is the oracle: no expectation is
 // written down anywhere in this directory.
 //
@@ -349,7 +349,7 @@ func goModuleVersion() string {
 	for _, line := range strings.Split(string(b), "\n") {
 		f := strings.Fields(line)
 		for i, w := range f {
-			if w == "github.com/malcolmston/react" && i+1 < len(f) && strings.HasPrefix(f[i+1], "v") {
+			if w == "goported.com/react" && i+1 < len(f) && strings.HasPrefix(f[i+1], "v") {
 				return w + "@" + f[i+1]
 			}
 		}

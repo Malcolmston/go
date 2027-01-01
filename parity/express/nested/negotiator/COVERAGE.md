@@ -2,7 +2,7 @@
 
 Nested harness: the oracle is the npm **`negotiator`** package, not express.
 Upstream pinned at `negotiator@0.6.3` in [`node/package.json`](node/package.json);
-Go port is `github.com/malcolmston/express/negotiator` in the `express` submodule.
+Go port is `goported.com/express/negotiator` in the `express` submodule.
 
 ## How the upstream inventory was derived
 

@@ -1,6 +1,6 @@
 # examples/yaml
 
-A runnable program that exercises the **published** `github.com/malcolmston/yaml`
+A runnable program that exercises the **published** `goported.com/yaml`
 module — a standard-library-only YAML 1.2 parser, codec and emitter — over
 structs, maps, node trees and malformed input.
 
@@ -8,11 +8,11 @@ structs, maps, node trees and malformed input.
 
 The example consumes the module exactly as an outside user would: there is no
 `replace` directive and no reference to the local working tree. The dependency
-was added with `GOWORK=off go get github.com/malcolmston/yaml@latest`, which
+was added with `GOWORK=off go get goported.com/yaml@latest`, which
 resolved to the pseudo-version
 
 ```
-github.com/malcolmston/yaml v0.0.0-20260725030041-44445a971bbd
+goported.com/yaml v0.2.0
 ```
 
 The repository has no semver tags, hence the pseudo-version. Everything below

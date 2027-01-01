@@ -16,7 +16,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/malcolmston/jose"
+	"goported.com/jose"
 )
 
 // ---------------------------------------------------------------- wire types

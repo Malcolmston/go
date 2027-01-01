@@ -8,7 +8,7 @@ scores the *different* upstream package `socket.io/client` is a port of:
 - **Upstream oracle:** `socket.io-client@4.8.1` with `socket.io-parser@4.2.7` and
   `engine.io-client@6.6.6` (pinned in `node/package.json` /
   `node/package-lock.json`), Node v24.18.0.
-- **Port under test:** `github.com/malcolmston/socketio/client`
+- **Port under test:** `goported.com/socketio/client`
   (`replace` → `../../../../socket.io`).
 - **Run:** `npm install` in `node/`, then `GOWORK=off go test .` from this
   directory. `GOWORK=off` is required: the harness is its own module, outside the

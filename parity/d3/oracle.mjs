@@ -19,5 +19,5 @@ function oracle(c){
 function same(a,b){if(typeof a==='number'&&typeof b==='number')return Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b));if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((x,i)=>same(x,b[i]));return a===b;}
 const rows=cases.map((c,i)=>{if(results[i].id!==c.id)throw Error('wrong case order');return{id:c.id,status:same(oracle(c),results[i].value)?'match':'mismatch'};});
 const match=rows.filter(x=>x.status==='match').length;
-const report={library:'d3',upstream:'d3@7.9.0',goModule:'github.com/malcolmston/d3',cases:rows.length,match,mismatch:rows.length-match,deviations:0,caseResults:rows};
+const report={library:'d3',upstream:'d3@7.9.0',goModule:'goported.com/d3',cases:rows.length,match,mismatch:rows.length-match,deviations:0,caseResults:rows};
 writeFileSync(path.join(dir,'parity.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));

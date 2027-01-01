@@ -1,4 +1,4 @@
-// Command sled-example exercises the published github.com/malcolmston/sled
+// Command sled-example exercises the published goported.com/sled
 // module: an embedded, transactional, append-only-log key/value store that
 // ports the Rust `sled` database to Go.
 //
@@ -16,7 +16,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/malcolmston/sled"
+	"goported.com/sled"
 )
 
 // dbPath is filled in by main and reused by the reopen section.

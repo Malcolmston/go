@@ -19,7 +19,7 @@ describe('DocsApp', () => {
   });
 
   it('selects a package from the hash route (#pkg/<importPath>)', async () => {
-    window.location.hash = '#pkg/github.com/malcolmston/express/middleware';
+    window.location.hash = '#pkg/goported.com/express/middleware';
     render(<DocsApp index={sample} />);
     await act(async () => {
       window.dispatchEvent(new Event('hashchange'));
@@ -30,7 +30,7 @@ describe('DocsApp', () => {
   it('updates the hash when a package is chosen in the nav', async () => {
     render(<DocsApp index={sample} />);
     await userEvent.click(screen.getByText('middleware'));
-    expect(window.location.hash).toBe('#pkg/github.com/malcolmston/express/middleware');
+    expect(window.location.hash).toBe('#pkg/goported.com/express/middleware');
     expect(screen.getByRole('heading', { level: 1, name: /package middleware/ })).toBeInTheDocument();
   });
 

@@ -1,6 +1,6 @@
 # cheerio example
 
-A single runnable program that exercises `github.com/malcolmston/cheerio` — parsing,
+A single runnable program that exercises `goported.com/cheerio` — parsing,
 CSS selectors, accessors, traversal, manipulation, forms and serialization — entirely on
 string literals embedded in the program. No network access, no I/O beyond stdout; the
 program terminates on its own.
@@ -11,7 +11,7 @@ The library is consumed as a published Go module — there is **no `replace` dir
 
 | Module | Resolved version |
 |---|---|
-| `github.com/malcolmston/cheerio` | `v0.0.0-20260719012630-7b40c4063eb0` |
+| `goported.com/cheerio` | `v0.0.0-20260719012630-7b40c4063eb0` |
 
 The repository carries no semver tags, so `@latest` resolves to that pseudo-version
 (commit `7b40c4063eb0`, 2026-07-19). The published tree is byte-identical to the local
@@ -22,7 +22,7 @@ this example depends on uncommitted local changes.
 
 ```sh
 cd examples/cheerio
-GOWORK=off go get github.com/malcolmston/cheerio@latest
+GOWORK=off go get goported.com/cheerio@latest
 GOWORK=off go mod tidy
 GOWORK=off go build ./...
 GOWORK=off go run .

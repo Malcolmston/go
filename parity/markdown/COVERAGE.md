@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Go module under test | `github.com/malcolmston/markdown v0.1.0` (published module, no `replace`) |
+| Go module under test | `goported.com/markdown v0.2.0` (published module, no `replace`) |
 | Upstream implementation oracle | `commonmark@0.31.2` (npm, `parity/markdown/node/`) |
 | Upstream specification oracle | CommonMark **0.31.2** `spec.json`, 652 examples, vendored at `cases/spec.json` |
 | Cases | 701 (652 generated from `spec.json`, 49 hand-written) |
@@ -105,7 +105,7 @@ the three hand-written groups below, which ask questions `spec.json` does not.
 `spec.json` is **pure CommonMark**. It contains no GFM extensions, so the port's
 complete absence of tables, strikethrough, task lists, autolink literals and
 footnotes costs it nothing here and is not visible in the table above. Stated
-plainly: `github.com/malcolmston/markdown v0.1.0` implements **no GFM**. There
+plainly: `goported.com/markdown v0.2.0` implements **no GFM**. There
 is no `Options` field, node type or renderer hook for any of it, and no
 extension mechanism to add one, so a caller needing GFM cannot get there from
 the public API. `commonmark.js` has no GFM either, so this is not a parity gap —
@@ -253,7 +253,7 @@ not), `untested` (no case).
 
 ### Go-only surface (`extra`)
 
-Derived from `GOWORK=off go doc -all github.com/malcolmston/markdown`.
+Derived from `GOWORK=off go doc -all goported.com/markdown`.
 
 | upstream symbol | Go symbol | status | cases | note |
 | --- | --- | --- | --- | --- |

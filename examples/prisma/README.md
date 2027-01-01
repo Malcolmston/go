@@ -1,7 +1,7 @@
 # prisma example
 
 A single runnable program that exercises
-[`github.com/malcolmston/prisma`](https://github.com/malcolmston/prisma)
+[`goported.com/prisma`](https://github.com/malcolmston/prisma)
 against a real, throwaway SQLite database created in an `os.MkdirTemp`
 directory. **No database server and no network access are needed at run time.**
 
@@ -13,7 +13,7 @@ the `database/sql` backend — the library itself is driver-agnostic.
 The example consumes the published module, with no `replace` directive:
 
 ```
-github.com/malcolmston/prisma v0.0.0-20260719012940-8e518830dc03
+goported.com/prisma v0.4.0
 ```
 
 (`@latest` resolves to that pseudo-version; the repository has no semver tags,

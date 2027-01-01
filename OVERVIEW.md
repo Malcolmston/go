@@ -19,20 +19,20 @@ another ecosystem on top of Go's standard library:
 
 | Library | Ports | Module | Docs |
 | ------- | ----- | ------ | ---- |
-| algebra | sympy/sympy (Python) | `github.com/malcolmston/algebra` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/algebra) |
-| chalk | chalk/chalk (+ figlet, prompts) | `github.com/malcolmston/chalk` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/chalk) |
-| express | expressjs/express | `github.com/malcolmston/express` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/express) |
-| fastmcp | jlowin/fastmcp (Python) | `github.com/malcolmston/fastmcp` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/fastmcp) |
-| jose | panva/jose | `github.com/malcolmston/jose` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/jose) |
-| jq | jqlang/jq (C) | `github.com/malcolmston/jq` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/jq) |
-| markdown | commonmark/commonmark-spec | `github.com/malcolmston/markdown` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/markdown) |
-| morgan | expressjs/morgan | `github.com/malcolmston/morgan` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/morgan) |
-| opencv | opencv/opencv (Python) | `github.com/malcolmston/opencv` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/opencv) |
-| passport | jaredhanson/passport | `github.com/malcolmston/passport` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/passport) |
-| rrule | dateutil/dateutil (Python) | `github.com/malcolmston/rrule` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/rrule) |
-| socket.io | socketio/socket.io | `github.com/malcolmston/socketio` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/socket.io) |
-| streamlit | streamlit/streamlit (Python) | `github.com/malcolmston/streamlit` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/streamlit) |
-| yaml | yaml/yaml-test-suite | `github.com/malcolmston/yaml` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/yaml) |
+| algebra | sympy/sympy (Python) | `goported.com/algebra` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/algebra) |
+| chalk | chalk/chalk (+ figlet, prompts) | `goported.com/chalk` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/chalk) |
+| express | expressjs/express | `goported.com/express` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/express) |
+| fastmcp | jlowin/fastmcp (Python) | `goported.com/fastmcp` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/fastmcp) |
+| jose | panva/jose | `goported.com/jose` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/jose) |
+| jq | jqlang/jq (C) | `goported.com/jq` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/jq) |
+| markdown | commonmark/commonmark-spec | `goported.com/markdown` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/markdown) |
+| morgan | expressjs/morgan | `goported.com/morgan` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/morgan) |
+| opencv | opencv/opencv (Python) | `goported.com/opencv` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/opencv) |
+| passport | jaredhanson/passport | `goported.com/passport` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/passport) |
+| rrule | dateutil/dateutil (Python) | `goported.com/rrule` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/rrule) |
+| socket.io | socketio/socket.io | `goported.com/socketio` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/socket.io) |
+| streamlit | streamlit/streamlit (Python) | `goported.com/streamlit` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/streamlit) |
+| yaml | yaml/yaml-test-suite | `goported.com/yaml` | [pages](https://go-malcolms-projects-18e573c3.vercel.app/lib/yaml) |
 
 Alongside the libraries live two more pieces:
 
@@ -117,11 +117,11 @@ Releases page reflect live state rather than baked-in numbers. See
 is an independent module — reach for it with `go get`:
 
 ```sh
-go get github.com/malcolmston/express
-go get github.com/malcolmston/passport
-go get github.com/malcolmston/socketio
-go get github.com/malcolmston/chalk
-go get github.com/malcolmston/morgan
+go get goported.com/express
+go get goported.com/passport
+go get goported.com/socketio
+go get goported.com/chalk
+go get goported.com/morgan
 ```
 
 (Only the 14 listed above resolve. The planned ports have nothing to fetch.)

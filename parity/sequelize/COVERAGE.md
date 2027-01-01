@@ -14,7 +14,7 @@ console.log(Object.keys(DataTypes).filter(k=>/^[A-Z]/.test(k)).sort().join(" "))
 ```
 
 The Go surface is the exported methods on `*Model`, `*Sequelize` and the `Op`
-namespace in `github.com/malcolmston/sequelize` (`grep 'func (m *Model)'` etc.).
+namespace in `goported.com/sequelize` (`grep 'func (m *Model)'` etc.).
 
 Every symbol gets one of: **match** (behaviour verified equal by a live parity
 case), **differs** (a documented deviation — see `sequelize/API-DEVIATIONS.md`),

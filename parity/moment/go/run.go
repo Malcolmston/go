@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/moment"
+	"goported.com/moment"
 )
 
 type request struct {

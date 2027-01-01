@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/graphql"
+	"goported.com/graphql"
 )
 
 func check(err error) {

@@ -1,4 +1,4 @@
-// Command yamldemo exercises github.com/malcolmston/yaml: marshalling and
+// Command yamldemo exercises goported.com/yaml: marshalling and
 // unmarshalling Go structs and maps, round-trip fidelity, anchors and aliases,
 // multi-document streams, custom tags, the Node API, custom
 // Marshaler/Unmarshaler implementations, and error handling.
@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/yaml"
+	"goported.com/yaml"
 )
 
 type Server struct {

@@ -1,5 +1,5 @@
 // Command run is the Go half of parity/passport/nested/pkce: the same JSON Lines
-// protocol as node/run.js, answered by github.com/malcolmston/passport/pkce.
+// protocol as node/run.js, answered by goported.com/passport/pkce.
 //
 // Conventions shared with the upstream runner: methods travel in their RFC 7636
 // spelling, `verify` always answers a verdict (an unknown method cannot verify),
@@ -15,7 +15,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/passport/pkce"
+	"goported.com/passport/pkce"
 )
 
 type request struct {

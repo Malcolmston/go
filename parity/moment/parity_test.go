@@ -1,5 +1,5 @@
 // Package parity drives the upstream moment.js runner and the Go
-// github.com/malcolmston/moment runner over the same case files and compares
+// goported.com/moment runner over the same case files and compares
 // their answers.  Upstream is the oracle: no expected values are stored
 // anywhere in this directory.
 package parity
@@ -347,7 +347,7 @@ func TestParity(t *testing.T) {
 	s := score{
 		Library:     "moment",
 		Upstream:    upstream,
-		GoModule:    "github.com/malcolmston/moment",
+		GoModule:    "goported.com/moment",
 		GoVersion:   goModuleVersion(t),
 		GeneratedBy: "go test ./parity/moment/",
 		Cases:       len(results),
@@ -430,7 +430,7 @@ func goModuleVersion(t *testing.T) string {
 	for _, line := range strings.Split(string(raw), "\n") {
 		f := strings.Fields(line)
 		for i, tok := range f {
-			if tok == "github.com/malcolmston/moment" && i+1 < len(f) {
+			if tok == "goported.com/moment" && i+1 < len(f) {
 				return f[i+1]
 			}
 		}

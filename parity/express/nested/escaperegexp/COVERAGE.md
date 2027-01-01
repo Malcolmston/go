@@ -1,7 +1,7 @@
 # `express/escaperegexp` vs npm `escape-string-regexp`
 
 Oracle: **escape-string-regexp@5.0.0** (pinned in `node/package.json`).
-Port: `github.com/malcolmston/express/escaperegexp`.
+Port: `goported.com/express/escaperegexp`.
 Harness: `GOWORK=off go test .` in this directory, after `npm install` in `node/`.
 
 `escape-string-regexp` 5.x is pure ESM, so `node/package.json` sets

@@ -1,6 +1,6 @@
 # `migrate` parity coverage
 
-- **Port under test:** `github.com/malcolmston/migrate v0.3.0` (published module, no `replace`).
+- **Port under test:** `goported.com/migrate v0.4.0` (published module, no `replace`).
 - **Oracle:** `rails/rails` ActiveRecord **8.0.2** (`activerecord` 8.0.2 + `sqlite3` 2.7.4), pinned in
   `ruby/Gemfile` with a committed `ruby/Gemfile.lock`.
 - **Backend:** SQLite on both sides, one fresh database per case in its own temp directory.
@@ -75,7 +75,7 @@ puts ActiveRecord::Migrator.public_instance_methods(false).sort.inspect
 That yields 78 `SchemaStatements` public instance methods, 56 `SQLite3Adapter` public overrides,
 12 `native_database_types` keys, 40 `TableDefinition` public methods, 19 `MigrationContext` public
 methods and 10 `Migrator` public methods. The Go side of each row was derived from
-`GOWORK=off go doc -all github.com/malcolmston/migrate`.
+`GOWORK=off go doc -all goported.com/migrate`.
 
 ---
 

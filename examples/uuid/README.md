@@ -1,6 +1,6 @@
 # UUID runnable example
 
-Canonical UUID parsing, validation and creation. Consumes the published `github.com/malcolmston/uuid@v0.1.0` module, without a replacement.
+Canonical UUID parsing, validation and creation. Consumes the published `goported.com/uuid@v0.2.0` module, without a replacement.
 
 ```sh
 GOWORK=off go mod tidy

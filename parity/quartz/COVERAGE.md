@@ -1,9 +1,9 @@
-# COVERAGE — `github.com/malcolmston/quartz` vs `org.quartz-scheduler:quartz`
+# COVERAGE — `goported.com/quartz` vs `org.quartz-scheduler:quartz`
 
 | | |
 | --- | --- |
 | upstream (oracle) | `org.quartz-scheduler:quartz` **2.5.0** (pinned in `java/pom.xml`, `<quartz.version>`) |
-| Go module under test | `github.com/malcolmston/quartz@v0.0.0-20260810111605-f2c1d7b7b70a` (published module, no `replace`) |
+| Go module under test | `goported.com/quartz@v0.4.0` (published module, no `replace`) |
 | harness | `GOWORK=off go test ./parity/quartz/` |
 | cases | 225 across 9 groups |
 | result | **158 match / 67 differ / 0 deviations → parity 70.2%** |
@@ -31,7 +31,7 @@ javap -cp "$Q" \
   org.quartz.impl.triggers.DailyTimeIntervalTriggerImpl
 ```
 
-The Go side was enumerated with `GOWORK=off go doc -all github.com/malcolmston/quartz`
+The Go side was enumerated with `GOWORK=off go doc -all goported.com/quartz`
 against the same module version that `go.mod` pins.
 
 ## Scope

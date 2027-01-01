@@ -1,6 +1,6 @@
 # Papa Parse runnable example
 
-Parse and serialize CSV rows using an explicit dialect. Consumes the published `github.com/malcolmston/papaparse@v0.1.0` module, without a replacement.
+Parse and serialize CSV rows using an explicit dialect. Consumes the published `goported.com/papaparse@v0.2.0` module, without a replacement.
 
 ```sh
 GOWORK=off go mod tidy

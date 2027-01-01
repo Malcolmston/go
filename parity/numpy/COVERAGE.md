@@ -1,9 +1,9 @@
-# COVERAGE — `numpy` (Python) vs `github.com/malcolmston/numpy` (Go)
+# COVERAGE — `numpy` (Python) vs `goported.com/numpy` (Go)
 
 | | |
 | --- | --- |
 | upstream | `numpy@2.2.6` (pinned by recording `numpy.__version__`; resolved via `python3` 3.13.5 at `/opt/anaconda3/bin/python3`. Nothing was installed and no venv was created; `python/requirements.txt` records the pin. Note that `/usr/bin/python3` has no numpy — the harness `t.Skip`s rather than failing when `import numpy` fails.) |
-| Go module | `github.com/malcolmston/numpy v0.0.0-20260810111555-4476c82e3a95` (published module, no `replace` directive) |
+| Go module | `goported.com/numpy v0.3.0` (published module, no `replace` directive) |
 | runners | `python/run.py`, `go/run.go` — JSON Lines on stdio |
 | cases | 301 across 10 case files |
 | harness | `GOWORK=off go test ./parity/numpy/` |

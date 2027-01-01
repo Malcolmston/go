@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Node/escape-string-regexp) runner and the Go
-// (github.com/malcolmston/express/escaperegexp) runner over an identical set of cases
+// (goported.com/express/escaperegexp) runner over an identical set of cases
 // and compares their answers. See ../../../HARNESS.md.
 //
 // Both runners are long-lived subprocesses speaking JSON Lines on stdio; each is
@@ -235,7 +235,7 @@ type gp struct {
 }
 
 func goModuleVersion() string {
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/express")
+	cmd := exec.Command("go", "list", "-m", "goported.com/express")
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
 	out, err := cmd.Output()
 	if err != nil {
@@ -278,7 +278,7 @@ func TestParity(t *testing.T) {
 	sc := &score{
 		Library:   library,
 		Upstream:  upstream,
-		GoPackage: "github.com/malcolmston/express/escaperegexp",
+		GoPackage: "goported.com/express/escaperegexp",
 		GoModule:  goModuleVersion(),
 		GoVersion: strings.TrimSpace(runOut("go", "version")),
 		Generated: generatedBy,

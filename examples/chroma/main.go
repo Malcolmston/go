@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/chroma"
+	"goported.com/chroma"
 )
 
 func main() {

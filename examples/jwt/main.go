@@ -1,4 +1,4 @@
-// Command jwt-example exercises github.com/malcolmston/jwt: signing and
+// Command jwt-example exercises goported.com/jwt: signing and
 // verifying with HMAC, RSA, ECDSA and Ed25519, registered-claim validation
 // (exp/nbf/aud/iss/sub), tamper detection, algorithm-confusion defences,
 // JWK/JWKS key handling, PEM round-trips, detached payloads (RFC 7797) and the
@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/jwt"
+	"goported.com/jwt"
 )
 
 func section(name string) {
@@ -48,7 +48,7 @@ func mustFail(label string, err error, want error) {
 }
 
 func main() {
-	fmt.Println("github.com/malcolmston/jwt — example program")
+	fmt.Println("goported.com/jwt — example program")
 	fmt.Println("registered algorithms:", strings.Join(jwt.GetAlgorithms(), " "))
 
 	secret := []byte("correct-horse-battery-staple")

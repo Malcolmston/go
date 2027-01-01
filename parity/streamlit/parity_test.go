@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Python/streamlit==1.61.1) and Go
-// (github.com/malcolmston/streamlit) runners over the same case files and
+// (goported.com/streamlit) runners over the same case files and
 // compares the element trees they produce. Upstream is the oracle: nothing here
 // hand-writes an expected value.
 //
@@ -328,7 +328,7 @@ func goModuleVersion() string {
 		return "unknown"
 	}
 	if m := modLine.FindSubmatch(raw); m != nil {
-		return "github.com/malcolmston/streamlit " + string(m[1])
+		return "goported.com/streamlit " + string(m[1])
 	}
 	return "unknown"
 }

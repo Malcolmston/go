@@ -17,7 +17,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/socketio/engineio"
+	"goported.com/socketio/engineio"
 )
 
 // ---------------------------------------------------------------- marshalling

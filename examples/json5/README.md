@@ -2,7 +2,7 @@
 
 Parse JSON5 configuration values.
 
-Uses the published module `github.com/malcolmston/json5@v0.1.0`.
+Uses the published module `goported.com/json5@v0.2.0`.
 
 ```sh
 GOWORK=off go mod tidy

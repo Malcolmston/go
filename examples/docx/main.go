@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/docx"
+	"goported.com/docx"
 	"os"
 	"path/filepath"
 )

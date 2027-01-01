@@ -3,7 +3,7 @@ module github.com/malcolmston/go-examples/prisma
 go 1.24.7
 
 require (
-	github.com/malcolmston/prisma v0.0.0-20260719012940-8e518830dc03
+	goported.com/prisma v0.4.0
 	modernc.org/sqlite v1.38.2
 )
 

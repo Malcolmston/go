@@ -1,6 +1,6 @@
 # Humanize Duration runnable example
 
-Readable formatting for durations in milliseconds. Consumes the published `github.com/malcolmston/humanize-duration@v0.1.0` module, without a replacement.
+Readable formatting for durations in milliseconds. Consumes the published `goported.com/humanize-duration@v0.2.0` module, without a replacement.
 
 ```sh
 GOWORK=off go mod tidy

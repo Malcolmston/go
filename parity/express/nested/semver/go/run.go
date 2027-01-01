@@ -1,6 +1,6 @@
 // Command run is the Go side of the express/semver nested parity harness. It
 // speaks the same JSON Lines protocol as node/run.js (see parity/HARNESS.md)
-// against github.com/malcolmston/express/semver.
+// against goported.com/express/semver.
 //
 // The port signals "not a version / no answer" with an error (or a false ok
 // return, or a panic from the Must* helpers). node-semver signals it either by
@@ -16,7 +16,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/express/semver"
+	"goported.com/express/semver"
 )
 
 type request struct {

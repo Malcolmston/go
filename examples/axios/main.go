@@ -1,4 +1,4 @@
-// Command axios-example exercises the github.com/malcolmston/axios HTTP client
+// Command axios-example exercises the goported.com/axios HTTP client
 // against an in-process httptest server. No outbound network calls are made.
 package main
 
@@ -15,7 +15,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/malcolmston/axios"
+	"goported.com/axios"
 )
 
 type User struct {

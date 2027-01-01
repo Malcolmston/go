@@ -1,4 +1,4 @@
-// Command jqdemo exercises github.com/malcolmston/jq: compiling and running a
+// Command jqdemo exercises goported.com/jq: compiling and running a
 // range of jq programs over in-memory JSON, plus the error-handling surface.
 package main
 
@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/malcolmston/jq"
+	"goported.com/jq"
 )
 
 const inputJSON = `{

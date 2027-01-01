@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Node/sharp@0.33.5) and Go
-// (github.com/malcolmston/sharp) runners over the same case files and compares
+// (goported.com/sharp) runners over the same case files and compares
 // their answers. Upstream is the oracle: nothing here hand-writes an expected
 // value.
 //
@@ -52,7 +52,7 @@ import (
 
 const (
 	upstreamPin = "sharp@0.33.5"
-	goModulePkg = "github.com/malcolmston/sharp"
+	goModulePkg = "goported.com/sharp"
 	caseTimeout = 30 * time.Second
 )
 

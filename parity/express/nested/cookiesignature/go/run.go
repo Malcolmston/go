@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/express/cookiesignature"
+	"goported.com/express/cookiesignature"
 )
 
 type request struct {

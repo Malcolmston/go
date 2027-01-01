@@ -1,7 +1,7 @@
 # `express/escapehtml` vs npm `escape-html`
 
 Oracle: **escape-html@1.0.3** (pinned in `node/package.json`).
-Port: `github.com/malcolmston/express/escapehtml`.
+Port: `goported.com/express/escapehtml`.
 Harness: `GOWORK=off go test .` in this directory, after `npm install` in `node/`.
 
 ## How the upstream inventory was derived

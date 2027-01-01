@@ -31,7 +31,7 @@ describe('PackageNav', () => {
     const onSelect = vi.fn();
     render(<PackageNav packages={sample.packages} active="" onSelect={onSelect} />);
     await userEvent.click(screen.getByText('middleware'));
-    expect(onSelect).toHaveBeenCalledWith('github.com/malcolmston/express/middleware');
+    expect(onSelect).toHaveBeenCalledWith('goported.com/express/middleware');
   });
 
   it('exposes the expanded package symbols as real links', () => {

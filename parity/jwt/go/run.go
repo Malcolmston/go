@@ -21,7 +21,7 @@ import (
 	"strings"
 	"time"
 
-	jwtlib "github.com/malcolmston/jwt"
+	jwtlib "goported.com/jwt"
 )
 
 var keysDir string

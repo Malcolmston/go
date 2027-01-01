@@ -1,4 +1,4 @@
-// Command fastmcp-example exercises the github.com/malcolmston/fastmcp MCP
+// Command fastmcp-example exercises the goported.com/fastmcp MCP
 // framework end to end, in-process: it builds a server with tools (plain,
 // dynamic, structured-output, progress-reporting, sampling and roots), static /
 // templated / binary resources, a prompt with completion, then drives it with
@@ -21,10 +21,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/malcolmston/fastmcp"
-	"github.com/malcolmston/fastmcp/client"
-	"github.com/malcolmston/fastmcp/contrib"
-	"github.com/malcolmston/fastmcp/transport"
+	"goported.com/fastmcp"
+	"goported.com/fastmcp/client"
+	"goported.com/fastmcp/contrib"
+	"goported.com/fastmcp/transport"
 )
 
 // ---------------------------------------------------------------------------

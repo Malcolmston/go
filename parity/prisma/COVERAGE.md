@@ -4,7 +4,7 @@
   pinned exactly in [`node/package.json`](node/package.json) (`package-lock.json`
   in the same directory pins the full graph). Datasource provider **sqlite**, so
   the suite needs nothing external. Node v24.18.0.
-- **Go port**: `github.com/malcolmston/prisma` **v0.3.0**, consumed as a
+- **Go port**: `goported.com/prisma` **v0.3.0**, consumed as a
   published module (no `replace` directive), with `modernc.org/sqlite` v1.56.0 as
   the pure-Go `database/sql` driver.
 - **Harness**: `cd parity/prisma && GOWORK=off go test ./` — **112 cases** in
@@ -103,7 +103,7 @@ cases cover instead. **The denominator is the remaining 179 symbols.**
 The Go side was enumerated with
 
 ```sh
-GOWORK=off go doc -all github.com/malcolmston/prisma | grep -E '^(func|type) '   # 158
+GOWORK=off go doc -all goported.com/prisma | grep -E '^(func|type) '   # 158
 ```
 
 ## Status table

@@ -1,5 +1,5 @@
 // Package puppeteerparity drives the Node oracle runner and the
-// github.com/malcolmston/puppeteer runner over identical cases and compares
+// goported.com/puppeteer runner over identical cases and compares
 // their answers. No expectation is hand-written.
 //
 // The oracle is deliberately not npm's puppeteer: this port contains no CDP, no
@@ -242,9 +242,9 @@ type score struct {
 }
 
 func goModuleVersion() string {
-	out, err := exec.Command("go", "list", "-m", "-f", "{{.Path}} {{.Version}}", "github.com/malcolmston/puppeteer").Output()
+	out, err := exec.Command("go", "list", "-m", "-f", "{{.Path}} {{.Version}}", "goported.com/puppeteer").Output()
 	if err != nil {
-		return "github.com/malcolmston/puppeteer (version unknown)"
+		return "goported.com/puppeteer (version unknown)"
 	}
 	return strings.TrimSpace(string(out))
 }

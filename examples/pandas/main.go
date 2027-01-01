@@ -1,4 +1,4 @@
-// Command pandas-example exercises the github.com/malcolmston/pandas port:
+// Command pandas-example exercises the goported.com/pandas port:
 // Series/DataFrame construction, dtypes, loc/iloc-style selection, filtering,
 // column add/drop, sorting, groupby + aggregation, merges, missing-value
 // handling, describe, and CSV round-tripping through a temp dir.
@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/malcolmston/pandas"
+	"goported.com/pandas"
 )
 
 // ---- tiny verification harness -------------------------------------------

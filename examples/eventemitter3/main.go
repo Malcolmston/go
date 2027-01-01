@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/eventemitter3"
+	"goported.com/eventemitter3"
 )
 
 func main() {

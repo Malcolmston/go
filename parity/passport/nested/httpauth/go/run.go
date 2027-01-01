@@ -1,6 +1,6 @@
 // Command run is the Go half of parity/passport/nested/httpauth: the same JSON
 // Lines protocol as node/run.js, answered by
-// github.com/malcolmston/passport/httpauth.
+// goported.com/passport/httpauth.
 //
 // Conventions shared with the upstream runner: byte arguments are lowercase hex
 // ("bodyHex"), Digest algorithms use their RFC 7616 spelling, and parsed Digest
@@ -17,7 +17,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/passport/httpauth"
+	"goported.com/passport/httpauth"
 )
 
 type request struct {

@@ -1,4 +1,4 @@
-// Command express-example exercises the github.com/malcolmston/express port of
+// Command express-example exercises the goported.com/express port of
 // Express.js: routing, route params, middleware, body parsing, error handling,
 // content negotiation, sessions, SSE streaming, OpenAPI docs generation, and a
 // handful of the utility/middleware subpackages.
@@ -16,21 +16,21 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/express"
-	"github.com/malcolmston/express/bytes"
-	"github.com/malcolmston/express/httperrors"
-	"github.com/malcolmston/express/jsonwebtoken"
-	"github.com/malcolmston/express/middleware/cors"
-	"github.com/malcolmston/express/middleware/errorjson"
-	"github.com/malcolmston/express/middleware/helmet"
-	"github.com/malcolmston/express/middleware/pagination"
-	"github.com/malcolmston/express/middleware/ratelimit"
-	"github.com/malcolmston/express/middleware/requestid"
-	"github.com/malcolmston/express/ms"
-	"github.com/malcolmston/express/qs"
-	"github.com/malcolmston/express/slugify"
-	"github.com/malcolmston/express/statuses"
-	"github.com/malcolmston/express/uuid"
+	"goported.com/express"
+	"goported.com/express/bytes"
+	"goported.com/express/httperrors"
+	"goported.com/express/jsonwebtoken"
+	"goported.com/express/middleware/cors"
+	"goported.com/express/middleware/errorjson"
+	"goported.com/express/middleware/helmet"
+	"goported.com/express/middleware/pagination"
+	"goported.com/express/middleware/ratelimit"
+	"goported.com/express/middleware/requestid"
+	"goported.com/express/ms"
+	"goported.com/express/qs"
+	"goported.com/express/slugify"
+	"goported.com/express/statuses"
+	"goported.com/express/uuid"
 )
 
 // ---------------------------------------------------------------- test driver

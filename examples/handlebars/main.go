@@ -1,4 +1,4 @@
-// Command handlebars-example exercises github.com/malcolmston/handlebars:
+// Command handlebars-example exercises goported.com/handlebars:
 // compilation, interpolation + escaping, conditionals, loops, block params,
 // partials (incl. partial blocks / inline partials), custom helpers &
 // decorators, subexpressions and compile options.
@@ -10,7 +10,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/handlebars"
+	"goported.com/handlebars"
 )
 
 type Product struct {

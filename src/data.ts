@@ -13,7 +13,7 @@ export const NODE_ACCENT = '#8cc84b';
 export const LIBS: Lib[] = [
   {
     id:"express", name:"Express", icon:'<i class="fa-solid fa-route"></i>', accent:"#00add8",
-    pkg:"github.com/malcolmston/express", node:"expressjs/express",
+    pkg:"goported.com/express", node:"expressjs/express",
     repo:"https://github.com/malcolmston/express", docs:"https://malcolmston.github.io/express/",
     tagline:"Fast, unopinionated, minimalist web framework.",
     blurb:"Routing, middleware chains, views, content negotiation and streaming — the Express you know, in Go. "+
@@ -60,7 +60,7 @@ app.Use("/api", api)`
   },
   {
     id:"passport", name:"Passport", icon:'<i class="fa-solid fa-shield-halved"></i>', accent:"#7ee787",
-    pkg:"github.com/malcolmston/passport", node:"jaredhanson/passport",
+    pkg:"goported.com/passport", node:"jaredhanson/passport",
     repo:"https://github.com/malcolmston/passport", docs:"https://malcolmston.github.io/passport/",
     tagline:"Simple, unobtrusive authentication.",
     blurb:"A strategy-based auth middleware for net/http. 100+ strategies — local, basic, bearer, JWT, OAuth2 with "+
@@ -109,7 +109,7 @@ http.ListenAndServe(":3000", handler)`
   },
   {
     id:"socketio", name:"Socket.IO", icon:'<i class="fa-solid fa-bolt"></i>', accent:"#d2a8ff",
-    pkg:"github.com/malcolmston/socketio", node:"socketio/socket.io",
+    pkg:"goported.com/socketio", node:"socketio/socket.io",
     repo:"https://github.com/malcolmston/socket.io", docs:"https://malcolmston.github.io/socket.io/",
     tagline:"Bidirectional, low-latency, event-based communication.",
     blurb:"A dependency-free Socket.IO server (and Go client) speaking the real wire protocol — Engine.IO v4 "+
@@ -160,7 +160,7 @@ io.SetBroadcaster(bc)                    <span class="tok-c">// fan out across n
   },
   {
     id:"chalk", name:"chalk", icon:'<i class="fa-solid fa-palette"></i>', accent:"#ffa657",
-    pkg:"github.com/malcolmston/chalk", node:"chalk/chalk",
+    pkg:"goported.com/chalk", node:"chalk/chalk",
     repo:"https://github.com/malcolmston/chalk", docs:"https://malcolmston.github.io/chalk/",
     tagline:"Terminal string styling done right — plus prompts &amp; figlet.",
     blurb:"Chainable, immutable ANSI styling (16 / 256 / truecolor) with automatic capability degradation and "+
@@ -182,7 +182,7 @@ console.log(chalk.red.bold('error!'))
 console.log(chalk.green('ok'))
 console.log(chalk.hex('#ff8800').underline('orange'))`,
     go_code:
-`import "github.com/malcolmston/chalk"
+`import "goported.com/chalk"
 
 fmt.Println(chalk.New().Red().Bold().Sprint("error!"))
 fmt.Println(chalk.Green("ok"))
@@ -190,8 +190,8 @@ fmt.Println(chalk.New().Hex("#ff8800").Underline().Sprint("orange"))`,
     integrate:
 `<span class="tok-c">// Prompts and figlet banners</span>
 import (
-    "github.com/malcolmston/chalk/prompts"
-    "github.com/malcolmston/chalk/figlet"
+    "goported.com/chalk/prompts"
+    "goported.com/chalk/figlet"
 )
 
 name, _ := prompts.Input(prompts.InputConfig{Message: "Your name?"})
@@ -203,7 +203,7 @@ fmt.Println(figlet.RenderRainbow(banner))`
   },
   {
     id:"morgan", name:"morgan", icon:'<i class="fa-solid fa-scroll"></i>', accent:"#f778ba",
-    pkg:"github.com/malcolmston/morgan", node:"expressjs/morgan",
+    pkg:"goported.com/morgan", node:"expressjs/morgan",
     repo:"https://github.com/malcolmston/morgan", docs:"https://malcolmston.github.io/morgan/",
     tagline:"HTTP request logger middleware.",
     blurb:"Wrap any http.Handler to log every request in a named format (combined, common, dev, short, tiny, json) "+
@@ -226,7 +226,7 @@ const app = express()
 app.use(morgan('dev'))
 app.listen(8080)`,
     go_code:
-`import "github.com/malcolmston/morgan"
+`import "goported.com/morgan"
 
 mux := http.NewServeMux()
 mux.HandleFunc("/", handler)
@@ -246,7 +246,7 @@ http.ListenAndServe(":8080", h)`
   },
   {
     id:"fastmcp", name:"fastmcp", icon:'<i class="fa-solid fa-plug"></i>', accent:"#58a6ff",
-    pkg:"github.com/malcolmston/fastmcp", node:"jlowin/fastmcp", source:"Python",
+    pkg:"goported.com/fastmcp", node:"jlowin/fastmcp", source:"Python",
     repo:"https://github.com/malcolmston/fastmcp", docs:"https://malcolmston.github.io/fastmcp/",
     tagline:"Build Model Context Protocol servers, fast.",
     blurb:"A from-scratch, standard-library-only framework for building MCP (Model Context Protocol) servers in Go — "+
@@ -296,7 +296,7 @@ log.Fatal(s.ServeHTTP(":8080"))          <span class="tok-c">// streamable HTTP 
   },
   {
     id:"streamlit", name:"Streamlit", icon:'<i class="fa-solid fa-sliders"></i>', accent:"#ff4b4b",
-    pkg:"github.com/malcolmston/streamlit", node:"streamlit/streamlit", source:"Python",
+    pkg:"goported.com/streamlit", node:"streamlit/streamlit", source:"Python",
     repo:"https://github.com/malcolmston/streamlit", docs:"https://malcolmston.github.io/streamlit/",
     tagline:"Turn a Go function into an interactive data app.",
     blurb:"A from-scratch, dependency-free port of Streamlit. Write an app function, call display and widget methods "+
@@ -346,7 +346,7 @@ func app(s *st.Session) {
   },
   {
     id:"algebra", name:"algebra", icon:'<i class="fa-solid fa-square-root-variable"></i>', accent:"#f2cc60",
-    pkg:"github.com/malcolmston/algebra", node:"sympy/sympy", source:"Python",
+    pkg:"goported.com/algebra", node:"sympy/sympy", source:"Python",
     repo:"https://github.com/malcolmston/algebra", docs:"https://malcolmston.github.io/algebra/",
     tagline:"Symbolic mathematics — a tiny computer-algebra system.",
     blurb:"A standard-library-only computer-algebra system, a spiritual port of a subset of Python's SymPy. Expressions "+
@@ -386,7 +386,7 @@ fmt.Println(algebra.Integrate(algebra.MustParse("2*x"), x))  <span class="tok-c"
   },
   {
     id:"opencv", name:"opencv", icon:'<i class="fa-solid fa-eye"></i>', accent:"#56d364",
-    pkg:"github.com/malcolmston/opencv", node:"opencv/opencv", source:"Python",
+    pkg:"goported.com/opencv", node:"opencv/opencv", source:"Python",
     repo:"https://github.com/malcolmston/opencv", docs:"https://malcolmston.github.io/opencv/",
     tagline:"Image processing &amp; computer vision, zero dependencies.",
     blurb:"A standard-library-only port of a useful subset of Python's OpenCV (cv2). The core type is Mat, a dense "+
@@ -430,7 +430,7 @@ cv.ImWrite("mask.png", opened)`
   },
   {
   id:"oban", name:"Oban", icon:'<i class="fa-solid fa-list-check"></i>', accent:"#a855f7",
-  pkg:"github.com/malcolmston/oban", node:"sorentwo/oban",
+  pkg:"goported.com/oban", node:"sorentwo/oban",
   repo:"https://github.com/malcolmston/oban", docs:"https://malcolmston.github.io/oban/",
   source:"Elixir", tagline:"Background job processing for Go, standard library only.",
   blurb:"An Oban/Sidekiq-style background job system for Go built on nothing but the standard library. "+
@@ -473,7 +473,7 @@ end
 |> MyApp.EmailWorker.new()
 |> Oban.insert()`,
   go_code:
-`import "github.com/malcolmston/oban"
+`import "goported.com/oban"
 
 engine, _ := oban.New(oban.Config{
     Store:  oban.NewInMemoryStore(),
@@ -526,7 +526,7 @@ _ = engine.Stop(shutdown)`
   },
   {
   id:"gltf", name:"glTF", icon:'<i class="fa-solid fa-cube"></i>', accent:"#e8613c",
-  pkg:"github.com/malcolmston/gltf", node:"KhronosGroup/glTF",
+  pkg:"goported.com/gltf", node:"KhronosGroup/glTF",
   repo:"https://github.com/malcolmston/gltf", docs:"https://malcolmston.github.io/gltf/",
   tagline:"Read, write, validate, and decode glTF 2.0 / GLB 3D assets in Go.",
   blurb:"A dependency-free, standard-library-only Go toolkit for reading, writing, and inspecting glTF 2.0 "+
@@ -558,7 +558,7 @@ new GLTFLoader().load("model.glb", (gltf) => {
   console.log(positions.count, "vertices");
 });`,
   go_code:
-`import "github.com/malcolmston/gltf"
+`import "goported.com/gltf"
 
 // OpenGLB resolves the BIN chunk and external buffers automatically.
 doc, _ := gltf.OpenGLB("model.glb")
@@ -598,7 +598,7 @@ gltf.WriteTriangleGLTF(f)`
   },
   {
   id:"sled", name:"sled", icon:'<i class="fa-solid fa-database"></i>', accent:"#e0803c",
-  pkg:"github.com/malcolmston/sled", node:"spacejam/sled",
+  pkg:"goported.com/sled", node:"spacejam/sled",
   repo:"https://github.com/malcolmston/sled", docs:"https://malcolmston.github.io/sled/",
   source:"Rust", tagline:"An embedded, transactional, crash-safe key/value store in pure Go.",
   blurb:"A small embedded key/value store written in pure Go with no third-party dependencies and no cgo, "+
@@ -637,7 +637,7 @@ if let Some(v) = db.get(b"greeting")? {
 db.remove(b"greeting")?;
 db.flush()?;`,
   go_code:
-`import "github.com/malcolmston/sled"
+`import "goported.com/sled"
 
 db, _ := sled.Open("data.sled")
 defer db.Close()
@@ -691,7 +691,7 @@ if err := db.Compact(); err != nil {
   },
   {
   id:"migrate", name:"Migrate", icon:'<i class="fa-solid fa-database"></i>', accent:"#8b5cf6",
-  pkg:"github.com/malcolmston/migrate", node:"rails/rails",
+  pkg:"goported.com/migrate", node:"rails/rails",
   repo:"https://github.com/malcolmston/migrate", docs:"https://malcolmston.github.io/migrate/",
   source:"Ruby", tagline:"ActiveRecord-style schema migrations for Go.",
   blurb:"A small, dependency-free, ActiveRecord-flavoured schema-migration toolkit for Go built entirely on top of "+
@@ -726,7 +726,7 @@ end
 
 # bin/rails db:migrate`,
   go_code:
-`import "github.com/malcolmston/migrate"
+`import "goported.com/migrate"
 
 mg := migrate.New(db) // any database/sql *sql.DB
 mg.Register(migrate.Migration{
@@ -771,7 +771,7 @@ if err := mg.MigrateTo(ctx, 20240101); err != nil {
   },
   {
   id:"lucene", name:"Lucene", icon:'<i class="fa-solid fa-magnifying-glass"></i>', accent:"#3fb6a8",
-  pkg:"github.com/malcolmston/lucene", node:"apache/lucene",
+  pkg:"goported.com/lucene", node:"apache/lucene",
   repo:"https://github.com/malcolmston/lucene", docs:"https://malcolmston.github.io/lucene/",
   source:"Java", tagline:"Embedded full-text search for Go, in the style of Apache Lucene.",
   blurb:"A small, dependency-free, in-memory full-text search engine written in pure Go, modelled on Apache "+
@@ -812,7 +812,7 @@ Query q = new QueryParser("body", new StandardAnalyzer()).parse("programming +go
 TopDocs hits = searcher.search(q, 10);
 System.out.println("matches: " + hits.totalHits.value);`,
   go_code:
-`import "github.com/malcolmston/lucene"
+`import "goported.com/lucene"
 
 idx := lucene.NewIndex(lucene.NewStandardAnalyzer())
 _ = idx.Add(lucene.Document{ID: "1", Fields: map[string]string{
@@ -850,7 +850,7 @@ fmt.Println(h.Highlight("Go is a great programming language.",
   },
   {
   id:"quartz", name:"quartz", icon:'<i class="fa-solid fa-clock"></i>', accent:"#8b6df0",
-  pkg:"github.com/malcolmston/quartz", node:"quartz-scheduler/quartz",
+  pkg:"goported.com/quartz", node:"quartz-scheduler/quartz",
   repo:"https://github.com/malcolmston/quartz", docs:"https://malcolmston.github.io/quartz/",
   source:"Java", tagline:"A Quartz-style job scheduler for Go, stdlib only.",
   blurb:"A from-scratch, standard-library-only Go take on the classic Quartz job scheduler — no cgo, no "+
@@ -892,7 +892,7 @@ Scheduler scheduler = StdSchedulerFactory.getDefaultScheduler();
 scheduler.start();
 scheduler.scheduleJob(job, trigger);`,
   go_code:
-`import "github.com/malcolmston/quartz"
+`import "goported.com/quartz"
 
 // A pool of 4 workers running in real time.
 s := quartz.NewScheduler(quartz.Options{Concurrency: 4})
@@ -937,7 +937,7 @@ _ = t.ProcessDue()                                     // fires now`
   },
   {
   id:"sqlite", name:"SQLite", icon:'<i class="fa-solid fa-database"></i>', accent:"#f5a623",
-  pkg:"github.com/malcolmston/sqlite", node:"sqlite/sqlite",
+  pkg:"goported.com/sqlite", node:"sqlite/sqlite",
   repo:"https://github.com/malcolmston/sqlite", docs:"https://malcolmston.github.io/sqlite/",
   tagline:"A pure-Go embedded SQL engine with a database/sql driver.",
   blurb:"A small, dependency-free SQL database engine written in pure Go (standard library only, no cgo). It ships a "+
@@ -945,7 +945,7 @@ _ = t.ProcessDue()                                     // fires now`
     "and plugs into the standard database/sql package through a registered driver named \"mstsqlite\". The engine "+
     "implements a genuinely useful subset of SQL — CREATE TABLE / INSERT / SELECT (WHERE, GROUP BY, HAVING, "+
     "ORDER BY, LIMIT, a two-table INNER JOIN and aggregates), UPDATE, DELETE and transactions — with SQLite-style "+
-    "dynamic typing and three-valued NULL logic. Import path github.com/malcolmston/sqlite; package sqlite.",
+    "dynamic typing and three-valued NULL logic. Import path goported.com/sqlite; package sqlite.",
   tags:["database/sql driver","pure Go","no cgo","in-memory","SQL parser","tree-walking executor","transactions","dynamic typing"],
   features:[
     "Registers the <code>&quot;mstsqlite&quot;</code> <code>database/sql</code> driver (see <code>DriverName</code>) — open with <code>sql.Open(&quot;mstsqlite&quot;, &quot;:memory:&quot;)</code>",
@@ -983,7 +983,7 @@ int main(void) {
     "database/sql"
     "fmt"
 
-    _ "github.com/malcolmston/sqlite" // registers the "mstsqlite" driver
+    _ "goported.com/sqlite" // registers the "mstsqlite" driver
 )
 
 db, _ := sql.Open("mstsqlite", ":memory:")
@@ -1023,7 +1023,7 @@ _ = stmt`
   },
   {
   id:"redis", name:"Redis", icon:'<i class="fa-solid fa-database"></i>', accent:"#dc382d",
-  pkg:"github.com/malcolmston/redis", node:"redis/redis",
+  pkg:"goported.com/redis", node:"redis/redis",
   repo:"https://github.com/malcolmston/redis", docs:"https://malcolmston.github.io/redis/",
   source:"C", tagline:"An embeddable, Redis-style in-memory data store in pure Go.",
   blurb:"A thread-safe, Redis-style keyspace built entirely on the Go standard library — no cgo and no third-party "+
@@ -1056,7 +1056,7 @@ LRANGE tasks 0 -1    # 1) "a" 2) "b" 3) "c"
 ZADD board 25 bob
 ZREVRANK board bob   # (integer) 0`,
   go_code:
-`import "github.com/malcolmston/redis"
+`import "goported.com/redis"
 
 s := redis.New()
 
@@ -1090,7 +1090,7 @@ defer srv.Close()`
   },
   {
   id:"prisma", name:"Prisma", icon:'<i class="fa-solid fa-database"></i>', accent:"#5a67d8",
-  pkg:"github.com/malcolmston/prisma", node:"prisma/prisma",
+  pkg:"goported.com/prisma", node:"prisma/prisma",
   repo:"https://github.com/malcolmston/prisma", docs:"https://malcolmston.github.io/prisma/",
   tagline:"Type-safe, stdlib-only ORM and query builder for Go.",
   blurb:"A small, type-safe query builder and lightweight ORM over the standard database/sql package, "+
@@ -1100,7 +1100,7 @@ defer srv.Close()`
     "bound as arguments and never concatenated into the statement. Every terminal operation has a matching "+
     "*SQL twin that returns the exact (sql, args) without touching the database, and a pluggable Dialect "+
     "switches placeholder style between ? (MySQL/SQLite) and $1, $2, … (PostgreSQL). The import path is "+
-    "github.com/malcolmston/prisma and the package is named prisma.",
+    "goported.com/prisma and the package is named prisma.",
   tags:["type-safe","query builder","ORM","database/sql","generic Query[T]","parameterized SQL","struct tags","pluggable dialects"],
   features:[
     "Plain-struct models — annotate fields with <code>prisma:\"col=…,pk,auto\"</code> tags; reflection compiles them into a <code>Model</code> held by a <code>Registry</code>",
@@ -1128,7 +1128,7 @@ await prisma.user.create({
   data: { name: 'Ada', email: 'ada@example.com' },
 })`,
   go_code:
-`import "github.com/malcolmston/prisma"
+`import "goported.com/prisma"
 
 client := prisma.NewClient(db) // any *sql.DB driver
 client.Register(User{})
@@ -1167,7 +1167,7 @@ prisma.NewQuery[User](pg).
   },
   {
   id:"pandas", name:"pandas", icon:'<i class="fa-solid fa-table"></i>', accent:"#e86bb0",
-  pkg:"github.com/malcolmston/pandas", node:"pandas-dev/pandas",
+  pkg:"goported.com/pandas", node:"pandas-dev/pandas",
   repo:"https://github.com/malcolmston/pandas", docs:"https://malcolmston.github.io/pandas/",
   tagline:"pandas-style DataFrames and data analysis for Go.",
   blurb:"A from-scratch, standard-library-only Go take on pandas: a named, typed one-dimensional "+
@@ -1202,7 +1202,7 @@ hot = df[df["sales"] >= 100]
 means = df.groupby("city")["sales"].mean()
 print(df.describe())`,
   go_code:
-`import "github.com/malcolmston/pandas"
+`import "goported.com/pandas"
 
 df, _ := pandas.FromMap(map[string][]any{
     "city":  {"NYC", "LA", "NYC", "LA"},
@@ -1245,7 +1245,7 @@ fmt.Print(joined)`
   },
   {
   id:"numpy", name:"numpy", icon:'<i class="fa-solid fa-table-cells"></i>', accent:"#4dabcf",
-  pkg:"github.com/malcolmston/numpy", node:"numpy/numpy",
+  pkg:"goported.com/numpy", node:"numpy/numpy",
   repo:"https://github.com/malcolmston/numpy", docs:"https://malcolmston.github.io/numpy/",
   tagline:"NumPy-style n-dimensional arrays in Go.",
   blurb:"A from-scratch, standard-library-only Go library modeled on the core of Python's NumPy. Everything is "+
@@ -1280,7 +1280,7 @@ print(a.sum(axis=0))                  # [3 5 7]
 print(a @ a.T)                        # [[ 5 14] [14 50]]
 print(a[a > 2])                       # [3 4 5]`,
   go_code:
-`import np "github.com/malcolmston/numpy"
+`import np "goported.com/numpy"
 
 a := np.Arange(0, 6, 1).Reshape(2, 3)      // [[0 1 2] [3 4 5]]
 b := np.FromSlice([]float64{10, 20, 30})    // broadcast (2,3) + (3,)
@@ -1313,7 +1313,7 @@ gram := a.MatMul(at)`
   },
   {
   id:"matplotlib", name:"matplotlib", icon:'<i class="fa-solid fa-chart-line"></i>', accent:"#11557c",
-  pkg:"github.com/malcolmston/matplotlib", node:"matplotlib/matplotlib",
+  pkg:"goported.com/matplotlib", node:"matplotlib/matplotlib",
   repo:"https://github.com/malcolmston/matplotlib", docs:"https://malcolmston.github.io/matplotlib/",
   tagline:"Matplotlib-style plotting and charting in pure Go.",
   blurb:"A small, dependency-free plotting library for Go, inspired by Python's matplotlib. It exposes a "+
@@ -1353,7 +1353,7 @@ ax.set_xlabel("x"); ax.set_ylabel("y")
 ax.legend(); ax.grid(True)
 fig.savefig("demo.png")`,
   go_code:
-`import "github.com/malcolmston/matplotlib"
+`import "goported.com/matplotlib"
 
 fig := matplotlib.NewFigure(640, 480)
 ax := fig.AddAxes()
@@ -1386,7 +1386,7 @@ _ = matplotlib.Save("hist.svg")`
   },
   {
   id:"pdfkit", name:"PDFKit", icon:'<i class="fa-solid fa-file-pdf"></i>', accent:"#e5484d",
-  pkg:"github.com/malcolmston/pdfkit", node:"foliojs/pdfkit",
+  pkg:"goported.com/pdfkit", node:"foliojs/pdfkit",
   repo:"https://github.com/malcolmston/pdfkit", docs:"https://malcolmston.github.io/pdfkit/",
   tagline:"PDFKit-style PDF generation in pure Go.",
   blurb:"A from-scratch, standard-library-only Go take on Node's PDFKit: build a document, add pages, draw text, "+
@@ -1418,7 +1418,7 @@ doc.font("Helvetica").fontSize(24).text("Hello, PDF!", 72, 72);
 doc.rect(72, 120, 200, 80).stroke();
 doc.end();`,
   go_code:
-`import "github.com/malcolmston/pdfkit"
+`import "goported.com/pdfkit"
 
 doc := pdfkit.New()
 page := doc.AddPage(pdfkit.A4)
@@ -1471,7 +1471,7 @@ if err := doc.Save("report.pdf"); err != nil {
   },
   {
   id:"sharp", name:"sharp", icon:'<i class="fa-solid fa-wand-magic-sparkles"></i>', accent:"#14b8a6",
-  pkg:"github.com/malcolmston/sharp", node:"lovell/sharp",
+  pkg:"goported.com/sharp", node:"lovell/sharp",
   repo:"https://github.com/malcolmston/sharp", docs:"https://malcolmston.github.io/sharp/",
   tagline:"Fluent, chainable image processing for Go.",
   blurb:"A from-scratch, standard-library-only Go take on the ergonomics of Node's sharp: build a "+
@@ -1508,7 +1508,7 @@ sharp("input.jpg")
   .jpeg({ quality: 85 })
   .toFile("output.jpg");`,
   go_code:
-`import "github.com/malcolmston/sharp"
+`import "goported.com/sharp"
 
 buf, _ := sharp.FromFile("input.jpg").
 	Resize(sharp.ResizeOptions{Width: 800, Fit: sharp.FitContain}).
@@ -1545,7 +1545,7 @@ _ = thumb`
   },
   {
   id:"puppeteer", name:"puppeteer", icon:'<i class="fa-solid fa-masks-theater"></i>', accent:"#40b5a4",
-  pkg:"github.com/malcolmston/puppeteer", node:"puppeteer/puppeteer",
+  pkg:"goported.com/puppeteer", node:"puppeteer/puppeteer",
   repo:"https://github.com/malcolmston/puppeteer", docs:"https://malcolmston.github.io/puppeteer/",
   tagline:"Puppeteer-style page automation for Go, standard library only.",
   blurb:"A from-scratch, standard-library-only Go toolkit inspired by the Node.js Puppeteer API. It fetches "+
@@ -1558,7 +1558,7 @@ _ = thumb`
     "links, submitting forms and managing cookies and headers. Launch returns a Browser (cookie jar, shared "+
     "headers, user agent, per-navigation timeout); Browser.NewPage returns a Page whose Goto fetches and parses "+
     "a URL, and from which you select nodes, enumerate resolved Links and discover, fill and submit Forms. "+
-    "The import path is github.com/malcolmston/puppeteer and the package is named puppeteer.",
+    "The import path is goported.com/puppeteer and the package is named puppeteer.",
   tags:["net/http","no JavaScript","no rendering","cookie jar","HTML tokenizer","DOM builder","CSS selectors",":nth-child(An+B)","Links","forms","zero deps"],
   features:[
     "<code>Launch</code> a <code>Browser</code> with a <code>LaunchOptions</code> cookie jar, shared headers, user agent, per-navigation timeout and custom transport",
@@ -1590,7 +1590,7 @@ for (const [href, text] of links) console.log("link:", href, "->", text);
 
 await browser.close();`,
   go_code:
-`import "github.com/malcolmston/puppeteer"
+`import "goported.com/puppeteer"
 
 browser, _ := puppeteer.Launch(nil)
 defer browser.Close()
@@ -1643,7 +1643,7 @@ fmt.Println(page.Links())`
   },
   {
   id:"liveview", name:"LiveView", icon:'<i class="fa-solid fa-bolt"></i>', accent:"#fd4f00",
-  pkg:"github.com/malcolmston/liveview", node:"phoenixframework/phoenix_live_view",
+  pkg:"goported.com/liveview", node:"phoenixframework/phoenix_live_view",
   repo:"https://github.com/malcolmston/liveview", docs:"https://malcolmston.github.io/liveview/",
   source:"Elixir", tagline:"Phoenix LiveView-style reactive server-rendered UI for Go.",
   blurb:"A from-scratch, standard-library-only Go take on Phoenix LiveView: server-held state drives the "+
@@ -1686,7 +1686,7 @@ fmt.Println(page.Links())`
   end
 end`,
   go_code:
-`import "github.com/malcolmston/liveview"
+`import "goported.com/liveview"
 
 var tmpl = liveview.MustParse(
 	` + "`<div><h1>{{ label }}</h1><span class=\"value\">{{ count }}</span></div>`" + `)
@@ -1732,7 +1732,7 @@ _ = h`
   },
   {
   id:"cheerio", name:"cheerio", icon:'<i class="fa-solid fa-sitemap"></i>', accent:"#ff7a45",
-  pkg:"github.com/malcolmston/cheerio", node:"cheeriojs/cheerio",
+  pkg:"goported.com/cheerio", node:"cheeriojs/cheerio",
   repo:"https://github.com/malcolmston/cheerio", docs:"https://malcolmston.github.io/cheerio/",
   tagline:"HTML parsing and jQuery-style traversal for Go.",
   blurb:"A dependency-free, standard-library-only Go take on the Node.js cheerio package: tolerant HTML "+
@@ -1740,7 +1740,7 @@ _ = h`
     "tokenizer and tree-construction parser, a CSS selector engine, and the Selection API — with no cgo and "+
     "no third-party code, not even golang.org/x/net. Load never fails: malformed markup is recovered the way "+
     "a browser would into a *Node tree, then Find returns an ordered, de-duplicated Selection you can filter, "+
-    "traverse, read and lightly mutate. The import path is github.com/malcolmston/cheerio and the package is "+
+    "traverse, read and lightly mutate. The import path is goported.com/cheerio and the package is "+
     "named cheerio.",
   tags:["Load()","CSS selectors","jQuery-style API","own tokenizer","tree builder",":nth-child","combinators","zero deps"],
   features:[
@@ -1772,7 +1772,7 @@ $('li').each((i, el) => console.log(i, $(el).text()));
 // Attribute access.
 console.log($('a').attr('href')); // /go`,
   go_code:
-`import "github.com/malcolmston/cheerio"
+`import "goported.com/cheerio"
 
 doc := cheerio.Load(\`
   <ul id="fruit">
@@ -1814,7 +1814,7 @@ fmt.Println(card.Find("h2").Text(), price.Text(), card.OuterHtml())`
   },
   {
   id:"handlebars", name:"Handlebars", icon:'<i class="fa-solid fa-code"></i>', accent:"#f0772b",
-  pkg:"github.com/malcolmston/handlebars", node:"handlebars-lang/handlebars.js",
+  pkg:"goported.com/handlebars", node:"handlebars-lang/handlebars.js",
   repo:"https://github.com/malcolmston/handlebars", docs:"https://malcolmston.github.io/handlebars/",
   tagline:"Logic-less Handlebars/Mustache templating in pure Go.",
   blurb:"A dependency-free Handlebars/Mustache templating engine implemented entirely in Go's standard library. "+
@@ -1843,7 +1843,7 @@ const tmpl = Handlebars.compile(
 console.log(tmpl({ items: ["a", "b"] }));
 // 0:a 1:b`,
   go_code:
-`import "github.com/malcolmston/handlebars"
+`import "goported.com/handlebars"
 
 // One-shot render, or compile once with Parse/MustParse and reuse.
 t := handlebars.MustParse("{{#each items}}{{@index}}:{{this}} {{/each}}")
@@ -1876,7 +1876,7 @@ out, _ := t.Render(map[string]any{
   },
   {
   id:"axios", name:"axios", icon:'<i class="fa-solid fa-arrow-right-arrow-left"></i>', accent:"#a78bfa",
-  pkg:"github.com/malcolmston/axios", node:"axios/axios",
+  pkg:"goported.com/axios", node:"axios/axios",
   repo:"https://github.com/malcolmston/axios", docs:"https://malcolmston.github.io/axios/",
   tagline:"An ergonomic, axios-style HTTP client for Go.",
   blurb:"A from-scratch, standard-library-only Go HTTP client that brings the ergonomics of JavaScript's axios "+
@@ -1915,7 +1915,7 @@ console.log(data.name);
 
 await api.post("/users", { name: "Ada", age: 36 });`,
   go_code:
-`import "github.com/malcolmston/axios"
+`import "goported.com/axios"
 
 client := axios.New(axios.Config{
 	BaseURL:     "https://api.example.com",
@@ -1960,7 +1960,7 @@ fmt.Println(ok.OK(), ok.Header("Content-Type"))`
   },
   {
   id:"lodash", name:"lodash", icon:'<i class="fa-solid fa-toolbox"></i>', accent:"#f2a33c",
-  pkg:"github.com/malcolmston/lodash", node:"lodash/lodash",
+  pkg:"goported.com/lodash", node:"lodash/lodash",
   repo:"https://github.com/malcolmston/lodash", docs:"https://malcolmston.github.io/lodash/",
   tagline:"Type-safe, lodash-style functional utilities for Go.",
   blurb:"A comprehensive, type-safe functional utility library for Go, inspired by JavaScript's lodash and built "+
@@ -1971,7 +1971,7 @@ fmt.Println(ok.OK(), ok.Header("Content-Type"))`
     "Debouncer/Throttler). Every function is pure and non-mutating unless documented otherwise: helpers return new "+
     "slices or maps rather than modifying their arguments. Any randomness is injected through a *math/rand.Rand, so "+
     "Sample, SampleN and Shuffle stay fully deterministic and testable, while Debouncer and Throttler take "+
-    "injectable timers and clocks. The import path is github.com/malcolmston/lodash and the package is named lodash.",
+    "injectable timers and clocks. The import path is goported.com/lodash and the package is named lodash.",
   tags:["generics","pure/non-mutating","zero dependencies","collections","math","objects","strings","functions"],
   features:[
     "Collections — <code>Map</code>, <code>Filter</code>, <code>Reduce</code>, <code>GroupBy</code>, <code>KeyBy</code>, <code>CountBy</code>, <code>Partition</code>, <code>ForEach</code>",
@@ -2000,7 +2000,7 @@ const total = _.sum(doubled);   // 24
 _.camelCase("Foo Bar-baz");     // "fooBarBaz"
 _.snakeCase("fooBarBaz");       // "foo_bar_baz"`,
   go_code:
-`import lodash "github.com/malcolmston/lodash"
+`import lodash "goported.com/lodash"
 
 nums := []int{1, 2, 3, 4, 5, 6}
 evens := lodash.Filter(nums, func(n int) bool { return n%2 == 0 })
@@ -2032,7 +2032,7 @@ host, ok := lodash.Get(cfg, "db.host")`
   },
   {
   id:"moment", name:"Moment", icon:'<i class="fa-solid fa-clock"></i>', accent:"#f59e0b",
-  pkg:"github.com/malcolmston/moment", node:"moment/moment",
+  pkg:"goported.com/moment", node:"moment/moment",
   repo:"https://github.com/malcolmston/moment", docs:"https://malcolmston.github.io/moment/",
   tagline:"moment.js-style dates and times in Go.",
   blurb:"A from-scratch, standard-library-only Go take on moment.js, layered directly on the time package with "+
@@ -2065,7 +2065,7 @@ const later = m.clone().add(2, 'hours');
 console.log(m.isBefore(later), later.diff(m, 'minutes'));
 // true 120`,
   go_code:
-`import "github.com/malcolmston/moment"
+`import "goported.com/moment"
 
 // The import path and the package name are both moment.
 m, _ := moment.ParseFormat("14/07/2017 02:40", "DD/MM/YYYY HH:mm")
@@ -2095,7 +2095,7 @@ fmt.Println(soon.Calendar(moment.NowWith(clock))) // Today at 4:40 AM`
   },
   {
   id:"jest", name:"Jest", icon:'<i class="fa-solid fa-vial-circle-check"></i>', accent:"#e64b3c",
-  pkg:"github.com/malcolmston/jest", node:"jestjs/jest",
+  pkg:"goported.com/jest", node:"jestjs/jest",
   repo:"https://github.com/malcolmston/jest", docs:"https://malcolmston.github.io/jest/",
   tagline:"Jest-style fluent assertions and mocking for Go.",
   blurb:"A standard-library-only Go framework that brings the expressive, fluent feel of JavaScript's Jest to "+
@@ -2130,7 +2130,7 @@ fmt.Println(soon.Calendar(moment.NowWith(clock))) // Today at 4:40 AM`
   expect(fn).toHaveBeenCalledWith(7);
 });`,
   go_code:
-`import "github.com/malcolmston/jest"
+`import "goported.com/jest"
 
 func TestMathAndMocks(t *testing.T) {
 	jest.Expect(t, 2+2).ToBe(4)
@@ -2175,7 +2175,7 @@ func TestMathAndMocks(t *testing.T) {
   },
   {
   id:"jwt", name:"JWT", icon:'<i class="fa-solid fa-key"></i>', accent:"#fb015b",
-  pkg:"github.com/malcolmston/jwt", node:"auth0/node-jsonwebtoken",
+  pkg:"goported.com/jwt", node:"auth0/node-jsonwebtoken",
   repo:"https://github.com/malcolmston/jwt", docs:"https://malcolmston.github.io/jwt/",
   tagline:"Standard-library-only JSON Web Tokens for Go.",
   blurb:"A from-scratch Go implementation of JSON Web Tokens (RFC 7519) on top of the JWS compact "+
@@ -2187,7 +2187,7 @@ func TestMathAndMocks(t *testing.T) {
     "SigningMethod interface. RegisteredClaims models the IANA claim set with NumericDate encoding and a "+
     "string-or-array audience, MapClaims handles arbitrary payloads, and parser options give you method "+
     "allow-lists, audience/issuer/subject checks, configurable leeway and an injectable clock. Errors are "+
-    "wrapped sentinels you match with errors.Is. The import path is github.com/malcolmston/jwt.",
+    "wrapped sentinels you match with errors.Is. The import path is goported.com/jwt.",
   tags:["RFC 7519","JWS RFC 7515","HS256/384/512","RS* / PS*","ES256/384/512","Keyfunc","RegisteredClaims","MapClaims","errors.Is","PEM keys","opt-in none","zero deps"],
   features:[
     "One-call signing — <code>Sign(claims, SigningMethodHS256, []byte(secret))</code>, or build explicitly with <code>NewWithClaims(method, claims).SignedString(key)</code>",
@@ -2219,7 +2219,7 @@ const claims = jwt.verify(token, "my-hmac-secret", {
 });
 console.log(claims.sub);`,
   go_code:
-`import "github.com/malcolmston/jwt"
+`import "goported.com/jwt"
 
 claims := jwt.RegisteredClaims{
     Issuer:    "auth.example.com",
@@ -2260,7 +2260,7 @@ fmt.Println(tok.Valid)`
   },
   {
   id:"nodemailer", name:"Nodemailer", icon:'<i class="fa-solid fa-envelope"></i>', accent:"#34b3a0",
-  pkg:"github.com/malcolmston/nodemailer", node:"nodemailer/nodemailer",
+  pkg:"goported.com/nodemailer", node:"nodemailer/nodemailer",
   repo:"https://github.com/malcolmston/nodemailer", docs:"https://malcolmston.github.io/nodemailer/",
   tagline:"Nodemailer-style email composition and SMTP sending for Go.",
   blurb:"A from-scratch, standard-library-only Go take on Node.js's Nodemailer: compose rich MIME email with a "+
@@ -2305,7 +2305,7 @@ const info = await transporter.sendMail({
 });
 console.log(info.messageId);`,
   go_code:
-`import "github.com/malcolmston/nodemailer"
+`import "goported.com/nodemailer"
 
 msg := nodemailer.New().
 	SetFrom("Ada Lovelace <ada@example.com>").
@@ -2353,7 +2353,7 @@ captured, _ := mem.Last() <span class="tok-c">// captured.Raw holds the full RFC
   },
   {
     id:"markdown", name:"Markdown", icon:'<i class="fa-brands fa-markdown"></i>', accent:"#519aba",
-    pkg:"github.com/malcolmston/markdown", node:"markdown-it/markdown-it",
+    pkg:"goported.com/markdown", node:"markdown-it/markdown-it",
     repo:"https://github.com/malcolmston/markdown", docs:"https://malcolmston.github.io/markdown/",
     tagline:"CommonMark 0.31.2, at 100% of the official spec suite.",
     blurb:"A from-scratch CommonMark parser and HTML renderer built entirely on the Go standard library — "+
@@ -2364,7 +2364,7 @@ captured, _ := mem.Last() <span class="tok-c">// captured.Raw holds the full RFC
       "with CommonMark-strict defaults; <code>RenderTo</code> streams to any <code>io.Writer</code>; "+
       "<code>Parse</code> hands back the <code>*Node</code> AST when you would rather transform than render. "+
       "All 652 examples from the official spec are vendored and executed on every test run — the port passes "+
-      "every one. The import path is github.com/malcolmston/markdown.",
+      "every one. The import path is goported.com/markdown.",
     tags:["CommonMark 0.31.2","652/652 spec","delimiter stack","AST","2125 entities","HTML blocks","reference links","fuzzed 4.8M","zero deps"],
     features:[
       "One-call rendering — <code>Render(src)</code> for an HTML fragment, <code>RenderTo(w, src)</code> to stream the same bytes to any <code>io.Writer</code>",
@@ -2388,7 +2388,7 @@ console.log(html);
 // Parse to tokens instead of rendering
 const tokens = md.parse("- a\\n- b", {});`,
     go_code:
-`import "github.com/malcolmston/markdown"
+`import "goported.com/markdown"
 
 html := markdown.Render("# Title\\n\\nSome *emphasis* and a [link](/x).")
 fmt.Println(html)
@@ -2415,7 +2415,7 @@ http.HandleFunc("/post", func(w http.ResponseWriter, r *http.Request) {
   },
   {
     id:"yaml", name:"YAML", icon:'<i class="fa-solid fa-file-code"></i>', accent:"#cb171e",
-    pkg:"github.com/malcolmston/yaml", node:"yaml/pyyaml", source:"Python",
+    pkg:"goported.com/yaml", node:"yaml/pyyaml", source:"Python",
     repo:"https://github.com/malcolmston/yaml", docs:"https://malcolmston.github.io/yaml/",
     tagline:"YAML 1.2 with zero dependencies — the one Go's stdlib never shipped.",
     blurb:"A complete YAML 1.2 parser and emitter built entirely on the Go standard library — no third-party "+
@@ -2426,7 +2426,7 @@ http.HandleFunc("/post", func(w http.ResponseWriter, r *http.Request) {
       "document model that keeps anchors, styles, line/column and head/line/foot comments so you can rewrite a "+
       "file without flattening it. Tag resolution follows the YAML <b>1.2 core schema</b>, so <code>no</code> "+
       "is the string \"no\" rather than false — the Norway problem does not apply. Verified against the "+
-      "language-agnostic yaml-test-suite. The import path is github.com/malcolmston/yaml.",
+      "language-agnostic yaml-test-suite. The import path is goported.com/yaml.",
     tags:["YAML 1.2","core schema","multi-document","anchors &amp; aliases","merge keys","comments preserved","bomb guard","TypeError","zero deps"],
     features:[
       "<code>Marshal</code> / <code>Unmarshal</code> onto structs, maps, slices and <code>any</code>, with struct tags <code>yaml:\"name,omitempty\"</code>, <code>yaml:\"-\"</code>, <code>yaml:\",inline\"</code>, <code>yaml:\",flow\"</code>",
@@ -2454,7 +2454,7 @@ print(cfg["ports"][1])
 
 print(yaml.safe_dump(cfg, indent=2))`,
     go_code:
-`import "github.com/malcolmston/yaml"
+`import "goported.com/yaml"
 
 var cfg struct {
     Name  string            \`yaml:"name"\`
@@ -2493,7 +2493,7 @@ for {
   },
   {
     id:"jose", name:"JOSE", icon:'<i class="fa-solid fa-lock"></i>', accent:"#8a63d2",
-    pkg:"github.com/malcolmston/jose", node:"panva/jose",
+    pkg:"goported.com/jose", node:"panva/jose",
     repo:"https://github.com/malcolmston/jose", docs:"https://malcolmston.github.io/jose/",
     tagline:"The whole JOSE stack — JWS, JWE, JWK, JWA — on the standard library alone.",
     blurb:"The complement to this family's <b>jwt</b> port: where jwt covers RFC 7519 claims over the JWS "+
@@ -2504,7 +2504,7 @@ for {
       "(RFC 3394), PBKDF2 (RFC 8018) and the Concat KDF (NIST SP 800-56A) are implemented here and verified "+
       "against their own specification vectors. Measured against the RFC 7520 cookbook — the worked examples "+
       "the JOSE working group published precisely so implementations could prove themselves. The import path "+
-      "is github.com/malcolmston/jose.",
+      "is goported.com/jose.",
     tags:["RFC 7515 JWS","RFC 7516 JWE","RFC 7517 JWK","RFC 7518 JWA","RFC 7520 vectors","multi-recipient","AES-KW","Concat KDF","Ed25519","zero deps"],
     features:[
       "<b>JWS</b> — <code>Sign</code> / <code>Verify</code> for compact, <code>SignJSON</code> / <code>VerifyJSON</code> for the general and flattened JSON serializations, and <code>SignJSONMulti</code> for multiple signatures over one payload",
@@ -2533,7 +2533,7 @@ const jwe = await new jose.CompactEncrypt(
 
 const { plaintext } = await jose.compactDecrypt(jwe, privateKey);`,
     go_code:
-`import "github.com/malcolmston/jose"
+`import "goported.com/jose"
 
 signed, _ := jose.Sign([]byte("payload"), privateKey,
     jose.SignOptions{Algorithm: "ES256"})
@@ -2568,7 +2568,7 @@ key, ok := set.LookupKeyID(hdr["kid"].(string))`
   },
   {
     id:"rrule", name:"RRule", icon:'<i class="fa-solid fa-calendar-day"></i>', accent:"#3b82f6",
-    pkg:"github.com/malcolmston/rrule", node:"dateutil/dateutil", source:"Python",
+    pkg:"goported.com/rrule", node:"dateutil/dateutil", source:"Python",
     repo:"https://github.com/malcolmston/rrule", docs:"https://malcolmston.github.io/rrule/",
     tagline:"RFC 5545 recurrence rules — the calendar logic cron cannot express.",
     blurb:"A port of <code>dateutil.rrule</code> and rrule.js: RFC 5545 recurrence rules, recurrence sets, and "+
@@ -2578,7 +2578,7 @@ key, ok := set.LookupKeyID(hdr["kid"].(string))`
       "RRULE can. The engine follows dateutil's structure — per-interval candidate sets, BY-part masks, then "+
       "BYSETPOS over the survivors — because that structure is what makes RFC 5545 §3.3.10's expand/limit table "+
       "come out right. Verified against dateutil's own test suite and the RFC's worked examples. The import "+
-      "path is github.com/malcolmston/rrule.",
+      "path is goported.com/rrule.",
     tags:["RFC 5545","7 frequencies","every BY* part","BYSETPOS","WKST","RDATE / EXDATE","iCalendar","DST-correct","zero deps"],
     features:[
       "All seven frequencies — <code>Yearly</code>, <code>Monthly</code>, <code>Weekly</code>, <code>Daily</code>, <code>Hourly</code>, <code>Minutely</code>, <code>Secondly</code> — with <code>INTERVAL</code>, <code>COUNT</code> and <code>UNTIL</code>",
@@ -2608,7 +2608,7 @@ const set = new RRuleSet();
 set.rrule(rule);
 set.exdate(new Date(Date.UTC(2026, 2, 27, 9, 0)));`,
     go_code:
-`import "github.com/malcolmston/rrule"
+`import "goported.com/rrule"
 
 r, _ := rrule.New(rrule.Options{
     Freq:      rrule.Monthly,
@@ -2647,7 +2647,7 @@ for t, ok := next(); ok; t, ok = next() {
   },
   {
     id:"jq", name:"jq", icon:'<i class="fa-solid fa-filter"></i>', accent:"#2b7489",
-    pkg:"github.com/malcolmston/jq", node:"jqlang/jq",
+    pkg:"goported.com/jq", node:"jqlang/jq",
     repo:"https://github.com/malcolmston/jq", docs:"https://malcolmston.github.io/jq/",
     source:"C", tagline:"The jq query language, embedded in Go — lexer, parser, evaluator.",
     blurb:"A full implementation of the jq 1.7 query language built entirely on the Go standard library — no "+
@@ -2658,7 +2658,7 @@ for t, ok := next(); ok; t, ok = next() {
       "<code>.a.b</code> and <code>path(.a.b)</code>, which is what makes <code>|=</code>, <code>del</code> and "+
       "the assignment operators correct. Around 120 builtins are themselves written in jq and parsed at init, so "+
       "they compose as generators and inside path expressions exactly as upstream's do. The import path is "+
-      "github.com/malcolmston/jq.",
+      "goported.com/jq.",
     tags:["jq 1.7","generators","path expressions","~120 builtins","string interpolation","@base64 / @csv","step budget","RE2 regex","zero deps"],
     features:[
       "Language core — identity, field access, indexing, slicing <code>.[2:5]</code>, iteration <code>.[]</code>, pipe, comma, the alternative operator <code>//</code>, arithmetic and comparison, <code>and</code>/<code>or</code>/<code>not</code>, optional access <code>?</code>",
@@ -2685,7 +2685,7 @@ $ echo '{"users":[{"name":"ada","age":36},{"name":"bob","age":24}]}' \\
 $ echo '[1,2,3]' | jq '(.[] | select(. >= 2)) |= . * 10'
 [1,20,30]`,
     go_code:
-`import "github.com/malcolmston/jq"
+`import "goported.com/jq"
 
 input, _ := jq.Unmarshal([]byte(
     \`{"users":[{"name":"ada","age":36},{"name":"bob","age":24}]}\`))
@@ -2719,8 +2719,8 @@ err = q.RunFunc(payload, func(v any) error {
   },
   {
     id:"sequelize", name:"Sequelize", icon:'<i class="fa-solid fa-database"></i>', accent:"#00add8",
-    pkg:"github.com/malcolmston/sequelize", node:"sequelize/sequelize",
-    repo:"https://github.com/malcolmston/sequelize", docs:"https://pkg.go.dev/github.com/malcolmston/sequelize",
+    pkg:"goported.com/sequelize", node:"sequelize/sequelize",
+    repo:"https://github.com/malcolmston/sequelize", docs:"https://pkg.go.dev/goported.com/sequelize",
     tagline:"Model-based SQL ORM on top of database/sql.",
     blurb:"Define models, synchronize tables, query records and manage transactions using a map-based Go API. SQLite and PostgreSQL dialects generate SQL; the caller chooses the database driver.",
     tags:["ORM","SQL","models","transactions","associations"],
@@ -2731,19 +2731,19 @@ err = q.RunFunc(payload, func(v any) error {
   },
   {
     id:"d3", name:"D3", icon:'<i class="fa-solid fa-chart-line"></i>', accent:"#f2cc60",
-    pkg:"github.com/malcolmston/d3", node:"d3/d3",
+    pkg:"goported.com/d3", node:"d3/d3",
     repo:"https://github.com/malcolmston/d3", docs:"https://github.com/malcolmston/d3",
     tagline:"Computational data visualization primitives, without a browser.",
     blurb:"Compute scales, statistics, shapes, SVG path data, colors, interpolation and hierarchies in Go. Rendering and DOM manipulation are deliberately outside this module.",
     tags:["data visualization","statistics","scales","SVG","geometry"],
     features:["Linear, logarithmic, band and other scales", "Statistics, binning and ticks", "Line, area, arc and pie geometry", "Color, interpolation and hierarchy layouts"],
     node_code:'const x = d3.scaleLinear().domain([0, 100]).range([0, 640]);\nconsole.log(x(50));',
-    go_code:'import "github.com/malcolmston/d3/scale"\n\nx := scale.NewLinear().SetDomain(0, 100).SetRange(0, 640)\nfmt.Println(x.Scale(50))',
+    go_code:'import "goported.com/d3/scale"\n\nx := scale.NewLinear().SetDomain(0, 100).SetRange(0, 640)\nfmt.Println(x.Scale(50))',
     integrate:'for _, t := range x.Ticks(5) {\n    fmt.Println(t, x.Scale(t))\n}'
   },
   {
     id:"react", name:"React", icon:'<i class="fa-solid fa-code"></i>', accent:"#00add8",
-    pkg:"github.com/malcolmston/react", node:"facebook/react",
+    pkg:"goported.com/react", node:"facebook/react",
     repo:"https://github.com/malcolmston/react", docs:"https://github.com/malcolmston/react",
     tagline:"Declarative components, hooks and server-side HTML in Go.",
     blurb:"A Go component model with state, effects, context and reconciliation, designed for rendering HTML. It is not a browser runtime.",
@@ -2755,7 +2755,7 @@ err = q.RunFunc(payload, func(v any) error {
   },
   {
     id:"reactcli", name:"React CLI", icon:'<i class="fa-solid fa-terminal"></i>', accent:"#d2a8ff",
-    pkg:"github.com/malcolmston/reactcli", node:"First-party React toolchain", source:"Go",
+    pkg:"goported.com/reactcli", node:"First-party React toolchain", source:"Go",
     repo:"https://github.com/malcolmston/reactcli", docs:"https://github.com/malcolmston/reactcli", tool:true,
     tagline:"Scaffold, build and develop Go React projects.",
     blurb:"A companion command for the Go React module with project scaffolding, a live-reload development server, static builds and a doctor that identifies common component and hook mistakes.",
@@ -2770,7 +2770,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "Zod",
     icon: "<i class=\"fa-solid fa-circle-check\"></i>",
     accent: "#58a6ff",
-    pkg: "github.com/malcolmston/zod",
+    pkg: "goported.com/zod",
     node: "colinhacks/zod",
     repo: "https://github.com/malcolmston/zod",
     docs: "https://github.com/malcolmston/zod",
@@ -2787,7 +2787,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "JSON Patch",
     icon: "<i class=\"fa-solid fa-code-compare\"></i>",
     accent: "#d2a8ff",
-    pkg: "github.com/malcolmston/jsonpatch",
+    pkg: "goported.com/jsonpatch",
     node: "Starcounter-Jack/JSON-Patch",
     repo: "https://github.com/malcolmston/jsonpatch",
     docs: "https://github.com/malcolmston/jsonpatch",
@@ -2804,7 +2804,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "Commander",
     icon: "<i class=\"fa-solid fa-terminal\"></i>",
     accent: "#3fb950",
-    pkg: "github.com/malcolmston/commander",
+    pkg: "goported.com/commander",
     node: "tj/commander.js",
     repo: "https://github.com/malcolmston/commander",
     docs: "https://github.com/malcolmston/commander",
@@ -2821,7 +2821,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "XML Parser",
     icon: "<i class=\"fa-solid fa-file-code\"></i>",
     accent: "#f2cc60",
-    pkg: "github.com/malcolmston/xmlparser",
+    pkg: "goported.com/xmlparser",
     node: "NaturalIntelligence/fast-xml-parser",
     repo: "https://github.com/malcolmston/xmlparser",
     docs: "https://github.com/malcolmston/xmlparser",
@@ -2838,7 +2838,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "Decimal.js",
     icon: "<i class=\"fa-solid fa-calculator\"></i>",
     accent: "#f2cc60",
-    pkg: "github.com/malcolmston/decimal",
+    pkg: "goported.com/decimal",
     node: "MikeMcl/decimal.js",
     repo: "https://github.com/malcolmston/decimal",
     docs: "https://github.com/malcolmston/decimal",
@@ -2855,7 +2855,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "ExcelJS",
     icon: "<i class=\"fa-solid fa-file-excel\"></i>",
     accent: "#3fb950",
-    pkg: "github.com/malcolmston/exceljs",
+    pkg: "goported.com/exceljs",
     node: "exceljs/exceljs",
     repo: "https://github.com/malcolmston/exceljs",
     docs: "https://github.com/malcolmston/exceljs",
@@ -2872,7 +2872,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "NetworkX",
     icon: "<i class=\"fa-solid fa-diagram-project\"></i>",
     accent: "#58a6ff",
-    pkg: "github.com/malcolmston/networkx",
+    pkg: "goported.com/networkx",
     node: "networkx/networkx",
     repo: "https://github.com/malcolmston/networkx",
     docs: "https://github.com/malcolmston/networkx",
@@ -2890,7 +2890,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "GraphQL",
     icon: "<i class=\"fa-solid fa-code\"></i>",
     accent: "#d2a8ff",
-    pkg: "github.com/malcolmston/graphql",
+    pkg: "goported.com/graphql",
     node: "graphql/graphql-js",
     repo: "https://github.com/malcolmston/graphql",
     docs: "https://github.com/malcolmston/graphql",
@@ -2907,7 +2907,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "DOCX",
     icon: "<i class=\"fa-solid fa-file-word\"></i>",
     accent: "#58a6ff",
-    pkg: "github.com/malcolmston/docx",
+    pkg: "goported.com/docx",
     node: "dolanmiu/docx",
     repo: "https://github.com/malcolmston/docx",
     docs: "https://github.com/malcolmston/docx",
@@ -2924,7 +2924,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "SciPy",
     icon: "<i class=\"fa-solid fa-chart-line\"></i>",
     accent: "#58a6ff",
-    pkg: "github.com/malcolmston/scipy",
+    pkg: "goported.com/scipy",
     node: "scipy/scipy",
     repo: "https://github.com/malcolmston/scipy",
     docs: "https://github.com/malcolmston/scipy",
@@ -2942,7 +2942,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "scikit-learn",
     icon: "<i class=\"fa-solid fa-chart-simple\"></i>",
     accent: "#f2cc60",
-    pkg: "github.com/malcolmston/sklearn",
+    pkg: "goported.com/sklearn",
     node: "scikit-learn/scikit-learn",
     repo: "https://github.com/malcolmston/sklearn",
     docs: "https://github.com/malcolmston/sklearn",
@@ -2960,7 +2960,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "Turf.js",
     icon: "<i class=\"fa-solid fa-map-location-dot\"></i>",
     accent: "#3fb950",
-    pkg: "github.com/malcolmston/turf",
+    pkg: "goported.com/turf",
     node: "Turfjs/turf",
     repo: "https://github.com/malcolmston/turf",
     docs: "https://github.com/malcolmston/turf",
@@ -2977,7 +2977,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "JSONata",
     icon: "<i class=\"fa-solid fa-filter\"></i>",
     accent: "#d2a8ff",
-    pkg: "github.com/malcolmston/jsonata",
+    pkg: "goported.com/jsonata",
     node: "jsonata-js/jsonata",
     repo: "https://github.com/malcolmston/jsonata",
     docs: "https://github.com/malcolmston/jsonata",
@@ -2994,7 +2994,7 @@ err = q.RunFunc(payload, func(v any) error {
     name: "TOML",
     icon: "<i class=\"fa-solid fa-gear\"></i>",
     accent: "#f2cc60",
-    pkg: "github.com/malcolmston/toml",
+    pkg: "goported.com/toml",
     node: "python/cpython (tomllib)",
     repo: "https://github.com/malcolmston/toml",
     docs: "https://github.com/malcolmston/toml",
@@ -3012,7 +3012,7 @@ err = q.RunFunc(payload, func(v any) error {
     "name": "UUID",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/uuid",
+    "pkg": "goported.com/uuid",
     "node": "uuidjs/uuid",
     "repo": "https://github.com/malcolmston/uuid",
     "docs": "https://github.com/malcolmston/uuid",
@@ -3029,15 +3029,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { v5 } from \"uuid\";\nconsole.log(v5(\"example.com\", v5.DNS));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/uuid\"\n)\n\nfunc main() {\n\tu, e := uuid.V5(\"example.com\", uuid.DNS)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(u.String())\n}\n",
-    "integrate": "go get github.com/malcolmston/uuid@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/uuid\"\n)\n\nfunc main() {\n\tu, e := uuid.V5(\"example.com\", uuid.DNS)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(u.String())\n}\n",
+    "integrate": "go get goported.com/uuid@v0.2.0"
   },
   {
     "id": "nanoid",
     "name": "Nano ID",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/nanoid",
+    "pkg": "goported.com/nanoid",
     "node": "ai/nanoid",
     "repo": "https://github.com/malcolmston/nanoid",
     "docs": "https://github.com/malcolmston/nanoid",
@@ -3054,15 +3054,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { customAlphabet } from \"nanoid\";\nconsole.log(customAlphabet(\"0123456789\", 12)());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/nanoid\"\n)\n\nfunc main() {\n\tid, e := nanoid.Custom(\"0123456789\", 12)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(\"Generated numeric ID of length\", len(id))\n}\n",
-    "integrate": "go get github.com/malcolmston/nanoid@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/nanoid\"\n)\n\nfunc main() {\n\tid, e := nanoid.Custom(\"0123456789\", 12)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(\"Generated numeric ID of length\", len(id))\n}\n",
+    "integrate": "go get goported.com/nanoid@v0.2.0"
   },
   {
     "id": "lrucache",
     "name": "LRU Cache",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/lrucache",
+    "pkg": "goported.com/lrucache",
     "node": "isaacs/node-lru-cache",
     "repo": "https://github.com/malcolmston/lrucache",
     "docs": "https://github.com/malcolmston/lrucache",
@@ -3079,15 +3079,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { LRUCache } from \"lru-cache\";\nconst c = new LRUCache({ max: 2 });\nc.set(\"a\", 1);\nc.set(\"b\", 2);\nc.get(\"a\");\nc.set(\"c\", 3);\nconsole.log([...c.keys()]);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/lrucache\"\n)\n\nfunc main() {\n\tc, e := lrucache.New[string, int](2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tc.Set(\"a\", 1)\n\tc.Set(\"b\", 2)\n\tc.Get(\"a\")\n\tc.Set(\"c\", 3)\n\tfmt.Println(c.Keys())\n}\n",
-    "integrate": "go get github.com/malcolmston/lrucache@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/lrucache\"\n)\n\nfunc main() {\n\tc, e := lrucache.New[string, int](2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tc.Set(\"a\", 1)\n\tc.Set(\"b\", 2)\n\tc.Get(\"a\")\n\tc.Set(\"c\", 3)\n\tfmt.Println(c.Keys())\n}\n",
+    "integrate": "go get goported.com/lrucache@v0.2.0"
   },
   {
     "id": "eventemitter3",
     "name": "EventEmitter3",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/eventemitter3",
+    "pkg": "goported.com/eventemitter3",
     "node": "primus/eventemitter3",
     "repo": "https://github.com/malcolmston/eventemitter3",
     "docs": "https://github.com/malcolmston/eventemitter3",
@@ -3104,15 +3104,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import Emitter from \"eventemitter3\";\nconst e = new Emitter();\ne.once(\"ready\", console.log);\ne.emit(\"ready\", \"started\");",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/eventemitter3\"\n)\n\nfunc main() {\n\te := eventemitter3.New()\n\te.Once(\"ready\", func(a ...any) { fmt.Println(a...) })\n\te.Emit(\"ready\", \"started\")\n\te.Emit(\"ready\", \"ignored\")\n}\n",
-    "integrate": "go get github.com/malcolmston/eventemitter3@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/eventemitter3\"\n)\n\nfunc main() {\n\te := eventemitter3.New()\n\te.Once(\"ready\", func(a ...any) { fmt.Println(a...) })\n\te.Emit(\"ready\", \"started\")\n\te.Emit(\"ready\", \"ignored\")\n}\n",
+    "integrate": "go get goported.com/eventemitter3@v0.2.0"
   },
   {
     "id": "mitt",
     "name": "Mitt",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/mitt",
+    "pkg": "goported.com/mitt",
     "node": "developit/mitt",
     "repo": "https://github.com/malcolmston/mitt",
     "docs": "https://github.com/malcolmston/mitt",
@@ -3129,15 +3129,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import mitt from \"mitt\";\nconst b = mitt();\nb.on(\"*\", console.log);\nb.emit(\"ready\", true);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/mitt\"\n)\n\nfunc main() {\n\tb := mitt.New()\n\tb.On(\"*\", func(e string, v any) { fmt.Println(e, v) })\n\tb.Emit(\"ready\", true)\n}\n",
-    "integrate": "go get github.com/malcolmston/mitt@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/mitt\"\n)\n\nfunc main() {\n\tb := mitt.New()\n\tb.On(\"*\", func(e string, v any) { fmt.Println(e, v) })\n\tb.Emit(\"ready\", true)\n}\n",
+    "integrate": "go get goported.com/mitt@v0.2.0"
   },
   {
     "id": "prettybytes",
     "name": "Pretty Bytes",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/prettybytes",
+    "pkg": "goported.com/prettybytes",
     "node": "sindresorhus/pretty-bytes",
     "repo": "https://github.com/malcolmston/prettybytes",
     "docs": "https://github.com/malcolmston/prettybytes",
@@ -3154,15 +3154,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import prettyBytes from \"pretty-bytes\";\nconsole.log(prettyBytes(1234567));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/prettybytes\"\n)\n\nfunc main() {\n\ts, err := prettybytes.Format(1234567, prettybytes.Options{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
-    "integrate": "go get github.com/malcolmston/prettybytes@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/prettybytes\"\n)\n\nfunc main() {\n\ts, err := prettybytes.Format(1234567, prettybytes.Options{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get goported.com/prettybytes@v0.2.0"
   },
   {
     "id": "humanize-duration",
     "name": "Humanize Duration",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/humanize-duration",
+    "pkg": "goported.com/humanize-duration",
     "node": "EvanHahn/HumanizeDuration.js",
     "repo": "https://github.com/malcolmston/humanize-duration",
     "docs": "https://github.com/malcolmston/humanize-duration",
@@ -3179,15 +3179,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import humanizeDuration from \"humanize-duration\";\nconsole.log(humanizeDuration(3661000));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/humanize-duration\"\n)\n\nfunc main() {\n\ts, err := humanizeduration.Humanize(3661000, humanizeduration.Options{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
-    "integrate": "go get github.com/malcolmston/humanize-duration@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/humanize-duration\"\n)\n\nfunc main() {\n\ts, err := humanizeduration.Humanize(3661000, humanizeduration.Options{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get goported.com/humanize-duration@v0.2.0"
   },
   {
     "id": "filesize",
     "name": "Filesize",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/filesize",
+    "pkg": "goported.com/filesize",
     "node": "avoidwork/filesize.js",
     "repo": "https://github.com/malcolmston/filesize",
     "docs": "https://github.com/malcolmston/filesize",
@@ -3204,15 +3204,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { filesize } from \"filesize\";\nconsole.log(filesize(1048576, { base: 2, standard: \"iec\" }));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/filesize\"\n)\n\nfunc main() {\n\ts, err := filesize.Format(1048576, filesize.Options{Base2: true, IEC: true})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
-    "integrate": "go get github.com/malcolmston/filesize@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/filesize\"\n)\n\nfunc main() {\n\ts, err := filesize.Format(1048576, filesize.Options{Base2: true, IEC: true})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get goported.com/filesize@v0.2.0"
   },
   {
     "id": "dotenv",
     "name": "Dotenv",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/dotenv",
+    "pkg": "goported.com/dotenv",
     "node": "motdotla/dotenv",
     "repo": "https://github.com/malcolmston/dotenv",
     "docs": "https://github.com/malcolmston/dotenv",
@@ -3229,15 +3229,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import dotenv from \"dotenv\";\nconsole.log(dotenv.parse(Buffer.from(\"MODE=development\")).MODE);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/dotenv\"\n)\n\nfunc main() {\n\tfmt.Println(dotenv.Parse(\"MODE=development\")[\"MODE\"])\n}\n",
-    "integrate": "go get github.com/malcolmston/dotenv@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/dotenv\"\n)\n\nfunc main() {\n\tfmt.Println(dotenv.Parse(\"MODE=development\")[\"MODE\"])\n}\n",
+    "integrate": "go get goported.com/dotenv@v0.2.0"
   },
   {
     "id": "ini",
     "name": "INI",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/ini",
+    "pkg": "goported.com/ini",
     "node": "npm/ini",
     "repo": "https://github.com/malcolmston/ini",
     "docs": "https://github.com/malcolmston/ini",
@@ -3254,15 +3254,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import ini from \"ini\";\nconsole.log(ini.parse(\"[server]\\nport=8080\").server.port);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/ini\"\n)\n\nfunc main() {\n\tconfig := ini.Parse(\"[server]\\nport=8080\")\n\tfmt.Println(config[\"server\"].(map[string]any)[\"port\"])\n}\n",
-    "integrate": "go get github.com/malcolmston/ini@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/ini\"\n)\n\nfunc main() {\n\tconfig := ini.Parse(\"[server]\\nport=8080\")\n\tfmt.Println(config[\"server\"].(map[string]any)[\"port\"])\n}\n",
+    "integrate": "go get goported.com/ini@v0.2.0"
   },
   {
     "id": "papaparse",
     "name": "Papa Parse",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/papaparse",
+    "pkg": "goported.com/papaparse",
     "node": "mholt/PapaParse",
     "repo": "https://github.com/malcolmston/papaparse",
     "docs": "https://github.com/malcolmston/papaparse",
@@ -3279,15 +3279,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import Papa from \"papaparse\";\nconsole.log(Papa.parse(\"name,score\\nAda,42\", { delimiter: \",\" }).data[1]);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/papaparse\"\n)\n\nfunc main() {\n\trows, e := papaparse.Parse(\"name,score\\nAda,42\", papaparse.Options{})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(rows[1][0], rows[1][1])\n}\n",
-    "integrate": "go get github.com/malcolmston/papaparse@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/papaparse\"\n)\n\nfunc main() {\n\trows, e := papaparse.Parse(\"name,score\\nAda,42\", papaparse.Options{})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(rows[1][0], rows[1][1])\n}\n",
+    "integrate": "go get goported.com/papaparse@v0.2.0"
   },
   {
     "id": "bigjs",
     "name": "Big.js",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/bigjs",
+    "pkg": "goported.com/bigjs",
     "node": "MikeMcl/big.js",
     "repo": "https://github.com/malcolmston/bigjs",
     "docs": "https://github.com/malcolmston/bigjs",
@@ -3304,15 +3304,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import Big from \"big.js\";\nconsole.log(new Big(\"0.1\").plus(\"0.2\").toString());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/bigjs\"\n)\n\nfunc main() {\n\ta, _ := bigjs.New(\"0.1\")\n\tb, _ := bigjs.New(\"0.2\")\n\tfmt.Println(a.Plus(b))\n}\n",
-    "integrate": "go get github.com/malcolmston/bigjs@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/bigjs\"\n)\n\nfunc main() {\n\ta, _ := bigjs.New(\"0.1\")\n\tb, _ := bigjs.New(\"0.2\")\n\tfmt.Println(a.Plus(b))\n}\n",
+    "integrate": "go get goported.com/bigjs@v0.2.0"
   },
   {
     "id": "fractionjs",
     "name": "Fraction.js",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/fractionjs",
+    "pkg": "goported.com/fractionjs",
     "node": "rawify/Fraction.js",
     "repo": "https://github.com/malcolmston/fractionjs",
     "docs": "https://github.com/malcolmston/fractionjs",
@@ -3329,15 +3329,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import Fraction from \"fraction.js\";\nconsole.log(new Fraction(\"1/3\").add(\"2/5\").toFraction());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/fractionjs\"\n)\n\nfunc main() {\n\ta, _ := fractionjs.New(\"1/3\")\n\tb, _ := fractionjs.New(\"2/5\")\n\tfmt.Println(a.Add(b))\n}\n",
-    "integrate": "go get github.com/malcolmston/fractionjs@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/fractionjs\"\n)\n\nfunc main() {\n\ta, _ := fractionjs.New(\"1/3\")\n\tb, _ := fractionjs.New(\"2/5\")\n\tfmt.Println(a.Add(b))\n}\n",
+    "integrate": "go get goported.com/fractionjs@v0.2.0"
   },
   {
     "id": "bignumber",
     "name": "BigNumber.js",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/bignumber",
+    "pkg": "goported.com/bignumber",
     "node": "MikeMcl/bignumber.js",
     "repo": "https://github.com/malcolmston/bignumber",
     "docs": "https://github.com/malcolmston/bignumber",
@@ -3354,15 +3354,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import BigNumber from \"bignumber.js\";\nconsole.log(new BigNumber(\"0.1\").plus(\"0.2\").toString());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/bignumber\"\n)\n\nfunc main() {\n\ta, _ := bignumber.New(\"0.1\")\n\tb, _ := bignumber.New(\"0.2\")\n\tfmt.Println(a.Plus(b))\n}\n",
-    "integrate": "go get github.com/malcolmston/bignumber@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/bignumber\"\n)\n\nfunc main() {\n\ta, _ := bignumber.New(\"0.1\")\n\tb, _ := bignumber.New(\"0.2\")\n\tfmt.Println(a.Plus(b))\n}\n",
+    "integrate": "go get goported.com/bignumber@v0.2.0"
   },
   {
     "id": "json5",
     "name": "JSON5",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/json5",
+    "pkg": "goported.com/json5",
     "node": "json5/json5",
     "repo": "https://github.com/malcolmston/json5",
     "docs": "https://github.com/malcolmston/json5",
@@ -3379,15 +3379,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import JSON5 from \"json5\";\nconsole.log(JSON5.parse(\"{answer:0x2a, ready:true,}\").answer);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/json5\"\n)\n\nfunc main() {\n\tv, e := json5.Parse(\"{answer:0x2a, /* config */ ready:true,}\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.(map[string]any)[\"answer\"])\n}\n",
-    "integrate": "go get github.com/malcolmston/json5@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/json5\"\n)\n\nfunc main() {\n\tv, e := json5.Parse(\"{answer:0x2a, /* config */ ready:true,}\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.(map[string]any)[\"answer\"])\n}\n",
+    "integrate": "go get goported.com/json5@v0.2.0"
   },
   {
     "id": "jsonc",
     "name": "JSONC",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/jsonc",
+    "pkg": "goported.com/jsonc",
     "node": "microsoft/node-jsonc-parser",
     "repo": "https://github.com/malcolmston/jsonc",
     "docs": "https://github.com/malcolmston/jsonc",
@@ -3404,15 +3404,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { parse } from \"jsonc-parser\";\nconsole.log(\n  parse('{// config\\n\"retries\":3,}', [], { allowTrailingComma: true })\n    .retries,\n);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/jsonc\"\n)\n\nfunc main() {\n\tv, e := jsonc.Parse(\"{ // comment\\n\\\"retries\\\": 3,\\n}\", jsonc.Options{AllowTrailingComma: true})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.(map[string]any)[\"retries\"])\n}\n",
-    "integrate": "go get github.com/malcolmston/jsonc@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/jsonc\"\n)\n\nfunc main() {\n\tv, e := jsonc.Parse(\"{ // comment\\n\\\"retries\\\": 3,\\n}\", jsonc.Options{AllowTrailingComma: true})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.(map[string]any)[\"retries\"])\n}\n",
+    "integrate": "go get goported.com/jsonc@v0.2.0"
   },
   {
     "id": "querystring",
     "name": "Query String",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/querystring",
+    "pkg": "goported.com/querystring",
     "node": "sindresorhus/query-string",
     "repo": "https://github.com/malcolmston/querystring",
     "docs": "https://github.com/malcolmston/querystring",
@@ -3429,15 +3429,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import queryString from \"query-string\";\nconsole.log(queryString.stringify({ search: \"Go libraries\", page: 2 }));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/querystring\"\n)\n\nfunc main() {\n\tv, e := querystring.Stringify(map[string]any{\"search\": \"Go libraries\", \"page\": 2}, querystring.Options{})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v)\n}\n",
-    "integrate": "go get github.com/malcolmston/querystring@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/querystring\"\n)\n\nfunc main() {\n\tv, e := querystring.Stringify(map[string]any{\"search\": \"Go libraries\", \"page\": 2}, querystring.Options{})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v)\n}\n",
+    "integrate": "go get goported.com/querystring@v0.2.0"
   },
   {
     "id": "he",
     "name": "he",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/he",
+    "pkg": "goported.com/he",
     "node": "mathiasbynens/he",
     "repo": "https://github.com/malcolmston/he",
     "docs": "https://github.com/malcolmston/he",
@@ -3454,15 +3454,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import he from \"he\";\nconsole.log(he.escape(\"<hello>&\"));\nconsole.log(he.decode(\"&copy;\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/he\"\n)\n\nfunc main() {\n\tfmt.Println(he.Escape(\"<hello>&\"))\n\tfmt.Println(he.Decode(\"&copy;\"))\n}\n",
-    "integrate": "go get github.com/malcolmston/he@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/he\"\n)\n\nfunc main() {\n\tfmt.Println(he.Escape(\"<hello>&\"))\n\tfmt.Println(he.Decode(\"&copy;\"))\n}\n",
+    "integrate": "go get goported.com/he@v0.2.0"
   },
   {
     "id": "camelcase",
     "name": "Camelcase",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/camelcase",
+    "pkg": "goported.com/camelcase",
     "node": "sindresorhus/camelcase",
     "repo": "https://github.com/malcolmston/camelcase",
     "docs": "https://github.com/malcolmston/camelcase",
@@ -3479,15 +3479,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import camelCase from \"camelcase\";\nconsole.log(camelCase(\"my favorite library\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/camelcase\"\n)\n\nfunc main() {\n\tfmt.Println(camelcase.Convert(\"my favorite library\", camelcase.Options{}))\n}\n",
-    "integrate": "go get github.com/malcolmston/camelcase@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/camelcase\"\n)\n\nfunc main() {\n\tfmt.Println(camelcase.Convert(\"my favorite library\", camelcase.Options{}))\n}\n",
+    "integrate": "go get goported.com/camelcase@v0.2.0"
   },
   {
     "id": "decamelize",
     "name": "Decamelize",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/decamelize",
+    "pkg": "goported.com/decamelize",
     "node": "sindresorhus/decamelize",
     "repo": "https://github.com/malcolmston/decamelize",
     "docs": "https://github.com/malcolmston/decamelize",
@@ -3504,15 +3504,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import decamelize from \"decamelize\";\nconsole.log(decamelize(\"someURLThing\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/decamelize\"\n)\n\nfunc main() {\n\tfmt.Println(decamelize.Convert(\"someURLThing\", decamelize.Options{}))\n}\n",
-    "integrate": "go get github.com/malcolmston/decamelize@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/decamelize\"\n)\n\nfunc main() {\n\tfmt.Println(decamelize.Convert(\"someURLThing\", decamelize.Options{}))\n}\n",
+    "integrate": "go get goported.com/decamelize@v0.2.0"
   },
   {
     "id": "diff",
     "name": "Diff",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/diff",
+    "pkg": "goported.com/diff",
     "node": "kpdecker/jsdiff",
     "repo": "https://github.com/malcolmston/diff",
     "docs": "https://github.com/malcolmston/diff",
@@ -3529,15 +3529,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { diffChars } from \"diff\";\nconsole.log(diffChars(\"hello\", \"hello!\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/diff\"\n)\n\nfunc main() {\n\tc, e := diff.DiffChars(\"hello\", \"hello!\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfor _, part := range c {\n\t\tfmt.Println(part.Added, part.Removed, part.Value)\n\t}\n}\n",
-    "integrate": "go get github.com/malcolmston/diff@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/diff\"\n)\n\nfunc main() {\n\tc, e := diff.DiffChars(\"hello\", \"hello!\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfor _, part := range c {\n\t\tfmt.Println(part.Added, part.Removed, part.Value)\n\t}\n}\n",
+    "integrate": "go get goported.com/diff@v0.2.0"
   },
   {
     "id": "simple-statistics",
     "name": "Simple Statistics",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/simple-statistics",
+    "pkg": "goported.com/simple-statistics",
     "node": "simple-statistics/simple-statistics",
     "repo": "https://github.com/malcolmston/simple-statistics",
     "docs": "https://github.com/malcolmston/simple-statistics",
@@ -3554,15 +3554,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { mean, median } from \"simple-statistics\";\nconsole.log(mean([1, 2, 3]), median([1, 2, 3]));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/simple-statistics\"\n)\n\nfunc main() {\n\tm, e := simplestatistics.Mean([]float64{1, 2, 3, 4, 5})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(m)\n}\n",
-    "integrate": "go get github.com/malcolmston/simple-statistics@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/simple-statistics\"\n)\n\nfunc main() {\n\tm, e := simplestatistics.Mean([]float64{1, 2, 3, 4, 5})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(m)\n}\n",
+    "integrate": "go get goported.com/simple-statistics@v0.2.0"
   },
   {
     "id": "mathjs",
     "name": "Math.js",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/mathjs",
+    "pkg": "goported.com/mathjs",
     "node": "josdejong/mathjs",
     "repo": "https://github.com/malcolmston/mathjs",
     "docs": "https://github.com/malcolmston/mathjs",
@@ -3579,15 +3579,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { add, multiply } from \"mathjs\";\nconsole.log(add(2, 3), multiply([1, 2], 2));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/mathjs\"\n)\n\nfunc main() {\n\tm, e := mathjs.MatrixMultiply([][]float64{{1, 2}, {3, 4}}, [][]float64{{2, 0}, {0, 2}})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(m)\n}\n",
-    "integrate": "go get github.com/malcolmston/mathjs@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/mathjs\"\n)\n\nfunc main() {\n\tm, e := mathjs.MatrixMultiply([][]float64{{1, 2}, {3, 4}}, [][]float64{{2, 0}, {0, 2}})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(m)\n}\n",
+    "integrate": "go get goported.com/mathjs@v0.2.0"
   },
   {
     "id": "chroma",
     "name": "Chroma.js",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/chroma",
+    "pkg": "goported.com/chroma",
     "node": "gka/chroma.js",
     "repo": "https://github.com/malcolmston/chroma",
     "docs": "https://github.com/malcolmston/chroma",
@@ -3604,15 +3604,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import chroma from \"chroma-js\";\nconsole.log(chroma.mix(\"red\", \"blue\", 0.5, \"rgb\").hex());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/chroma\"\n)\n\nfunc main() {\n\ta, e := chroma.New(\"#336699\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(a.Hex(), a.Luminance())\n}\n",
-    "integrate": "go get github.com/malcolmston/chroma@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/chroma\"\n)\n\nfunc main() {\n\ta, e := chroma.New(\"#336699\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(a.Hex(), a.Luminance())\n}\n",
+    "integrate": "go get goported.com/chroma@v0.2.0"
   },
   {
     "id": "color",
     "name": "Color",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/color",
+    "pkg": "goported.com/color",
     "node": "Qix-/color",
     "repo": "https://github.com/malcolmston/color",
     "docs": "https://github.com/malcolmston/color",
@@ -3629,15 +3629,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import Color from \"color\";\nconsole.log(Color(\"#336699\").lighten(0.2).hex());",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/color\"\n)\n\nfunc main() {\n\ta, e := color.New(\"#336699\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(a.Hex(), a.Luminance())\n}\n",
-    "integrate": "go get github.com/malcolmston/color@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/color\"\n)\n\nfunc main() {\n\ta, e := color.New(\"#336699\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(a.Hex(), a.Luminance())\n}\n",
+    "integrate": "go get goported.com/color@v0.2.0"
   },
   {
     "id": "validator",
     "name": "Validator",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/validator",
+    "pkg": "goported.com/validator",
     "node": "validatorjs/validator.js",
     "repo": "https://github.com/malcolmston/validator",
     "docs": "https://github.com/malcolmston/validator",
@@ -3654,15 +3654,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import validator from \"validator\";\nconsole.log(validator.isEmail(\"name@example.com\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/validator\"\n)\n\nfunc main() {\n\tfmt.Println(validator.IsEmail(\"alice@example.com\"), validator.IsInt(\"15\"), validator.IsIP(\"127.0.0.1\"))\n}\n",
-    "integrate": "go get github.com/malcolmston/validator@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/validator\"\n)\n\nfunc main() {\n\tfmt.Println(validator.IsEmail(\"alice@example.com\"), validator.IsInt(\"15\"), validator.IsIP(\"127.0.0.1\"))\n}\n",
+    "integrate": "go get goported.com/validator@v0.2.0"
   },
   {
     "id": "ajv",
     "name": "Ajv",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/ajv",
+    "pkg": "goported.com/ajv",
     "node": "ajv-validator/ajv",
     "repo": "https://github.com/malcolmston/ajv",
     "docs": "https://github.com/malcolmston/ajv",
@@ -3679,15 +3679,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import Ajv from \"ajv\";\nconsole.log(new Ajv().compile({ type: \"integer\", minimum: 1 })(3));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/ajv\"\n)\n\nfunc main() {\n\tv, err := ajv.Compile(ajv.Schema{\"type\": \"object\", \"required\": []string{\"name\"}})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(v.Validate(map[string]any{\"name\": \"Ada\"}))\n}\n",
-    "integrate": "go get github.com/malcolmston/ajv@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/ajv\"\n)\n\nfunc main() {\n\tv, err := ajv.Compile(ajv.Schema{\"type\": \"object\", \"required\": []string{\"name\"}})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(v.Validate(map[string]any{\"name\": \"Ada\"}))\n}\n",
+    "integrate": "go get goported.com/ajv@v0.2.0"
   },
   {
     "id": "joi",
     "name": "Joi",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/joi",
+    "pkg": "goported.com/joi",
     "node": "hapijs/joi",
     "repo": "https://github.com/malcolmston/joi",
     "docs": "https://github.com/malcolmston/joi",
@@ -3704,15 +3704,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import Joi from \"joi\";\nconsole.log(Joi.string().min(3).validate(\"hello\", { convert: false }));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/joi\"\n)\n\nfunc main() {\n\ts := joi.Object(map[string]joi.Schema{\"name\": joi.String().Required().Min(2), \"active\": joi.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
-    "integrate": "go get github.com/malcolmston/joi@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/joi\"\n)\n\nfunc main() {\n\ts := joi.Object(map[string]joi.Schema{\"name\": joi.String().Required().Min(2), \"active\": joi.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
+    "integrate": "go get goported.com/joi@v0.2.0"
   },
   {
     "id": "yup",
     "name": "Yup",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/yup",
+    "pkg": "goported.com/yup",
     "node": "jquense/yup",
     "repo": "https://github.com/malcolmston/yup",
     "docs": "https://github.com/malcolmston/yup",
@@ -3729,15 +3729,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import * as yup from \"yup\";\nconsole.log(yup.string().min(3).isValidSync(\"hello\", { strict: true }));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/yup\"\n)\n\nfunc main() {\n\ts := yup.Object(map[string]yup.Schema{\"name\": yup.String().Required().Min(2), \"active\": yup.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
-    "integrate": "go get github.com/malcolmston/yup@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/yup\"\n)\n\nfunc main() {\n\ts := yup.Object(map[string]yup.Schema{\"name\": yup.String().Required().Min(2), \"active\": yup.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
+    "integrate": "go get goported.com/yup@v0.2.0"
   },
   {
     "id": "superstruct",
     "name": "Superstruct",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/superstruct",
+    "pkg": "goported.com/superstruct",
     "node": "ianstormtaylor/superstruct",
     "repo": "https://github.com/malcolmston/superstruct",
     "docs": "https://github.com/malcolmston/superstruct",
@@ -3754,15 +3754,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { is, string, size } from \"superstruct\";\nconsole.log(is(\"hello\", size(string(), 3, 10)));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/superstruct\"\n)\n\nfunc main() {\n\ts := superstruct.Object(map[string]superstruct.Schema{\"name\": superstruct.String().Required().Min(2), \"active\": superstruct.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
-    "integrate": "go get github.com/malcolmston/superstruct@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/superstruct\"\n)\n\nfunc main() {\n\ts := superstruct.Object(map[string]superstruct.Schema{\"name\": superstruct.String().Required().Min(2), \"active\": superstruct.Boolean().Required()})\n\tfmt.Println(s.Validate(map[string]any{\"name\": \"Ada\", \"active\": true}))\n}\n",
+    "integrate": "go get goported.com/superstruct@v0.2.0"
   },
   {
     "id": "quicklru",
     "name": "Quick LRU",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/quicklru",
+    "pkg": "goported.com/quicklru",
     "node": "sindresorhus/quick-lru",
     "repo": "https://github.com/malcolmston/quicklru",
     "docs": "https://github.com/malcolmston/quicklru",
@@ -3779,15 +3779,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import QuickLRU from \"quick-lru\";\nconst c = new QuickLRU({ maxSize: 2 });\nc.set(\"a\", 1);\nconsole.log(c.get(\"a\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/quicklru\"\n)\n\nfunc main() {\n\tc, e := quicklru.New[string, int](2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tc.Set(\"x\", 42)\n\tv, _ := c.Get(\"x\")\n\tfmt.Println(v, c.Len())\n}\n",
-    "integrate": "go get github.com/malcolmston/quicklru@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/quicklru\"\n)\n\nfunc main() {\n\tc, e := quicklru.New[string, int](2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tc.Set(\"x\", 42)\n\tv, _ := c.Get(\"x\")\n\tfmt.Println(v, c.Len())\n}\n",
+    "integrate": "go get goported.com/quicklru@v0.2.0"
   },
   {
     "id": "minimatch",
     "name": "Minimatch",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/minimatch",
+    "pkg": "goported.com/minimatch",
     "node": "isaacs/minimatch",
     "repo": "https://github.com/malcolmston/minimatch",
     "docs": "https://github.com/malcolmston/minimatch",
@@ -3804,15 +3804,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { minimatch } from \"minimatch\";\nconsole.log(minimatch(\"src/main.go\", \"src/*.go\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/minimatch\"\n)\n\nfunc main() {\n\tfmt.Println(minimatch.Match(\"src/lib/main.go\", \"**/*.go\", minimatch.Options{}))\n}\n",
-    "integrate": "go get github.com/malcolmston/minimatch@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/minimatch\"\n)\n\nfunc main() {\n\tfmt.Println(minimatch.Match(\"src/lib/main.go\", \"**/*.go\", minimatch.Options{}))\n}\n",
+    "integrate": "go get goported.com/minimatch@v0.2.0"
   },
   {
     "id": "plimit",
     "name": "p-limit",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/plimit",
+    "pkg": "goported.com/plimit",
     "node": "sindresorhus/p-limit",
     "repo": "https://github.com/malcolmston/plimit",
     "docs": "https://github.com/malcolmston/plimit",
@@ -3829,15 +3829,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import pLimit from \"p-limit\";\nconst limit = pLimit(2);\nconsole.log(await Promise.all([1, 2, 3].map((x) => limit(() => x * 2))));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/plimit\"\n)\n\nfunc main() {\n\tl, e := plimit.New(2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tr := <-l.Submit(func() (any, error) { return \"done\", nil })\n\tif r.Err != nil {\n\t\tpanic(r.Err)\n\t}\n\tfmt.Println(r.Value)\n}\n",
-    "integrate": "go get github.com/malcolmston/plimit@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/plimit\"\n)\n\nfunc main() {\n\tl, e := plimit.New(2)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tr := <-l.Submit(func() (any, error) { return \"done\", nil })\n\tif r.Err != nil {\n\t\tpanic(r.Err)\n\t}\n\tfmt.Println(r.Value)\n}\n",
+    "integrate": "go get goported.com/plimit@v0.2.0"
   },
   {
     "id": "micromatch",
     "name": "Micromatch",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/micromatch",
+    "pkg": "goported.com/micromatch",
     "node": "micromatch/micromatch",
     "repo": "https://github.com/malcolmston/micromatch",
     "docs": "https://github.com/malcolmston/micromatch",
@@ -3854,15 +3854,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import micromatch from \"micromatch\";\nconsole.log(micromatch([\"a.go\", \"b.js\"], \"*.go\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/micromatch\"\n)\n\nfunc main() {\n\tfmt.Println(micromatch.Match([]string{\"a.go\", \"b.js\", \"test.go\"}, []string{\"*.go\", \"!test.go\"}, micromatch.Options{}))\n}\n",
-    "integrate": "go get github.com/malcolmston/micromatch@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/micromatch\"\n)\n\nfunc main() {\n\tfmt.Println(micromatch.Match([]string{\"a.go\", \"b.js\", \"test.go\"}, []string{\"*.go\", \"!test.go\"}, micromatch.Options{}))\n}\n",
+    "integrate": "go get goported.com/micromatch@v0.2.0"
   },
   {
     "id": "glob",
     "name": "Glob",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/glob",
+    "pkg": "goported.com/glob",
     "node": "isaacs/node-glob",
     "repo": "https://github.com/malcolmston/glob",
     "docs": "https://github.com/malcolmston/glob",
@@ -3879,15 +3879,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { globSync } from \"glob\";\nconsole.log(globSync(\"*.go\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/glob\"\n\t\"testing/fstest\"\n)\n\nfunc main() {\n\troot := fstest.MapFS{\"a.go\": &fstest.MapFile{}, \"src/b.go\": &fstest.MapFile{}, \"notes.txt\": &fstest.MapFile{}}\n\tmatches, e := glob.GlobFS(root, \"**/*.go\", glob.Options{NoDir: true})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(matches)\n}\n",
-    "integrate": "go get github.com/malcolmston/glob@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/glob\"\n\t\"testing/fstest\"\n)\n\nfunc main() {\n\troot := fstest.MapFS{\"a.go\": &fstest.MapFile{}, \"src/b.go\": &fstest.MapFile{}, \"notes.txt\": &fstest.MapFile{}}\n\tmatches, e := glob.GlobFS(root, \"**/*.go\", glob.Options{NoDir: true})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(matches)\n}\n",
+    "integrate": "go get goported.com/glob@v0.2.0"
   },
   {
     "id": "luxon",
     "name": "Luxon",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/luxon",
+    "pkg": "goported.com/luxon",
     "node": "moment/luxon",
     "repo": "https://github.com/malcolmston/luxon",
     "docs": "https://github.com/malcolmston/luxon",
@@ -3904,15 +3904,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { DateTime } from \"luxon\";\nconsole.log(\n  DateTime.fromISO(\"2026-01-01\", { zone: \"utc\" })\n    .plus({ days: 1 })\n    .toISODate(),\n);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/luxon\"\n)\n\nfunc main() {\n\td, e := luxon.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
-    "integrate": "go get github.com/malcolmston/luxon@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/luxon\"\n)\n\nfunc main() {\n\td, e := luxon.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
+    "integrate": "go get goported.com/luxon@v0.2.0"
   },
   {
     "id": "datefns",
     "name": "date-fns",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/datefns",
+    "pkg": "goported.com/datefns",
     "node": "date-fns/date-fns",
     "repo": "https://github.com/malcolmston/datefns",
     "docs": "https://github.com/malcolmston/datefns",
@@ -3929,15 +3929,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { addDays, format } from \"date-fns\";\nconsole.log(format(addDays(new Date(2026, 0, 1), 1), \"yyyy-MM-dd\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/datefns\"\n)\n\nfunc main() {\n\td, e := datefns.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
-    "integrate": "go get github.com/malcolmston/datefns@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/datefns\"\n)\n\nfunc main() {\n\td, e := datefns.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
+    "integrate": "go get goported.com/datefns@v0.2.0"
   },
   {
     "id": "dayjs",
     "name": "Day.js",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/dayjs",
+    "pkg": "goported.com/dayjs",
     "node": "iamkun/dayjs",
     "repo": "https://github.com/malcolmston/dayjs",
     "docs": "https://github.com/malcolmston/dayjs",
@@ -3954,15 +3954,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import dayjs from \"dayjs\";\nconsole.log(dayjs(\"2026-01-01\").add(1, \"day\").format(\"YYYY-MM-DD\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/dayjs\"\n)\n\nfunc main() {\n\td, e := dayjs.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
-    "integrate": "go get github.com/malcolmston/dayjs@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/dayjs\"\n)\n\nfunc main() {\n\td, e := dayjs.Parse(\"2024-01-31T12:00:00Z\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tv, e := d.Add(1, \"month\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(v.ISO())\n}\n",
+    "integrate": "go get goported.com/dayjs@v0.2.0"
   },
   {
     "id": "cronparser",
     "name": "Cron Parser",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/cronparser",
+    "pkg": "goported.com/cronparser",
     "node": "harrisiirak/cron-parser",
     "repo": "https://github.com/malcolmston/cronparser",
     "docs": "https://github.com/malcolmston/cronparser",
@@ -3979,15 +3979,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { CronExpressionParser } from \"cron-parser\";\nconsole.log(\n  CronExpressionParser.parse(\"0 12 * * *\", {\n    currentDate: \"2026-01-01T00:00:00Z\",\n    tz: \"UTC\",\n  })\n    .next()\n    .toISOString(),\n);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/cronparser\"\n\t\"time\"\n)\n\nfunc main() {\n\te, err := cronparser.Parse(\"*/15 9-17 * * MON-FRI\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tn, err := e.Next(time.Date(2024, 1, 1, 9, 7, 0, 0, time.UTC))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(n.Format(time.RFC3339))\n}\n",
-    "integrate": "go get github.com/malcolmston/cronparser@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/cronparser\"\n\t\"time\"\n)\n\nfunc main() {\n\te, err := cronparser.Parse(\"*/15 9-17 * * MON-FRI\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tn, err := e.Next(time.Date(2024, 1, 1, 9, 7, 0, 0, time.UTC))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(n.Format(time.RFC3339))\n}\n",
+    "integrate": "go get goported.com/cronparser@v0.2.0"
   },
   {
     "id": "icaljs",
     "name": "iCal.js",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/icaljs",
+    "pkg": "goported.com/icaljs",
     "node": "kewisch/ical.js",
     "repo": "https://github.com/malcolmston/icaljs",
     "docs": "https://github.com/malcolmston/icaljs",
@@ -4004,15 +4004,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import ICAL from \"ical.js\";\nconsole.log(\n  ICAL.parse(\"BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nEND:VCALENDAR\\r\\n\")[0],\n);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/icaljs\"\n)\n\nfunc main() {\n\tc, e := icaljs.Parse(\"BEGIN:VCALENDAR\\nBEGIN:VEVENT\\nUID:demo\\nSUMMARY:Example\\nDTSTART:20240301T120000Z\\nEND:VEVENT\\nEND:VCALENDAR\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tevents, e := c.Events()\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(events[0].Summary, events[0].Start)\n}\n",
-    "integrate": "go get github.com/malcolmston/icaljs@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/icaljs\"\n)\n\nfunc main() {\n\tc, e := icaljs.Parse(\"BEGIN:VCALENDAR\\nBEGIN:VEVENT\\nUID:demo\\nSUMMARY:Example\\nDTSTART:20240301T120000Z\\nEND:VEVENT\\nEND:VCALENDAR\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tevents, e := c.Events()\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(events[0].Summary, events[0].Start)\n}\n",
+    "integrate": "go get goported.com/icaljs@v0.2.0"
   },
   {
     "id": "mustache",
     "name": "Mustache",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/mustache",
+    "pkg": "goported.com/mustache",
     "node": "janl/mustache.js",
     "repo": "https://github.com/malcolmston/mustache",
     "docs": "https://github.com/malcolmston/mustache",
@@ -4029,15 +4029,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import Mustache from \"mustache\";\nconsole.log(Mustache.render(\"Hello {{name}}\", { name: \"Go\" }));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/mustache\"\n)\n\nfunc main() {\n\ts, e := mustache.Render(\"Hello {{name}}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
-    "integrate": "go get github.com/malcolmston/mustache@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/mustache\"\n)\n\nfunc main() {\n\ts, e := mustache.Render(\"Hello {{name}}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get goported.com/mustache@v0.2.0"
   },
   {
     "id": "ejs",
     "name": "EJS",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/ejs",
+    "pkg": "goported.com/ejs",
     "node": "mde/ejs",
     "repo": "https://github.com/malcolmston/ejs",
     "docs": "https://github.com/malcolmston/ejs",
@@ -4054,15 +4054,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import ejs from \"ejs\";\nconsole.log(ejs.render(\"Hello <%= name %>\", { name: \"Go\" }));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/ejs\"\n)\n\nfunc main() {\n\ts, e := ejs.Render(\"Hello <%= name %>!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
-    "integrate": "go get github.com/malcolmston/ejs@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/ejs\"\n)\n\nfunc main() {\n\ts, e := ejs.Render(\"Hello <%= name %>!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get goported.com/ejs@v0.2.0"
   },
   {
     "id": "fflate",
     "name": "fflate",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/fflate",
+    "pkg": "goported.com/fflate",
     "node": "101arrowz/fflate",
     "repo": "https://github.com/malcolmston/fflate",
     "docs": "https://github.com/malcolmston/fflate",
@@ -4079,15 +4079,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { compressSync, decompressSync, strToU8, strFromU8 } from \"fflate\";\nconsole.log(strFromU8(decompressSync(compressSync(strToU8(\"Go\")))));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/fflate\"\n)\n\nfunc main() {\n\tb, e := fflate.Gzip([]byte(\"hello world\"), 6)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tx, e := fflate.Gunzip(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(string(x))\n}\n",
-    "integrate": "go get github.com/malcolmston/fflate@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/fflate\"\n)\n\nfunc main() {\n\tb, e := fflate.Gzip([]byte(\"hello world\"), 6)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tx, e := fflate.Gunzip(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(string(x))\n}\n",
+    "integrate": "go get goported.com/fflate@v0.2.0"
   },
   {
     "id": "pako",
     "name": "Pako",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/pako",
+    "pkg": "goported.com/pako",
     "node": "nodeca/pako",
     "repo": "https://github.com/malcolmston/pako",
     "docs": "https://github.com/malcolmston/pako",
@@ -4104,15 +4104,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import pako from \"pako\";\nconsole.log(new TextDecoder().decode(pako.inflate(pako.deflate(\"Go\"))));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/pako\"\n)\n\nfunc main() {\n\tb, e := pako.Gzip([]byte(\"hello world\"), 6)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tx, e := pako.Ungzip(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(string(x))\n}\n",
-    "integrate": "go get github.com/malcolmston/pako@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/pako\"\n)\n\nfunc main() {\n\tb, e := pako.Gzip([]byte(\"hello world\"), 6)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tx, e := pako.Ungzip(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(string(x))\n}\n",
+    "integrate": "go get goported.com/pako@v0.2.0"
   },
   {
     "id": "nunjucks",
     "name": "Nunjucks",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/nunjucks",
+    "pkg": "goported.com/nunjucks",
     "node": "mozilla/nunjucks",
     "repo": "https://github.com/malcolmston/nunjucks",
     "docs": "https://github.com/malcolmston/nunjucks",
@@ -4129,15 +4129,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import nunjucks from \"nunjucks\";\nconsole.log(nunjucks.renderString(\"Hello {{ name }}\", { name: \"Go\" }));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/nunjucks\"\n)\n\nfunc main() {\n\ts, e := nunjucks.Render(\"Hello {{ name }}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
-    "integrate": "go get github.com/malcolmston/nunjucks@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/nunjucks\"\n)\n\nfunc main() {\n\ts, e := nunjucks.Render(\"Hello {{ name }}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get goported.com/nunjucks@v0.2.0"
   },
   {
     "id": "liquidjs",
     "name": "LiquidJS",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/liquidjs",
+    "pkg": "goported.com/liquidjs",
     "node": "harttle/liquidjs",
     "repo": "https://github.com/malcolmston/liquidjs",
     "docs": "https://github.com/malcolmston/liquidjs",
@@ -4154,15 +4154,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import { Liquid } from \"liquidjs\";\nconsole.log(\n  await new Liquid().parseAndRender(\"Hello {{ name }}\", { name: \"Go\" }),\n);",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/liquidjs\"\n)\n\nfunc main() {\n\ts, e := liquidjs.Render(\"Hello {{ name }}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
-    "integrate": "go get github.com/malcolmston/liquidjs@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/liquidjs\"\n)\n\nfunc main() {\n\ts, e := liquidjs.Render(\"Hello {{ name }}!\", map[string]any{\"name\": \"Go\"})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get goported.com/liquidjs@v0.2.0"
   },
   {
     "id": "turndown",
     "name": "Turndown",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/turndown",
+    "pkg": "goported.com/turndown",
     "node": "mixmark-io/turndown",
     "repo": "https://github.com/malcolmston/turndown",
     "docs": "https://github.com/malcolmston/turndown",
@@ -4179,15 +4179,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import TurndownService from \"turndown\";\nconsole.log(new TurndownService().turndown(\"<strong>Go</strong>\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/turndown\"\n)\n\nfunc main() {\n\ts, e := turndown.Turndown(\"<h1>Hello Go</h1><p><strong>Markdown</strong></p>\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
-    "integrate": "go get github.com/malcolmston/turndown@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/turndown\"\n)\n\nfunc main() {\n\ts, e := turndown.Turndown(\"<h1>Hello Go</h1><p><strong>Markdown</strong></p>\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(s)\n}\n",
+    "integrate": "go get goported.com/turndown@v0.2.0"
   },
   {
     "id": "csstree",
     "name": "CSS Tree",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/csstree",
+    "pkg": "goported.com/csstree",
     "node": "csstree/csstree",
     "repo": "https://github.com/malcolmston/csstree",
     "docs": "https://github.com/malcolmston/csstree",
@@ -4204,15 +4204,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import * as csstree from \"css-tree\";\nconsole.log(csstree.generate(csstree.parse(\"a { color: red; }\")));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/csstree\"\n)\n\nfunc main() {\n\tr, e := csstree.Parse(\"h1 { color: red; font-size: 24px; }\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(csstree.Generate(r))\n}\n",
-    "integrate": "go get github.com/malcolmston/csstree@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/csstree\"\n)\n\nfunc main() {\n\tr, e := csstree.Parse(\"h1 { color: red; font-size: 24px; }\")\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Println(csstree.Generate(r))\n}\n",
+    "integrate": "go get goported.com/csstree@v0.2.0"
   },
   {
     "id": "jszip",
     "name": "JSZip",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/jszip",
+    "pkg": "goported.com/jszip",
     "node": "Stuk/jszip",
     "repo": "https://github.com/malcolmston/jszip",
     "docs": "https://github.com/malcolmston/jszip",
@@ -4229,15 +4229,15 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import JSZip from \"jszip\";\nconst zip = new JSZip();\nzip.file(\"hello.txt\", \"Go\");\nconsole.log(await zip.file(\"hello.txt\").async(\"string\"));",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/jszip\"\n)\n\nfunc main() {\n\tb, e := jszip.Create([]jszip.Entry{{Name: \"hello.txt\", Data: []byte(\"hello\")}}, true)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfiles, e := jszip.Load(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Printf(\"%s: %s\\n\", files[0].Name, files[0].Data)\n}\n",
-    "integrate": "go get github.com/malcolmston/jszip@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/jszip\"\n)\n\nfunc main() {\n\tb, e := jszip.Create([]jszip.Entry{{Name: \"hello.txt\", Data: []byte(\"hello\")}}, true)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfiles, e := jszip.Load(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Printf(\"%s: %s\\n\", files[0].Name, files[0].Data)\n}\n",
+    "integrate": "go get goported.com/jszip@v0.2.0"
   },
   {
     "id": "tar",
     "name": "Tar",
     "icon": "<i class=\"fa-solid fa-code\"></i>",
     "accent": "#8cc84b",
-    "pkg": "github.com/malcolmston/tar",
+    "pkg": "goported.com/tar",
     "node": "isaacs/node-tar",
     "repo": "https://github.com/malcolmston/tar",
     "docs": "https://github.com/malcolmston/tar",
@@ -4254,8 +4254,8 @@ err = q.RunFunc(payload, func(v any) error {
       "Standalone module with a runnable example"
     ],
     "node_code": "import * as tar from \"tar\";\nawait tar.list({\n  file: \"example.tar\",\n  onReadEntry: (e) => console.log(e.path),\n});",
-    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/tar\"\n)\n\nfunc main() {\n\tb, e := tar.Create([]tar.Entry{{Name: \"hello.txt\", Data: []byte(\"hello\")}})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfiles, e := tar.Load(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Printf(\"%s: %s\\n\", files[0].Name, files[0].Data)\n}\n",
-    "integrate": "go get github.com/malcolmston/tar@v0.1.0"
+    "go_code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/tar\"\n)\n\nfunc main() {\n\tb, e := tar.Create([]tar.Entry{{Name: \"hello.txt\", Data: []byte(\"hello\")}})\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfiles, e := tar.Load(b)\n\tif e != nil {\n\t\tpanic(e)\n\t}\n\tfmt.Printf(\"%s: %s\\n\", files[0].Name, files[0].Data)\n}\n",
+    "integrate": "go get goported.com/tar@v0.2.0"
   }
 ];
 
@@ -4275,7 +4275,7 @@ export const FAQS: [string, string][] = [
   ["Where are the full API docs?",
    "The full API references are generated from Go source and published on this website, with upstream comparison links and runnable examples."],
   ["How do I install a specific version?",
-   "Review the Releases page or the repository tags, then pin a published semantic version, such as go get github.com/malcolmston/express@v0.4.0. Each committed example has its own pinned go.mod file."]
+   "Review the Releases page or the repository tags, then pin a published semantic version, such as go get goported.com/express@v0.6.0. Each committed example has its own pinned go.mod file."]
 ];
 
 // ---------- highlight ----------

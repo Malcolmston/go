@@ -1,6 +1,6 @@
 // Command run is the Go half of parity/passport/nested/pwhash: the same JSON
 // Lines protocol as node/run.js, answered by
-// github.com/malcolmston/passport/pwhash.
+// goported.com/passport/pwhash.
 //
 // Conventions shared with the upstream runner: passwords and salts are strings
 // hashed as their UTF-8 bytes, derived keys are lowercase hex, every parameter
@@ -27,7 +27,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/passport/pwhash"
+	"goported.com/passport/pwhash"
 )
 
 type request struct {

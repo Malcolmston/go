@@ -1,5 +1,5 @@
 // Upstream parity runner for ljharb/qs — the oracle for the
-// github.com/malcolmston/express/qs port.
+// goported.com/express/qs port.
 //
 // Pinned oracle: qs@6.15.3 (npm `latest` at the time this harness was written;
 // see node/package.json and COVERAGE.md).

@@ -4,7 +4,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 const root=path.resolve(import.meta.dirname,'../..'), lang=process.argv[2];
-const missing={node:['socket.io'],python:[],java:['quartz'],elixir:['oban'],c:[]};
+const missing={node:['socket.io'],python:[],java:['quartz'],elixir:['oban'],c:[],ruby:[],rust:[]};
 if(!Object.hasOwn(missing,lang))throw Error('unsupported refresh');
 const filename=path.join(root,'live-parity-artifacts','sandbox-'+lang+'.json');
 const prev=JSON.parse(await readFile(filename,'utf8'));
@@ -46,7 +46,7 @@ try{
    if(c.exitCode===0)verified.push(id);
   }catch(e){console.log('OFFLINE FAILED',id,e.message);}
  }
- if((!update&&verified.length<=prev.verified.length)||prev.verified.some(id=>!verified.includes(id)))throw Error('no safe coverage improvement');
+ if((!update&&verified.length<=prev.verified.length)||!verified.length||(!update&&prev.verified.some(id=>!verified.includes(id))))throw Error('no safe coverage improvement');
  await s.runCommand('rm',['-rf','/tmp/live-parity-output']);
  const snapshot=await s.snapshot({expiration:30*24*60*60_000});snapped=true;
  const next={...prev,sourceCommit:current,snapshotId:snapshot.snapshotId,createdAt:new Date().toISOString(),verified};

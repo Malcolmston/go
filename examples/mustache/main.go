@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/mustache"
+	"goported.com/mustache"
 )
 
 func main() {

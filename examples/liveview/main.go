@@ -1,4 +1,4 @@
-// Command liveview-example drives the github.com/malcolmston/liveview port
+// Command liveview-example drives the goported.com/liveview port
 // entirely in-process: it defines a stateful view (plus a stateful live
 // component), mounts it, renders the initial HTML, sends events that mutate
 // server state, and asserts the resulting minimal diffs. It then exercises the
@@ -26,7 +26,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/liveview"
+	"goported.com/liveview"
 )
 
 // ---------------------------------------------------------------- assertions

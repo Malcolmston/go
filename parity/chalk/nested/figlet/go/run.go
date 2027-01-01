@@ -1,5 +1,5 @@
 // Command run is the Go side of the figlet parity harness: the same JSON Lines
-// protocol as node/run.mjs, answered by github.com/malcolmston/chalk/figlet.
+// protocol as node/run.mjs, answered by goported.com/chalk/figlet.
 //
 // It reads one request object per line from stdin and writes exactly one
 // response object per line to stdout, flushing each. A failing case is reported
@@ -16,7 +16,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/malcolmston/chalk/figlet"
+	"goported.com/chalk/figlet"
 )
 
 type request struct {

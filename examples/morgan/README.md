@@ -1,11 +1,11 @@
 # morgan example
 
 A runnable program that exercises the **published** module
-`github.com/malcolmston/morgan` (Go port of Node
+`goported.com/morgan` (Go port of Node
 [morgan](https://github.com/expressjs/morgan)).
 
 - **Resolved version: `v1.2.0`** (a real semver tag, not a pseudo-version — `go get
-  github.com/malcolmston/morgan@latest` reported `v0.0.0 => v1.2.0`).
+  goported.com/morgan@latest` reported `v0.0.0 => v1.2.0`).
 - No `replace` directive: the module is consumed exactly as an outside user would.
 
 Everything runs in-process against `httptest.NewServer`, log output is captured into

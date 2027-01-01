@@ -1,6 +1,6 @@
 # `rrule` parity coverage
 
-- **Port:** `github.com/malcolmston/rrule v0.1.0` (published module, no `replace`)
+- **Port:** `goported.com/rrule v0.2.0` (published module, no `replace`)
 - **Upstream oracle:** `python-dateutil==2.9.0.post0`, module `dateutil.rrule`
   (CPython 3.13.5)
 - **Cases:** 261 across 17 groups — `GOWORK=off go test ./parity/rrule/`
@@ -51,7 +51,7 @@ part of the library's API and are excluded. Everything else appears below,
 including the precomputed mask tables, which upstream exports without an
 underscore.
 
-The Go side was enumerated with `go doc -all github.com/malcolmston/rrule` on
+The Go side was enumerated with `go doc -all goported.com/rrule` on
 the same pinned version.
 
 ## Module-level symbols

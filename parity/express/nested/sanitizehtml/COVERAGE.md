@@ -1,7 +1,7 @@
 # `express/sanitizehtml` vs npm `sanitize-html`
 
 Oracle: **sanitize-html@2.17.6** (pinned in `node/package.json`).
-Port: `github.com/malcolmston/express/sanitizehtml`.
+Port: `goported.com/express/sanitizehtml`.
 Harness: `GOWORK=off go test .` in this directory, after `npm install` in `node/`.
 
 > **Security.** Two divergences found by this harness were the port being *less

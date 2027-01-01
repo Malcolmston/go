@@ -2,7 +2,7 @@
 
 Nested harness: the oracle is the npm **`accepts`** package, not express.
 Upstream pinned at `accepts@1.3.8` in [`node/package.json`](node/package.json);
-Go port is `github.com/malcolmston/express/accepts` in the `express` submodule.
+Go port is `goported.com/express/accepts` in the `express` submodule.
 
 ## How the upstream inventory was derived
 

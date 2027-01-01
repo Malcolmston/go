@@ -25,7 +25,7 @@ import (
 	"sort"
 	"strings"
 
-	pd "github.com/malcolmston/pandas"
+	pd "goported.com/pandas"
 )
 
 const na = "__NA__"

@@ -1,4 +1,4 @@
-// Package parity scores github.com/malcolmston/socketio/client against the npm
+// Package parity scores goported.com/socketio/client against the npm
 // package it ports, socket.io-client, by running both over an identical set of
 // cases and comparing their answers. See ../../../HARNESS.md.
 //
@@ -253,7 +253,7 @@ type gp struct {
 }
 
 func goModuleVersion() string {
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/socketio")
+	cmd := exec.Command("go", "list", "-m", "goported.com/socketio")
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
 	out, err := cmd.Output()
 	if err != nil {

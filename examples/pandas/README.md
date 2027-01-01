@@ -1,6 +1,6 @@
 # pandas example
 
-A single runnable program that exercises `github.com/malcolmston/pandas` (the
+A single runnable program that exercises `goported.com/pandas` (the
 Go DataFrame/Series port) against a small six-row sales fixture with a
 deliberate missing value, and checks ~90 results against hand-computed values.
 
@@ -11,7 +11,7 @@ The example consumes the library as a **published** module — there is no
 
 | | |
 | --- | --- |
-| Module path | `github.com/malcolmston/pandas` |
+| Module path | `goported.com/pandas` |
 | Resolved version | `v0.0.0-20260719012934-41f0765ac587` (pseudo-version; the repo has no semver tags, so `@latest` resolves to the tip commit `41f0765`) |
 | Third-party deps | none — the library imports only the standard library |
 
@@ -23,7 +23,7 @@ changes.
 
 ```sh
 cd examples/pandas
-GOWORK=off go get github.com/malcolmston/pandas@latest
+GOWORK=off go get goported.com/pandas@latest
 GOWORK=off go mod tidy
 GOWORK=off go build ./...
 GOWORK=off go run .
@@ -157,5 +157,5 @@ out — every feature the README advertises exists and works.
   `v0.0.0-20260719012934-41f0765ac587` and has no third-party dependencies, so
   `go mod tidy` produces a two-line `go.sum`.
 - The module publishes no semver tags, so consumers get a pseudo-version and
-  `go get github.com/malcolmston/pandas` cannot be pinned to a release. The
+  `go get goported.com/pandas` cannot be pinned to a release. The
   repo does carry a `VERSION` file, which is not visible to the module system.

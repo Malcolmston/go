@@ -22,10 +22,10 @@ import (
 	"os"
 	"sort"
 
-	cv "github.com/malcolmston/opencv"
-	"github.com/malcolmston/opencv/plot"
-	"github.com/malcolmston/opencv/quality"
-	"github.com/malcolmston/opencv/segmentation"
+	cv "goported.com/opencv"
+	"goported.com/opencv/plot"
+	"goported.com/opencv/quality"
+	"goported.com/opencv/segmentation"
 )
 
 // ------------------------------------------------------------- enum tables

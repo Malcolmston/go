@@ -21,7 +21,7 @@ import (
 	"math"
 	"os"
 
-	np "github.com/malcolmston/numpy"
+	np "goported.com/numpy"
 )
 
 // ------------------------------------------------------------------ decoding

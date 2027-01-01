@@ -94,7 +94,7 @@ def use_local_port(directory, local, env, log):
     used = []
     for req in mod.get("Require") or []:
         name = req["Path"]
-        if not name.startswith(("github.com/malcolmston/", "goported.com/")):
+        if not name.startswith(("goported.com/", "github.com/malcolmston/")):
             continue
         # The checked-out Go port, not the last published version.
         if name not in local:
@@ -197,7 +197,7 @@ def execute(root, task, output, local, base_env, prepared=False):
         with log_path.open("wb") as log:
             if native:
                 checked(["npm", "ci", "--no-audit", "--no-fund"], directory / install_dir, env, log)
-                result["localModules"] = [f"github.com/malcolmston/{name}"]
+                result["localModules"] = [f"goported.com/{name}"]
                 # Commander and Zod invoke go test in the module root.
                 cwd = directory if cmd[0] == "go" else directory / install_dir
             else:

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Upstream parity runner for figlet@1.11.4 (the npm package that
-// github.com/malcolmston/chalk/figlet ports).
+// goported.com/chalk/figlet ports).
 //
 // Speaks JSON Lines on stdio: one request object per line in, exactly one
 // response object per line out, in the same order. Never exits on a failing

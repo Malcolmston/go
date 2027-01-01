@@ -1,4 +1,4 @@
-// Command nodemailer-example exercises the github.com/malcolmston/nodemailer
+// Command nodemailer-example exercises the goported.com/nodemailer
 // port end to end without touching the public internet: messages are composed,
 // rendered to MIME, re-parsed, signed with a locally generated DKIM key, and
 // delivered through the in-memory / JSON / stream transports plus an SMTP
@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/nodemailer"
+	"goported.com/nodemailer"
 )
 
 func section(title string) {

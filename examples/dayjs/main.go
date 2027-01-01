@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/dayjs"
+	"goported.com/dayjs"
 )
 
 func main() {

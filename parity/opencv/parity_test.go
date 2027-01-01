@@ -1,5 +1,5 @@
 // Package parity drives the upstream OpenCV runner (python/run.py, cv2) and the
-// Go runner (go/run.go, github.com/malcolmston/opencv) over the same cases and
+// Go runner (go/run.go, goported.com/opencv) over the same cases and
 // compares their answers. See ../HARNESS.md.
 //
 // # Comparison modes
@@ -709,7 +709,7 @@ func TestParity(t *testing.T) {
 }
 
 func goModuleVersion() string {
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/opencv")
+	cmd := exec.Command("go", "list", "-m", "goported.com/opencv")
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err := cmd.Output()
 	if err != nil {

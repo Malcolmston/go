@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/jsonata"
+	"goported.com/jsonata"
 )
 
 func check(err error) {

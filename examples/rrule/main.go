@@ -1,4 +1,4 @@
-// Command rrule-example exercises the published github.com/malcolmston/rrule
+// Command rrule-example exercises the published goported.com/rrule
 // module: building rules from Options, expanding occurrences, window queries,
 // parsing and serializing RFC 5545 text, recurrence sets with RDATE/EXDATE/
 // EXRULE, iCalendar encode/decode, and error handling.
@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/rrule"
+	"goported.com/rrule"
 )
 
 var (

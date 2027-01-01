@@ -11,7 +11,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/express/deburr"
+	"goported.com/express/deburr"
 )
 
 type request struct {

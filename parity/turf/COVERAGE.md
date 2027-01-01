@@ -1,7 +1,7 @@
 # turf — measured parity coverage
 
 - **Upstream oracle:** @turf/turf@7.5.1
-- **Go port:** github.com/malcolmston/turf
+- **Go port:** goported.com/turf
 - **Reproduce:** install pinned oracle dependencies per the [README](../../turf/README.md), then run `GOWORK=off python parity/run.py`.
 
 This is a bounded tested subset only. See [documented deviations and limitations](../../turf/API-DEVIATIONS.md).

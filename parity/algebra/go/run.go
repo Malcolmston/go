@@ -18,9 +18,9 @@ import (
 	"strconv"
 	"strings"
 
-	a "github.com/malcolmston/algebra"
-	mx "github.com/malcolmston/algebra/matrix"
-	nt "github.com/malcolmston/algebra/ntheory"
+	a "goported.com/algebra"
+	mx "goported.com/algebra/matrix"
+	nt "goported.com/algebra/ntheory"
 )
 
 // DefaultSamples mirrors DEFAULT_SAMPLES in ../python/run.py.

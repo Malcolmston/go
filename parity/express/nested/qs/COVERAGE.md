@@ -1,7 +1,7 @@
 # `express/qs` — upstream API inventory vs the Go port
 
 Upstream oracle: **`qs@6.15.3`** (ljharb/qs), pinned in [`node/package.json`](node/package.json).
-Go port under measurement: `github.com/malcolmston/express/qs`, via the `replace`
+Go port under measurement: `goported.com/express/qs`, via the `replace`
 in [`go.mod`](go.mod) — the harness measures the local submodule, not a published
 tag.
 

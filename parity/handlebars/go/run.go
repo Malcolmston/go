@@ -17,7 +17,7 @@ import (
 	"sort"
 	"strings"
 
-	hb "github.com/malcolmston/handlebars"
+	hb "goported.com/handlebars"
 )
 
 type request struct {

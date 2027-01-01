@@ -1,6 +1,6 @@
 // Package parity drives the upstream Node runner (@gltf-transform/core as the
 // reference glTF reader/writer, gltf-validator as the Khronos conformance
-// oracle) and the Go runner (github.com/malcolmston/gltf) over the same case
+// oracle) and the Go runner (goported.com/gltf) over the same case
 // files and compares their answers. Upstream is the oracle: nothing here
 // hand-writes an expected value.
 //
@@ -395,7 +395,7 @@ func goModuleVersion() string {
 		return "unknown"
 	}
 	if m := modLine.FindSubmatch(raw); m != nil {
-		return "github.com/malcolmston/gltf " + string(m[1])
+		return "goported.com/gltf " + string(m[1])
 	}
 	return "unknown"
 }

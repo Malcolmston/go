@@ -1,5 +1,5 @@
 // Upstream parity runner for npm/node-semver — the oracle for the
-// github.com/malcolmston/express/semver port.
+// goported.com/express/semver port.
 //
 // The pinned oracle is semver@7.8.5 (npm `latest`).
 //

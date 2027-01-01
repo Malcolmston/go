@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/d3/scale"
+	"goported.com/d3/scale"
 )
 
 func check(err error) {

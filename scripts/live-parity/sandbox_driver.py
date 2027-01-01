@@ -38,7 +38,8 @@ def standalone(id, warm, output, env):
         raw=json.loads(report.read_text())
         counts=mod.report_counts(raw)
         if counts["errors"] or (code and not counts["mismatch"]):return 1
-        name="github.com/malcolmston/"+id
+        name=next((m for m,p in mod.sources(ROOT).items() if p == directory.resolve()), None)
+        if not name:raise RuntimeError("pinned Go module not found")
         result=dict(harness=id,runtime="python",sourceCommit=mod.git_head(ROOT),goSourceCommits={name:mod.git_head(directory)},
                     counts=counts,status="differences" if counts["mismatch"] else "matched")
         (output/"verification.json").write_text(json.dumps(result))

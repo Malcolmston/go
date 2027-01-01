@@ -2,7 +2,7 @@
 
 - **Upstream oracle:** `prompts@2.4.2` (npm, terkelg/prompts), pinned in
   `node/package.json`.
-- **Port:** `github.com/malcolmston/chalk/prompts` — a nested package inside the
+- **Port:** `goported.com/chalk/prompts` — a nested package inside the
   `chalk` sub-repo that ports a *different* npm package, so it is scored here and
   not by `parity/chalk/`.
 - **Score:** see `parity.json`, rewritten by `GOWORK=off go test .`

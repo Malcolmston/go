@@ -1,9 +1,9 @@
-# COVERAGE — `opencv` (Python / `cv2`) vs `github.com/malcolmston/opencv` (Go)
+# COVERAGE — `opencv` (Python / `cv2`) vs `goported.com/opencv` (Go)
 
 | | |
 | --- | --- |
 | upstream | `opencv-python@4.11.0` — pinned by recording `cv2.__version__` from the system `python3` (3.13.5 at `/opt/anaconda3/bin/python3`). Nothing was installed and no virtualenv was created. |
-| Go module | `github.com/malcolmston/opencv v0.8.0` — the published module, resolved with `GOWORK=off go get github.com/malcolmston/opencv@latest`, **no `replace` directive**. v0.8.0 lags the working tree: `aruco.ProjectPoints` and `aruco.GetBoardObjectAndImagePoints` are unreleased and therefore out of scope here. |
+| Go module | `goported.com/opencv v0.9.0` — the published module, resolved with `GOWORK=off go get goported.com/opencv@latest`, **no `replace` directive**. v0.8.0 lags the working tree: `aruco.ProjectPoints` and `aruco.GetBoardObjectAndImagePoints` are unreleased and therefore out of scope here. |
 | runners | `python/run.py` (cv2), `go/run.go` (the port) — JSON Lines on stdio, one process each |
 | cases | **751** across 16 case files |
 | harness | `GOWORK=off go test ./parity/opencv/` — writes `parity.json` |

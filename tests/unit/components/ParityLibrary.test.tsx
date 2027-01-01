@@ -29,7 +29,7 @@ describe('ParityLibrary', () => {
     // The canvas and its textual equivalent both name the artefacts, so these
     // strings legitimately appear more than once.
     expect(screen.getAllByText('4.19.2').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('github.com/malcolmston/express').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('goported.com/express').length).toBeGreaterThan(0);
     expect(screen.getAllByText('parity/express/node/run.js').length).toBeGreaterThan(0);
     expect(screen.getAllByText('parity/express/go/run.go').length).toBeGreaterThan(0);
   });

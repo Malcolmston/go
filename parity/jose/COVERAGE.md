@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | upstream | `jose@5.9.6` (panva/jose), installed under `node/` |
-| Go module | `github.com/malcolmston/jose v0.0.0-20260810111536-aa9e56a9a81b` (resolved by `GOWORK=off go get github.com/malcolmston/jose@latest`, no `replace`) |
+| Go module | `goported.com/jose v0.3.0` (resolved by `GOWORK=off go get goported.com/jose@latest`, no `replace`) |
 | runner protocol | JSON Lines on stdio, per `parity/HARNESS.md` |
 | cases | 157 across 7 groups |
 | case parity | **144 / 157 = 91.7 %** (regenerated into `parity.json` by `go test`) |
@@ -38,7 +38,7 @@ every one of which appears in the tables below.
 The Go side was enumerated with:
 
 ```sh
-cd parity/jose && GOWORK=off go doc -all github.com/malcolmston/jose
+cd parity/jose && GOWORK=off go doc -all goported.com/jose
 ```
 
 ## Status rule
@@ -95,7 +95,7 @@ list, so a symbol that is right 20 times and wrong 3 times still reads
 | `jose.flattenedDecrypt` | `jose.DecryptJSON`, `jose.DecryptJSONWithOptions` | match | 4 pass (`jwe-flat-*`) | also reached internally by `compactDecrypt` and `generalDecrypt`. |
 | `jose.GeneralEncrypt` | `jose.EncryptJSONMulti`, `jose.Recipient` | match | 9 pass | one, two and three recipients over one CEK, mixing `A128KW`, `A256KW`, `A256GCMKW`, `RSA-OAEP-256`, `PBES2-HS256+A128KW` and `ECDH-ES+A256KW`; `aad`; shared unprotected header. |
 | `jose.generalDecrypt` | `jose.DecryptJSON`, `jose.DecryptJSONWithOptions` | differs | 8 pass, 1 fail | picks the recipient the supplied key unlocks, whichever position it sits in. Diverges on a malformed mixed-form document — finding 9. |
-| `jose.EncryptJWT` | — | missing | — | JWT claim layer; lives in the sibling `github.com/malcolmston/jwt`, not in this port. |
+| `jose.EncryptJWT` | — | missing | — | JWT claim layer; lives in the sibling `goported.com/jwt`, not in this port. |
 | `jose.jwtDecrypt` | — | missing | — | as above. |
 
 ### JWK / JWKS

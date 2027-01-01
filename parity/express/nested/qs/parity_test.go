@@ -1,5 +1,5 @@
 // Package parity drives the upstream (npm qs) and Go
-// (github.com/malcolmston/express/qs) runners over an identical set of cases and
+// (goported.com/express/qs) runners over an identical set of cases and
 // compares their answers. Upstream is the oracle: nothing here hand-writes an
 // expectation.
 //
@@ -30,7 +30,7 @@ const (
 	// libName is what parity.json reports and what the log line says.
 	libName = "express/qs"
 	// goPkgPath is the Go module path whose version parity.json records.
-	goPkgPath = "github.com/malcolmston/express"
+	goPkgPath = "goported.com/express"
 	// npmPkg is the node_modules directory the upstream runner needs.
 	npmPkg = "qs"
 

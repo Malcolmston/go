@@ -2,7 +2,7 @@
 
 Convert words to camel case or Pascal case.
 
-Uses the published module `github.com/malcolmston/camelcase@v0.1.0`.
+Uses the published module `goported.com/camelcase@v0.2.0`.
 
 ```sh
 GOWORK=off go mod tidy

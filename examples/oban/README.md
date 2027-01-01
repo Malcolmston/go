@@ -1,7 +1,7 @@
 # oban example
 
 A runnable validation program for the **published** module
-`github.com/malcolmston/oban`, consumed exactly as an outside user would (no
+`goported.com/oban`, consumed exactly as an outside user would (no
 `replace` directive).
 
 Resolved version: **`v0.0.0-20260719021426-5168b7eb3e6a`** (pseudo-version — the
@@ -16,7 +16,7 @@ its own (about half a second).
 
 ```sh
 cd examples/oban
-GOWORK=off go get github.com/malcolmston/oban@latest
+GOWORK=off go get goported.com/oban@latest
 GOWORK=off go mod tidy
 GOWORK=off go build ./...
 GOWORK=off go run .

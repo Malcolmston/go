@@ -1,5 +1,5 @@
 // Package morganparity is the cross-language parity harness for
-// github.com/malcolmston/morgan against upstream expressjs/morgan.
+// goported.com/morgan against upstream expressjs/morgan.
 //
 // It starts two subprocess runners — ../morgan/node/run.js (upstream oracle) and
 // ./go/run.go (the port) — streams every case in cases/*.json through both over
@@ -287,7 +287,7 @@ type score struct {
 
 func goModuleVersion(t *testing.T) string {
 	t.Helper()
-	out, err := runGo(t, "list", "-m", "github.com/malcolmston/morgan")
+	out, err := runGo(t, "list", "-m", "goported.com/morgan")
 	if err != nil {
 		return "unknown"
 	}

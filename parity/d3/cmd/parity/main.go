@@ -3,8 +3,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/malcolmston/d3/array"
-	"github.com/malcolmston/d3/scale"
+	"goported.com/d3/array"
+	"goported.com/d3/scale"
 	"os"
 )
 

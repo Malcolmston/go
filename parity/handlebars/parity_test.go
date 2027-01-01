@@ -1,5 +1,5 @@
 // Package parity drives the upstream handlebars.js runner and the Go
-// github.com/malcolmston/handlebars runner over the same case files and compares
+// goported.com/handlebars runner over the same case files and compares
 // their answers. Upstream is the oracle: no expectations are hand-written.
 //
 //	GOWORK=off go test ./parity/handlebars/
@@ -248,10 +248,10 @@ func goModuleVersion(t *testing.T) string {
 		return ""
 	}
 	for _, line := range strings.Split(string(b), "\n") {
-		if strings.Contains(line, "github.com/malcolmston/handlebars") {
+		if strings.Contains(line, "goported.com/handlebars") {
 			f := strings.Fields(strings.TrimSpace(line))
 			for i, w := range f {
-				if w == "github.com/malcolmston/handlebars" && i+1 < len(f) {
+				if w == "goported.com/handlebars" && i+1 < len(f) {
 					return w + "@" + f[i+1]
 				}
 			}

@@ -5,7 +5,7 @@
   **locked to `phoenix_live_view 1.2.9`** by `elixir/mix.lock` (with
   `phoenix 1.8.9`, `phoenix_html 4.3.0`, `phoenix_template 1.0.4`, `plug 1.20.3`).
   The runner is an escript built from `elixir/`.
-- **Port**: `github.com/malcolmston/liveview@v0.3.0`, consumed as a published
+- **Port**: `goported.com/liveview@v0.4.0`, consumed as a published
   module (no `replace` directive).
 - **Toolchain used**: Elixir 1.20.3 / Erlang OTP 29, Go 1.24 (`GOWORK=off`).
 - **Score**: see `parity.json`, rewritten by `go test`.
@@ -146,7 +146,7 @@ carry `@moduledoc false` and are marked *(hidden)* below; compiler-generated
 noise and anonymous-function stubs are filtered out.
 
 The Go side was enumerated with
-`GOWORK=off go doc -all github.com/malcolmston/liveview` over the same module
+`GOWORK=off go doc -all goported.com/liveview` over the same module
 version `go.mod` pins: **161 exported symbols** (136 functions/methods, 25
 types).
 

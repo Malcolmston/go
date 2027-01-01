@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/minimatch"
+	"goported.com/minimatch"
 )
 
 func main() { fmt.Println(minimatch.Match("src/lib/main.go", "**/*.go", minimatch.Options{})) }

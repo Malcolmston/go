@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/express/keygrip"
+	"goported.com/express/keygrip"
 )
 
 type request struct {

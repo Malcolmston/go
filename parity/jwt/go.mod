@@ -2,6 +2,6 @@ module github.com/malcolmston/go-parity/jwt
 
 go 1.26.5
 
-require github.com/malcolmston/jwt v0.3.0
+require goported.com/jwt v0.5.0
 
-replace github.com/malcolmston/jwt => ../../jwt
+replace goported.com/jwt => ../../jwt

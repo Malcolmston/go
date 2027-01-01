@@ -7,7 +7,7 @@
 //
 //	{"id":..., "ok":true, "value":{"pass":true|false}}
 //
-// github.com/malcolmston/jest reports assertion failures through a
+// goported.com/jest reports assertion failures through a
 // TestReporter rather than by panicking, so this runner passes a recording
 // reporter and reads the outcome back off it. The port funnels two different
 // things through Errorf:
@@ -34,7 +34,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/jest"
+	"goported.com/jest"
 )
 
 // ---------------------------------------------------------------------------

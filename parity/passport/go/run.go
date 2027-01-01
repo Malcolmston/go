@@ -1,7 +1,7 @@
 // Command run is the Go-side runner for parity/passport.
 //
 // It speaks JSON Lines on stdio (see ../../HARNESS.md). For each case it
-// rebuilds a fresh github.com/malcolmston/passport application (so no session or
+// rebuilds a fresh goported.com/passport application (so no session or
 // nonce state leaks between cases), replays the request(s) described by the case
 // against it over loopback, and emits the authentication OUTCOME.
 //
@@ -31,11 +31,11 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/malcolmston/passport"
-	"github.com/malcolmston/passport/strategies/basic"
-	"github.com/malcolmston/passport/strategies/bearer"
-	"github.com/malcolmston/passport/strategies/digest"
-	"github.com/malcolmston/passport/strategies/local"
+	"goported.com/passport"
+	"goported.com/passport/strategies/basic"
+	"goported.com/passport/strategies/bearer"
+	"goported.com/passport/strategies/digest"
+	"goported.com/passport/strategies/local"
 )
 
 // ------------------------------------------------------------ fixed fixtures

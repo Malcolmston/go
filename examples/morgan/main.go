@@ -1,4 +1,4 @@
-// Example program exercising github.com/malcolmston/morgan.
+// Example program exercising goported.com/morgan.
 //
 // Everything runs in-process against an httptest server and the program exits on
 // its own. Log output is captured into a bytes.Buffer per scenario so it can be
@@ -12,7 +12,7 @@
 // FromRequest, Clfdate, ClientIP, RequestURL, RequestProtocol, StatusCategory,
 // StatusColorCode, FormatDuration, Log.String, IP.String).
 //
-// Written against the PUBLISHED module github.com/malcolmston/morgan v1.2.0.
+// Written against the PUBLISHED module goported.com/morgan v1.2.0.
 // Places where that version cannot do what is wanted are marked "HOLE:".
 package main
 
@@ -28,7 +28,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/malcolmston/morgan"
+	"goported.com/morgan"
 )
 
 // Normalise only the variable timing numbers, so runs are comparable while IPs,

@@ -3,7 +3,7 @@ module github.com/malcolmston/go-parity/sequelize
 go 1.24.7
 
 require (
-	github.com/malcolmston/sequelize v0.1.0
+	goported.com/sequelize v0.2.0
 	modernc.org/sqlite v1.37.0
 )
 
@@ -20,4 +20,4 @@ require (
 	modernc.org/memory v1.9.1 // indirect
 )
 
-replace github.com/malcolmston/sequelize => ../../sequelize
+replace goported.com/sequelize => ../../sequelize

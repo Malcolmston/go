@@ -1,6 +1,6 @@
-# github.com/malcolmston/redis — example program
+# goported.com/redis — example program
 
-A single runnable program that exercises the `github.com/malcolmston/redis` port
+A single runnable program that exercises the `goported.com/redis` port
 end to end, consumed as a published Go module (no `replace` directive, no
 reference to the sibling working tree).
 
@@ -23,7 +23,7 @@ download.
 ## Resolved module version
 
 ```
-github.com/malcolmston/redis v0.0.0-20260719021431-a0d55935a4e4
+goported.com/redis v0.4.0
 ```
 
 (This repo has no semver tags, so `@latest` resolves to a pseudo-version.)
@@ -129,4 +129,4 @@ APIs. The two `// HOLE:`-annotated lines in `main.go` are live assertions that
 ### Dependencies
 
 Clean: the module has zero third-party dependencies and no cgo, and `go get
-github.com/malcolmston/redis@latest` resolved without issue.
+goported.com/redis@latest` resolved without issue.

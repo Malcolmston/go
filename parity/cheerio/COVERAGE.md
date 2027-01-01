@@ -1,8 +1,8 @@
 # `cheerio` parity coverage
 
 - **Upstream oracle:** `cheerio@1.0.0` (pinned in `node/package.json`, installed in `node/node_modules`).
-- **Go port:** `github.com/malcolmston/cheerio v0.0.0-20260810111529-e3282199363b`
-  (added with `GOWORK=off go get github.com/malcolmston/cheerio@latest`; consumed as a
+- **Go port:** `goported.com/cheerio v0.5.0`
+  (added with `GOWORK=off go get goported.com/cheerio@latest`; consumed as a
   published module — there is no `replace` directive in `go.mod`).
 - **Harness:** `GOWORK=off go test ./parity/cheerio/` — 317 cases across 7 case files.
 - **Case score:** 306 match / 2 differ / 9 declared deviations → **99.35 %** of the
@@ -37,7 +37,7 @@ the `Cheerio.prototype` chain (walking `$.fn` and its prototypes; walking
 The Go side was enumerated with:
 
 ```sh
-GOWORK=off go doc -all github.com/malcolmston/cheerio | grep -E '^func '
+GOWORK=off go doc -all goported.com/cheerio | grep -E '^func '
 ```
 
 ## Normalisation (what is compared, and what is deliberately not)

@@ -1,6 +1,6 @@
 # axios example
 
-A single runnable program that exercises `github.com/malcolmston/axios` against an
+A single runnable program that exercises `goported.com/axios` against an
 in-process `net/http/httptest` server. **No outbound network calls are made** and the
 program terminates on its own.
 
@@ -10,7 +10,7 @@ The library is consumed as a published Go module — there is **no `replace` dir
 
 | Module | Resolved version |
 |---|---|
-| `github.com/malcolmston/axios` | `v0.0.0-20260719012427-7817c1cbf0d4` |
+| `goported.com/axios` | `v0.0.0-20260719012427-7817c1cbf0d4` |
 
 The repository carries no semver tags, so `@latest` resolves to that pseudo-version
 (commit `7817c1cbf0d4`, 2026-07-19). The published tree is byte-identical to the local
@@ -21,7 +21,7 @@ example depends on uncommitted local changes.
 
 ```sh
 cd examples/axios
-GOWORK=off go get github.com/malcolmston/axios@latest
+GOWORK=off go get goported.com/axios@latest
 GOWORK=off go mod tidy
 GOWORK=off go build ./...
 GOWORK=off go run .

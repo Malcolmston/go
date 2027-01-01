@@ -1,11 +1,11 @@
 # express example
 
 A single runnable program that exercises the real, public API of
-[`github.com/malcolmston/express`](https://github.com/Malcolmston/express) — a Go
+[`goported.com/express`](https://github.com/Malcolmston/express) — a Go
 port of Express.js.
 
-**Module version used: `github.com/malcolmston/express v0.4.0`** (resolved by
-`go get github.com/malcolmston/express@latest`; the repo has semver tags, so this
+**Module version used: `goported.com/express v0.6.0`** (resolved by
+`go get goported.com/express@latest`; the repo has semver tags, so this
 is a real tag rather than a pseudo-version). There is **no `replace` directive** —
 the example consumes the published module exactly as an outside user would.
 

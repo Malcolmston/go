@@ -15,7 +15,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/express/mimetypes"
+	"goported.com/express/mimetypes"
 )
 
 type request struct {

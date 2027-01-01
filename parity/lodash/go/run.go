@@ -24,7 +24,7 @@ import (
 	"strings"
 	"time"
 
-	lo "github.com/malcolmston/lodash"
+	lo "goported.com/lodash"
 )
 
 // ---------------------------------------------------------------------------

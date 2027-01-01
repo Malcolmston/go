@@ -1,4 +1,4 @@
-// Command jose-example exercises github.com/malcolmston/jose: JWS signing and
+// Command jose-example exercises goported.com/jose: JWS signing and
 // verification (compact, flattened/general JSON, multi-signature, detached and
 // RFC 7797 unencoded payloads), JWE encryption across every family of key
 // management algorithm (RSA-OAEP, AES-KW, AES-GCM-KW, dir, ECDH-ES, PBES2),
@@ -24,7 +24,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/malcolmston/jose"
+	"goported.com/jose"
 )
 
 func section(name string) { fmt.Printf("\n=== %s ===\n", name) }
@@ -61,7 +61,7 @@ func mustFail(label string, err error, want error) {
 }
 
 func main() {
-	fmt.Println("github.com/malcolmston/jose — example program")
+	fmt.Println("goported.com/jose — example program")
 	fmt.Println("  sig algs:  ", strings.Join(jose.SignatureAlgorithms(), " "))
 	fmt.Println("  key mgmt:  ", strings.Join(jose.KeyManagementAlgorithms(), " "))
 	fmt.Println("  content enc:", strings.Join(jose.ContentEncryptionAlgorithms(), " "))

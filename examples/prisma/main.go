@@ -1,4 +1,4 @@
-// Command prisma-example exercises github.com/malcolmston/prisma end to end
+// Command prisma-example exercises goported.com/prisma end to end
 // against a real, throwaway SQLite database created in a temp directory. No
 // external database server and no network access are required.
 package main
@@ -14,7 +14,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/malcolmston/prisma"
+	"goported.com/prisma"
 	_ "modernc.org/sqlite" // pure-Go, cgo-free SQLite driver
 )
 

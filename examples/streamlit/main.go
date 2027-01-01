@@ -1,4 +1,4 @@
-// Command streamlit-example exercises github.com/malcolmston/streamlit as an
+// Command streamlit-example exercises goported.com/streamlit as an
 // outside consumer of the published module.
 //
 // The library is a Streamlit-style data-app framework: an app function builds
@@ -23,7 +23,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/malcolmston/streamlit/st"
+	"goported.com/streamlit/st"
 )
 
 // ---------------------------------------------------------------------------

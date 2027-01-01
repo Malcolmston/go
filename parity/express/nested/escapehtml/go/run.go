@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/express/escapehtml"
+	"goported.com/express/escapehtml"
 )
 
 type request struct {

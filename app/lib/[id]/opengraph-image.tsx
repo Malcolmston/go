@@ -69,7 +69,7 @@ export default async function LibOpengraphImage({
 
   const title = lib ? `${lib.name} for Go` : 'malcolmston/go';
   const tagline = lib ? lib.tagline : 'The Node.js ecosystem, reimagined in Go.';
-  const pkg = lib ? lib.pkg : 'github.com/malcolmston';
+  const pkg = lib ? lib.pkg : 'goported.com';
 
   return new ImageResponse(
     (

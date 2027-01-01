@@ -24,7 +24,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/malcolmston/gltf"
+	"goported.com/gltf"
 )
 
 const (

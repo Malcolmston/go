@@ -54,7 +54,7 @@ describe('playground toolchains', () => {
   it('resolves real Go dependencies before denying egress for code execution', async () => {
     await run({
       language: 'go', goModule: 'chalk',
-      files: [{ path: 'main.go', content: 'package main\nimport _ "github.com/malcolmston/chalk"\nfunc main() {}' }],
+      files: [{ path: 'main.go', content: 'package main\nimport _ "goported.com/chalk"\nfunc main() {}' }],
     });
     expect(create).toHaveBeenCalledWith(expect.objectContaining({
       networkPolicy: { allow: ['proxy.golang.org', 'sum.golang.org', 'storage.googleapis.com'] },

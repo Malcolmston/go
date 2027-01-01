@@ -4,7 +4,7 @@ Nested harness: the oracle is the npm **`mime-types`** package, not express.
 Upstream pinned at `mime-types@2.1.35` in [`node/package.json`](node/package.json)
 — the version express@4.21.2 resolves, so this score is consistent with the
 top-level express harness. Go port is
-`github.com/malcolmston/express/mimetypes` in the `express` submodule.
+`goported.com/express/mimetypes` in the `express` submodule.
 
 ## How the upstream inventory was derived
 

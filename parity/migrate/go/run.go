@@ -33,7 +33,7 @@ import (
 	"strings"
 	"time"
 
-	migrate "github.com/malcolmston/migrate"
+	migrate "goported.com/migrate"
 	_ "modernc.org/sqlite"
 )
 

@@ -2,7 +2,7 @@
 
 Parse and generate supported CSS syntax.
 
-Uses the published module `github.com/malcolmston/csstree@v0.1.0`.
+Uses the published module `goported.com/csstree@v0.2.0`.
 
 ```sh
 GOWORK=off go mod tidy

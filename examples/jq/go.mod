@@ -2,4 +2,4 @@ module github.com/malcolmston/go-examples/jq
 
 go 1.24.7
 
-require github.com/malcolmston/jq v0.0.0-20260725030912-6bc45a301980
+require goported.com/jq v0.2.0

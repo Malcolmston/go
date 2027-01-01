@@ -8,7 +8,7 @@ protocol revision and its re-export of that parser).
 
 - **Upstream oracle:** `engine.io-parser@5.2.3`, `engine.io@6.6.4`
   (pinned in `node/package.json`, `node/package-lock.json`), Node v24.18.0.
-- **Port under test:** `github.com/malcolmston/socketio/engineio`
+- **Port under test:** `goported.com/socketio/engineio`
   (`replace` → `../../../../socket.io`).
 - **Run:** `npm install` in `node/`, then `GOWORK=off go test .` from this
   directory. `GOWORK=off` is required: the harness is its own module, outside the

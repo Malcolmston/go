@@ -1,7 +1,7 @@
 # `express/striptags` vs npm `striptags`
 
 Oracle: **striptags@3.2.0** (pinned in `node/package.json`).
-Port: `github.com/malcolmston/express/striptags`.
+Port: `goported.com/express/striptags`.
 Harness: `GOWORK=off go test .` in this directory, after `npm install` in `node/`.
 
 ## How the upstream inventory was derived

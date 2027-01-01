@@ -3,7 +3,7 @@ module github.com/malcolmston/go-examples/migrate
 go 1.24.7
 
 require (
-	github.com/malcolmston/migrate v0.0.0-20260719021422-a57fafd75ccd
+	goported.com/migrate v0.4.0
 	modernc.org/sqlite v1.38.2
 )
 

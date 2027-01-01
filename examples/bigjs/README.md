@@ -1,6 +1,6 @@
 # Big.js runnable example
 
-Finite decimal arithmetic with explicit precision and rounding. Consumes the published `github.com/malcolmston/bigjs@v0.1.0` module, without a replacement.
+Finite decimal arithmetic with explicit precision and rounding. Consumes the published `goported.com/bigjs@v0.2.0` module, without a replacement.
 
 ```sh
 GOWORK=off go mod tidy

@@ -36,7 +36,7 @@ const (
 )
 
 // goModulePath is the published port under test; there is no replace directive.
-const goModulePath = "github.com/malcolmston/migrate"
+const goModulePath = "goported.com/migrate"
 
 // ------------------------------------------------------------------ case files
 

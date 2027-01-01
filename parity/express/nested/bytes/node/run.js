@@ -1,5 +1,5 @@
 // Upstream parity runner for visionmedia/bytes.js — the oracle for the
-// github.com/malcolmston/express/bytes port.
+// goported.com/express/bytes port.
 //
 // The pinned oracle is bytes@3.1.2, npm's `latest`, and the revision the port
 // was written against (express/bytes/bytes_parity_test.go cites that tag's

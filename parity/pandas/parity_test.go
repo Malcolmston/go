@@ -1,5 +1,5 @@
 // Package parity drives the upstream (pandas) runner and the Go
-// (github.com/malcolmston/pandas) runner over the same cases and compares
+// (goported.com/pandas) runner over the same cases and compares
 // their answers. Upstream is the oracle; nothing here is hand-written
 // expectation.
 //
@@ -347,7 +347,7 @@ type score struct {
 }
 
 func goModuleVersion() string {
-	out, err := exec.Command("go", "list", "-m", "github.com/malcolmston/pandas").Output()
+	out, err := exec.Command("go", "list", "-m", "goported.com/pandas").Output()
 	if err != nil {
 		return "unknown"
 	}

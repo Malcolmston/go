@@ -1,4 +1,4 @@
-// Command lucene-example exercises github.com/malcolmston/lucene: it builds an
+// Command lucene-example exercises goported.com/lucene: it builds an
 // in-memory inverted index over a small document corpus and then runs term,
 // phrase, boolean, prefix/wildcard, regexp, fuzzy and range queries against it,
 // inspecting scoring order, analyzer behaviour, statistics, facets,
@@ -10,7 +10,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/lucene"
+	"goported.com/lucene"
 )
 
 // corpus is the document set indexed by every section below. Field "year" is

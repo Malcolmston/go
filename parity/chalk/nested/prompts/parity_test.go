@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Node/prompts@2.4.2) and Go
-// (github.com/malcolmston/chalk/prompts) runners over the same case files and
+// (goported.com/chalk/prompts) runners over the same case files and
 // compares their answers. Upstream is the oracle: nothing here hand-writes an
 // expected value.
 //
@@ -281,7 +281,7 @@ func goModuleVersion() string {
 		return "unknown"
 	}
 	if m := modLine.FindSubmatch(raw); m != nil {
-		return "github.com/malcolmston/chalk/prompts " + string(m[1])
+		return "goported.com/chalk/prompts " + string(m[1])
 	}
 	return "unknown"
 }

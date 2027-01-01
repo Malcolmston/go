@@ -1,5 +1,5 @@
 // Package parity drives the upstream (otpauth@9.5.1) and Go
-// (github.com/malcolmston/express/otpauth) runners over an identical set of
+// (goported.com/express/otpauth) runners over an identical set of
 // cases and compares their answers. Upstream is the oracle: nothing here
 // hand-writes an expectation.
 //
@@ -35,7 +35,7 @@ const (
 	// npmPackage is the upstream npm package that acts as the oracle.
 	npmPackage = "otpauth"
 	// goImport is the Go package the runner exercises.
-	goImport = "github.com/malcolmston/express/otpauth"
+	goImport = "goported.com/express/otpauth"
 )
 
 // ------------------------------------------------------------- case files
@@ -412,7 +412,7 @@ func goModuleVersion(t *testing.T) string {
 	for _, line := range strings.Split(string(b), "\n") {
 		f := strings.Fields(line)
 		for i, w := range f {
-			if w == "github.com/malcolmston/express" && i+1 < len(f) {
+			if w == "goported.com/express" && i+1 < len(f) {
 				return w + "@" + f[i+1]
 			}
 		}

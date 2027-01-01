@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/jsonc"
+	"goported.com/jsonc"
 )
 
 func main() {

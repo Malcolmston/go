@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/glob"
+	"goported.com/glob"
 	"testing/fstest"
 )
 

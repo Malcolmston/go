@@ -39,7 +39,7 @@ import (
 	"strconv"
 	"strings"
 
-	mpl "github.com/malcolmston/matplotlib"
+	mpl "goported.com/matplotlib"
 )
 
 // ---------------------------------------------------------------- wire types

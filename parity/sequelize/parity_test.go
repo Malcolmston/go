@@ -1,5 +1,5 @@
 // Package parity drives the upstream (sequelize over SQLite) and Go
-// (github.com/malcolmston/sequelize) runners over an identical set of cases and
+// (goported.com/sequelize) runners over an identical set of cases and
 // compares their answers. Upstream is the oracle: nothing here hand-writes an
 // expectation.
 //
@@ -391,7 +391,7 @@ func goModuleVersion(t *testing.T) string {
 	for _, line := range strings.Split(string(b), "\n") {
 		f := strings.Fields(line)
 		for i, w := range f {
-			if w == "github.com/malcolmston/sequelize" && i+1 < len(f) {
+			if w == "goported.com/sequelize" && i+1 < len(f) {
 				return w + "@" + f[i+1]
 			}
 		}

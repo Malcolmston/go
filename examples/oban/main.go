@@ -1,4 +1,4 @@
-// Command oban-example exercises the github.com/malcolmston/oban background job
+// Command oban-example exercises the goported.com/oban background job
 // engine end to end against its in-memory store. Everything runs in process:
 // no database, no network, and every loop is bounded so the program terminates
 // on its own.
@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/malcolmston/oban"
+	"goported.com/oban"
 )
 
 func section(title string) {

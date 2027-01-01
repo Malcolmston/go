@@ -24,7 +24,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/malcolmston/express/sanitizehtml"
+	"goported.com/express/sanitizehtml"
 )
 
 type request struct {

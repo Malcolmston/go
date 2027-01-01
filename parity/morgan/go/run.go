@@ -8,7 +8,7 @@
 //	     {"id":"...","ok":false,"error":"..."}
 //
 // <spec> drives a real request/response exchange through a real net/http server
-// with github.com/malcolmston/morgan mounted on it; the emitted access-log line
+// with goported.com/morgan mounted on it; the emitted access-log line
 // (normalised, see normalise) is the comparable artefact. The node runner in
 // ../node/run.js performs the identical exchange against upstream morgan.
 package main
@@ -27,7 +27,7 @@ import (
 	"sync"
 	"time"
 
-	morgan "github.com/malcolmston/morgan"
+	morgan "goported.com/morgan"
 )
 
 // ---------------------------------------------------------------------------

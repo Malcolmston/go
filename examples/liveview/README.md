@@ -1,12 +1,12 @@
 # liveview example
 
 A runnable, self-terminating program that exercises
-[`github.com/malcolmston/liveview`](https://github.com/malcolmston/liveview)
+[`goported.com/liveview`](https://github.com/malcolmston/liveview)
 (a Phoenix LiveView-style server-rendered stateful UI framework for Go) as an
 **external consumer of the published module** — there is no `replace`
 directive; the dependency is resolved from the module proxy.
 
-**Resolved module version:** `github.com/malcolmston/liveview v0.0.0-20260719012639-59c5d74e34c6`
+**Resolved module version:** `goported.com/liveview v0.4.0`
 (pseudo-version; the repo has no semver tags.)
 
 ## Run

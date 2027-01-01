@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/jest"
+	"goported.com/jest"
 )
 
 // The Describe/It/BeforeEach organisation API, Each/DescribeEach and the

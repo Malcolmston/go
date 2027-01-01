@@ -1,6 +1,6 @@
 # jose example
 
-A single runnable program that exercises `github.com/malcolmston/jose` (the Go
+A single runnable program that exercises `goported.com/jose` (the Go
 port of `panva/jose`) across JWS, JWE, JWK and the exported JWA primitives. All
 keys are generated in-process; there are no network calls at runtime and the
 program terminates on its own.
@@ -12,7 +12,7 @@ would — there is no `replace` directive and no reference to the local
 ## Resolved version
 
 ```
-github.com/malcolmston/jose v0.0.0-20260725030041-a41abfdb5595
+goported.com/jose v0.3.0
 ```
 
 The repository carries no semver tags, so `@latest` resolves to that
@@ -29,7 +29,7 @@ below as holes.
 
 ```sh
 cd examples/jose
-GOWORK=off go get github.com/malcolmston/jose@latest
+GOWORK=off go get goported.com/jose@latest
 GOWORK=off go mod tidy && GOWORK=off go build ./... && GOWORK=off go run .
 ```
 

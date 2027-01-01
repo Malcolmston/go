@@ -45,7 +45,7 @@ export function Home({ go, stats }: HomeProps) {
           <div className="portal-terminal-head"><span><i className="fa-solid fa-terminal" aria-hidden="true"/> Quick start</span><span>Go modules</span></div>
           <div className="portal-terminal-body">
             <div className="portal-terminal-kicker">Install just what you need</div>
-            <CodeBlock lang="terminal" text={'go mod init example\ngo get github.com/malcolmston/express\ngo doc github.com/malcolmston/express'}/>
+            <CodeBlock lang="terminal" text={'go mod init example\ngo get goported.com/express\ngo doc goported.com/express'}/>
             <div className="portal-terminal-links">
               <Link href="/lib/express">Express documentation <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/></Link>
               <Link href="/explore">Explore dependencies <i className="fa-solid fa-arrow-right" aria-hidden="true"/></Link>

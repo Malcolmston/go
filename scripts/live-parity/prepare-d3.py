@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(prefix='live-parity-d3-') as t:
  if archive.stat().st_size>MAX_ARCHIVE:raise RuntimeError('archive limit')
  m=DEST/'manifest.json';manifest=json.loads(m.read_text())
  if manifest['target']!='linux-amd64':raise ValueError('wrong manifest target')
- manifest['runners']['d3']=dict(id='d3',group=group,upstream='d3@7.9.0',goModule='github.com/malcolmston/d3',gitSha=sha,
+ manifest['runners']['d3']=dict(id='d3',group=group,upstream='d3@7.9.0',goModule='goported.com/d3',gitSha=sha,
  cases=len(json.loads((p/'cases.json').read_text())),entry='oracle.mjs',archiveBytes=archive.stat().st_size,rawBytes=raw,sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),target='linux-amd64')
  m.write_text(json.dumps(manifest,indent=2)+'\n')
 print('Prepared D3:',len(manifest['runners']),'regular runners')

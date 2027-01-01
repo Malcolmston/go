@@ -1,9 +1,9 @@
 {
-  "module": "github.com/malcolmston/zod",
+  "module": "goported.com/zod",
   "generatedAt": "2027-01-01T02:33:43Z",
   "packages": [
     {
-      "importPath": "github.com/malcolmston/zod",
+      "importPath": "goported.com/zod",
       "name": "zod",
       "synopsis": "Package zod provides immutable, Zod-inspired validation schemas for JSON data.",
       "doc": "Package zod provides immutable, Zod-inspired validation schemas for JSON data.\n",
@@ -279,7 +279,7 @@
       "examples": [
         {
           "name": "Object",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/malcolmston/zod\"\n)\n\nfunc main() {\n\tuser := zod.Object(zod.Shape{\n\t\t\"name\": zod.String().Min(1),\n\t\t\"age\":  zod.Number().Int().Min(18).Optional(),\n\t\t\"role\": zod.String().Default(\"user\"),\n\t})\n\tparsed, err := user.Parse(map[string]any{\"name\": \"Ada\"})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdata := parsed.(map[string]any)\n\tfmt.Println(data[\"name\"], data[\"role\"])\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"goported.com/zod\"\n)\n\nfunc main() {\n\tuser := zod.Object(zod.Shape{\n\t\t\"name\": zod.String().Min(1),\n\t\t\"age\":  zod.Number().Int().Min(18).Optional(),\n\t\t\"role\": zod.String().Default(\"user\"),\n\t})\n\tparsed, err := user.Parse(map[string]any{\"name\": \"Ada\"})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdata := parsed.(map[string]any)\n\tfmt.Println(data[\"name\"], data[\"role\"])\n}",
           "output": "Ada user"
         }
       ]

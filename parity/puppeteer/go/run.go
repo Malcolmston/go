@@ -29,7 +29,7 @@ import (
 	"strconv"
 	"strings"
 
-	pp "github.com/malcolmston/puppeteer"
+	pp "goported.com/puppeteer"
 )
 
 var (

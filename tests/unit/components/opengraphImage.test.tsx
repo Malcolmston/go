@@ -87,7 +87,7 @@ describe('app/lib/[id]/opengraph-image', () => {
     expect(text).toContain('Express for Go');
     expect(text).toContain('98.9%');
     expect(text).toContain('parity vs express@4.21.2');
-    expect(text).toContain('github.com/malcolmston/express');
+    expect(text).toContain('goported.com/express');
   });
 
   it('omits a score for a library with no harness instead of inventing one', async () => {

@@ -1,7 +1,7 @@
 # `express/htmlentities` vs npm `html-entities`
 
 Oracle: **html-entities@2.6.0** (pinned in `node/package.json`).
-Port: `github.com/malcolmston/express/htmlentities`.
+Port: `goported.com/express/htmlentities`.
 Harness: `GOWORK=off go test .` in this directory, after `npm install` in `node/`.
 
 ## How the upstream inventory was derived

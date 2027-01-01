@@ -1,9 +1,9 @@
 {
-  "module": "github.com/malcolmston/lodash",
+  "module": "goported.com/lodash",
   "generatedAt": "2026-08-05T11:13:34Z",
   "packages": [
     {
-      "importPath": "github.com/malcolmston/lodash",
+      "importPath": "goported.com/lodash",
       "name": "lodash",
       "synopsis": "Package lodash is a comprehensive, type-safe functional utility library for Go, inspired by the JavaScript library lodash.",
       "doc": "Package lodash is a comprehensive, type-safe functional utility library for\nGo, inspired by the JavaScript library lodash. It is implemented entirely\nwith the Go standard library and leans on Go 1.24 generics so that helpers\nstay type-safe without external dependencies.\n\nAll functions are pure and non-mutating unless explicitly documented\notherwise: they return new slices or maps rather than modifying their\narguments. Any randomness is injected via a *math/rand.Rand so that behavior\nis fully deterministic and testable.\n\n# Collections and slices\n\nTransform, query and reshape slices:\n\n\tMap, MapI, Filter, Reject, Reduce, ReduceRight, ForEach, ForEachI,\n\tForEachRight, Find, FindLast, FindIndex, FindLastIndex, Every, Some, None,\n\tIncludes, IndexOf, LastIndexOf, IndexOfFrom, LastIndexOfFrom, GroupBy,\n\tKeyBy, CountBy, Partition, Uniq, UniqBy, SortedUniq, SortedUniqBy, Chunk,\n\tFlatten, FlattenDeep, FlattenDepth, FlatMap, Compact, Reverse, Zip, ZipWith,\n\tUnzip, UnzipWith, ZipObject, Difference, DifferenceBy, DifferenceWith,\n\tIntersection, IntersectionBy, IntersectionWith, Union, UnionBy, UnionWith,\n\tXor, XorBy, XorWith, Without, Pull, PullAll, PullAllBy, PullAt, Remove,\n\tTake, TakeRight, TakeWhile, TakeRightWhile, Drop, DropRight, DropWhile,\n\tDropRightWhile, Head, First, Last, Nth, Initial, Tail, Slice, Join, Sample,\n\tSampleN, Shuffle, SortBy, OrderBy, SortedIndex, SortedIndexBy, SortedIndexOf,\n\tSortedLastIndex, SortedLastIndexBy, SortedLastIndexOf, Concat, Fill.\n\n# Math and numbers\n\nAggregate, constrain and compute over numeric data:\n\n\tSum, SumBy, Mean, MeanBy, Min, MinBy, Max, MaxBy, Add, Subtract, Multiply,\n\tDivide, Clamp, Round, Floor, Ceil, Random, RandomFloat, Range, RangeStep,\n\tRangeRight, InRange.\n\n# Objects and maps\n\nInspect and reshape maps, including nested map[string]any access with dotted\nand bracket paths:\n\n\tKeys, SortedKeys, Values, Entries, FromEntries, ToPairs, FromPairs,\n\tZipObject, Pick, PickBy, Omit, OmitBy, MapKeys, MapValues, Invert, InvertBy,\n\tMerge, MergeWith, Assign, AssignWith, Defaults, DefaultsDeep, Transform,\n\tForOwn, FindKey, Size, Get, GetOr, Has, At, Result, Set, Unset, Update,\n\tToPath.\n\n# Strings\n\nCase conversion, formatting, escaping and templating:\n\n\tWords, CamelCase, PascalCase, SnakeCase, KebabCase, StartCase, LowerCase,\n\tUpperCase, ToLower, ToUpper, Capitalize, UpperFirst, LowerFirst, Pad,\n\tPadStart, PadEnd, Truncate, Repeat, Deburr, Trim, TrimStart, TrimEnd,\n\tEscape, Unescape, EscapeRegExp, Replace, Split, StartsWith, EndsWith,\n\tTemplate.\n\n# Lang and value helpers\n\nClone, compare and interrogate arbitrary values:\n\n\tClone, CloneDeep, IsEqual, Eq, IsEmpty, IsMatch, IsNil, IsPlainObject,\n\tIsString, IsBool, IsNumber, IsInteger, IsSlice, IsMap, IsError,\n\tIsObjectLike, IsNaN, IsFinite, CastArray, ToArray, DefaultTo, Gt, Gte, Lt,\n\tLte, ToNumber, ToInteger, ToFinite, ToSafeInteger, ToString, Conforms,\n\tConformsTo.\n\n# Function combinators\n\nCompose, adapt and constrain functions:\n\n\tCurry, Curry3, Partial, PartialRight, Flow, FlowRight, Compose, Cond, Over,\n\tOverEvery, OverSome, OverArgs, Negate, Ary, Unary, Flip, Rearg, Spread,\n\tNthArg, Wrap, Once, Memoize, MemoizeBy, NewDebouncer, NewThrottler, After,\n\tBefore.\n\n# Utilities and sequences\n\nGeneral-purpose helpers and a lazy value wrapper for method chaining:\n\n\tIdentity, Constant, Noop, Times, UniqueID, Property, PropertyOf, Matches,\n\tAttempt, StubArray, StubObject, StubString, StubTrue, StubFalse, Chain\n\t(with Value, Thru and Tap).\n",
@@ -1883,37 +1883,37 @@
       "examples": [
         {
           "name": "",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\tlodash \"github.com/malcolmston/lodash\"\n)\n\nfunc main() {\n\tnums := []int{1, 2, 3, 4, 5, 6}\n\tevens := lodash.Filter(nums, func(n int) bool { return n%2 == 0 })\n\tdoubled := lodash.Map(evens, func(n int) int { return n * 2 })\n\ttotal := lodash.Sum(doubled)\n\tfmt.Println(evens)\n\tfmt.Println(doubled)\n\tfmt.Println(total)\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\tlodash \"goported.com/lodash\"\n)\n\nfunc main() {\n\tnums := []int{1, 2, 3, 4, 5, 6}\n\tevens := lodash.Filter(nums, func(n int) bool { return n%2 == 0 })\n\tdoubled := lodash.Map(evens, func(n int) int { return n * 2 })\n\ttotal := lodash.Sum(doubled)\n\tfmt.Println(evens)\n\tfmt.Println(doubled)\n\tfmt.Println(total)\n}",
           "output": "[2 4 6]\n[4 8 12]\n24",
           "doc": "Example demonstrates chaining a few of the collection helpers together.\n"
         },
         {
           "name": "CamelCase",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\tlodash \"github.com/malcolmston/lodash\"\n)\n\nfunc main() {\n\tfmt.Println(lodash.CamelCase(\"Foo Bar-baz\"))\n\tfmt.Println(lodash.SnakeCase(\"fooBarBaz\"))\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\tlodash \"goported.com/lodash\"\n)\n\nfunc main() {\n\tfmt.Println(lodash.CamelCase(\"Foo Bar-baz\"))\n\tfmt.Println(lodash.SnakeCase(\"fooBarBaz\"))\n}",
           "output": "fooBarBaz\nfoo_bar_baz",
           "doc": "ExampleCamelCase demonstrates string case conversion.\n"
         },
         {
           "name": "Flow",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\tlodash \"github.com/malcolmston/lodash\"\n)\n\nfunc main() {\n\tpipeline := lodash.Flow(\n\t\tfunc(n int) int { return n + 1 },\n\t\tfunc(n int) int { return n * 2 },\n\t)\n\tfmt.Println(pipeline(3))\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\tlodash \"goported.com/lodash\"\n)\n\nfunc main() {\n\tpipeline := lodash.Flow(\n\t\tfunc(n int) int { return n + 1 },\n\t\tfunc(n int) int { return n * 2 },\n\t)\n\tfmt.Println(pipeline(3))\n}",
           "output": "8",
           "doc": "ExampleFlow demonstrates composing transforms left to right.\n"
         },
         {
           "name": "Get",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\tlodash \"github.com/malcolmston/lodash\"\n)\n\nfunc main() {\n\tdata := map[string]any{\n\t\t\"user\": map[string]any{\n\t\t\t\"roles\": []any{\"admin\", \"editor\"},\n\t\t},\n\t}\n\trole, _ := lodash.Get(data, \"user.roles[0]\")\n\tfmt.Println(role)\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\tlodash \"goported.com/lodash\"\n)\n\nfunc main() {\n\tdata := map[string]any{\n\t\t\"user\": map[string]any{\n\t\t\t\"roles\": []any{\"admin\", \"editor\"},\n\t\t},\n\t}\n\trole, _ := lodash.Get(data, \"user.roles[0]\")\n\tfmt.Println(role)\n}",
           "output": "admin",
           "doc": "ExampleGet demonstrates deep-path access into a nested map using bracket and\ndotted notation.\n"
         },
         {
           "name": "GroupBy",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\tlodash \"github.com/malcolmston/lodash\"\n)\n\nfunc main() {\n\twords := []string{\"apple\", \"banana\", \"avocado\", \"cherry\", \"blueberry\"}\n\tgroups := lodash.GroupBy(words, func(s string) byte { return s[0] })\n\tfmt.Println(groups['a'])\n\tfmt.Println(groups['b'])\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\tlodash \"goported.com/lodash\"\n)\n\nfunc main() {\n\twords := []string{\"apple\", \"banana\", \"avocado\", \"cherry\", \"blueberry\"}\n\tgroups := lodash.GroupBy(words, func(s string) byte { return s[0] })\n\tfmt.Println(groups['a'])\n\tfmt.Println(groups['b'])\n}",
           "output": "[apple avocado]\n[banana blueberry]",
           "doc": "ExampleGroupBy shows grouping elements by a computed key.\n"
         },
         {
           "name": "Chain",
-          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\tlodash \"github.com/malcolmston/lodash\"\n)\n\nfunc main() {\n\tresult := lodash.Chain([]int{1, 2, 3, 4}).\n\t\tThru(func(s []int) []int { return lodash.Filter(s, func(n int) bool { return n%2 == 0 }) }).\n\t\tThru(func(s []int) []int { return lodash.Map(s, func(n int) int { return n * n }) }).\n\t\tValue()\n\tfmt.Println(result)\n}",
+          "code": "package main\n\nimport (\n\t\"fmt\"\n\n\tlodash \"goported.com/lodash\"\n)\n\nfunc main() {\n\tresult := lodash.Chain([]int{1, 2, 3, 4}).\n\t\tThru(func(s []int) []int { return lodash.Filter(s, func(n int) bool { return n%2 == 0 }) }).\n\t\tThru(func(s []int) []int { return lodash.Map(s, func(n int) int { return n * n }) }).\n\t\tValue()\n\tfmt.Println(result)\n}",
           "output": "[4 16]",
           "doc": "ExampleChain demonstrates the lazy Seq wrapper terminated by Value.\n"
         }

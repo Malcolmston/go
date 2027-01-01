@@ -2,7 +2,7 @@
 
 Nested harness: the oracle is the npm **`type-is`** package, not express.
 Upstream pinned at `type-is@1.6.18` in [`node/package.json`](node/package.json);
-Go port is `github.com/malcolmston/express/typeis` in the `express` submodule.
+Go port is `goported.com/express/typeis` in the `express` submodule.
 
 ## How the upstream inventory was derived
 

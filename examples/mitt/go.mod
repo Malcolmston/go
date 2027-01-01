@@ -2,4 +2,4 @@ module github.com/malcolmston/go-examples/mitt
 
 go 1.24.7
 
-require github.com/malcolmston/mitt v0.1.0
+require goported.com/mitt v0.2.0

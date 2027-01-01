@@ -1,5 +1,5 @@
 // Package parity drives the upstream (Node/commonmark@0.31.2) and Go
-// (github.com/malcolmston/markdown) runners over the same case files and
+// (goported.com/markdown) runners over the same case files and
 // compares their answers.
 //
 // Run with:
@@ -382,7 +382,7 @@ func goModuleVersion() string {
 		return "unknown"
 	}
 	if m := modLine.FindSubmatch(raw); m != nil {
-		return "github.com/malcolmston/markdown " + string(m[1])
+		return "goported.com/markdown " + string(m[1])
 	}
 	return "unknown"
 }

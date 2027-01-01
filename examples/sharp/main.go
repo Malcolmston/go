@@ -1,4 +1,4 @@
-// Command sharp-example exercises the github.com/malcolmston/sharp image
+// Command sharp-example exercises the goported.com/sharp image
 // processing library end to end. Every input image is generated in memory, so
 // the program needs no external asset and no network access.
 package main
@@ -15,7 +15,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/malcolmston/sharp"
+	"goported.com/sharp"
 )
 
 var outDir string

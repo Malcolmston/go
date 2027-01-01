@@ -5,8 +5,8 @@
   any other version: jq 1.8 changed several of the behaviours scored below
   (`trim`, `reverse` on strings, `limit` with a negative count, `have_decnum`), so
   an unpinned oracle would silently move the score.
-- **Go port**: `github.com/malcolmston/jq v0.0.0-20260810111538-69e9503f8dce`, consumed as a published module
-  (no `replace` directive; added with `GOWORK=off go get github.com/malcolmston/jq@latest`).
+- **Go port**: `goported.com/jq v0.2.0`, consumed as a published module
+  (no `replace` directive; added with `GOWORK=off go get goported.com/jq@latest`).
 - **Harness**: `GOWORK=off go test ./parity/jq/` — **574** cases in `cases/*.json`.
   A case is a *(filter program, input JSON, optional `$variables`)* triple and the
   compared answer is the **complete output stream** of the filter, as a JSON array.
