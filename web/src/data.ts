@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const MIGRATE: Lib = {
   id:"migrate", name:"Migrate", icon:'<i class="fa-solid fa-database"></i>', accent:"#8b5cf6",
-  pkg:"github.com/malcolmston/migrate", node:"rails/rails",
+  pkg:"goported.com/migrate", node:"rails/rails",
   repo:"https://github.com/malcolmston/migrate", docs:"https://malcolmston.github.io/migrate/",
   tagline:"ActiveRecord-style schema migrations for Go.",
   blurb:"A small, dependency-free, ActiveRecord-flavoured schema-migration toolkit for Go built entirely on top of "+
@@ -45,7 +45,7 @@ end
 
 # bin/rails db:migrate`,
   go_code:
-`import "github.com/malcolmston/migrate"
+`import "goported.com/migrate"
 
 mg := migrate.New(db) // any database/sql *sql.DB
 mg.Register(migrate.Migration{

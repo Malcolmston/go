@@ -1,3 +1,3 @@
-module github.com/malcolmston/migrate
+module goported.com/migrate
 
 go 1.24.7

@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/migrate',
+  module: 'goported.com/migrate',
   packages: [
     {
-      importPath: 'github.com/malcolmston/migrate',
+      importPath: 'goported.com/migrate',
       name: 'migrate',
       synopsis: 'Package migrate is a standard-library-only, ActiveRecord-style schema migration toolkit.',
       doc: 'Package migrate is a standard-library-only, ActiveRecord-style schema migration toolkit.',

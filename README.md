@@ -5,7 +5,7 @@ entirely on the standard library (`database/sql`). No third-party dependencies,
 no cgo.
 
 ```go
-import "github.com/malcolmston/migrate"
+import "goported.com/migrate"
 ```
 
 ## Features
