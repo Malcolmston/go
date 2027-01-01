@@ -1,3 +1,3 @@
-module github.com/malcolmston/yaml
+module goported.com/yaml
 
 go 1.24.7

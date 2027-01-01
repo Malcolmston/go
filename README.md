@@ -38,7 +38,7 @@ built entirely on the Go standard library: no third-party modules, no cgo, no
 ## Install
 
 ```sh
-go get github.com/malcolmston/yaml
+go get goported.com/yaml
 ```
 
 Requires Go 1.24 or newer.
