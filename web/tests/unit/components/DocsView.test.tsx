@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/jwt',
+  module: 'goported.com/jwt',
   packages: [
     {
-      importPath: 'github.com/malcolmston/jwt',
+      importPath: 'goported.com/jwt',
       name: 'jwt',
       synopsis: 'Package jwt is a standard-library-only implementation of JSON Web Tokens (RFC 7519).',
       doc: 'Package jwt is a standard-library-only implementation of JSON Web Tokens (RFC 7519).',

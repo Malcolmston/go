@@ -39,7 +39,7 @@ no third-party modules, no cgo, no `require` directives.
 ## Install
 
 ```sh
-go get github.com/malcolmston/jwt
+go get goported.com/jwt
 ```
 
 Requires Go 1.24 or newer.

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/malcolmston/jwt"
+	"goported.com/jwt"
 )
 
 // Example signs a token with HS256 and then parses and verifies it, printing a

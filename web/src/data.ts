@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const JWT: Lib = {
   id:"jwt", name:"JWT", icon:'<i class="fa-solid fa-key"></i>', accent:"#fb015b",
-  pkg:"github.com/malcolmston/jwt", node:"auth0/node-jsonwebtoken",
+  pkg:"goported.com/jwt", node:"auth0/node-jsonwebtoken",
   repo:"https://github.com/malcolmston/jwt", docs:"https://malcolmston.github.io/jwt/",
   tagline:"Standard-library-only JSON Web Tokens for Go.",
   blurb:"A from-scratch Go implementation of JSON Web Tokens (RFC 7519) on top of the JWS compact "+
@@ -54,7 +54,7 @@ const claims = jwt.verify(token, "my-hmac-secret", {
 });
 console.log(claims.sub);`,
   go_code:
-`import "github.com/malcolmston/jwt"
+`import "goported.com/jwt"
 
 claims := jwt.RegisteredClaims{
     Issuer:    "auth.example.com",
