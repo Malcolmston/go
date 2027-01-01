@@ -1,4 +1,4 @@
-module github.com/malcolmston/turndown
+module goported.com/turndown
 
 go 1.24.7
 

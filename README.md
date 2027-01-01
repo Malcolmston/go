@@ -7,7 +7,7 @@ A deliberate, scoped, independently implemented Go API inspired by the documente
 ## Install
 
 ```sh
-go get github.com/malcolmston/turndown@v0.1.0
+go get goported.com/turndown@v0.2.0
 ```
 
 ## Example
