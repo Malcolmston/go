@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const PANDAS: Lib = {
   id:"pandas", name:"pandas", icon:'<i class="fa-solid fa-table"></i>', accent:"#e86bb0",
-  pkg:"github.com/malcolmston/pandas", node:"pandas-dev/pandas",
+  pkg:"goported.com/pandas", node:"pandas-dev/pandas",
   repo:"https://github.com/malcolmston/pandas", docs:"https://malcolmston.github.io/pandas/",
   tagline:"pandas-style DataFrames and data analysis for Go.",
   blurb:"A from-scratch, standard-library-only Go take on pandas: a named, typed one-dimensional "+
@@ -45,7 +45,7 @@ hot = df[df["sales"] >= 100]
 means = df.groupby("city")["sales"].mean()
 print(df.describe())`,
   go_code:
-`import "github.com/malcolmston/pandas"
+`import "goported.com/pandas"
 
 df, _ := pandas.FromMap(map[string][]any{
     "city":  {"NYC", "LA", "NYC", "LA"},

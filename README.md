@@ -23,7 +23,7 @@ built entirely on the Go standard library (no cgo, no third-party modules).
 ## Install
 
 ```sh
-go get github.com/malcolmston/pandas
+go get goported.com/pandas
 ```
 
 Requires Go 1.24 or newer.
@@ -37,7 +37,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/pandas"
+	"goported.com/pandas"
 )
 
 func main() {
@@ -85,7 +85,7 @@ left2, _ := left.Merge(right, "id", pandas.LeftJoin)
 
 ## Documentation
 
-Run `go doc github.com/malcolmston/pandas` for the full API, or read the package
+Run `go doc goported.com/pandas` for the full API, or read the package
 overview in [`doc.go`](doc.go).
 
 ## License

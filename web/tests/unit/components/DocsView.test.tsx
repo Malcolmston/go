@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/pandas',
+  module: 'goported.com/pandas',
   packages: [
     {
-      importPath: 'github.com/malcolmston/pandas',
+      importPath: 'goported.com/pandas',
       name: 'pandas',
       synopsis: 'Package pandas provides pandas-style data structures for Go.',
       doc: 'Package pandas provides pandas-style data structures for Go.',

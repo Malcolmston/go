@@ -1,3 +1,3 @@
-module github.com/malcolmston/pandas
+module goported.com/pandas
 
 go 1.24

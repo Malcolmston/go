@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malcolmston/pandas"
+	"goported.com/pandas"
 )
 
 func Example() {

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.0
+
+- Move the Go module and imports to `goported.com/pandas`. Existing GitHub-path releases remain unchanged.
+
 ## 0.2.0
 
 Expanded the API toward pandas parity with 56 new exported functions/types
