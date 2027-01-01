@@ -1,5 +1,12 @@
 # pandas parity coverage
 
+> **Current aggregator pin:** `92bd5bc5762cbc5ddb6988dc89e149f48403c52f`.
+> Standalone Go tests (including race), vet, and a targeted 16-comparison-key
+> live regression against `pandas==2.3.3` passed for this checkout.
+> The case and symbol scores below and the committed parity report are
+> **historical measurements of published v0.2.0**, not a refreshed parity score
+> for the new gitlink.
+
 **Upstream oracle:** `pandas==2.3.3` (CPython 3.13, importable system install — no
 virtualenv was needed; `python3 -c "import pandas"` already worked, so nothing
 was installed for this harness).
