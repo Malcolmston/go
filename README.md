@@ -100,8 +100,8 @@ It exits non-zero on any error-level finding, so it drops into CI as is.
 
 ## `reactcli dev`
 
-Watches the project, rebuilds on save, and serves the output. Open pages reload
-themselves through a server-sent events stream injected into HTML **responses** —
+Watches the project, rebuilds on save, and serves the output. Open pages update
+through a server-sent events stream injected into HTML **responses** —
 nothing is written into your source, and the build output on disk stays byte-for-byte
 what `reactcli build` produces.
 
@@ -110,8 +110,28 @@ events, and format-on-save can touch a whole package at once. New source directo
 are watched recursively, and changes to Go module/workspace manifests trigger a
 rebuild. Generated RSC bridge files and output directories do not trigger builds.
 
-A failed build leaves the last good page on screen rather than replacing it with
-a blank document.
+If only the contents of existing built CSS files change, linked same-origin
+stylesheets are replaced in place without resetting the document or client state.
+Other output changes, missing stylesheet links (including changed unlinked
+imports), or a failed stylesheet load fall back to a full page reload. This is
+CSS hot replacement, **not** React Fast Refresh or a guarantee of preserving
+component state across Go/JavaScript edits.
+
+A failed build leaves the last good page visible with an overlay containing the
+actual build error. If the first build fails, a small waiting page connects to
+the same event stream and recovers on the next successful build. Changes made
+while a build is running are queued for a follow-up build, and missed update
+events request a conservative reload.
+
+Optional browser smoke test (requires a local Playwright installation and a
+Chrome/Chromium executable):
+
+```sh
+go build -o /tmp/reactcli-dev-test .
+PLAYWRIGHT_PACKAGE=/path/to/node_modules/@playwright/test \
+CHROME_EXECUTABLE=/path/to/chrome \
+node internal/cli/testdata/dev_browser_smoke.cjs /tmp/reactcli-dev-test
+```
 
 ## `reactcli preview`
 
