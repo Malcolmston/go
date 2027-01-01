@@ -1,3 +1,4 @@
+import hostedRepos from './hosted-repos.json' with { type: 'json' }
 const GIT_HOST = 'git.goported.com'
 const REGISTRY_HOST = 'registry.goported.com'
 const CATALOG_KEY = 'catalog/v1.json'
@@ -144,12 +145,73 @@ function escapeHTML(s) {
   return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 }
 
+// Only repositories explicitly reviewed for public publication can be served.
+const HOSTED = new Set(hostedRepos)
+const BACKEND = 'https://6a99ccf4cf0cc09dd8a1a91b34bf50ae.artifacts.cloudflare.net/git/goported/'
+export function hostedRoute(request, url) {
+  if (url.hostname !== GIT_HOST) return null
+  const m = url.pathname.match(/^\/([a-z0-9][a-z0-9_-]{0,62})\.git\/(info\/refs|git-upload-pack|git-receive-pack)$/)
+  if (!m || !HOSTED.has(m[1])) return null
+  const service = m[2] === 'info/refs' ? url.searchParams.get('service') : m[2]
+  if (!['git-upload-pack','git-receive-pack'].includes(service)) return null
+  if (m[2] === 'info/refs' ? request.method !== 'GET' || [...url.searchParams].length !== 1 : request.method !== 'POST' || url.search) return null
+  return { name:m[1], path:m[2], service }
+}
+export async function proxyHosted(request, env, route, fetcher=fetch) {
+  const headers = new Headers({'accept-encoding':'identity'})
+  const auth = request.headers.get('authorization')
+  if (route.service === 'git-receive-pack' && !auth)
+    return response('Authentication required\n',401,{'www-authenticate':'Basic realm="GoPorted Git"'})
+  for (const name of ['content-type','content-encoding','git-protocol','accept']) {
+    const value=request.headers.get(name)
+    if(value) headers.set(name,value)
+  }
+  if(auth) headers.set('authorization',auth)
+  else {
+    const repo=await env.HOSTED_GIT.get(route.name)
+    const token=await repo.createToken('read',60)
+    headers.set('authorization','Bearer '+token.plaintext)
+  }
+  const query=route.path==='info/refs'?'?service='+route.service:''
+  const options={method:request.method, headers, redirect:'manual'}
+  if(request.method==='POST') {
+    // Upload-pack negotiation needs fixed-length bytes for the Git backend.
+    // Bound the read request; authenticated receive-pack retains streaming.
+    if(route.service==='git-upload-pack') {
+      const reader=request.body?.getReader()
+      const chunks=[]; let length=0
+      if(reader) {
+        for(;;) {
+          const {done,value}=await reader.read()
+          if(done) break
+          length+=value.byteLength
+          if(length>4*1024*1024) { await reader.cancel(); return response('Git request too large\n',413) }
+          chunks.push(value)
+        }
+      }
+      const bytes=new Uint8Array(length); let offset=0
+      for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
+      options.body=bytes
+    } else { options.body=request.body; options.duplex='half' }
+  }
+  const upstream=await fetcher(BACKEND+route.name+'.git/'+route.path+query,options)
+  if(upstream.status>=500) return response('Git backend unavailable ('+upstream.status+')\n',502)
+  if(upstream.status>=300 && upstream.status<400) return response('Git backend unavailable\n',502)
+  const out={}
+  for(const name of ['content-type','www-authenticate','retry-after']) {
+    const value=upstream.headers.get(name)
+    if(value) out[name]=value
+  }
+  return response(upstream.body,upstream.status,out)
+}
+
 export default {
   async fetch(request,env) {
     const url = new URL(request.url)
     const {hostname} = url
     if(hostname!==GIT_HOST&&hostname!==REGISTRY_HOST) return notFound()
-    if(request.method!=='GET'&&request.method!=='HEAD') {
+    const hosted=hostedRoute(request,url)
+    if(!hosted&&request.method!=='GET'&&request.method!=='HEAD') {
       return response('Method not allowed\n',405,{'allow':'GET, HEAD'})
     }
     // Go's HTTP client percent-encodes the literal '!' in escaped version
@@ -160,12 +222,14 @@ export default {
     try {
       // Cloudflare supplies CF-Connecting-IP. Never accept a caller-selected X-Forwarded-For key.
       const ip=request.headers.get('cf-connecting-ip')
-      if(!ip||ip.length>45||!(/^[0-9a-fA-F:.]+$/.test(ip))||!env.RATE_LIMITER?.limit)
+      const limiter=hosted?env.HOSTED_RATE_LIMITER:env.RATE_LIMITER
+      if(!ip||ip.length>45||!(/^[0-9a-fA-F:.]+$/.test(ip))||!limiter?.limit)
         return response('Registry temporarily unavailable\n',503)
-      const limit=await env.RATE_LIMITER.limit({key:ip})
+      const limit=await limiter.limit({key:ip})
       if(limit?.success!==true) return limit?.success===false
         ?response('Too many requests\n',429,{'retry-after':'60'})
         :response('Registry temporarily unavailable\n',503)
+      if(hosted) return await proxyHosted(request,env,hosted)
       const c=await catalog(env)
       if(path==='/health') return stripHead(request,json({status:'ok',service:hostname===GIT_HOST?'goported-git':'goported-registry',readOnly:true,catalog:c.catalogState,repositories:c.repositories.size}))
       if(path==='/') return stripHead(request,json(hostname===REGISTRY_HOST
