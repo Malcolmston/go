@@ -134,11 +134,12 @@ func compileRSC(m *project.Manifest, verbose bool) error {
 	}
 	clientDir := m.Path(m.Client)
 
-	result, err := rsccompile.Scan(clientDir, "/"+m.Client)
+	compiled, err := rsccompile.Compile(clientDir, "/"+m.Client)
 	if err != nil {
 		return err
 	}
 
+	result := compiled.Result
 	for _, w := range result.Warnings {
 		printer.Warn("%s", w)
 	}
@@ -189,12 +190,10 @@ func compileRSC(m *project.Manifest, verbose bool) error {
 		return err
 	}
 
-	// Client modules are served as-is: they are plain ES modules, so copying is
-	// the whole build step.
-	if _, err := os.Stat(clientDir); err == nil {
-		if err := copyTree(clientDir, filepath.Join(m.OutDir(), m.Client)); err != nil {
-			return fmt.Errorf("copying client components: %w", err)
-		}
+	// Compile leaves ES modules and their import-map specifiers intact. All
+	// syntax/import checks ran before touching the generated bridge files.
+	if err := compiled.Write(filepath.Join(m.OutDir(), m.Client)); err != nil {
+		return fmt.Errorf("writing client components: %w", err)
 	}
 
 	if verbose {

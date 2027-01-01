@@ -167,7 +167,6 @@ var entryTemplate = template.Must(template.New("entry").Parse(
 // renders and mounts it with a real React root, so every client component in
 // the tree gets its hooks, its state and its event handlers.
 
-import { createFromFetch } from "react-server-dom-webpack/client.browser";
 import { createRoot } from "react-dom/client";
 
 // React resolves a client reference by awaiting each chunk and then requiring
@@ -187,6 +186,11 @@ globalThis.__webpack_chunk_load__ = async (url) => {
 };
 
 globalThis.__webpack_require__ = (url) => loaded.get(url);
+globalThis.__webpack_require__.u = (url) => url;
+
+// The Flight client reads and patches the webpack globals during evaluation.
+// Load it only after the complete shim exists.
+const { createFromFetch } = await import("react-server-dom-webpack/client.browser");
 
 const container = document.getElementById({{printf "%q" .MountID}});
 if (!container) {
