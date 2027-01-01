@@ -28,6 +28,8 @@ async function check(page, id, variant) {
   const marker = 'verified-' + id + '-' + variant;
   // Use the final page origin after a domain redirect, e.g. www to apex.
   const endpoint = new URL('/api/playground', page.url()).href;
+  // Wait for layout and navigation to settle before typing into Ace.
+  await box.locator('.ace_scroller').click({ position: { x: 16, y: 13 } });
   await field.focus();
   const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
   await page.keyboard.press(mac ? 'Meta+End' : 'Control+End');
