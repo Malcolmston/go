@@ -1,3 +1,3 @@
-module github.com/malcolmston/icaljs
+module goported.com/icaljs
 
 go 1.24.7
