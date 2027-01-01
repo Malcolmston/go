@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const JEST: Lib = {
   id:"jest", name:"Jest", icon:'<i class="fa-solid fa-vial-circle-check"></i>', accent:"#e64b3c",
-  pkg:"github.com/malcolmston/jest", node:"jestjs/jest",
+  pkg:"goported.com/jest", node:"jestjs/jest",
   repo:"https://github.com/malcolmston/jest", docs:"https://malcolmston.github.io/jest/",
   tagline:"Jest-style fluent assertions and mocking for Go.",
   blurb:"A standard-library-only Go framework that brings the expressive, fluent feel of JavaScript's Jest to "+
@@ -45,7 +45,7 @@ export const JEST: Lib = {
   expect(fn).toHaveBeenCalledWith(7);
 });`,
   go_code:
-`import "github.com/malcolmston/jest"
+`import "goported.com/jest"
 
 func TestMathAndMocks(t *testing.T) {
 	jest.Expect(t, 2+2).ToBe(4)

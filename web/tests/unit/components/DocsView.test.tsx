@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/jest',
+  module: 'goported.com/jest',
   packages: [
     {
-      importPath: 'github.com/malcolmston/jest',
+      importPath: 'goported.com/jest',
       name: 'jest',
       synopsis: 'Package jest provides a Jest-style assertion and mocking framework over the standard testing package.',
       doc: 'Package jest provides a Jest-style assertion and mocking framework over the standard testing package.',

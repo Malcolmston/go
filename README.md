@@ -7,7 +7,7 @@ standard library, no third-party dependencies.
 ## Install
 
 ```sh
-go get github.com/malcolmston/jest
+go get goported.com/jest
 ```
 
 Requires Go 1.24 or newer.
@@ -20,7 +20,7 @@ package mypkg
 import (
 	"testing"
 
-	"github.com/malcolmston/jest"
+	"goported.com/jest"
 )
 
 func TestExample(t *testing.T) {

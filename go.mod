@@ -1,3 +1,3 @@
-module github.com/malcolmston/jest
+module goported.com/jest
 
 go 1.24

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/malcolmston/jest"
+	"goported.com/jest"
 )
 
 // Example demonstrates configuring and inspecting a mock. Because mocks report
