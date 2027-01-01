@@ -24,6 +24,7 @@ reactcli new blog          # scaffold a project
 reactcli add tailwind      # wire in ecosystem tooling
 reactcli dev               # rebuild and reload on save
 reactcli build             # render to static HTML
+reactcli preview           # serve an existing build on localhost:4173
 reactcli doctor            # find react mistakes the compiler cannot catch
 reactcli gen component Card --prop title:string --state
 ```
@@ -47,7 +48,7 @@ author uninstalls the CLI still builds.
 `reactcli add tailwind` installs the **Tailwind standalone binary** — one
 self-contained executable — into `.react/bin` and records the resolved version
 in `react.json`. There is no `package.json`, no `node_modules`, and no
-JavaScript runtime anywhere in the project.
+required build-time JavaScript runtime. The optional client-component bridge runs React in the browser.
 
 Two properties worth knowing:
 
@@ -80,7 +81,7 @@ cleanly and then misbehaves**:
 
 | Check | What it catches |
 | ----- | --------------- |
-| `conditional-hook` | A hook behind an `if`, loop or `switch`. Hook state is matched by call order, so a hook that doesn't run every render hands every later hook the wrong slot. |
+| `conditional-hook` | A hook behind an `if`, loop or `switch`, after a conditional return, or on the right of a short-circuit expression (including explicit generic hook calls). Hook state is matched by call order, so a hook that doesn't run every render hands every later hook the wrong slot. |
 | `hook-in-closure` | A hook inside an effect body, callback or goroutine, where no component owns it. |
 | `unconverted-component` | A function with a component's signature declared as a plain `func`. Dispatch is by named type, so it renders as **nothing at all** — no error, just a missing subtree. |
 | `missing-key` | An element built in a loop with no `key`. Keyless siblings are matched by position, so inserting at the front moves every item's state onto its neighbour. |
@@ -105,10 +106,18 @@ nothing is written into your source, and the build output on disk stays byte-for
 what `reactcli build` produces.
 
 Saves are debounced: one editor save commonly produces several filesystem
-events, and format-on-save can touch a whole package at once.
+events, and format-on-save can touch a whole package at once. New source directories
+are watched recursively, and changes to Go module/workspace manifests trigger a
+rebuild. Generated RSC bridge files and output directories do not trigger builds.
 
 A failed build leaves the last good page on screen rather than replacing it with
 a blank document.
+
+## `reactcli preview`
+
+Serve the existing build without running Go, regenerating assets, or injecting
+live reload. Run `reactcli build` first. The default address is localhost:4173;
+use `--host` and `--port` to change it.
 
 ## `react.json`
 
@@ -148,6 +157,10 @@ code, and the file's contents are always exactly a function of `react.json`.
 - `reactcli new` writes a `go.mod` requiring React v0.1.0 by default.
   A local checkout is not needed; use `--react-version` to select another tag.
 - Only the Tailwind integration exists so far.
+- Live reload is a full page reload, not React Fast Refresh; it does not preserve client
+  state across source edits.
+- Client components are plain ES modules, not a JSX/TypeScript build pipeline.
+  The current RSC bridge relies on an external ESM host for its browser runtime.
 - The download path has not been exercised against the live GitHub API in
   automated tests; the checksum and pinning logic is unit-reviewed, not
   integration-tested.

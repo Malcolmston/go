@@ -205,7 +205,15 @@ func (fa *fileAnalysis) reactCall(n ast.Node) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	sel, ok := call.Fun.(*ast.SelectorExpr)
+	// Explicit type arguments are common in Go's typed hook APIs.
+	fun := call.Fun
+	switch indexed := fun.(type) {
+	case *ast.IndexExpr:
+		fun = indexed.X
+	case *ast.IndexListExpr:
+		fun = indexed.X
+	}
+	sel, ok := fun.(*ast.SelectorExpr)
 	if !ok {
 		return "", false
 	}
@@ -252,17 +260,15 @@ func (fa *fileAnalysis) check(file *ast.File) {
 // closure is never a component body, so a hook there is always wrong for a
 // second, more specific reason.
 func (fa *fileAnalysis) checkHookOrder(body *ast.BlockStmt) {
-	if body == nil {
-		return
-	}
-	for _, stmt := range body.List {
-		fa.walkForHooks(stmt, nil)
-	}
+	fa.walkForHooksIn(body, nil)
 }
 
 // walkForHooks descends one statement, recording the control-flow constructs it
 // passed through in enclosing.
 func (fa *fileAnalysis) walkForHooks(n ast.Node, enclosing []string) {
+	if n == nil {
+		return
+	}
 	switch node := n.(type) {
 	case *ast.FuncLit:
 		// A hook inside a closure — an effect body, a callback, a goroutine.
@@ -280,6 +286,7 @@ func (fa *fileAnalysis) walkForHooks(n ast.Node, enclosing []string) {
 		return
 
 	case *ast.IfStmt:
+		fa.walkForHooks(node.Init, enclosing)
 		fa.walkForHooksIn(node.Body, append(enclosing, "an if statement"))
 		if node.Else != nil {
 			fa.walkForHooks(node.Else, append(enclosing, "an else branch"))
@@ -290,19 +297,37 @@ func (fa *fileAnalysis) walkForHooks(n ast.Node, enclosing []string) {
 		return
 
 	case *ast.ForStmt:
-		fa.walkForHooksIn(node.Body, append(enclosing, "a for loop"))
+		fa.walkForHooks(node.Init, enclosing)
+		loop := append(enclosing, "a for loop")
+		fa.walkForHooks(node.Cond, loop)
+		fa.walkForHooks(node.Post, loop)
+		fa.walkForHooksIn(node.Body, loop)
 		return
 
 	case *ast.RangeStmt:
+		fa.walkForHooks(node.X, enclosing)
 		fa.walkForHooksIn(node.Body, append(enclosing, "a range loop"))
 		return
 
 	case *ast.SwitchStmt:
+		fa.walkForHooks(node.Init, enclosing)
+		fa.walkForHooks(node.Tag, enclosing)
 		fa.walkForHooksIn(node.Body, append(enclosing, "a switch statement"))
 		return
 
 	case *ast.TypeSwitchStmt:
+		fa.walkForHooks(node.Init, enclosing)
+		fa.walkForHooks(node.Assign, enclosing)
 		fa.walkForHooksIn(node.Body, append(enclosing, "a type switch"))
+		return
+
+	case *ast.BinaryExpr:
+		fa.walkForHooks(node.X, enclosing)
+		if node.Op == token.LAND || node.Op == token.LOR {
+			fa.walkForHooks(node.Y, append(enclosing, "a short-circuit expression"))
+		} else {
+			fa.walkForHooks(node.Y, enclosing)
+		}
 		return
 
 	case *ast.SelectStmt:
@@ -332,7 +357,7 @@ func (fa *fileAnalysis) walkForHooks(n ast.Node, enclosing []string) {
 			}
 			switch child.(type) {
 			case *ast.FuncLit, *ast.IfStmt, *ast.ForStmt, *ast.RangeStmt,
-				*ast.SwitchStmt, *ast.TypeSwitchStmt, *ast.SelectStmt:
+				*ast.SwitchStmt, *ast.TypeSwitchStmt, *ast.SelectStmt, *ast.BinaryExpr:
 				fa.walkForHooks(child, enclosing)
 				return false
 			}
@@ -354,9 +379,44 @@ func (fa *fileAnalysis) walkForHooksIn(block *ast.BlockStmt, enclosing []string)
 	if block == nil {
 		return
 	}
+	conditionalReturn := false
 	for _, stmt := range block.List {
-		fa.walkForHooks(stmt, enclosing)
+		context := enclosing
+		if conditionalReturn {
+			context = append(context, "control flow after a conditional return")
+		}
+		fa.walkForHooks(stmt, context)
+		if mayReturn(stmt) {
+			conditionalReturn = true
+		}
 	}
+}
+
+// mayReturn detects a return that can leave the enclosing function before
+// subsequent hooks are reached. Returns in callback/function literals are
+// unrelated to the outer function's control flow.
+func mayReturn(stmt ast.Stmt) bool {
+	switch stmt.(type) {
+	case *ast.IfStmt, *ast.ForStmt, *ast.RangeStmt, *ast.SwitchStmt,
+		*ast.TypeSwitchStmt, *ast.SelectStmt, *ast.BlockStmt:
+	default:
+		return false
+	}
+	found := false
+	ast.Inspect(stmt, func(n ast.Node) bool {
+		if found {
+			return false
+		}
+		switch n.(type) {
+		case *ast.FuncLit:
+			return false
+		case *ast.ReturnStmt:
+			found = true
+			return false
+		}
+		return true
+	})
+	return found
 }
 
 // isComponentSignature reports whether a function type is exactly

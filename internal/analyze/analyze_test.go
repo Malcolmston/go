@@ -356,3 +356,30 @@ func TestResultErrorsCount(t *testing.T) {
 		t.Errorf("warnings = %d, want %d", got, want)
 	}
 }
+
+func TestControlFlowAndGenericHooks(t *testing.T) {
+	for _, tc := range []struct {
+		name, body string
+		want       bool
+	}{
+		{"explicit type argument", "if p.Has(\"x\") { react.UseState[int](0) }", true},
+		{"multiple type arguments", "if p.Has(\"x\") { react.UseReducer[int, int](nil, 0) }", true},
+		{"after conditional return", "if p.Has(\"x\") { return nil }; react.UseState(0)", true},
+		{"nested early return", "for range p.Children() { return nil }; react.UseState(0)", true},
+		{"short circuit", "_ = p.Has(\"x\") && react.UseId() == \"\"", true},
+		{"for condition", "for react.UseId() != \"\" {}", true},
+		{"for post", "for ; p.Has(\"x\"); react.UseState(0) {}", true},
+		{"generic unconditional", "react.UseState[int](0)", false},
+		{"generic use exempt", "if p.Has(\"x\") { react.Use[int](nil) }", false},
+		{"closure return", "if p.Has(\"x\") { _ = func() int { return 1 } }; react.UseState(0)", false},
+		{"hook before conditional return", "react.UseState(0); if p.Has(\"x\") { return nil }", false},
+		{"if initializer unconditional", "if id := react.UseId(); id != \"\" {}", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			body := "var C react.Component = func(p react.Props) react.Node { " + tc.body + "; return nil }"
+			if got := has(checks(t, body), "conditional-hook"); got != tc.want {
+				t.Errorf("conditional-hook reported = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}

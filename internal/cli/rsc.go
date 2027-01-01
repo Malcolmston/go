@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -52,6 +53,9 @@ This runs automatically as part of ` + "`reactcli build`" + ` and ` + "`reactcli
 // build makes: a build should not narrate work the user did not ask about, but
 // it must still fail on a real problem.
 func compileRSC(m *project.Manifest, verbose bool) error {
+	if m.Client == "" {
+		return fmt.Errorf("RSC is not configured; run reactcli init first")
+	}
 	clientDir := m.Path(m.Client)
 
 	result, err := rsccompile.Scan(clientDir, "/"+m.Client)
@@ -88,8 +92,10 @@ func compileRSC(m *project.Manifest, verbose bool) error {
 	if err := os.MkdirAll(filepath.Dir(goPath), 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(goPath, []byte(source), 0o644); err != nil {
-		return err
+	if previous, err := os.ReadFile(goPath); err != nil || !bytes.Equal(previous, []byte(source)) {
+		if err := os.WriteFile(goPath, []byte(source), 0o644); err != nil {
+			return err
+		}
 	}
 
 	entry, err := rsccompile.GenerateEntry(opts)

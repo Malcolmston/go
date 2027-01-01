@@ -82,8 +82,9 @@ func newRootCommand() *cobra.Command {
 		Long: fmt.Sprintf(`%s
 
 React 19's programming model — components, hooks, context, suspense — as a Go
-library, with a toolchain that keeps a project pure Go. There is no JSX, no
-node_modules and no JavaScript runtime; ecosystem tools like Tailwind are wired
+library, with a toolchain that keeps the build pure Go. There is no JSX, no
+node_modules and no required build-time JavaScript runtime; optional client
+components run with React in the browser. Ecosystem tools like Tailwind are wired
 in as pinned standalone binaries.
 
 The CLI orchestrates your program rather than owning it: a project is an
@@ -108,6 +109,7 @@ ordinary Go main package, so %s does everything %s does.`,
 		newInstallCommand(),
 		newBuildCommand(),
 		newDevCommand(),
+		newPreviewCommand(),
 		newDoctorCommand(),
 		newGenerateCommand(),
 	)

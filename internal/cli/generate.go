@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"go/format"
+	"go/token"
 	"os"
 	"path/filepath"
 	"strings"
@@ -51,7 +52,7 @@ Supported prop types are string, int, bool and any (the default).`,
 			}
 
 			name := goIdentifier(args[0])
-			if name == "" {
+			if !token.IsIdentifier(name) || name == "_" {
 				return fmt.Errorf("%q does not yield a usable Go identifier", args[0])
 			}
 
@@ -63,7 +64,7 @@ Supported prop types are string, int, bool and any (the default).`,
 				return err
 			}
 
-			specs, err := parsePropSpecs(props)
+			specs, err := parsePropSpecs(props, withState)
 			if err != nil {
 				return err
 			}
@@ -115,8 +116,13 @@ Supported prop types are string, int, bool and any (the default).`,
 // emits. Each supported type maps to the Props accessor that reads it, which is
 // the point of the flag: the generated component demonstrates the typed reads
 // rather than leaving map indexing for the reader to get wrong.
-func parsePropSpecs(props []string) ([]scaffold.PropSpec, error) {
+func parsePropSpecs(props []string, withState bool) ([]scaffold.PropSpec, error) {
 	specs := make([]scaffold.PropSpec, 0, len(props))
+	used := map[string]bool{"props": true, "react": true}
+	if withState {
+		used["value"] = true
+		used["setValue"] = true
+	}
 
 	for _, raw := range props {
 		name, typ, found := strings.Cut(raw, ":")
@@ -130,6 +136,13 @@ func parsePropSpecs(props []string) ([]scaffold.PropSpec, error) {
 		}
 
 		local := lowerFirst(goIdentifier(name))
+		if !token.IsIdentifier(local) || local == "_" {
+			return nil, fmt.Errorf("prop %q has no valid Go identifier", name)
+		}
+		if used[local] {
+			return nil, fmt.Errorf("prop %q conflicts with generated identifier %q", name, local)
+		}
+		used[local] = true
 		var field string
 		switch typ {
 		case "string":
