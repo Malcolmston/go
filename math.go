@@ -34,7 +34,11 @@ func Mean[T Number](s []T) float64 {
 	if len(s) == 0 {
 		return 0
 	}
-	return float64(Sum(s)) / float64(len(s))
+	var total float64
+	for _, v := range s {
+		total += float64(v)
+	}
+	return total / float64(len(s))
 }
 
 // MeanBy returns the mean of applying fn to each element as a float64.
@@ -42,7 +46,11 @@ func MeanBy[T any, R Number](s []T, fn func(T) R) float64 {
 	if len(s) == 0 {
 		return 0
 	}
-	return float64(SumBy(s, fn)) / float64(len(s))
+	var total float64
+	for _, v := range s {
+		total += float64(fn(v))
+	}
+	return total / float64(len(s))
 }
 
 // Min returns the smallest element and true, or the zero value and false when
@@ -139,20 +147,29 @@ func RangeStep(start, end, step int) []int {
 	if step == 0 {
 		panic("lodash: RangeStep step must not be zero")
 	}
+	// Work in unsigned magnitudes so MinInt is handled without negating it
+	// as a signed integer. Stop before advancing past the end, which also
+	// prevents the next signed value from overflowing and wrapping around.
+	stride := uint(step)
+	if step < 0 {
+		stride = 0 - stride
+	}
 	var r []int
 	if start < end {
-		if step < 0 {
-			step = -step
-		}
-		for i := start; i < end; i += step {
+		for i := start; i < end; {
 			r = append(r, i)
+			if stride >= uint(end)-uint(i) {
+				break
+			}
+			i = int(uint(i) + stride)
 		}
 	} else {
-		if step > 0 {
-			step = -step
-		}
-		for i := start; i > end; i += step {
+		for i := start; i > end; {
 			r = append(r, i)
+			if stride >= uint(i)-uint(end) {
+				break
+			}
+			i = int(uint(i) - stride)
 		}
 	}
 	return r

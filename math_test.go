@@ -132,3 +132,31 @@ func TestMeanFloatPrecision(t *testing.T) {
 		t.Fatalf("mean float = %v", got)
 	}
 }
+
+func TestMeanAvoidsIntegerOverflow(t *testing.T) {
+	if got := Mean([]int8{100, 100}); got != 100 {
+		t.Errorf("Mean = %v, want 100", got)
+	}
+	if got := MeanBy([]uint8{200, 200}, func(v uint8) uint8 { return v }); got != 200 {
+		t.Errorf("MeanBy = %v, want 200", got)
+	}
+}
+
+func TestRangeStepIntegerBoundaries(t *testing.T) {
+	cases := []struct {
+		start, end, step int
+		want             []int
+	}{
+		{math.MaxInt - 1, math.MaxInt, 2, []int{math.MaxInt - 1}},
+		{math.MinInt + 1, math.MinInt, -2, []int{math.MinInt + 1}},
+		{math.MinInt, math.MaxInt, math.MinInt, []int{math.MinInt, 0}},
+		{math.MaxInt, math.MinInt, math.MinInt, []int{math.MaxInt, -1}},
+		{-2, 3, 3, []int{-2, 1}},
+		{2, -3, 3, []int{2, -1}},
+	}
+	for _, tc := range cases {
+		if got := RangeStep(tc.start, tc.end, tc.step); !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("RangeStep(%d, %d, %d) = %v; want %v", tc.start, tc.end, tc.step, got, tc.want)
+		}
+	}
+}
