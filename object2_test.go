@@ -4,7 +4,7 @@ import (
 	"sort"
 	"testing"
 
-	lodash "github.com/malcolmston/lodash"
+	lodash "goported.com/lodash"
 )
 
 func TestToPairsFromPairs(t *testing.T) {

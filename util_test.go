@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	lodash "github.com/malcolmston/lodash"
+	lodash "goported.com/lodash"
 )
 
 func TestIdentityConstantNoop(t *testing.T) {

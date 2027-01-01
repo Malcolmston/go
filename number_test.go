@@ -4,7 +4,7 @@ import (
 	"math/rand"
 	"testing"
 
-	lodash "github.com/malcolmston/lodash"
+	lodash "goported.com/lodash"
 )
 
 func TestRandomSeeded(t *testing.T) {

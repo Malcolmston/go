@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	lodash "github.com/malcolmston/lodash"
+	lodash "goported.com/lodash"
 )
 
 func TestCloneAndCloneDeep(t *testing.T) {

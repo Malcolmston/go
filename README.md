@@ -13,7 +13,7 @@ testable.
 ## Install
 
 ```sh
-go get github.com/malcolmston/lodash
+go get goported.com/lodash
 ```
 
 Requires Go 1.24 or newer.
@@ -26,7 +26,7 @@ package main
 import (
 	"fmt"
 
-	lodash "github.com/malcolmston/lodash"
+	lodash "goported.com/lodash"
 )
 
 func main() {

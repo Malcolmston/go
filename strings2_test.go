@@ -3,7 +3,7 @@ package lodash_test
 import (
 	"testing"
 
-	lodash "github.com/malcolmston/lodash"
+	lodash "goported.com/lodash"
 )
 
 func TestEscapeUnescape(t *testing.T) {

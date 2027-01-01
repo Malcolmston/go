@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/lodash',
+  module: 'goported.com/lodash',
   packages: [
     {
-      importPath: 'github.com/malcolmston/lodash',
+      importPath: 'goported.com/lodash',
       name: 'lodash',
       synopsis: 'Package lodash is a standard-library-only functional utility library for Go.',
       doc: 'Package lodash is a standard-library-only functional utility library for Go.',

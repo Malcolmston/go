@@ -1,3 +1,3 @@
-module github.com/malcolmston/lodash
+module goported.com/lodash
 
 go 1.24

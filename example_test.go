@@ -3,7 +3,7 @@ package lodash_test
 import (
 	"fmt"
 
-	lodash "github.com/malcolmston/lodash"
+	lodash "goported.com/lodash"
 )
 
 // Example demonstrates chaining a few of the collection helpers together.

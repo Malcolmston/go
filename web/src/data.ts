@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const LODASH: Lib = {
   id:"lodash", name:"lodash", icon:'<i class="fa-solid fa-toolbox"></i>', accent:"#f2a33c",
-  pkg:"github.com/malcolmston/lodash", node:"lodash/lodash",
+  pkg:"goported.com/lodash", node:"lodash/lodash",
   repo:"https://github.com/malcolmston/lodash", docs:"https://malcolmston.github.io/lodash/",
   tagline:"Type-safe, lodash-style functional utilities for Go.",
   blurb:"A comprehensive, type-safe functional utility library for Go, inspired by JavaScript's lodash and built "+
@@ -21,7 +21,7 @@ export const LODASH: Lib = {
     "Debouncer/Throttler). Every function is pure and non-mutating unless documented otherwise: helpers return new "+
     "slices or maps rather than modifying their arguments. Any randomness is injected through a *math/rand.Rand, so "+
     "Sample, SampleN and Shuffle stay fully deterministic and testable, while Debouncer and Throttler take "+
-    "injectable timers and clocks. The import path is github.com/malcolmston/lodash and the package is named lodash.",
+    "injectable timers and clocks. The import path is goported.com/lodash and the package is named lodash.",
   tags:["generics","pure/non-mutating","zero dependencies","collections","math","objects","strings","functions"],
   features:[
     "Collections — <code>Map</code>, <code>Filter</code>, <code>Reduce</code>, <code>GroupBy</code>, <code>KeyBy</code>, <code>CountBy</code>, <code>Partition</code>, <code>ForEach</code>",
@@ -50,7 +50,7 @@ const total = _.sum(doubled);   // 24
 _.camelCase("Foo Bar-baz");     // "fooBarBaz"
 _.snakeCase("fooBarBaz");       // "foo_bar_baz"`,
   go_code:
-`import lodash "github.com/malcolmston/lodash"
+`import lodash "goported.com/lodash"
 
 nums := []int{1, 2, 3, 4, 5, 6}
 evens := lodash.Filter(nums, func(n int) bool { return n%2 == 0 })
