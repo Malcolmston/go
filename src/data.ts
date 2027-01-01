@@ -4272,10 +4272,12 @@ export const FAQS: [string, string][] = [
    "Yes — each is a standalone Go module. Use Express on its own, or wire several together. Web libraries can compose through the standard http.Handler interface."],
   ["Is it production-ready?",
    "Treat them like any dependency: read the docs, run the tests, and pin your versions. Every package ships tests and CI enforces build + vet + test. The libraries prioritise faithful behaviour and a small, auditable codebase."],
+  ["Where can I browse the source or contribute?",
+   "Open <a href='/git'>GoPorted Git</a> to read the code. The <a href='/developers'>developer guide</a> covers contributions, the REST API and MCP."],
   ["Where are the full API docs?",
    "The full API references are generated from Go source and published on this website, with upstream comparison links and runnable examples."],
   ["How do I install a specific version?",
-   "Review the Releases page or the repository tags, then pin a published semantic version, such as go get goported.com/express@v0.6.0. Each committed example has its own pinned go.mod file."]
+   "Choose a version in the <a href='/repository'>Go Repository</a> and copy its install command. Your imports stay the same, for example <code>goported.com/express</code>."]
 ];
 
 // ---------- highlight ----------

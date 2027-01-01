@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { Metadata } from 'next';
+import { SITE_DESCRIPTION } from '../../app/seo';
 
 // Every top-level route must describe itself. These pages used to be client
 // components, which cannot export `metadata`, so all of them inherited the
@@ -8,6 +9,9 @@ import type { Metadata } from 'next';
 // a future refactor that turns one back into a client component (dropping the
 // export) fails here instead of silently regressing the titles.
 const ROUTES: Record<string, () => Promise<{ metadata?: Metadata }>> = {
+  '/developers': () => import('../../app/developers/page'),
+  '/git': () => import('../../app/git/page'),
+  '/repository': () => import('../../app/repository/page'),
   '/about': () => import('../../app/about/page'),
   '/ai': () => import('../../app/ai/page'),
   '/ask': () => import('../../app/ask/page'),
@@ -29,7 +33,7 @@ const CANONICAL_ROUTES: Record<string, () => Promise<{ metadata?: Metadata }>> =
 };
 
 const LAYOUT_DEFAULT_TITLE = 'malcolmston/go';
-const LAYOUT_DEFAULT_DESCRIPTION = 'The Node.js ecosystem, reimagined in Go.';
+const LAYOUT_DEFAULT_DESCRIPTION = SITE_DESCRIPTION;
 
 async function metadataFor(path: string): Promise<Metadata> {
   const mod = await CANONICAL_ROUTES[path]();

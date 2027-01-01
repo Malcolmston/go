@@ -77,7 +77,8 @@ export function Layout({ brand, tabs, active, onNav, github, renderOriginIcon, f
       const href = a.getAttribute('href') || '';
       if (!href.startsWith('#') || href.length < 2) return;
       const id = href.slice(1);
-      if (!tabIds.has(id)) return;      // in-page anchor (not a tab) → leave alone
+      // An actual section anchor (e.g. #git on /developers) takes precedence.
+      if (document.getElementById(id) || !tabIds.has(id)) return;
       e.preventDefault();
       if (id === active) return;         // already here → nothing to do
       nav(id);

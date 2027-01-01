@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { GO_MCP } from '../services';
 import { AceCode } from './AceCode';
 
 export interface AIProps {
@@ -74,8 +75,10 @@ export function AI({ assistant = false, decimal }: AIProps) {
               runnable projects. Check its citations against the source before using an answer.</>
           ) : (
             <>This deployment uses <Link href="/ask">documentation search</Link>. It finds
-              packages and symbols directly in the index without a language model or a paid search service.</>
+              packages and symbols directly in the documentation index.</>
           )}</p>
+          <p>To use GoPorted in your own AI client, connect to <code>{GO_MCP}/mcp</code> over Streamable HTTP.
+            The <Link href="/developers#mcp">MCP server</Link> lets your client search documentation, find examples and check module versions.</p>
           <details>
             <summary>What can the optional AI assistant access?</summary>
             <p>When a deployment sets <code>CHAT_MODEL</code>, the assistant can cite API entries,

@@ -67,7 +67,8 @@ describe('app/opengraph-image', () => {
     expect(responses).toHaveLength(1);
     const text = textOf(responses[0].element);
     expect(text).toContain('malcolmston/go');
-    expect(text).toContain('The Node.js ecosystem, reimagined in Go.');
+    expect(text).toContain('Independent Go ports, ready to explore.');
+    expect(text).toContain('goported.com');
     expect(text).toContain(String(LIBS.length));
     expect(responses[0].options).toEqual({ width: 1200, height: 630 });
   });

@@ -18,6 +18,7 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
+  const previousPath = useRef(pathname);
   const normalized = query.trim().toLowerCase();
   const libraries = normalized ? LIBS.filter(lib => [lib.name,lib.id,lib.pkg,ecosystemOf(lib),...lib.tags].join(' ').toLowerCase().includes(normalized)).slice(0, 6) : [];
   const current = labelForTab(active);
@@ -35,7 +36,10 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
     return () => window.removeEventListener('keydown', keyboard);
   }, []);
   useEffect(() => {
-    setOpen(false);
+    // Hydration can supply the initial pathname after the first search click.
+    if (!pathname) return;
+    if (previousPath.current && previousPath.current !== pathname) setOpen(false);
+    previousPath.current = pathname;
   }, [pathname]);
   useEffect(() => {
     if (open) { wasOpen.current = true; input.current?.focus(); }
@@ -92,6 +96,15 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
             {!normalized && <><p className="portal-result-label">Quick access</p>{[
               ['explore','Explore packages','fa-solid fa-compass'], ['ask','Documentation search','fa-solid fa-magnifying-glass'], ['howto','Getting started','fa-solid fa-book-open']
             ].map(([id,label, icon]) => <Link className="portal-result" key={id} href={pathForTab(id)} onClick={close}><i className={icon} aria-hidden="true" /><span>{label}</span><i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>)}</>}
+            {(!normalized || /git|repo|registr|proxy|developer|mcp|rest api/.test(normalized)) && <>
+              <p className="portal-result-label">Platform</p>
+              {[
+                ['git', 'fa-code-branch'], ['repository', 'fa-box-open'], ['developers', 'fa-code']
+              ].map(([id, icon]) => <Link className="portal-result" key={id} href={pathForTab(id)} onClick={close}>
+                <i className={'fa-solid ' + icon} aria-hidden="true" />
+                <span>{labelForTab(id)}</span><i className="fa-solid fa-arrow-right" aria-hidden="true" />
+              </Link>)}
+            </>}
             {libraries.length > 0 && <><p className="portal-result-label">Libraries</p>{groupByOrigin(libraries, ecosystemOf).flatMap(([, group]) => group).map(lib => <Link key={lib.id} className="portal-result" href={pathForTab(lib.id)} onClick={close}><LibraryMark id={lib.id} origin={ecosystemOf(lib)} /><span><strong>{lib.name}</strong><small>{lib.pkg}</small></span><i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>)}</>}
             {normalized.length >= 2 && <><p className="portal-result-label">API symbols</p>
               {loading && <p className="portal-result-note" role="status">Searching indexed documentation…</p>}
@@ -100,7 +113,7 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
               {hits.map(hit => <Link className="portal-result" href={pathForTab(hit.library) + '#doc/' + encodeURIComponent(hit.packageImportPath) + '/' + encodeURIComponent(hit.anchor || '')} key={hit.id} onClick={close}><i className="fa-solid fa-code" aria-hidden="true" /><span><strong>{hit.name}</strong><small>{hit.packageImportPath}</small></span><span className="result-kind">{hit.kind}</span></Link>)}
             </>}
           </div>
-          <div className="portal-dialog-footer">Esc to close <span>Search runs against the local documentation index</span></div>
+          <div className="portal-dialog-footer">Esc to close <span>Search GoPorted libraries and API symbols</span></div>
         </div>
       </div>}
     </>

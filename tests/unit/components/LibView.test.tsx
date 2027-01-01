@@ -45,11 +45,15 @@ describe('LibView', () => {
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 
-  it('renders external doc/repo links opening in a new tab', () => {
+  it('links to Git and Go Repository in the site and opens GitHub in a new tab', () => {
     render(<LibView lib={express} />);
     // Several GitHub links now render (the hero repo link plus the parity
     // pipeline's run/actions link); every external GitHub link must open safely
     // in a new tab, and the hero one points at the repo.
+    const git = screen.getByRole('link', { name: 'Git' });
+    expect(git).toHaveAttribute('href', '/git#repo-express');
+    expect(git).not.toHaveAttribute('target');
+    expect(screen.getByRole('link', { name: 'Go Repository' })).toHaveAttribute('href', '/repository#module-express');
     const githubs = screen.getAllByRole('link', { name: /GitHub/ });
     expect(githubs.length).toBeGreaterThan(0);
     for (const link of githubs) {

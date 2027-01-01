@@ -1,0 +1,41 @@
+.git-browser .git-back {
+  display: inline-flex; margin-bottom: 1.1rem; font-size: .88rem; font-weight: 600;
+}
+.git-browser h1 { display: flex; align-items: center; gap: .7rem; scroll-margin-top: 8.5rem; }
+.git-browser h1:focus { outline: none; }
+.git-browser h1 .library-mark { width: 1.1em; height: 1.1em; font-size: .85em; }
+.git-browser .git-tabs {
+  display: flex; margin: 0 0 1.2rem; flex-wrap: wrap; overflow: visible;
+}
+.git-tabs .libtab { display: inline-flex; align-items: center; white-space: nowrap; }
+.git-browser .git-tabs a:hover { text-decoration: none; color: var(--link); }
+.git-toolbar {
+  display: flex; gap: .6rem 1rem; align-items: center; flex-wrap: wrap;
+  margin-bottom: 1rem; font-size: .88rem;
+}
+.git-toolbar .release-menu { width: min(100%, 13rem); }
+.git-path { font-family: ui-monospace, monospace; font-size: .85rem; }
+.git-path span { white-space: normal; }
+.git-count { margin-left: auto; color: var(--fg-muted); font-size: .82rem; }
+.git-list { list-style: none; padding: 0; margin: 0; border-bottom: 1px solid var(--edge); }
+.git-list li { margin: 0; padding: 0; border-top: 1px solid var(--edge); }
+.git-list li > :is(a,span) {
+  display: flex; align-items: center; gap: .75rem; padding: .8rem .3rem; min-width: 0;
+  color: var(--fg); font-size: .92rem; font-weight: 550; line-height: 1.4;
+}
+.git-list li > a:hover { background: var(--portal-selected); color: var(--link); text-decoration: none; }
+.git-list i { width: 1.15rem; flex: none; text-align: center; color: var(--fg-muted); }
+.git-list i.fa-folder { color: var(--link); }
+.git-list small, .git-list code {
+  margin-left: auto; color: var(--fg-muted); font-size: .8rem; font-weight: 450;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.git-history small { display: block; margin-top: .25rem; white-space: normal; }
+.git-history code { color: var(--link); }
+@container status (max-width: 510px) {
+  .git-tabs .libtab { font-size: .8rem; padding: .55rem .25rem; }
+  .git-browser .git-tabs { gap: .4rem; justify-content: space-between; }
+  .git-toolbar .release-menu { width: 100%; }
+  .git-list li > :is(a,span) { gap: .5rem; padding-inline: 0; }
+  .git-history li a { flex-wrap: wrap; }
+}

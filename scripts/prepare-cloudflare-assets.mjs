@@ -3,7 +3,7 @@
 import { mkdir, copyFile } from 'node:fs/promises';
 const target = new URL('../.open-next/api/_data/', import.meta.url);
 await mkdir(target, { recursive: true });
-for (const file of ['graph.json', 'symbols.json', 'parity.json', 'examples.json', 'security.json']) {
+for (const file of ['graph.json', 'symbols.json', 'search-version.json', 'parity.json', 'examples.json', 'security.json']) {
   await copyFile(new URL('../api/_data/' + file, import.meta.url), new URL(file, target));
 }
 

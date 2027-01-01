@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { CodeBlock, hi } from 'go-ui';
+import { GO_REPOSITORY } from '../services';
 import { LIBS } from '../data';
 import { EcosystemIcon, ecosystemOf } from './EcosystemIcon';
 import { groupByOrigin } from '../libraryOrigins';
@@ -97,8 +98,11 @@ export function Home({ go, stats }: HomeProps) {
           <div className="card catalog-empty"><h3>No libraries match your search</h3><p>Try a different name or ecosystem.</p><button className="btn" type="button" onClick={()=>{setQuery('');setEcosystem('All');}}>Reset filters</button></div>}
       </section>
       <div className="portal-contribute">
-        <div><h3>Build with the collection</h3><p>Every module is independently versioned. Read the source, submit a report or contribute on GitHub.</p></div>
-        <a href="https://github.com/malcolmston/go" className="btn" target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-github" aria-hidden="true"/> View on GitHub</a>
+        <div><h3>Build with the collection</h3><p>Browse the source, choose a module version or <Link href="/developers">submit a contribution</Link>.</p></div>
+        <div className="portal-service-links">
+          <Link href="/git" className="btn"><i className="fa-solid fa-code-branch" aria-hidden="true"/> Git</Link>
+          <Link href={GO_REPOSITORY} className="btn"><i className="fa-solid fa-box-open" aria-hidden="true"/> Go Repository</Link>
+        </div>
       </div>
     </section>
   );
