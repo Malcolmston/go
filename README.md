@@ -1,6 +1,6 @@
 # SciPy for Go (scoped initial port)
 
-Install: `go get github.com/malcolmston/scipy@v0.1.0`.
+Install: `go get goported.com/scipy@v0.2.0`.
 
 A standard-library-only numerical package inspired by the [SciPy](https://docs.scipy.org/doc/scipy/) statistical, special-function and integration APIs. Independent implementation; no affiliation with the upstream project.
 
@@ -12,7 +12,7 @@ package main
 import (
     "fmt"
     "log"
-    "github.com/malcolmston/scipy"
+    "goported.com/scipy"
 )
 func main() {
     n := scipy.Normal{Loc: 0, Scale: 1}

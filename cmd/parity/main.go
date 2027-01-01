@@ -4,7 +4,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
-	"github.com/malcolmston/scipy"
+	"goported.com/scipy"
 	"os"
 )
 
