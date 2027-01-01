@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {hostedRoute,proxyHosted} from '../src.mjs'
-test('public reads only use repo-scoped read credentials, writes require caller auth',async()=>{
+test('public reads only use repo-scoped read credentials, all public writes are denied',async()=>{
   const url='https://git.goported.com/express.git/info/refs?service='
   const read=new Request(url+'git-upload-pack')
   const calls=[]
@@ -14,14 +14,11 @@ test('public reads only use repo-scoped read credentials, writes require caller 
   }
   assert.equal((await proxyHosted(read,env,hostedRoute(read,new URL(read.url)),upstream)).status,200)
   assert.deepEqual(calls,[['express','read',60]])
-  const write=new Request(url+'git-receive-pack')
-  assert.equal((await proxyHosted(write,env,hostedRoute(write,new URL(write.url)),upstream)).status,401)
-  const authenticated=new Request(url+'git-receive-pack',{headers:{authorization:'Bearer caller-token'}})
-  const result=await proxyHosted(authenticated,env,hostedRoute(authenticated,new URL(authenticated.url)),async(_,opts)=>{
-    assert.equal(opts.headers.get('authorization'),'Bearer caller-token')
-    return new Response('mock')
-  })
-  assert.equal(result.status,200)
+  for(const headers of [{},{authorization:'Bearer caller-token'},{authorization:'Basic fake'}]){
+    for(const write of [new Request(url+'git-receive-pack',{headers}),new Request('https://git.goported.com/express.git/git-receive-pack',{method:'POST',headers,body:'test'})]){
+      assert.equal((await proxyHosted(write,env,hostedRoute(write,new URL(write.url)),()=>{throw Error('must not contact backend')})).status,403)
+    }
+  }
   assert.equal(calls.length,1)
   for(const p of ['/go.git/info/refs?service=git-upload-pack','/express.git/info/refs?service=git-upload-pack&other=1','/express.git/config']){
     const u=new URL('https://git.goported.com'+p)

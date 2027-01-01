@@ -1,3 +1,4 @@
+import { browseGit } from './browser.mjs'
 import hostedRepos from './hosted-repos.json' with { type: 'json' }
 import publishedRepositories from '../../app/api/module-discovery/modules.json' with { type: 'json' }
 
@@ -201,24 +202,24 @@ export function hostedRoute(request, url) {
 }
 export async function proxyHosted(request, env, route, fetcher=fetch) {
   const headers = new Headers({'accept-encoding':'identity'})
-  const auth = request.headers.get('authorization')
-  if (route.service === 'git-receive-pack' && !auth)
-    return response('Authentication required\n',401,{'www-authenticate':'Basic realm="GoPorted Git"'})
+  // The public origin is read-only for every caller, regardless of headers.
+  // Maintainers publish through the private Cloudflare control plane only.
+  if (route.service === 'git-receive-pack')
+    return response('Protected repository: direct pushes are disabled. See https://git.goported.com/contribute.\n',403)
   for (const name of ['content-type','content-encoding','git-protocol','accept']) {
     const value=request.headers.get(name)
     if(value) headers.set(name,value)
   }
-  if(auth) headers.set('authorization',auth)
-  else {
-    const repo=await env.HOSTED_GIT.get(route.name)
+  const repo=await env.HOSTED_GIT.get(route.name)
+  try {
     const token=await repo.createToken('read',60)
     headers.set('authorization','Bearer '+token.plaintext)
-  }
+  } finally { try {repo?.[Symbol.dispose]?.()} catch{} }
   const query=route.path==='info/refs'?'?service='+route.service:''
   const options={method:request.method, headers, redirect:'manual'}
   if(request.method==='POST') {
     // Upload-pack negotiation needs fixed-length bytes for the Git backend.
-    // Bound the read request; authenticated receive-pack retains streaming.
+    // Bound the read request; receive-pack is always rejected above.
     if(route.service==='git-upload-pack') {
       const reader=request.body?.getReader()
       const chunks=[]; let length=0
@@ -234,7 +235,7 @@ export async function proxyHosted(request, env, route, fetcher=fetch) {
       const bytes=new Uint8Array(length); let offset=0
       for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
       options.body=bytes
-    } else { options.body=request.body; options.duplex='half' }
+    }
   }
   const upstream=await fetcher(BACKEND+route.name+'.git/'+route.path+query,options)
   if(upstream.status>=500) return response('Git backend unavailable ('+upstream.status+')\n',502)
@@ -273,13 +274,15 @@ export default {
         ?response('Too many requests\n',429,{'retry-after':'60'})
         :response('Registry temporarily unavailable\n',503)
       if(hosted) return await proxyHosted(request,env,hosted)
+      const browser=await browseGit(request,url,env,HOSTED)
+      if(browser) return stripHead(request,browser)
       const c=await catalog(env)
       const hostedMetadata=env.HOSTED_GIT&&hostname===GIT_HOST ? hostedRepos.map(name=>({name,gitUrl:'https://'+GIT_HOST+'/'+name+'.git',source:'hosted-git'})) : []
       const gitRepos=[...publicRepos(c),...hostedMetadata.filter(r=>!c.repositories.has(r.name))].sort((a,b)=>a.name.localeCompare(b.name))
-      if(path==='/health') return stripHead(request,json({status:'ok',service:hostname===GIT_HOST?'goported-git':'goported-registry',readOnly:hostedMetadata.length===0,catalog:c.catalogState,repositories:gitRepos.length,...(registryHost?{modules:publicModules(c).length}:{})}))
+      if(path==='/health') return stripHead(request,json({status:'ok',service:hostname===GIT_HOST?'goported-git':'goported-registry',readOnly:true,catalog:c.catalogState,repositories:gitRepos.length,...(registryHost?{modules:publicModules(c).length}:{})}))
       if(path==='/') return stripHead(request,json(registryHost
         ?{service:'GoPorted Go module registry',proxy:`https://${hostname}`,readOnly:true,repositories:'/v1/repositories',modules:'/v1/modules'}
-        :{service:'GoPorted Git',readOnly:hostedMetadata.length===0,protocol:hostedMetadata.length?'Git smart HTTP + snapshot fallback':'Git dumb HTTP',repositories:'/v1/repositories',registry:`https://${REGISTRY_HOST}`}))
+        :{service:'GoPorted Git',readOnly:true,protocol:hostedMetadata.length?'Git smart HTTP + snapshot fallback':'Git dumb HTTP',repositories:'/v1/repositories',registry:`https://${REGISTRY_HOST}`}))
       if(registryHost&&path==='/v1/modules')return stripHead(request,json({modules:publicModules(c)}))
       if(path==='/v1/repositories')return stripHead(request,json({repositories:gitRepos}))
       if(path.startsWith('/v1/repositories/')) {
