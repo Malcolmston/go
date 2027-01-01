@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { LibraryMark } from '../src/components/LibraryMark';
 import { ecosystemOf, groupByOrigin } from '../src/libraryOrigins';
@@ -24,7 +24,8 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
   const current = labelForTab(active);
   const isLibrary = pathname?.startsWith('/lib/');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const button = trigger.current;
     function keyboard(event: globalThis.KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -33,7 +34,11 @@ export default function SiteTopbar({ active, pathname }: { active: string; pathn
       if (event.key === 'Escape') setOpen(false);
     }
     window.addEventListener('keydown', keyboard);
-    return () => window.removeEventListener('keydown', keyboard);
+    button?.setAttribute('aria-keyshortcuts', 'Meta+k Control+k');
+    return () => {
+      window.removeEventListener('keydown', keyboard);
+      button?.removeAttribute('aria-keyshortcuts');
+    };
   }, []);
   useEffect(() => {
     // Hydration can supply the initial pathname after the first search click.

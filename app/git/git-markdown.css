@@ -30,6 +30,12 @@
   background: var(--glass-2); border-radius: 4px; white-space: break-spaces;
 }
 .git-markdown .git-image-label { font-size: .88em; color: var(--fg-muted); }
+.git-markdown a:has(> .git-image-label:only-child) {
+  display: inline-flex; align-items: center; background: var(--glass-2); border: 1px solid var(--edge);
+  border-radius: 5px; padding: .14em .55em; text-decoration: none; margin: 0 .12em .35em 0;
+  font-size: .9em; line-height: 1.55; max-width: 100%;
+}
+.git-markdown a:hover > .git-image-label { color: var(--link); }
 .view .git-markdown .lib-code pre:not(.lib-numbered) { overflow-x: auto; white-space: pre; }
 .git-markdown .git-md-table { max-width: 100%; overflow-x: auto; }
 .git-md-table table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: .9em; }
