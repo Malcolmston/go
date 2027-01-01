@@ -46,7 +46,10 @@ for(const port of requested.length?requested:ports){
   const measured=totals.match+totals.mismatch;
   assert(Math.abs(doc.parityPercent-(measured?totals.match/measured*100:0))<.011,port+' score');
   const {library,upstream,upstreamEcosystem,goModule,parityPercent}=doc;
-  assert.equal(library,port);assert.equal(goModule,'github.com/malcolmston/'+port);
+  assert.equal(library,port);
+  // Library modules now use the goported.com vanity paths. Preserve the
+  // measured module path and accept historical reports under the former path.
+  assert(['github.com/malcolmston/'+port,'goported.com/'+port].includes(goModule),port+' module path');
   const caseResults=cases.map(c=>({id:c.id,status:resultByID.get(c.id)}));
   const report={library,upstream,upstreamEcosystem,goModule,...totals,parityPercent,groups,
     mismatches:caseResults.filter(x=>x.status==='mismatch').map(x=>x.id),

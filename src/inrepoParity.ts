@@ -290,8 +290,8 @@ export const IN_REPO_PARITY = {
   },
   "mathjs": {
     "upstream": "mathjs@15.3.0",
-    "cases": 124,
-    "match": 124,
+    "cases": 238,
+    "match": 238,
     "mismatch": 0,
     "deviations": 0,
     "parityPercent": 100
