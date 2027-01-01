@@ -193,6 +193,9 @@ func (s *Store) BitPos(key string, bit int, start, end int64, useBitRange bool) 
 
 	it := s.getLive(key)
 	if it == nil {
+		if bit == 0 {
+			return 0, nil
+		}
 		return -1, nil
 	}
 	if it.kind != TypeString {

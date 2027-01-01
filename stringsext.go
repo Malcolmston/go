@@ -32,6 +32,8 @@ type GetExOptions struct {
 	PX time.Duration
 	// Persist removes any existing expiration, making the key persistent.
 	Persist bool
+	// At sets an absolute expiration time.
+	At time.Time
 }
 
 // GetEx returns the string value stored at key while optionally modifying its
@@ -55,6 +57,8 @@ func (s *Store) GetEx(key string, opts GetExOptions) (string, bool, error) {
 		it.expireAt = s.now().Add(opts.PX)
 	case opts.EX > 0:
 		it.expireAt = s.now().Add(opts.EX)
+	case !opts.At.IsZero():
+		it.expireAt = opts.At
 	}
 	return it.str, true, nil
 }

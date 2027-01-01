@@ -18,6 +18,10 @@ type SetOptions struct {
 	NX bool
 	// XX sets the key only if it already exists.
 	XX bool
+	// KeepTTL retains the expiration of the prior value.
+	KeepTTL bool
+	// At sets an absolute expiration time.
+	At time.Time
 }
 
 // Set stores str at key subject to opts. It reports whether the write happened;
@@ -28,6 +32,10 @@ func (s *Store) Set(key, str string, opts SetOptions) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	return s.setLocked(key, str, opts)
+}
+
+func (s *Store) setLocked(key, str string, opts SetOptions) bool {
 	existing := s.getLive(key)
 	if opts.NX && existing != nil {
 		return false
@@ -41,9 +49,28 @@ func (s *Store) Set(key, str string, opts SetOptions) bool {
 		it.expireAt = s.now().Add(opts.PX)
 	} else if opts.EX > 0 {
 		it.expireAt = s.now().Add(opts.EX)
+	} else if !opts.At.IsZero() {
+		it.expireAt = opts.At
+	} else if opts.KeepTTL && existing != nil {
+		it.expireAt = existing.expireAt
 	}
 	s.data[key] = it
 	return true
+}
+
+// setAndGet implements the atomic SET GET reply, including failed NX/XX.
+func (s *Store) setAndGet(key, val string, opts SetOptions) (any, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var old any
+	if it := s.getLive(key); it != nil {
+		if it.kind != TypeString {
+			return nil, ErrWrongType
+		}
+		old = it.str
+	}
+	s.setLocked(key, val, opts)
+	return old, nil
 }
 
 // Get returns the string stored at key. The boolean is false if the key is

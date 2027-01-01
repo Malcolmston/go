@@ -34,9 +34,15 @@ func scanBounds(n int, cursor uint64, count int) (start, end int, next uint64) {
 	if count <= 0 {
 		count = scanDefaultCount
 	}
+	if cursor >= uint64(n) {
+		return 0, 0, 0
+	}
 	start = int(cursor)
 	if start < 0 || start >= n {
 		return 0, 0, 0
+	}
+	if count >= n-start {
+		return start, n, 0
 	}
 	end = start + count
 	if end >= n {

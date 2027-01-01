@@ -336,6 +336,9 @@ func (s *Store) HIncrBy(key, field string, delta int64) (int64, error) {
 		}
 		cur = n
 	}
+	if addOverflowsInt64(cur, delta) {
+		return 0, ErrIncrOverflow
+	}
 	cur += delta
 	it.hash[field] = strconv.FormatInt(cur, 10)
 	return cur, nil

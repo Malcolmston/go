@@ -83,7 +83,7 @@ func extkeyspaceEncoding(it *item) string {
 func (s *Store) SetRange(key string, offset int, val string) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if offset < 0 {
+	if offset < 0 || offset > (512<<20) || len(val) > (512<<20)-offset {
 		return 0, ErrOutOfRange
 	}
 	it := s.getLive(key)

@@ -105,6 +105,7 @@ func init() {
 		"ZREVRANGE":     func(s *Store, a []string) (any, error) { return zrangeHelper(s, a, true) },
 		"ZRANGEBYSCORE": cmdZRangeByScore,
 	}
+	registerCollectionCommands()
 }
 
 func toStringSlice(members []string) []any {
@@ -121,42 +122,46 @@ func cmdSet(s *Store, a []string) (any, error) {
 	if len(a) < 2 {
 		return nil, ErrWrongArgs
 	}
-	key, val := a[0], a[1]
 	var opts SetOptions
+	get, expiry := false, false
 	for i := 2; i < len(a); i++ {
 		switch strings.ToUpper(a[i]) {
 		case "NX":
+			if opts.XX {
+				return nil, ErrSyntax
+			}
 			opts.NX = true
 		case "XX":
+			if opts.NX {
+				return nil, ErrSyntax
+			}
 			opts.XX = true
-		case "EX":
-			if i+1 >= len(a) {
+		case "GET":
+			get = true
+		case "KEEPTTL":
+			if expiry {
 				return nil, ErrSyntax
 			}
-			n, err := strconv.Atoi(a[i+1])
-			if err != nil {
-				return nil, ErrNotInteger
-			}
-			opts.EX = time.Duration(n) * time.Second
-			i++
-		case "PX":
-			if i+1 >= len(a) {
+			expiry, opts.KeepTTL = true, true
+		case "EX", "PX", "EXAT", "PXAT":
+			if expiry || i+1 >= len(a) {
 				return nil, ErrSyntax
 			}
-			n, err := strconv.Atoi(a[i+1])
+			expiry = true
+			d, at, err := parseExpiry(a[i], a[i+1], "set")
 			if err != nil {
-				return nil, ErrNotInteger
+				return nil, err
 			}
-			opts.PX = time.Duration(n) * time.Millisecond
+			opts.PX, opts.At = d, at
 			i++
 		default:
 			return nil, ErrSyntax
 		}
 	}
-	if opts.NX && opts.XX {
-		return nil, ErrSyntax
+	if get {
+		return s.setAndGet(a[0], a[1], opts)
 	}
-	if s.Set(key, val, opts) {
+	if s.Set(a[0], a[1], opts) {
 		return SimpleString("OK"), nil
 	}
 	return nil, nil
@@ -261,33 +266,8 @@ func cmdExists(s *Store, a []string) (any, error) {
 	return int64(s.Exists(a...)), nil
 }
 
-func cmdExpire(s *Store, a []string) (any, error) {
-	if len(a) != 2 {
-		return nil, ErrWrongArgs
-	}
-	n, err := strconv.Atoi(a[1])
-	if err != nil {
-		return nil, ErrNotInteger
-	}
-	if s.Expire(a[0], time.Duration(n)*time.Second) {
-		return int64(1), nil
-	}
-	return int64(0), nil
-}
-
-func cmdPExpire(s *Store, a []string) (any, error) {
-	if len(a) != 2 {
-		return nil, ErrWrongArgs
-	}
-	n, err := strconv.Atoi(a[1])
-	if err != nil {
-		return nil, ErrNotInteger
-	}
-	if s.PExpire(a[0], time.Duration(n)*time.Millisecond) {
-		return int64(1), nil
-	}
-	return int64(0), nil
-}
+func cmdExpire(s *Store, a []string) (any, error)  { return expireCommand(s, a, false, false) }
+func cmdPExpire(s *Store, a []string) (any, error) { return expireCommand(s, a, true, false) }
 
 func ttlHelper(s *Store, a []string, milli bool) (any, error) {
 	if len(a) != 1 {
@@ -360,6 +340,32 @@ func pushHelper(s *Store, a []string, left bool) (any, error) {
 }
 
 func popHelper(s *Store, a []string, left bool) (any, error) {
+	if len(a) == 2 {
+		n, err := strconv.Atoi(a[1])
+		if err != nil || n < 0 {
+			return nil, ErrOutOfRange
+		}
+		// Lock once so a concurrent update cannot change existence
+		// between deciding the null reply and performing the pop.
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		it, err := s.listItem(a[0], false)
+		if err != nil {
+			return nil, err
+		}
+		if it == nil {
+			return nil, nil
+		}
+		dir := DirRight
+		if left {
+			dir = DirLeft
+		}
+		v, err := s.listsextPop(a[0], n, dir)
+		if err != nil {
+			return nil, err
+		}
+		return toStringSlice(v), nil
+	}
 	if len(a) != 1 {
 		return nil, ErrWrongArgs
 	}
@@ -603,22 +609,82 @@ func setOpHelper(s *Store, a []string, fn func(...string) ([]string, error)) (an
 // ---- sorted sets ----
 
 func cmdZAdd(s *Store, a []string) (any, error) {
-	if len(a) < 3 || (len(a)-1)%2 != 0 {
+	if len(a) < 3 {
 		return nil, ErrWrongArgs
 	}
-	members := make([]ZMember, 0, (len(a)-1)/2)
-	for i := 1; i < len(a); i += 2 {
-		score, err := strconv.ParseFloat(a[i], 64)
-		if err != nil {
+	var opts ZAddOptions
+	incr := false
+	i := 1
+	for ; i < len(a); i++ {
+		switch strings.ToUpper(a[i]) {
+		case "NX":
+			opts.NX = true
+		case "XX":
+			opts.XX = true
+		case "GT":
+			opts.GT = true
+		case "LT":
+			opts.LT = true
+		case "CH":
+			opts.CH = true
+		case "INCR":
+			incr = true
+		default:
+			goto values
+		}
+	}
+values:
+	if (opts.NX && (opts.XX || opts.GT || opts.LT)) || (opts.GT && opts.LT) {
+		return nil, ErrSyntax
+	}
+	if len(a)-i < 2 || (len(a)-i)%2 != 0 {
+		return nil, ErrSyntax
+	}
+	if incr && len(a)-i != 2 {
+		return nil, ErrSyntax
+	}
+	members := make([]ZMember, 0, (len(a)-i)/2)
+	for ; i < len(a); i += 2 {
+		score, e := strconv.ParseFloat(a[i], 64)
+		if e != nil || math.IsNaN(score) {
 			return nil, ErrNotFloat
 		}
 		members = append(members, ZMember{Member: a[i+1], Score: score})
 	}
-	n, err := s.ZAdd(a[0], members...)
-	if err != nil {
-		return nil, err
+	if !incr {
+		return replyInt(s.ZAddWith(a[0], opts, members...))
 	}
-	return int64(n), nil
+	// INCR is one atomic conditional increment, returning the new score or
+	// null when flags reject it.
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	it, e := s.zsetItem(a[0], false)
+	if e != nil {
+		return nil, e
+	}
+	m := members[0]
+	cur, exists := float64(0), false
+	if it != nil {
+		cur, exists = it.zset.score(m.Member)
+	}
+	if opts.NX && exists || opts.XX && !exists {
+		return nil, nil
+	}
+	score := cur + m.Score
+	if math.IsNaN(score) {
+		return nil, ErrNotFloat
+	}
+	if exists && (opts.GT && score <= cur || opts.LT && score >= cur) {
+		return nil, nil
+	}
+	if it == nil {
+		it, e = s.zsetItem(a[0], true)
+		if e != nil {
+			return nil, e
+		}
+	}
+	it.zset.add(m.Member, score)
+	return formatFloat(score), nil
 }
 
 func cmdZRem(s *Store, a []string) (any, error) {
@@ -688,6 +754,11 @@ func cmdZRevRank(s *Store, a []string) (any, error) {
 func zrangeHelper(s *Store, a []string, rev bool) (any, error) {
 	if len(a) < 3 {
 		return nil, ErrWrongArgs
+	}
+	if len(a) >= 4 && strings.EqualFold(a[3], "BYLEX") {
+		tail := append([]string{}, a[:3]...)
+		tail = append(tail, a[4:]...)
+		return zlexCommand(s, tail, rev)
 	}
 	start, err1 := strconv.Atoi(a[1])
 	stop, err2 := strconv.Atoi(a[2])
@@ -772,7 +843,29 @@ func parseScoreBound(s string) (val float64, exclusive bool, err error) {
 }
 
 func formatFloat(f float64) string {
-	return strconv.FormatFloat(f, 'g', -1, 64)
+	if math.IsInf(f, 1) {
+		return "inf"
+	}
+	if math.IsInf(f, -1) {
+		return "-inf"
+	}
+	if f == 0 {
+		return "0"
+	}
+	if abs := math.Abs(f); abs >= 1e-6 && abs < 1e21 {
+		return strconv.FormatFloat(f, 'f', -1, 64)
+	}
+	v := strconv.FormatFloat(f, 'g', -1, 64)
+	if i := strings.IndexByte(v, 'e'); i >= 0 {
+		exp, e := strconv.Atoi(v[i+1:])
+		if e == nil {
+			if exp >= 0 {
+				return v[:i] + "e+" + strconv.Itoa(exp)
+			}
+			return v[:i] + "e" + strconv.Itoa(exp)
+		}
+	}
+	return v
 }
 
 // formatFloatHuman renders f the way Redis formats INCRBYFLOAT and HINCRBYFLOAT

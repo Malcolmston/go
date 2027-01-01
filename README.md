@@ -62,13 +62,23 @@ t, _ := s.Do("TYPE", "n") // redis.SimpleString("string")
 
 | Group        | Commands |
 |--------------|----------|
-| Strings      | `SET` (EX/PX/NX/XX), `GET`, `GETSET`, `APPEND`, `STRLEN`, `INCR`, `DECR`, `INCRBY`, `DECRBY` |
-| Expiration   | `EXPIRE`, `PEXPIRE`, `TTL`, `PTTL`, `PERSIST` (lazy, on-access expiry) |
-| Lists        | `LPUSH`, `RPUSH`, `LPOP`, `RPOP`, `LRANGE`, `LLEN`, `LINDEX` |
-| Hashes       | `HSET`, `HGET`, `HDEL`, `HGETALL`, `HKEYS`, `HVALS`, `HLEN`, `HEXISTS` |
-| Sets         | `SADD`, `SREM`, `SMEMBERS`, `SISMEMBER`, `SCARD`, `SINTER`, `SUNION`, `SDIFF` |
-| Sorted sets  | `ZADD`, `ZREM`, `ZSCORE`, `ZRANGE`, `ZREVRANGE`, `ZRANGEBYSCORE`, `ZRANK`, `ZREVRANK`, `ZCARD` |
-| Generic      | `DEL`, `EXISTS`, `KEYS` (glob), `TYPE`, `FLUSHALL`, `DBSIZE` |
+| Strings      | `SET` (EX/PX/EXAT/PXAT/NX/XX/GET/KEEPTTL), `GET`, `GETSET`, `GETDEL`, `GETEX`, `MGET`, `MSET`, `MSETNX`, `SETEX`, `PSETEX`, `SETNX`, `GETRANGE`, `SETRANGE`, `APPEND`, `STRLEN`, `INCR`, `DECR`, `INCRBY`, `DECRBY`, `INCRBYFLOAT` |
+| Expiration   | `EXPIRE`, `PEXPIRE`, `EXPIREAT`, `PEXPIREAT` (NX/XX/GT/LT), `EXPIRETIME`, `PEXPIRETIME`, `TTL`, `PTTL`, `PERSIST` (lazy, on-access expiry) |
+| Lists        | `LPUSH`, `RPUSH`, `LPUSHX`, `RPUSHX`, `LPOP`, `RPOP` (optional count), `LRANGE`, `LLEN`, `LINDEX`, `LINSERT`, `LSET`, `LTRIM`, `LREM`, `LPOS`, `LMOVE`, `LMPOP`, `RPOPLPUSH` |
+| Hashes       | `HSET`, `HGET`, `HDEL`, `HGETALL`, `HKEYS`, `HVALS`, `HLEN`, `HEXISTS`, `HMGET`, `HMSET`, `HINCRBY`, `HINCRBYFLOAT`, `HSETNX`, `HSTRLEN`, `HRANDFIELD` |
+| Sets         | `SADD`, `SREM`, `SMEMBERS`, `SISMEMBER`, `SCARD`, `SINTER`, `SUNION`, `SDIFF`, `SMISMEMBER`, `SINTERCARD`, `SINTERSTORE`, `SUNIONSTORE`, `SDIFFSTORE`, `SMOVE`, `SPOP`, `SRANDMEMBER` |
+| Sorted sets  | `ZADD` (NX/XX/GT/LT/CH/INCR), `ZREM`, `ZSCORE`, `ZRANGE`, `ZREVRANGE`, `ZRANGEBYSCORE`, `ZREVRANGEBYSCORE`, `ZRANGEBYLEX`, `ZREVRANGEBYLEX`, `ZRANGESTORE`, `ZLEXCOUNT`, `ZCOUNT`, `ZINCRBY`, `ZPOPMIN`, `ZPOPMAX`, `ZREMRANGEBYRANK`, `ZREMRANGEBYSCORE`, `ZRANK`, `ZREVRANK`, `ZCARD` |
+| Generic      | `DEL`, `EXISTS`, `KEYS` (glob), `TYPE`, `FLUSHALL`, `DBSIZE`, `SCAN`, `HSCAN`, `SSCAN`, `ZSCAN`, `RENAME`, `RENAMENX`, `COPY`, `TOUCH`, `UNLINK`, `RANDOMKEY`, `SORT`, `OBJECT`, `PING`, `ECHO`, `SELECT 0` |
+
+These are supported command names, not exhaustive implementations of every
+upstream option. For example, SORT supports ordering, LIMIT and STORE but not
+BY/GET patterns; COPY is single-database; SCAN uses deterministic local cursors;
+OBJECT reports approximate encodings and idle time; LPOS lacks MAXLEN;
+ZRANGE/ZRANGESTORE have a limited option set. Negative random sampling counts
+are bounded to one million results. Native Redis DUMP/RESTORE RDB payloads,
+connection-scoped transactions, and some stream/keyspace behavior are not
+implemented by this command dispatcher. Floating increment precision can
+differ from the original Redis server's platform-specific output.
 
 Sorted sets are backed by a skiplist ordered by `(score, member)` with
 lexicographic tie-breaking, giving O(log n) insertion, deletion, and rank
