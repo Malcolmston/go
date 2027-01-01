@@ -18,7 +18,9 @@ import (
 // overwriting values preserves the count, and that removing every key empties
 // the tree.
 func TestParityFixedStrideInserts(t *testing.T) {
-	db := testDB(t)
+	// This test verifies ordering and cardinality, not crash durability.
+	// Avoid thousands of per-write fsync calls on slower filesystems.
+	db := testDB(t, WithSyncWrites(false))
 
 	const n = 4096
 	for k := 0; k < n; k++ {
@@ -93,7 +95,7 @@ func TestParityFixedStrideInserts(t *testing.T) {
 func TestParitySequentialAndReverseInserts(t *testing.T) {
 	for _, length := range []int{1, 16, 32, 4096} {
 		t.Run("seq", func(t *testing.T) {
-			db := testDB(t)
+			db := testDB(t, WithSyncWrites(false))
 			for i := 0; i < length; i++ {
 				var b [4]byte
 				binary.LittleEndian.PutUint32(b[:], uint32(i))
@@ -109,7 +111,7 @@ func TestParitySequentialAndReverseInserts(t *testing.T) {
 			}
 		})
 		t.Run("rev", func(t *testing.T) {
-			db := testDB(t)
+			db := testDB(t, WithSyncWrites(false))
 			for i := 0; i < length; i++ {
 				var b [4]byte
 				binary.LittleEndian.PutUint32(b[:], uint32(0xFFFFFFFF-uint32(i)))
