@@ -2,6 +2,7 @@ package pandas
 
 import (
 	"encoding/csv"
+	"fmt"
 	"io"
 	"os"
 	"strconv"
@@ -23,7 +24,8 @@ type ReadCSVOptions struct {
 // ReadCSV parses CSV data from r into a DataFrame. Column dtypes are inferred:
 // a column is Int64 if every present value parses as an integer, Float64 if
 // every present value parses as a float, Bool if every value is a boolean
-// literal, and String otherwise.
+// literal, and String otherwise. Short rows are padded with missing values;
+// rows containing additional fields are rejected instead of truncating data.
 func ReadCSV(r io.Reader, opts *ReadCSVOptions) (*DataFrame, error) {
 	o := ReadCSVOptions{Delimiter: ','}
 	if opts != nil {
@@ -69,7 +71,10 @@ func ReadCSV(r io.Reader, opts *ReadCSVOptions) (*DataFrame, error) {
 	}
 
 	cols := make([][]any, len(header))
-	for _, rec := range body {
+	for i, rec := range body {
+		if len(rec) > len(header) {
+			return nil, fmt.Errorf("pandas: CSV data row %d has %d fields, expected at most %d", i+1, len(rec), len(header))
+		}
 		for c := range header {
 			var raw string
 			if c < len(rec) {
