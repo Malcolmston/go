@@ -10,7 +10,7 @@ const base = {
  c:'golang:1.25.2-bookworm',
 };
 if (!Object.hasOwn(base,runtime)) throw Error('Expected a supported fixed oracle runtime');
-const rows=JSON.parse(await readFile('data/live-parity-snapshots.json','utf8'));
+const rows=JSON.parse(await readFile('data/cloudflare-parity-pins.json','utf8'));
 const row=rows.find(r=>r.runtime===runtime);
 if(!row||!/^[a-f0-9]{40}$/.test(row.sourceCommit))throw Error('Missing pinned runtime');
 const verified=Object.fromEntries(Object.entries(row.verified).map(([id,m])=>{
