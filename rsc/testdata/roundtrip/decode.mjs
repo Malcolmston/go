@@ -9,6 +9,14 @@
 import { createFromNodeStream } from 'react-server-dom-webpack/client.node';
 import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+assert.equal(React.version, '19.2.9');
+for (const name of ['react-dom', 'react-server-dom-webpack']) {
+  assert.equal(require(name + '/package.json').version, '19.2.9', name + ' version');
+}
+
 import fs from 'node:fs';
 import { Readable } from 'node:stream';
 

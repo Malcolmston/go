@@ -56,11 +56,12 @@ Without `RSC_ROUNDTRIP` the round-trip tests skip, so the package's normal test
 run needs no Node and no network. `node_modules/` is gitignored.
 
 
-The `typed-model.flight` fixture is produced by the pinned production React
-19.2.8 server package itself. To regenerate from the React repository root:
+The `typed-model.flight` fixture was originally captured using production React
+19.2.8. The live harness now pins the patched 19.2.9 release. To regenerate
+using the current pin from the React repository root:
 
 ```sh
-(cd rsc/testdata/roundtrip && npm install --ignore-scripts)
+(cd rsc/testdata/roundtrip && npm ci --ignore-scripts)
 (cd rsc/testdata/roundtrip && NODE_ENV=production node --conditions=react-server encode.mjs model) > rsc/testdata/typed-model.flight
 RSC_ROUNDTRIP=1 go test ./rsc/...
 ```

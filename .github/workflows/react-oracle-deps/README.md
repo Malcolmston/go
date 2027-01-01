@@ -17,7 +17,7 @@ pin different upstream releases:
 | Release | Original packages | Live comparisons |
 | --- | --- | --- |
 | 19.2.7 | React, ReactDOM; jsdom 29.1.1 provides a DOM | Effect Events, effect commit ordering, all-ready streaming SSR |
-| 19.2.8 | React, ReactDOM, react-test-renderer, react-server-dom-webpack | Children, class error boundaries, Flight round trips and model values |
+| 19.2.9 | React, ReactDOM, react-test-renderer, react-server-dom-webpack | Children, class error boundaries, Flight round trips and model values |
 
 Both installs use committed lockfiles with `npm ci --ignore-scripts`, including
 transitive dependency versions and integrity hashes. The script installs them

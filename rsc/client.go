@@ -38,7 +38,7 @@ import (
 
 // TargetVersion is the React version this encoder was verified against by
 // round-tripping payloads through that release's real client decoder.
-const TargetVersion = "19.2.8"
+const TargetVersion = "19.2.9"
 
 func init() {
 	// A client reference renders its children — they are server-rendered and

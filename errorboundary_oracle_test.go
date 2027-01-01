@@ -15,7 +15,7 @@ import (
 // Reproduce the real class boundary trace with pinned packages in an isolated
 // temporary directory:
 //
-//	npm install --prefix /tmp/react-boundary-oracle --ignore-scripts react@19.2.8 react-test-renderer@19.2.8
+//	npm install --prefix /tmp/react-boundary-oracle --ignore-scripts react@19.2.9 react-test-renderer@19.2.9
 //	REACT_ERROR_BOUNDARY_ORACLE_DIR=/tmp/react-boundary-oracle go test -v -run TestLiveReact19ErrorBoundary .
 //
 // Only the committed output/notification sequence is compared. React's
@@ -67,7 +67,7 @@ func TestStickyErrorBoundaryCommittedTrace(t *testing.T) {
 func TestLiveReact19ErrorBoundary(t *testing.T) {
 	dir := os.Getenv("REACT_ERROR_BOUNDARY_ORACLE_DIR")
 	if dir == "" {
-		t.Skip("set REACT_ERROR_BOUNDARY_ORACLE_DIR to a pinned React 19.2.8 and react-test-renderer install")
+		t.Skip("set REACT_ERROR_BOUNDARY_ORACLE_DIR to a pinned React 19.2.9 and react-test-renderer install")
 	}
 	dir, err := filepath.Abs(dir)
 	if err != nil {
@@ -92,5 +92,5 @@ func TestLiveReact19ErrorBoundary(t *testing.T) {
 	if !reflect.DeepEqual(upstream, got) {
 		t.Fatalf("React: %+v\nGo: %+v", upstream, got)
 	}
-	t.Logf("React 19.2.8 class boundary and Go sticky policy agree on %d committed state/report transitions", len(got))
+	t.Logf("React 19.2.9 class boundary and Go sticky policy agree on %d committed state/report transitions", len(got))
 }

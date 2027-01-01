@@ -27,7 +27,7 @@ import (
 //
 // It needs Node and an npm install, so it is opt-in:
 //
-//	cd testdata/roundtrip && npm install
+//	cd testdata/roundtrip && npm ci --ignore-scripts
 //	RSC_ROUNDTRIP=1 go test ./rsc/...
 //
 // Everything else in this package runs with no toolchain at all.
@@ -39,7 +39,7 @@ func roundtrip(t *testing.T, node react.Node) string {
 
 	harness := filepath.Join("testdata", "roundtrip")
 	if _, err := os.Stat(filepath.Join(harness, "node_modules")); err != nil {
-		t.Fatalf("round-trip harness is not installed; run `cd %s && npm install`", harness)
+		t.Fatalf("round-trip harness is not installed; run `cd %s && npm ci --ignore-scripts`", harness)
 	}
 
 	payload, err := RenderToString(node)

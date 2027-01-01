@@ -12,7 +12,7 @@ fi
 work="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/react19-oracles.XXXXXX")"
 linked=0
 cleanup() {
-  if [[ "$linked" == 1 && -L "$harness" && "$(readlink "$harness")" == "$work/19.2.8/node_modules" ]]; then
+  if [[ "$linked" == 1 && -L "$harness" && "$(readlink "$harness")" == "$work/19.2.9/node_modules" ]]; then
     rm -- "$harness"
   fi
   rm -rf -- "$work"
@@ -20,8 +20,8 @@ cleanup() {
 trap cleanup EXIT
 
 # Separate versions are intentional: SSR's all-ready byte oracle pins 19.2.7,
-# while the boundary, Children and Flight comparators require 19.2.8.
-for version in 19.2.7 19.2.8; do
+# while the boundary, Children and Flight comparators require 19.2.9.
+for version in 19.2.7 19.2.9; do
   mkdir -p "$work/$version"
   cp "$deps/$version/package.json" "$deps/$version/package-lock.json" "$work/$version/"
   npm ci --prefix "$work/$version" --ignore-scripts --no-audit --no-fund
@@ -29,15 +29,15 @@ done
 
 # The Flight comparator is an ESM script that resolves its actual dependencies
 # relative to the harness. NODE_PATH alone does not affect ESM resolution.
-ln -s "$work/19.2.8/node_modules" "$harness"
+ln -s "$work/19.2.9/node_modules" "$harness"
 linked=1
 
 export GOWORK=off
 export NODE_ENV=development
 export REACT_ORACLE_NODE_MODULES="$work/19.2.7/node_modules"
 export REACT_SSR_ORACLE_DIR="$work/19.2.7"
-export REACT_ERROR_BOUNDARY_ORACLE_DIR="$work/19.2.8"
-export REACT_CHILDREN_ORACLE_DIR="$work/19.2.8"
+export REACT_ERROR_BOUNDARY_ORACLE_DIR="$work/19.2.9"
+export REACT_CHILDREN_ORACLE_DIR="$work/19.2.9"
 export RSC_ROUNDTRIP=1
 
 go test -race -count=1 -json   -run '^(TestReact19LiveHookOracle|TestSSRStreamReact19Live|TestLiveReact19ErrorBoundary|TestChildrenLiveReact|TestRoundTrip.*)$'   . ./rsc | tee "$work/results.jsonl"

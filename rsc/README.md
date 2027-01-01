@@ -46,12 +46,12 @@ The format is undocumented, so nothing here is written from a spec.
   bundler manifest, and render the result with `react-dom`. Opt-in:
 
   ```sh
-  (cd rsc/testdata/roundtrip && npm install --ignore-scripts)
+  (cd rsc/testdata/roundtrip && npm ci --ignore-scripts)
   RSC_ROUNDTRIP=1 go test ./rsc/...
   ```
 
 The live suite also invokes the original production server encoder from
-`react-server-dom-webpack@19.2.8` with `--conditions=react-server` for the
+`react-server-dom-webpack@19.2.9` with `--conditions=react-server` for the
 typed-model and element-valued prop cases. It compares wire models (ignoring
 object member order), and compares decoded values or HTML from both payloads.
 Setting the opt-in flag requires the installed harness: missing dependencies
