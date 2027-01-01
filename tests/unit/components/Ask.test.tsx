@@ -17,6 +17,14 @@ const chat = {
 
 vi.mock('@ai-sdk/react', () => ({ useChat: () => chat }));
 
+vi.mock('../../../src/api/graph', () => ({
+  loadFallbackGraph: vi.fn(async () => ({ packages: [], edges: [], libraries: [] })),
+  search: vi.fn(async (query: string) => ({ hits: [{
+    id: 's', kind: 'method', name: query, library: 'express',
+    packageImportPath: 'goported.com/express', anchor: 'sym-Listen',
+  }] })),
+}));
+
 const { Ask, messageSources } = await import('../../../src/components/Ask');
 
 describe('Ask', () => {
@@ -25,23 +33,49 @@ describe('Ask', () => {
     chat.status = 'ready';
     chat.error = undefined;
     chat.sendMessage.mockClear();
+    chat.setMessages.mockClear();
     chat.regenerate.mockClear();
     chat.stop.mockClear();
     chat.clearError.mockClear();
   });
 
-  it('preserves drafts and searches across mode changes without sending a message', async () => {
+  it('keeps local answers and later messages in one thread, without mode tabs', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Ask />);
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Ask tools' })).toBeNull();
+    const field = screen.getByRole('textbox');
+    await user.type(field, 'Find docs for Listen{Enter}');
+    expect(await screen.findByRole('link', { name: 'Listen' })).toHaveAttribute(
+      'href', '/lib/express#doc/goported.com%2Fexpress/sym-Listen',
+    );
+    await user.type(field, 'Go to releases{Enter}');
+    expect(screen.getByRole('link', { name: 'Releases' })).toHaveAttribute('href', '/releases');
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+    await user.type(field, 'How do I create a router?{Enter}');
+    expect(chat.sendMessage).toHaveBeenCalledWith({ text: 'How do I create a router?' });
+    chat.messages = [
+      { id: 'q', role: 'user', parts: [{ type: 'text', text: 'How do I create a router?' }] },
+      { id: 'a', role: 'assistant', parts: [{ type: 'text', text: 'Use the router.' }] },
+    ];
+    rerender(<Ask />);
+    await user.type(field, 'Show Express examples{Enter}');
+    expect(screen.getByRole('log')).toHaveTextContent(/Listen.*Releases.*Use the router.*Edit and run/);
+    expect(screen.getByRole('textbox')).toBe(field);
+    await user.click(screen.getByRole('button', { name: 'New chat' }));
+    expect(screen.queryByRole('link', { name: 'Listen' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Edit and run' })).toBeNull();
+  });
+
+  it('understands a reference to the last library without forwarding the lookup result', async () => {
     const user = userEvent.setup();
     render(<Ask />);
-    await user.type(screen.getByRole('textbox'), 'Keep this draft');
-    await user.click(screen.getByRole('button', { name: 'Search docs' }));
-    expect(screen.getByRole('searchbox')).toHaveFocus();
-    await user.type(screen.getByRole('searchbox'), 'Listen');
-    await user.click(screen.getByRole('button', { name: 'Ask AI' }));
-    expect(screen.getByRole('textbox')).toHaveValue('Keep this draft');
-    await user.click(screen.getByRole('button', { name: 'Search docs' }));
-    expect(screen.getByRole('searchbox')).toHaveValue('Listen');
-    expect(chat.sendMessage).not.toHaveBeenCalled();
+    const field = screen.getByRole('textbox');
+    await user.type(field, 'Show Express examples{Enter}');
+    await user.type(field, 'How can I test that example?{Enter}');
+    expect(chat.sendMessage).toHaveBeenCalledExactlyOnceWith({
+      text: "I'm using Express (goported.com/express).\n\nHow can I test that example?",
+    });
   });
 
   it('opens the requested published report and navigates without spending an AI request', async () => {
@@ -55,7 +89,6 @@ describe('Ask', () => {
       'href', '/security?library=express&finding=sample-one',
     );
     expect(screen.getByText('Release status unverified')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Ask AI' }));
     await user.type(screen.getByRole('textbox'), 'Go to releases{Enter}');
     expect(screen.getByRole('link', { name: 'Releases' })).toHaveAttribute('href', '/releases');
     expect(chat.sendMessage).not.toHaveBeenCalled();
@@ -64,10 +97,10 @@ describe('Ask', () => {
   it('keeps searchable tools available when the model is disabled', async () => {
     const user = userEvent.setup();
     render(<Ask aiEnabled={false} />);
-    expect(screen.queryByRole('button', { name: 'Ask AI' })).toBeNull();
-    expect(screen.getByRole('searchbox', { name: 'Search documentation' })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Find libraries' }));
-    await user.type(screen.getByRole('searchbox'), 'Express');
+    const field = screen.getByRole('textbox');
+    await user.type(field, 'Listen{Enter}');
+    expect(await screen.findByRole('link', { name: 'Listen' })).toBeVisible();
+    await user.type(field, 'Find library Express{Enter}');
     expect(screen.getByRole('link', { name: 'Express' })).toHaveAttribute('href', '/lib/express');
     expect(chat.sendMessage).not.toHaveBeenCalled();
   });
@@ -83,6 +116,8 @@ describe('Ask', () => {
     );
     const example = 'Show me a complete example I can run.';
     await user.click(screen.getByRole('button', { name: example }));
+    expect(screen.getByRole('textbox')).toHaveValue(example);
+    await user.click(screen.getByRole('button', { name: 'Send' }));
     const text = "I'm using Express (goported.com/express).\n\n" + example;
     expect(chat.sendMessage).toHaveBeenCalledWith({ text });
     chat.messages = [{ id: 'q', role: 'user', parts: [{ type: 'text', text }] }];
@@ -98,7 +133,7 @@ describe('Ask', () => {
     const field = screen.getByRole('textbox');
     await user.type(field, 'My project uses Go.');
     await user.click(screen.getByRole('button', { name: 'More ideas' }));
-    await user.click(screen.getByRole('button', { name: /Edit question: .*cheerio/ }));
+    await user.click(screen.getByRole('button', { name: /extract links from HTML with cheerio/ }));
     expect(field).toHaveValue('My project uses Go.\nHow do I extract links from HTML with cheerio?');
     expect(field).toHaveFocus();
     expect(chat.sendMessage).not.toHaveBeenCalled();
@@ -149,10 +184,15 @@ describe('Ask', () => {
     expect(screen.getByRole('textbox')).toHaveValue('');
   });
 
-  it('sends a suggestion when one is clicked', async () => {
+  it('lets a reader edit a suggested question before sending', async () => {
+    const user = userEvent.setup();
     render(<Ask />);
-    await userEvent.click(screen.getByRole('button', { name: 'How do I sign a JWT?' }));
-    expect(chat.sendMessage).toHaveBeenCalledWith({ text: 'How do I sign a JWT?' });
+    const text = 'How do I add middleware to an Express route?';
+    await user.click(screen.getByRole('button', { name: text }));
+    expect(screen.getByRole('textbox')).toHaveValue(text);
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+    await user.keyboard(' Include code.{Enter}');
+    expect(chat.sendMessage).toHaveBeenCalledWith({ text: text + ' Include code.' });
   });
 
   it('surfaces a failed request with a retry, instead of failing silently', async () => {
@@ -258,8 +298,12 @@ describe('Ask', () => {
   it('does not send while a response is in flight', async () => {
     chat.status = 'streaming';
     render(<Ask />);
-    // The composer is disabled, and even a suggestion click is a no-op.
-    expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    const field = screen.getByRole('textbox');
+    await userEvent.type(field, 'Another question{Enter}');
+    expect(field).toHaveValue('Another question');
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(chat.stop).toHaveBeenCalledOnce();
   });
 });
 
