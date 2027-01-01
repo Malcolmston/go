@@ -5,23 +5,18 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Ace } from 'ace-builds';
 import { copyTextAsync } from 'go-ui';
 import { ReleaseMenu } from './ReleaseMenu';
-
-const modes = {
-  golang: () => import('ace-builds/src-noconflict/mode-golang'),
-  sql: () => import('ace-builds/src-noconflict/mode-sql'),
-  html: () => import('ace-builds/src-noconflict/mode-html'),
-  text: () => Promise.resolve(),
-};
+import { loadAceMode, syntaxFor, type Language } from './AceCode';
 
 interface EditorProps {
   name: string;
+  language?: Language;
   value: string;
   onEdit: (value: string) => void;
   download: ReactNode;
   compact: boolean;
 }
 
-function modeFor(name: string): keyof typeof modes {
+function modeFor(name: string): Language {
   if (name.endsWith('.go')) return 'golang';
   if (name.endsWith('.sql')) return 'sql';
   if (/\.(html|mustache)$/.test(name)) return 'html';
@@ -30,7 +25,7 @@ function modeFor(name: string): keyof typeof modes {
 
 // Each file mounts its own editor. React keeps the drafts across file changes,
 // while Ace owns cursor position, selection, and undo during an editing session.
-export function GoEditor({ name, value, onEdit, download, compact }: EditorProps) {
+export function GoEditor({ name, language = modeFor(name), value, onEdit, download, compact }: EditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const fallback = useRef<HTMLTextAreaElement>(null);
   const editor = useRef<Ace.Editor | null>(null);
@@ -50,17 +45,17 @@ export function GoEditor({ name, value, onEdit, download, compact }: EditorProps
     const node = host.current;
     if (!node) return;
     let disposed = false;
-    const mode = modeFor(name);
+    const syntax = syntaxFor(language, name);
     async function mount() {
       const ace = await import('ace-builds');
-      await Promise.all([modes[mode](), import('ace-builds/src-noconflict/ext-searchbox')]);
+      const [mode] = await Promise.all([loadAceMode(syntax), import('ace-builds/src-noconflict/ext-searchbox')]);
       if (disposed) return;
 
       const instance = ace.edit(node, {
         useWorker: false,
         showPrintMargin: false,
         tabSize: 4,
-        useSoftTabs: mode !== 'golang',
+        useSoftTabs: language !== 'golang' && language !== 'makefile',
         displayIndentGuides: false,
         showFoldWidgets: false,
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
@@ -69,7 +64,7 @@ export function GoEditor({ name, value, onEdit, download, compact }: EditorProps
         enableKeyboardAccessibility: true,
       });
       editor.current = instance;
-      instance.session.setMode('ace/mode/' + mode);
+      instance.session.setMode(mode);
       instance.setValue(initial.current, -1);
       instance.session.on('change', () => onEdit(instance.getValue()));
       instance.resize(true);
@@ -84,7 +79,7 @@ export function GoEditor({ name, value, onEdit, download, compact }: EditorProps
       editor.current?.destroy();
       editor.current = null;
     };
-  }, [name, label, onEdit]);
+  }, [name, label, language, onEdit]);
 
   useEffect(() => {
     if (status === 'ready') editor.current?.session.setUseWrapMode(wrap);

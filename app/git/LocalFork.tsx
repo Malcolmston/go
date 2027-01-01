@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { AceCode, type Language } from '../../src/components/AceCode';
+import { gitLanguage } from './language';
+import { AceCode } from '../../src/components/AceCode';
 import { GoEditor } from '../../src/components/GoEditor';
 import { downloadBlob } from '../../src/components/GoPlayground';
 import { GO_API } from '../../src/services';
@@ -119,14 +120,11 @@ function patch(files: Fork['files']) {
   }).join('');
 }
 
-const languages = new Map<string, Language>([
-  ['go', 'golang'], ['mod', 'golang'], ['md', 'markdown'], ['sh', 'sh'], ['html', 'html'],
-  ['js', 'javascript'], ['json', 'javascript'], ['py', 'python'], ['sql', 'sql'],
-  ['c', 'c_cpp'], ['h', 'c_cpp'], ['java', 'java'], ['rs', 'rust'], ['rb', 'ruby'],
-]);
-
-export function LocalFileEditor({ path, original, workspace }: { path: string; original: string; workspace: Workspace }) {
-  const [draft, setDraft] = useState<string | null>(null);
+export function LocalFileEditor({ path, original, workspace, onDraft }: {
+  path: string; original: string; workspace: Workspace; onDraft?: (value: string | null) => void;
+}) {
+  const [draft, update] = useState<string | null>(null);
+  function setDraft(value: string | null) { update(value); onDraft?.(value); }
   const { fork, save } = workspace;
   const name = path.split('/').at(-1) || path;
   const changed = fork && Object.hasOwn(fork.files, path);
@@ -135,10 +133,10 @@ export function LocalFileEditor({ path, original, workspace }: { path: string; o
     new Blob([draft ?? value], { type: 'text/plain' }), name)}>Download file</button>;
   return <div className="local-fork-file library-view sentry-block">
     {draft === null ? <AceCode label={name} numbered text={value}
-      language={languages.get(name.split('.').pop()?.toLowerCase() || '') || 'text'}
+      language={gitLanguage(path)}
       actions={<>{fork && safePath(path) && <button type="button" onClick={() => setDraft(value)}>Edit</button>}{download}</>} />
       : <>
-        <GoEditor name={name} value={draft} onEdit={setDraft} download={download} compact={false} />
+        <GoEditor name={name} language={gitLanguage(path)} value={draft} onEdit={setDraft} download={download} compact={false} />
         <div className="local-fork-actions">
           <button type="button" onClick={() => { if (save(path, original, draft)) setDraft(null); }}>Save</button>
           <button type="button" onClick={() => setDraft(null)}>Cancel</button>

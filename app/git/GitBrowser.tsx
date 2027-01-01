@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { LIBS } from '../../src/data';
 import { withBase } from '../../src/basePath';
 import { gitPage, gitSource, GO_GIT, repositoryPage } from '../../src/services';
@@ -9,10 +9,10 @@ import { groupByOrigin } from '../../src/libraryOrigins';
 import { EcosystemIcon, ecosystemOf } from '../../src/components/EcosystemIcon';
 import { LibraryMark } from '../../src/components/LibraryMark';
 import { ReleaseMenu } from '../../src/components/ReleaseMenu';
-import { AceCode, type Language } from '../../src/components/AceCode';
+import { Releases, Pipelines } from './ProjectHistory';
 import { ActionPanel, Contribute, Star, useStars, type Panel } from './ProjectActions';
 import { Contributors, type Activity } from './Contributors';
-import { ForkChanges, LocalFileEditor, useLocalFork } from './LocalFork';
+import { ForkChanges, useLocalFork } from './LocalFork';
 import '../status-pages.css';
 import '../repository/repository.css';
 import './git.css';
@@ -23,18 +23,20 @@ const ecosystems = [
   { label: 'All ecosystems', value: '', count: LIBS.length },
   ...groupByOrigin(LIBS, ecosystemOf).map(([name, group]) => ({ value: name, label: name, count: group.length })),
 ];
-const extensions = new Map<string, Language>([
-  ['go', 'golang'], ['mod', 'golang'], ['md', 'markdown'], ['sh', 'sh'], ['html', 'html'],
-  ['js', 'javascript'], ['mjs', 'javascript'], ['json', 'javascript'], ['py', 'python'],
-  ['sql', 'sql'], ['rb', 'ruby'], ['java', 'java'], ['rs', 'rust'], ['ex', 'elixir'],
-  ['c', 'c_cpp'], ['h', 'c_cpp'], ['cpp', 'c_cpp'],
-]);
+const FileViewer = lazy(() => import('./FileViewer'));
+const tabs = [
+  ['tree', 'Files', 'folder-open'], ['readme', 'README', 'book-open'],
+  ['commits', 'Commits', 'code-commit'], ['refs', 'Branches & tags', 'code-branch'],
+  ['releases', 'Releases', 'tags'], ['pipelines', 'CI/CD', 'diagram-project'],
+  ['contributors', 'Contributors', 'users'], ['contribute', 'Contribute', 'code-pull-request'],
+] as const;
 
-type View = 'tree' | 'file' | 'commits' | 'refs' | 'contributors' | 'contribute' | 'changes';
+type View = typeof tabs[number][0] | 'file' | 'changes';
 type Page = { fork?: string; view?: View; ref?: string; path?: string; cursor?: string; offset?: string };
 type GitResult = {
   hash: string;
   activity?: Activity;
+  runs?: { sha: string; version: string; label: string; dry: boolean; updated: number }[];
   run?: { sha: string; version: string; label: string; dry: boolean };
   ref: string;
   refs: { name: string; shortName: string; kind: string; hash: string }[];
@@ -60,8 +62,7 @@ function readPage(hash: string) {
   const view = params.get('view');
   const page: Page = {
     fork: params.get('fork') === '1' ? '1' : '',
-    view: view === 'contributors' || view === 'contribute' || view === 'changes' ||
-      view === 'file' || view === 'commits' || view === 'refs' ? view : 'tree',
+    view: view === 'file' || view === 'changes' ? view : tabs.find(([key]) => view === key)?.[0] ?? 'tree',
     ref: params.get('ref') || 'HEAD',
     path: params.get('path') || '',
     cursor: params.get('cursor') || '',
@@ -119,13 +120,10 @@ function Project({ id, page, back, starred, toggle, heading }: {
   };
   const openFork = (base: string) => {
     setPanel(null);
-    window.location.href = href({ fork: '1', ref: base, path: page.path, view: view === 'file' ? 'file' : 'tree' });
+    window.location.href = href({ fork: '1', ref: base, path: page.path, view: view === 'file' || view === 'readme' ? view : 'tree' });
   };
-  const tabs = [
-    ['tree', 'Files', 'folder-open'], ['commits', 'Commits', 'code-commit'],
-    ['refs', 'Branches & tags', 'code-branch'], ['contributors', 'Contributors', 'users'],
-    ['contribute', 'Contribute', 'code-pull-request'],
-  ] as const;
+  const openRef = (ref: string) => href({ ref }, true);
+  const sourcePage: Page = view === 'readme' ? { view: 'file', ref, path: 'README.md' } : { ...page, ref };
   const close = () => setPanel(null);
   const notice = failed ? <p role="status">Activity unavailable. <button type="button" onClick={retry}>Reload activity</button></p> :
     <p role="status">Loading activity…</p>;
@@ -173,23 +171,26 @@ function Project({ id, page, back, starred, toggle, heading }: {
       <nav className="libtabs git-tabs" aria-label="Repository views">
         {tabs.map(([key, label, icon]) => {
           const active = view === key || (key === 'tree' && view === 'file');
-          return <a key={key} className={'libtab' + (active ? ' active' : '')}
+          return <a key={key} aria-label={label} className={'libtab' + (active ? ' active' : '')}
             aria-current={active ? 'page' : undefined} href={href({ view: key })} onClick={close}>
-            <i className={'fa-solid fa-' + icon} aria-hidden="true" />{label}</a>;
+            <i className={'fa-solid fa-' + icon} aria-hidden="true" />{key === 'refs' ? <>Branches<span> &amp; tags</span></> : label}</a>;
         })}
       </nav>
       {workspace.error && !panel && <p role="alert">{workspace.error}</p>}
-      <div className="git-project-body">
+      <div className={'git-project-body' + (sourcePage.view === 'file' ? ' git-wide' : '')}>
         <div className="git-work">
           {page.fork && !workspace.fork && view !== 'changes' &&
             <p role="status">This local fork isn’t available here. Showing the original source.</p>}
-          {view === 'contributors' ? (activity ? <Contributors activity={activity} /> : notice) :
+          {view === 'releases' ? (result || failed ? <Releases id={id} refs={result?.refs ?? []} openRef={openRef} /> : notice) :
+            view === 'pipelines' ? (result ? <Pipelines hash={result.hash} runs={result.runs} openRef={openRef}
+              ciLink={activity?.ciPath ? href({ view: 'file', path: activity.ciPath, ref }, true) : undefined} /> : notice) :
+            view === 'contributors' ? (activity ? <Contributors activity={activity} /> : notice) :
             view === 'contribute' ? <Contribute id={id} openBranch={openBranch} /> :
             view === 'changes' ? (fork ?
               <ForkChanges workspace={workspace} id={id} fileHref={path => href({ path, view: 'file' })}
                 onRemove={() => { window.location.href = href({}, true); }} /> :
               <p>This browser has no fork for {lib.name}. <a href={href({}, true)}>Browse the original</a></p>) :
-              <Source key={query({ ...page, ref })} id={id} page={{ ...page, ref }} href={href}
+              <Source key={query({ ...page, ref })} id={id} page={sourcePage} href={href}
                 activity={activity} local={fork ? workspace : undefined} openBranch={openBranch} />}
         </div>
         <aside className="git-info" aria-label="About this repository">
@@ -208,7 +209,7 @@ function Project({ id, page, back, starred, toggle, heading }: {
             <Contributors compact activity={activity} />
             <a href={href({ view: 'contributors' })}>View activity →</a>
           </> : notice}</section>}
-          <section>
+          {view !== 'pipelines' && <section>
             <h2>CI/CD</h2>
             {run && <p>{matchingRun ? 'This revision' : 'Recent release'} · {run.version}<br />
               <a href={href({ ref: run.sha }, true)}>{run.sha.slice(0, 8)}</a> · {run.label}{run.dry ? ' · Dry run' : ''}</p>}
@@ -216,7 +217,7 @@ function Project({ id, page, back, starred, toggle, heading }: {
               {activity?.ciPath && <a href={href({ view: 'file', path: activity.ciPath, ref }, true)}>Pipeline configuration</a>}
               <a href={GO_GIT + '/ci'} target="_blank" rel="noopener noreferrer">PortCI runs ↗</a>
             </div>
-          </section>
+          </section>}
           <section>
             <h2>Contributions</h2>
             <p>Propose changes and follow the review on GoPorted.</p>
@@ -234,7 +235,10 @@ function Source({ id, page, href, activity, local, openBranch }: {
   const [data, setData] = useState<GitResult>();
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const [filter, setFilter] = useState('');
   const { view, path = '', ref, offset } = page;
+  const term = filter.trim().toLowerCase();
+  const entries = data?.entries?.filter(item => item.name.toLowerCase().includes(term)) ?? [];
   const params = query({ ...page, fork: undefined });
   const endpoint = withBase('/api/git?repo=' + encodeURIComponent(id) + (params ? '&' + params : ''));
   useEffect(() => {
@@ -277,8 +281,12 @@ function Source({ id, page, href, activity, local, openBranch }: {
               {parts.map((part, i) => <span key={i}> / {i === parts.length - 1 ? part :
                 <a href={href({ path: parts.slice(0, i + 1).join('/') })}>{part}</a>}</span>)}
             </nav>}
-            <span className="git-count">{view === 'tree' ? data.entries?.length + (data.hasMore ? '+' : '') +
-              (data.entries?.length === 1 ? ' entry' : ' entries') : null}</span>
+            {data.entries && <label className="git-find">
+              <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+              <input type="search" aria-label={data.hasMore || page.cursor ? 'Find on this page' : 'Find in folder'}
+                placeholder={data.hasMore || page.cursor ? 'Find on this page' : 'Find in folder'}
+                value={filter} onChange={event => setFilter(event.target.value)} />
+            </label>}
           </div>
           {activity?.latest && view === 'tree' && (
             <a className="git-latest" href={href({ view: 'commits' })}>
@@ -291,7 +299,7 @@ function Source({ id, page, href, activity, local, openBranch }: {
           {data.entries && <ul className="git-list">
             {path && <li><a href={href({ path: parts.slice(0, -1).join('/') })} aria-label="Parent directory">
               <i className="fa-solid fa-arrow-turn-up" aria-hidden="true" />..</a></li>}
-            {data.entries.map(entry => {
+            {entries.map(entry => {
               const directory = entry.type === 'tree';
               return <li key={entry.name}>
                 {entry.type === 'other' ? <span>{entry.name}</span> :
@@ -303,12 +311,14 @@ function Source({ id, page, href, activity, local, openBranch }: {
                   </a>}
               </li>;
             })}
-            {!data.entries.length && <li><span>Empty directory</span></li>}
+            {!entries.length && <li><span role="status">{term ? 'No matching files on this page.' : 'Empty directory'}</span></li>}
           </ul>}
           {view === 'file' && (typeof data.text === 'string' ?
-            local ? <LocalFileEditor path={path} original={data.text} workspace={local} /> :
-            <AceCode label={parts.at(-1) || path} text={data.text} numbered
-              language={extensions.get(path.split('.').pop()?.toLowerCase() || '') || 'text'} /> :
+            <Suspense fallback={<p role="status">Loading file viewer…</p>}>
+              <FileViewer path={path} text={data.text} local={local} id={id} refs={data.refs}
+                currentHash={data.hash} refName={selected} permalink={href({ view: 'file', ref: data.hash, path }, true)}
+                linkFor={(path, directory) => href({ path, view: directory ? 'tree' : 'file' })} />
+            </Suspense> :
             <p>This file is binary or too large to preview. Clone the repository to open it locally.</p>)}
           {view === 'refs' && <ul className="git-list">
             {data.refs.map(row => <li key={row.name}><a href={href({ ref: row.name }, true)}>
@@ -362,7 +372,7 @@ export default function GitBrowser() {
     };
   }, []);
   useEffect(() => {
-    if (hash) {
+    if (hash && !hash.includes('&section=')) {
       heading.current?.focus({ preventScroll: true });
       heading.current?.scrollIntoView?.({ block: 'start' });
     }
@@ -379,7 +389,7 @@ export default function GitBrowser() {
         }} /> : <>
         <header className="portal-page-head">
           <h1 ref={heading} tabIndex={-1}>Git</h1>
-          <p className="lead">Browse library source code, read commit history or check out a branch or release tag.</p>
+          <p className="lead">Browse source and documentation, compare revisions, and follow releases and CI runs.</p>
           <div className="status-links">
             <Link href="/repository">Go Repository →</Link>
             <Link href="/developers#git">Cloning guide →</Link>
