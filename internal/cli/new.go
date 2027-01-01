@@ -15,12 +15,14 @@ import (
 
 // defaultReactVersion is the version of the react library a new project
 // requires. It is a variable so a build can stamp it.
-var defaultReactVersion = "v0.1.0"
+// Exact post-vanity-migration revision; old tags declare github.com module paths.
+var defaultReactVersion = "v0.2.1-0.20270101131941-b994505d835c"
 
 func newNewCommand() *cobra.Command {
 	var (
 		modulePath   string
 		reactVersion string
+		interactive  bool
 	)
 
 	cmd := &cobra.Command{
@@ -30,7 +32,8 @@ func newNewCommand() *cobra.Command {
 
 The generated project is a plain Go module with a main package that renders your
 component tree to HTML. Nothing about it depends on this CLI — go run . works on
-a fresh checkout with no tooling installed.`,
+a fresh static checkout with no tooling installed. Pass --rsc for an interactive
+project with real React client components and a static Flight payload.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			name := args[0]
@@ -63,6 +66,7 @@ a fresh checkout with no tooling installed.`,
 				Name:         filepath.Base(dir),
 				Module:       modulePath,
 				ReactVersion: reactVersion,
+				RSC:          interactive,
 			})
 			if err != nil {
 				return err
@@ -79,21 +83,31 @@ a fresh checkout with no tooling installed.`,
 			}
 
 			m := project.New(dir, filepath.Base(dir))
+			if interactive {
+				m.Client, m.RSCPath, m.MountID = "client", scaffold.StaticRSCPath, "root"
+			}
 			if err := m.Save(); err != nil {
 				return err
 			}
 			printer.Success("%s", ui.File(filepath.Join(name, project.ManifestName)))
+			if interactive {
+				// Compile once before go mod tidy, so the generated declarations
+				// referenced by app.go exist in a brand-new project.
+				if err := compileRSC(m, true); err != nil {
+					return err
+				}
+			}
 
-			printer.NextSteps(
-				fmt.Sprintf("cd %s", name),
-				"go mod tidy",
-				"reactcli add tailwind",
-				"reactcli dev",
-			)
+			if interactive {
+				printer.NextSteps(fmt.Sprintf("cd %s", name), "go mod tidy", "reactcli build", "reactcli preview")
+			} else {
+				printer.NextSteps(fmt.Sprintf("cd %s", name), "go mod tidy", "reactcli add tailwind", "reactcli dev")
+			}
 			return nil
 		},
 	}
 
+	cmd.Flags().BoolVar(&interactive, "rsc", false, "generate an interactive React Server Components project")
 	cmd.Flags().StringVar(&modulePath, "module", "",
 		"Go module path (defaults to the project directory name)")
 	cmd.Flags().StringVar(&reactVersion, "react-version", "",

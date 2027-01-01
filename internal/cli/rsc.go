@@ -224,7 +224,9 @@ Go code renders, and mounts it — so client components keep their state and the
 event handlers while everything else stays server-rendered Go.
 
 It creates a client directory with a working component, records the RSC settings
-in react.json, and runs the compiler once. Nothing is downloaded and no
+in react.json, and runs the compiler once. An unedited static scaffold is
+automatically converted. Customized app.go and main.go are never overwritten;
+the command prints wiring instructions for those projects. Nothing is downloaded and no
 JavaScript toolchain is required: client components are plain ES modules and
 React is loaded from an ES module host.`,
 		Args: cobra.NoArgs,
@@ -236,11 +238,23 @@ React is loaded from an ES module host.`,
 
 			printer.Banner("adding server components to " + ui.Accent(m.Name))
 
+			var upgrade *scaffold.StaticUpgrade
+			if m.Client == "" && m.Entry == "." && m.RSCPath == "" && m.MountID == "" {
+				upgrade, err = scaffold.PlanStaticUpgrade(m.Root(), m.Name)
+				if err != nil {
+					return err
+				}
+			}
+
 			if m.Client == "" {
 				m.Client = "client"
 			}
 			if m.RSCPath == "" {
-				m.RSCPath = "/rsc"
+				if upgrade != nil {
+					m.RSCPath = scaffold.StaticRSCPath
+				} else {
+					m.RSCPath = "/rsc"
+				}
 			}
 			if m.MountID == "" {
 				m.MountID = "root"
@@ -269,7 +283,15 @@ React is loaded from an ES module host.`,
 			}
 
 			printer.Blank()
-			printer.Step("wire it up:")
+			if upgrade != nil {
+				if err := upgrade.Apply(); err != nil {
+					return err
+				}
+				printer.Success("wired the original static scaffold for interactive RSC")
+				printer.NextSteps("go mod tidy", "reactcli build", "reactcli preview")
+				return nil
+			}
+			printer.Step("wire it up (existing application code left untouched):")
 			printer.Note("1. serve the payload:  rsc.Render(w, tree)  with Content-Type: text/x-component")
 			printer.Note("2. add to <head>:      react.Frag(app.ClientHead()...)")
 			printer.Note("3. add to <body>:      react.H(\"div\", react.Props{\"id\": app.MountID})")

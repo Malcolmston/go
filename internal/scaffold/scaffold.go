@@ -25,6 +25,9 @@ type Params struct {
 
 	// ReactVersion is the version of the react library to require.
 	ReactVersion string
+
+	// RSC generates an HTML shell plus a static Flight payload and client component.
+	RSC bool
 }
 
 // ComponentParams are the values the component generator is rendered against.
@@ -98,6 +101,14 @@ func Project(p Params) ([]File, error) {
 		{"public/.gitkeep", "", false},
 		{".gitignore", gitignoreTemplate, false},
 		{"README.md", readmeTemplate, false},
+	}
+
+	if p.RSC {
+		specs[1].text = rscMainTemplate
+		specs[2].text = rscAppTemplate
+		// The client counter replaces the static demo counter.
+		specs[3].path, specs[3].text = "client/ClientCounter.js", SampleClientComponent
+		specs[7].text = rscReadmeTemplate
 	}
 
 	files := make([]File, 0, len(specs))
