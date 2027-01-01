@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/socketio',
+  module: 'goported.com/socketio',
   packages: [
     {
-      importPath: 'github.com/malcolmston/socketio',
+      importPath: 'goported.com/socketio',
       name: 'socketio',
       synopsis: 'Package socketio is a Socket.IO server and client.',
       doc: 'Package socketio is a Socket.IO server and client.',

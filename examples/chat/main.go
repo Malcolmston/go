@@ -6,7 +6,7 @@ import (
 	"log"
 	"net/http"
 
-	socketio "github.com/malcolmston/socketio"
+	socketio "goported.com/socketio"
 )
 
 func main() {

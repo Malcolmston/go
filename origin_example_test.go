@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	socketio "github.com/malcolmston/socketio"
+	socketio "goported.com/socketio"
 )
 
 // ExampleAllowedOrigins locks a server down to the origins a browser app is

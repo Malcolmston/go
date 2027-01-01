@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	socketio "github.com/malcolmston/socketio"
+	socketio "goported.com/socketio"
 )
 
 // wsClient is a minimal WebSocket + Engine.IO client for exercising the

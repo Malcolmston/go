@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	socketio "github.com/malcolmston/socketio"
-	"github.com/malcolmston/socketio/client"
+	socketio "goported.com/socketio"
+	"goported.com/socketio/client"
 )
 
 func serve(t *testing.T, configure func(*socketio.Server)) (string, func()) {

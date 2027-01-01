@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	socketio "github.com/malcolmston/socketio"
+	socketio "goported.com/socketio"
 )
 
 // Example mirrors the wiring the interop command performs, without binding a

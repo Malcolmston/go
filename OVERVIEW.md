@@ -1,6 +1,6 @@
 # Overview
 
-`github.com/malcolmston/socketio` is a from-scratch Go implementation of a
+`goported.com/socketio` is a from-scratch Go implementation of a
 [Socket.IO](https://socket.io) server (plus a matching client). It speaks the
 same wire protocol as Node's Socket.IO — Engine.IO v4 underneath, Socket.IO v5
 on top — so it interoperates with the official `socket.io-client@4`. Everything
@@ -168,7 +168,7 @@ These let helpers be written against a contract instead of a concrete type.
 Install:
 
 ```
-go get github.com/malcolmston/socketio
+go get goported.com/socketio
 ```
 
 ### Server with rooms and acknowledgements
@@ -186,7 +186,7 @@ import (
 	"net/http"
 	"time"
 
-	socketio "github.com/malcolmston/socketio"
+	socketio "goported.com/socketio"
 )
 
 func main() {
@@ -251,7 +251,7 @@ import (
 	"log"
 	"net/http"
 
-	socketio "github.com/malcolmston/socketio"
+	socketio "goported.com/socketio"
 )
 
 func main() {
@@ -281,8 +281,8 @@ them over Redis pub/sub — a broadcast on any node reaches sockets on every nod
 
 ```go
 import (
-	socketio "github.com/malcolmston/socketio"
-	"github.com/malcolmston/socketio/redis"
+	socketio "goported.com/socketio"
+	"goported.com/socketio/redis"
 )
 
 io := socketio.New()
@@ -299,7 +299,7 @@ io.SetBroadcaster(bc)
 The `client` subpackage is a matching Go client (WebSocket transport):
 
 ```go
-import "github.com/malcolmston/socketio/client"
+import "goported.com/socketio/client"
 
 c, err := client.Dial("http://localhost:3000")
 if err != nil {

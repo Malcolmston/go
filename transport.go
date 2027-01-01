@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/malcolmston/socketio/engineio"
-	"github.com/malcolmston/socketio/internal/ws"
+	"goported.com/socketio/engineio"
+	"goported.com/socketio/internal/ws"
 )
 
 // handshake is the Engine.IO OPEN packet payload.

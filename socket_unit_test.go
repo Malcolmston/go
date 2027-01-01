@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/socketio/engineio"
+	"goported.com/socketio/engineio"
 )
 
 // newBoundSocket creates a server, an engine.io session, and a socket bound to

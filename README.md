@@ -5,8 +5,8 @@
 [![Go Vuln](https://github.com/Malcolmston/socket.io/actions/workflows/go-vuln.yml/badge.svg)](https://github.com/Malcolmston/socket.io/actions/workflows/go-vuln.yml)
 [![Web Unit](https://github.com/Malcolmston/socket.io/actions/workflows/web-unit.yml/badge.svg)](https://github.com/Malcolmston/socket.io/actions/workflows/web-unit.yml)
 [![Web E2E](https://github.com/Malcolmston/socket.io/actions/workflows/web-e2e.yml/badge.svg)](https://github.com/Malcolmston/socket.io/actions/workflows/web-e2e.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/socketio.svg)](https://pkg.go.dev/github.com/malcolmston/socketio)
-[![Go Report Card](https://goreportcard.com/badge/github.com/malcolmston/socketio)](https://goreportcard.com/report/github.com/malcolmston/socketio)
+[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/socketio.svg)](https://pkg.go.dev/goported.com/socketio)
+[![Go Report Card](https://goreportcard.com/badge/goported.com/socketio)](https://goreportcard.com/report/goported.com/socketio)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/Malcolmston/socket.io)](go.mod)
 [![Release](https://img.shields.io/github/v/release/Malcolmston/socket.io?sort=semver)](https://github.com/Malcolmston/socket.io/releases)
 [![Last Commit](https://img.shields.io/github/last-commit/Malcolmston/socket.io)](https://github.com/Malcolmston/socket.io/commits)
@@ -30,7 +30,7 @@ package main
 import (
 	"net/http"
 
-	socketio "github.com/malcolmston/socketio"
+	socketio "goported.com/socketio"
 )
 
 func main() {
@@ -57,7 +57,7 @@ func main() {
 ## Install
 
 ```sh
-go get github.com/malcolmston/socketio
+go get goported.com/socketio
 ```
 
 ## Design
@@ -205,7 +205,7 @@ io.Of("/admin").Use(adminOnly) // per-namespace middleware
 A Go client ships in [`client`](client/), built on the same transport stack:
 
 ```go
-import "github.com/malcolmston/socketio/client"
+import "goported.com/socketio/client"
 
 c, _ := client.Dial("http://localhost:3000")
 defer c.Close()
@@ -283,7 +283,7 @@ across nodes. The [`redis`](redis/) subpackage provides one, speaking the Redis
 pub/sub protocol directly (no third-party client):
 
 ```go
-import "github.com/malcolmston/socketio/redis"
+import "goported.com/socketio/redis"
 
 bc, _ := redis.New(redis.Options{Addr: "localhost:6379", Channel: "socket.io"})
 io.SetBroadcaster(bc)

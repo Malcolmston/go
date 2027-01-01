@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	socketio "github.com/malcolmston/socketio"
-	"github.com/malcolmston/socketio/engineio"
+	socketio "goported.com/socketio"
+	"goported.com/socketio/engineio"
 )
 
 // newOptServer starts a Socket.IO server with explicit Options and returns it

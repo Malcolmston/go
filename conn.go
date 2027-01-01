@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/malcolmston/socketio/engineio"
-	"github.com/malcolmston/socketio/internal/ws"
+	"goported.com/socketio/engineio"
+	"goported.com/socketio/internal/ws"
 )
 
 // conn is a single Engine.IO session (one client). It owns the active transport

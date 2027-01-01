@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	socketio "github.com/malcolmston/socketio"
+	socketio "goported.com/socketio"
 )
 
 // TestDecodeAttachmentCountBounds covers the "<n>-" attachment prefix of

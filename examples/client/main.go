@@ -6,7 +6,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/malcolmston/socketio/client"
+	"goported.com/socketio/client"
 )
 
 func main() {

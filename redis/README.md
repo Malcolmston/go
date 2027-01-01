@@ -1,6 +1,6 @@
 # redis — provides a Redis-backed Broadcaster for socketio, enabling multi-node scale-out
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/socketio/redis.svg)](https://pkg.go.dev/github.com/malcolmston/socketio/redis)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/socketio/redis.svg)](https://pkg.go.dev/goported.com/socketio/redis)
 
 Package redis provides a Redis-backed Broadcaster for socketio, enabling
 multi-node scale-out: broadcasts are relayed between server instances over
@@ -27,11 +27,11 @@ single server.
 ## Install
 
 ```sh
-go get github.com/malcolmston/socketio@v0.5.0
+go get goported.com/socketio@v0.6.0
 ```
 
 ```go
-import "github.com/malcolmston/socketio/redis"
+import "goported.com/socketio/redis"
 ```
 
 ## Usage
@@ -85,7 +85,7 @@ bc, err := redis.New(redis.Options{
 `ErrClosed`, `ErrReplyTooLarge`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/socketio/redis).
+[pkg.go.dev](https://pkg.go.dev/goported.com/socketio/redis).
 
 ## Deviations from upstream
 
@@ -94,6 +94,6 @@ module-wide [`API-DEVIATIONS.md`](../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/socketio`](..).
+MIT, as part of [`goported.com/socketio`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -61,9 +61,9 @@ import (
 	"sync"
 	"time"
 
-	socketio "github.com/malcolmston/socketio"
-	"github.com/malcolmston/socketio/engineio"
-	"github.com/malcolmston/socketio/internal/ws"
+	socketio "goported.com/socketio"
+	"goported.com/socketio/engineio"
+	"goported.com/socketio/internal/ws"
 )
 
 // Handler handles an inbound event. Returning a non-nil slice acknowledges an

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http/httptest"
 
-	socketio "github.com/malcolmston/socketio"
+	socketio "goported.com/socketio"
 )
 
 // ExampleServer wires up a complete Socket.IO server the way a chat backend

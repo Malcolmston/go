@@ -9,7 +9,7 @@ export interface Lib {
 export const NODE_ACCENT = '#8cc84b';
 export const LIB: Lib = {
   id:"socketio", name:"Socket.IO", icon:'<i class="fa-solid fa-bolt"></i>', accent:"#d2a8ff",
-  pkg:"github.com/malcolmston/socketio", node:"socketio/socket.io",
+  pkg:"goported.com/socketio", node:"socketio/socket.io",
   repo:"https://github.com/malcolmston/socket.io", docs:"https://malcolmston.github.io/socket.io/",
   tagline:"Bidirectional, low-latency, event-based communication.",
   blurb:"A dependency-free Socket.IO server and Go client speaking the real wire protocol — Engine.IO v4 "+

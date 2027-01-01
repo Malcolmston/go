@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	socketio "github.com/malcolmston/socketio"
-	"github.com/malcolmston/socketio/client"
-	"github.com/malcolmston/socketio/redis"
+	socketio "goported.com/socketio"
+	"goported.com/socketio/client"
+	"goported.com/socketio/redis"
 )
 
 // ---- a minimal in-process Redis pub/sub server for testing -------------------

@@ -3,7 +3,7 @@ package engineio_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/socketio/engineio"
+	"goported.com/socketio/engineio"
 )
 
 // Example demonstrates the Engine.IO codec end to end. It first builds a MESSAGE

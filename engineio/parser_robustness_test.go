@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/socketio/engineio"
+	"goported.com/socketio/engineio"
 )
 
 // malformedEIO is a corpus of broken Engine.IO packet strings. Every entry must

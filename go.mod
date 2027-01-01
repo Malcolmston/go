@@ -1,3 +1,3 @@
-module github.com/malcolmston/socketio
+module goported.com/socketio
 
 go 1.23

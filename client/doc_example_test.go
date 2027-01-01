@@ -5,7 +5,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/malcolmston/socketio/client"
+	"goported.com/socketio/client"
 )
 
 // ExampleDial demonstrates the full lifecycle of a Go Socket.IO client. It calls

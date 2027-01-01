@@ -2,6 +2,6 @@ module socketio-interop
 
 go 1.23
 
-require github.com/malcolmston/socketio v0.0.0
+require goported.com/socketio v0.0.0
 
-replace github.com/malcolmston/socketio => ../
+replace goported.com/socketio => ../

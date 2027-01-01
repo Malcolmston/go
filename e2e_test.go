@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	socketio "github.com/malcolmston/socketio"
-	"github.com/malcolmston/socketio/engineio"
+	socketio "goported.com/socketio"
+	"goported.com/socketio/engineio"
 )
 
 // pollClient is a minimal Socket.IO client speaking the HTTP long-polling

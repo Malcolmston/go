@@ -3,8 +3,8 @@ package redis_test
 import (
 	"log"
 
-	socketio "github.com/malcolmston/socketio"
-	"github.com/malcolmston/socketio/redis"
+	socketio "goported.com/socketio"
+	"goported.com/socketio/redis"
 )
 
 // ExampleNew shows how to turn a single-node Socket.IO server into a cluster

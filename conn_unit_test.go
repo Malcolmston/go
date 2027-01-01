@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/socketio/engineio"
+	"goported.com/socketio/engineio"
 )
 
 // fakeBroadcaster is an in-memory Broadcaster that echoes published messages

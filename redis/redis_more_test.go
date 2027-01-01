@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/socketio/redis"
+	"goported.com/socketio/redis"
 )
 
 func TestNewWithAuthAndSelect(t *testing.T) {

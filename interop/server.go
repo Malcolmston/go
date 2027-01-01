@@ -44,7 +44,7 @@ import (
 	"net/http"
 	"os"
 
-	socketio "github.com/malcolmston/socketio"
+	socketio "goported.com/socketio"
 )
 
 func main() {
