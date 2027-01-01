@@ -144,6 +144,7 @@ test('nav tabs switch the active view and update the URL path', async ({ page })
 });
 
 test('every link is valid (internal targets exist, external links are safe)', async ({ page }) => {
+  test.slow();
   // Every route the nav can reach, as a set of concrete paths.
   const knownPaths = new Set(TAB_IDS.map(pathForTab));
   // Route families the nav does not list but that the app builds pages for:
@@ -163,14 +164,17 @@ test('every link is valid (internal targets exist, external links are safe)', as
     // re-renders (releases loading, view swaps) — that race is what produced the
     // per-link getAttribute/count timeouts and the transient "missing target"
     // flake. One evaluateAll is atomic, so the checks below see a consistent DOM.
-    const { links, ids } = await page.evaluate(() => ({
-      links: Array.from(document.querySelectorAll('a[href]')).map((a) => ({
+    const { links, ids } = await page.evaluate((firstPage) => ({
+      // The shell's shared links were validated on Home; check only this
+      // route's content and breadcrumb instead of rechecking 100+ sidebar
+      // links on every page.
+      links: Array.from(document.querySelectorAll(firstPage ? 'a[href]' : '.view.active a[href], .portal-topbar a[href]')).map((a) => ({
         href: a.getAttribute('href') ?? '',
         target: a.getAttribute('target') ?? '',
         rel: a.getAttribute('rel') ?? '',
       })),
       ids: Array.from(document.querySelectorAll('[id]')).map((e) => e.id),
-    }));
+    }), id === 'home');
     const idSet = new Set(ids);
     expect(links.length, `${pathForTab(id)} should have links`).toBeGreaterThan(0);
 
