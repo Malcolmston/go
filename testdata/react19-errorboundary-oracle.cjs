@@ -1,10 +1,10 @@
-// Actual React 19.2.8 class error boundary via react-test-renderer.
+// Actual React 19.2.9 class error boundary via react-test-renderer.
 // Set NODE_PATH to an install of those pinned packages.
 const assert = require('node:assert/strict');
 const React = require('react');
 const TestRenderer = require('react-test-renderer');
-assert.equal(React.version, '19.2.8');
-assert.equal(require('react-test-renderer/package.json').version, '19.2.8');
+assert.equal(React.version, '19.2.9');
+assert.equal(require('react-test-renderer/package.json').version, '19.2.9');
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const reports = [];

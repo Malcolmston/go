@@ -95,11 +95,11 @@ var shell react.Component = func(props react.Props) react.Node {
 			react.H("script", react.Props{
 				"type": "importmap",
 				"dangerouslySetInnerHTML": react.DangerousHTML{HTML: `{"imports":{
-					"react": "https://esm.sh/react@19.2.8",
-					"react/": "https://esm.sh/react@19.2.8/",
-					"react-dom": "https://esm.sh/react-dom@19.2.8",
-					"react-dom/": "https://esm.sh/react-dom@19.2.8/",
-					"react-server-dom-webpack/client.browser": "https://esm.sh/react-server-dom-webpack@19.2.8/client.browser"
+					"react": "https://esm.sh/react@19.2.9",
+					"react/": "https://esm.sh/react@19.2.9/",
+					"react-dom": "https://esm.sh/react-dom@19.2.9",
+					"react-dom/": "https://esm.sh/react-dom@19.2.9/",
+					"react-server-dom-webpack/client.browser": "https://esm.sh/react-server-dom-webpack@19.2.9/client.browser"
 				}}`},
 			}),
 			react.H("script", react.Props{"type": "module", "src": "/rsc/entry.js"}),

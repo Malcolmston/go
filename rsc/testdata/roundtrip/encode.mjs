@@ -1,6 +1,14 @@
 // A small actual React server encoder oracle, pinned alongside the decoder.
 // Run with --conditions=react-server and NODE_ENV=production.
 import React from 'react';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+assert.equal(React.version, '19.2.9');
+for (const name of ['react-dom', 'react-server-dom-webpack']) {
+  assert.equal(require(name + '/package.json').version, '19.2.9', name + ' version');
+}
+
 import { renderToPipeableStream, registerClientReference } from 'react-server-dom-webpack/server.node';
 
 const Button = registerClientReference(() => {}, './src/Button.js', 'Button');

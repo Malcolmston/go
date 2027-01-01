@@ -60,7 +60,7 @@ func TestChildrenModernEdgeCases(t *testing.T) {
 func TestChildrenLiveReact(t *testing.T) {
 	dir := os.Getenv("REACT_CHILDREN_ORACLE_DIR")
 	if dir == "" {
-		t.Skip("set REACT_CHILDREN_ORACLE_DIR to a directory with react@19.2.8 installed")
+		t.Skip("set REACT_CHILDREN_ORACLE_DIR to a directory with react@19.2.9 installed")
 	}
 	ch := chFixture()
 	visited := []any{}
@@ -99,7 +99,7 @@ func TestChildrenLiveReact(t *testing.T) {
 	}
 	const script = `
 import React from 'react';
-if (React.version !== '19.2.8') throw Error('unexpected React '+React.version);
+if (React.version !== '19.2.9') throw Error('unexpected React '+React.version);
 const h=(type,key)=>React.createElement(type,key===undefined?null:{key});
 const describe=n=>React.isValidElement(n)?{tag:n.type,key:n.key}:n;
 const array=a=>a.map(describe);
