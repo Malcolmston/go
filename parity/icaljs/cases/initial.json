@@ -1,0 +1,252 @@
+{
+  "cases": [
+    {
+      "id": "events-001",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:1\r\nSUMMARY:Meeting\r\nDTSTART:20240101T120000Z\r\nDTEND:20240101T130000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-002",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:1\r\nSUMMARY:Meeting\r\nDTSTART:20240101T120000Z\r\nDTEND:20240101T130000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-003",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:2\r\nSUMMARY:All day\r\nDTSTART;VALUE=DATE:20240229\r\nDTEND;VALUE=DATE:20240301\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-004",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:2\r\nSUMMARY:All day\r\nDTSTART;VALUE=DATE:20240229\r\nDTEND;VALUE=DATE:20240301\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-005",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:3\r\nSUMMARY:Coffee\\, tea\r\nLOCATION:Room 1\\; room 2\r\nDESCRIPTION:Hello\\nWorld\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-006",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:3\r\nSUMMARY:Coffee\\, tea\r\nLOCATION:Room 1\\; room 2\r\nDESCRIPTION:Hello\\nWorld\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-007",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:4\r\nSUMMARY:Long line\r\n continued\r\nDESCRIPTION:Tabs\r\n\tand more\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-008",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:4\r\nSUMMARY:Long line\r\n continued\r\nDESCRIPTION:Tabs\r\n\tand more\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-009",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:5\r\nSUMMARY:Floating\r\nDTSTART:20240101T090000\r\nDTEND:20240101T100000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-010",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:5\r\nSUMMARY:Floating\r\nDTSTART:20240101T090000\r\nDTEND:20240101T100000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-011",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:6\r\nSUMMARY:With timezone\r\nDTSTART;TZID=America/New_York:20240101T090000\r\nDTEND;TZID=America/New_York:20240101T100000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-012",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:6\r\nSUMMARY:With timezone\r\nDTSTART;TZID=America/New_York:20240101T090000\r\nDTEND;TZID=America/New_York:20240101T100000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-013",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:7\r\nCATEGORIES:Work,Personal\r\nCATEGORIES:One\\,Two\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-014",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:7\r\nCATEGORIES:Work,Personal\r\nCATEGORIES:One\\,Two\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-015",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:8\r\nDESCRIPTION:A\\\\B\r\nSUMMARY:Étiquette\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-016",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:8\r\nDESCRIPTION:A\\\\B\r\nSUMMARY:Étiquette\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-017",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nuid:9\r\nsummary:Lowercase\r\ndtstart:20250103T123000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-018",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nuid:9\r\nsummary:Lowercase\r\ndtstart:20250103T123000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-019",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:10\r\nSUMMARY:Colon: with value\r\nLOCATION:Building A\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-020",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:10\r\nSUMMARY:Colon: with value\r\nLOCATION:Building A\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-021",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:11\r\nDTSTART;VALUE=DATE:20251231\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-022",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:11\r\nDTSTART;VALUE=DATE:20251231\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-023",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:12\r\nDTSTART;TZID=\"America/Los_Angeles\":20241002T100000\r\nSUMMARY:Quoted zone\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-024",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:12\r\nDTSTART;TZID=\"America/Los_Angeles\":20241002T100000\r\nSUMMARY:Quoted zone\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-025",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:13\r\nSUMMARY:Alarm\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Reminder\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-026",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:13\r\nSUMMARY:Alarm\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Reminder\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-027",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\n\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-028",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\n\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-029",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\nBEGIN:VEVENT\r\nUID:A\r\nSUMMARY:First\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:B\r\nSUMMARY:Second\r\nDTSTART:20260601T100000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "events-030",
+      "group": "events",
+      "fn": "events",
+      "goFn": "Component.Events",
+      "upstreamFn": "Component.getAllSubcomponents/Property.getValues",
+      "input": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//EN\r\n\r\nEND:VCALENDAR\r\n"
+    },
+    {
+      "id": "calendar-031",
+      "group": "calendar",
+      "fn": "version",
+      "goFn": "Component.Property/Text",
+      "upstreamFn": "Component.getFirstPropertyValue",
+      "input": "BEGIN:VCALENDAR\r\n\r\nEND:VCALENDAR\r\n"
+    }
+  ]
+}

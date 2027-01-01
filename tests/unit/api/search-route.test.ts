@@ -1,9 +1,7 @@
 // @vitest-environment node
 //
-// Unit tests for the search Route Handler (app/api/search/route.ts). The es,
-// data, and analytics libs are mocked so the tests exercise the route's own
-// logic (backend selection, fallback, response shape) deterministically. bm25
-// is mocked to a fixed hit list so route assertions don't depend on ranking.
+// Unit tests for the search route using the build-time symbol corpus.
+// The corpus is mocked while the real local ranker is exercised.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Shared spies, created via vi.hoisted so they exist before the (hoisted)
@@ -144,6 +142,12 @@ describe('GET', () => {
     const body = await (await get('q=marshal')).json();
     expect(body).toMatchObject({ backend: 'memory', total: 1, reranked: false });
     expect(body.hits[0].name).toBe('Marshal');
+  });
+  it('finds newly deployed library symbols directly in the bundled corpus', async () => {
+    mockGetSymbols.mockReturnValue([bmHit({ library: 'uuid', name: 'UUID', kind: 'type', packageImportPath: 'github.com/malcolmston/uuid' })]);
+    const body = await (await get('q=uuid&library=uuid')).json();
+    expect(body).toMatchObject({ backend: 'memory', total: 1, reranked: false });
+    expect(body.hits[0]).toMatchObject({ library: 'uuid', name: 'UUID' });
   });
   it('scopes before limiting results, even when many global results match', async () => {
     mockGetSymbols.mockReturnValue([

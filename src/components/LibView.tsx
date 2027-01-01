@@ -174,7 +174,7 @@ export function LibView({ lib, example, exampleId }: LibViewProps) {
             {exampleFailed ? <><p>Couldn't load the example project.</p><button className="btn" type="button" onClick={() => setRetry(value => value + 1)}>Try again</button></> : <p role="status">Loading example project…</p>}
           </section>}
           {!lib.tool && <><div className="sec-h" id={`${idb}-cmp`}><span className="bar" /><h3 style={{ margin: 0 }}>{source} → Go</h3></div>
-          <p className="muted">The same program, written in {source} and in its Go port — the API is designed to read the same way.</p>
+          <p className="muted">Examples of the upstream {source} API and the independently implemented Go port. See the parity report for measured compatibility.</p>
           <div className="compare">
             <CompareCard name={source} color="var(--node)" html={hi(lib.node_code)} />
             <CompareCard name="Go" color="var(--go)" html={hi(lib.go_code)} />

@@ -1,0 +1,87 @@
+{
+  "module": "github.com/malcolmston/csstree",
+  "generatedAt": "2027-01-01T04:18:45Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/csstree",
+      "name": "csstree",
+      "synopsis": "Package csstree provides a scoped CSS stylesheet parser and compact generator.",
+      "doc": "Package csstree provides a scoped CSS stylesheet parser and compact generator.\n",
+      "consts": [
+        {
+          "names": [
+            "MaxBytes"
+          ],
+          "signature": "const MaxBytes = 1 \u003c\u003c 20",
+          "doc": ""
+        }
+      ],
+      "vars": [],
+      "types": [
+        {
+          "name": "Declaration",
+          "signature": "type Declaration struct {\n\tProperty  string `json:\"property\"`\n\tValue     string `json:\"value\"`\n\tImportant bool   `json:\"important\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "ParseDeclarations",
+              "signature": "func ParseDeclarations(s string) ([]Declaration, error)",
+              "doc": ""
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "Rule",
+          "signature": "type Rule struct {\n\tSelector     string        `json:\"selector\"`\n\tDeclarations []Declaration `json:\"declarations\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Parse",
+              "signature": "func Parse(s string) ([]Rule, error)",
+              "doc": ""
+            }
+          ],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Generate",
+          "signature": "func Generate(rules []Rule) string",
+          "doc": ""
+        },
+        {
+          "name": "GenerateDeclarations",
+          "signature": "func GenerateDeclarations(d []Declaration) string",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/csstree/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tFn    string\n\tInput string\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    }
+  ]
+}

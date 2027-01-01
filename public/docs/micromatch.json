@@ -1,0 +1,110 @@
+{
+  "module": "github.com/malcolmston/micromatch",
+  "generatedAt": "2027-01-01T04:18:44Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/micromatch",
+      "name": "micromatch",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Options",
+          "signature": "type Options struct{ Dot, NoCase, MatchBase bool }",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Every",
+          "signature": "func Every(values, patterns []string, o Options) bool",
+          "doc": ""
+        },
+        {
+          "name": "IsMatch",
+          "signature": "func IsMatch(v string, patterns []string, o Options) bool",
+          "doc": ""
+        },
+        {
+          "name": "Match",
+          "signature": "func Match(values, patterns []string, o Options) []string",
+          "doc": ""
+        },
+        {
+          "name": "Not",
+          "signature": "func Not(values, patterns []string, o Options) []string",
+          "doc": ""
+        },
+        {
+          "name": "Some",
+          "signature": "func Some(values, patterns []string, o Options) bool",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/micromatch/cmd/parity",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tID    string          `json:\"id\"`\n\tInput json.RawMessage `json:\"input\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/micromatch/example",
+      "name": "main",
+      "synopsis": "",
+      "doc": "",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/micromatch/internal/paritycase",
+      "name": "paritycase",
+      "synopsis": "",
+      "doc": "",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tOp                     string\n\tValues, Patterns       []string\n\tDot, NoCase, MatchBase bool\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Eval",
+          "signature": "func Eval(raw json.RawMessage) (any, error)",
+          "doc": ""
+        }
+      ]
+    }
+  ]
+}
