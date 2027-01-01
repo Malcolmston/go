@@ -16,6 +16,10 @@
       {
         "name": "PLAYGROUND",
         "class_name": "PlaygroundSandbox"
+      },
+      {
+        "name": "PARITY",
+        "class_name": "LiveParitySandbox"
       }
     ]
   },
@@ -30,6 +34,12 @@
       "tag": "v2",
       "new_sqlite_classes": [
         "PlaygroundSandbox"
+      ]
+    },
+    {
+      "tag": "v3",
+      "new_sqlite_classes": [
+        "LiveParitySandbox"
       ]
     }
   ],
@@ -49,6 +59,15 @@
       "images": {
         "playground": {
           "image": "registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-cloudflare-playground@sha256:40e4aee329c39067b81cf246c204a80719969fe44532c235bfe791ff807b1734"
+        }
+      }
+    },
+    {
+      "class_name": "LiveParitySandbox",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "node": {
+          "image": "registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-parity-node@sha256:048a360bfd5cf2ff148eb000ff2cb9c40559de21e793c347dd044a7227153673"
         }
       }
     }

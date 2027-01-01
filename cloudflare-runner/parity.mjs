@@ -51,7 +51,7 @@ function environment(language) {
 async function exec(container,cmd,language,signal) {
   const proc=await container.exec(cmd,{cwd:'/opt/goported',env:environment(language),signal});
   const [stdout,,code]=await Promise.all([bounded(proc.stdout,132*1024),bounded(proc.stderr,132*1024),proc.exitCode]);
-  if(code!==0)throw Error('Comparison command failed');
+  if(code!==0)throw Error(cmd[1]==='-c'?'Evidence command failed':'Comparison driver failed');
   return stdout;
 }
 async function compare(container,r,signal) {
@@ -118,7 +118,7 @@ export class LiveParitySandbox extends DurableObject {
     });
     if(!admitted)return json({error:'Live parity is busy or at its daily limit'},429);
     this.active=true;
-    let response;
+    let response,phase='start';
     const deadline=operator?170_000:100_000;
     try{
       await this.ctx.storage.setAlarm(now+deadline+15_000);
@@ -132,10 +132,10 @@ export class LiveParitySandbox extends DurableObject {
       const results=[];
       // Operator batches contain only build-verified pinned corpus programs;
       // each public request runs a single comparison in a new VM.
-      for(const r of selected)results.push(await compare(container,r,signal));
+      for(const r of selected){phase=r.id;results.push(await compare(container,r,signal));}
       response=json(operator?{results,durationMs:Date.now()-now}:results[0]);
     }catch(error){
-      console.warn('Live parity unavailable',language,error instanceof Error?error.name:'unknown');
+      console.warn('Live parity unavailable',language,phase,error instanceof Error?error.name:'unknown');
       response=json({error:'Live comparison did not complete'},503);
     }finally{
       try{await this.destroy();await this.release();}
