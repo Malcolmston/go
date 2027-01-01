@@ -16,12 +16,14 @@ export function useHashTab(ids: string[], fallback: string): [string, (id: strin
       // component (e.g. the docs "pkg/<path>" routes) — leave the active tab
       // unchanged so the browser can scroll to the anchor without the whole
       // view jumping back to the fallback tab.
-      if (ids.includes(h)) setActive(h);
+      if (!h) setActive(fallback);
+      else if (ids.includes(h)) setActive(h);
     };
+    // Reconcile after the available tabs or fallback change, not just on mount.
+    onHash();
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ids, fallback]);
   const go = useCallback((id: string) => {
     if (location.hash.replace(/^#/, '') !== id) location.hash = id;
     else setActive(id);

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { DocPackage, DocValue, DocFunc, DocType } from '../../docs/types';
+import { docArray } from './docArray';
 
 export interface PackageNavProps {
   packages: DocPackage[];
@@ -66,24 +67,24 @@ function isInterface(t: DocType): boolean {
 function symbolsFor(pkg: DocPackage): SymEntry[] {
   const out: SymEntry[] = [];
 
-  for (const c of pkg.consts) {
+  for (const c of docArray(pkg.consts)) {
     out.push({ id: valueId(c), name: c.names.join(', '), kind: 'c', depth: 0 });
   }
-  for (const v of pkg.vars) {
+  for (const v of docArray(pkg.vars)) {
     out.push({ id: valueId(v), name: v.names.join(', '), kind: 'v', depth: 0 });
   }
-  for (const t of pkg.types) {
+  for (const t of docArray(pkg.types)) {
     out.push({ id: typeId(t), name: t.name, kind: isInterface(t) ? 'i' : 't', depth: 0 });
     // Constructors and methods are reachable via their own sym ids; list them
     // indented so the whole type surface is navigable from the sidebar.
-    for (const fn of t.funcs) {
+    for (const fn of docArray(t.funcs)) {
       out.push({ id: funcId(fn), name: fn.name, kind: 'f', depth: 1 });
     }
-    for (const m of t.methods) {
+    for (const m of docArray(t.methods)) {
       out.push({ id: funcId(m), name: m.name, kind: 'f', depth: 1 });
     }
   }
-  for (const fn of pkg.funcs) {
+  for (const fn of docArray(pkg.funcs)) {
     out.push({ id: funcId(fn), name: fn.name, kind: 'f', depth: 0 });
   }
 
@@ -94,8 +95,15 @@ function symbolsFor(pkg: DocPackage): SymEntry[] {
 // be highlighted (gd-sym-link.active). Native in-page links change the hash
 // without a React re-render, so we listen for hashchange.
 function useActiveHash(): string {
-  const read = () =>
-    typeof window === 'undefined' ? '' : decodeURIComponent(window.location.hash.replace(/^#/, ''));
+  const read = () => {
+    if (typeof window === 'undefined') return '';
+    const raw = window.location.hash.replace(/^#/, '');
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  };
   const [hash, setHash] = useState(read);
   useEffect(() => {
     const onChange = () => setHash(read());
@@ -113,14 +121,15 @@ export function PackageNav({ packages, active, onSelect }: PackageNavProps) {
   const activeHash = useActiveHash();
 
   const q = query.trim().toLowerCase();
+  const safePackages = docArray(packages);
   const shown = q
-    ? packages.filter(
+    ? safePackages.filter(
         (p) =>
           p.importPath.toLowerCase().includes(q) ||
           p.name.toLowerCase().includes(q) ||
-          p.synopsis.toLowerCase().includes(q),
+          (p.synopsis ?? '').toLowerCase().includes(q),
       )
-    : packages;
+    : safePackages;
 
   return (
     <nav className="docs-nav" aria-label="Packages">
@@ -163,25 +172,25 @@ export function PackageNav({ packages, active, onSelect }: PackageNavProps) {
                   {symbolsFor(pkg).map((s) => {
                     const rowActive = activeHash === s.id;
                     return (
-                      <a
-                        key={s.id}
-                        role="listitem"
-                        className={`gd-sym-link gd-sym-depth-${s.depth}${
-                          rowActive ? ' active' : ''
-                        }`}
-                        href={`#${s.id}`}
-                        aria-current={rowActive ? 'true' : undefined}
-                        onClick={() => onSelect(pkg.importPath)}
-                      >
-                        <span
-                          className={`gd-badge gd-badge-${s.kind}`}
-                          title={KIND_LABEL[s.kind]}
-                          aria-label={KIND_LABEL[s.kind]}
+                      <div key={s.id} role="listitem">
+                        <a
+                          className={`gd-sym-link gd-sym-depth-${s.depth}${
+                            rowActive ? ' active' : ''
+                          }`}
+                          href={`#${s.id}`}
+                          aria-current={rowActive ? 'true' : undefined}
+                          onClick={() => onSelect(pkg.importPath)}
                         >
-                          {KIND_LETTER[s.kind]}
-                        </span>
-                        <span className="gd-sym-name">{s.name}</span>
-                      </a>
+                          <span
+                            className={`gd-badge gd-badge-${s.kind}`}
+                            title={KIND_LABEL[s.kind]}
+                            aria-label={KIND_LABEL[s.kind]}
+                          >
+                            {KIND_LETTER[s.kind]}
+                          </span>
+                          <span className="gd-sym-name">{s.name}</span>
+                        </a>
+                      </div>
                     );
                   })}
                 </div>

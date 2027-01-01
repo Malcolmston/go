@@ -26,12 +26,19 @@ describe('VersionBadge', () => {
   });
 
   it('falls back to the newest tag when no release exists', async () => {
-    global.fetch = vi
+    const fetchMock = vi
       .fn()
       .mockResolvedValueOnce({ ok: false, status: 404, json: () => Promise.resolve({}) })
+      .mockResolvedValueOnce({ ok: false, status: 404, json: () => Promise.resolve({}) })
       .mockResolvedValueOnce(okJson([{ name: 'v0.9.0' }]));
+    global.fetch = fetchMock;
     render(<VersionBadge repo="chalk" />);
     expect(await screen.findByText('v0.9.0')).toBeInTheDocument();
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      '/api/versions',
+      'https://api.github.com/repos/malcolmston/chalk/releases/latest',
+      'https://api.github.com/repos/malcolmston/chalk/tags?per_page=1',
+    ]);
   });
 
   it('renders nothing (graceful) when both fetches reject', async () => {

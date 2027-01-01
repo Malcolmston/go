@@ -76,19 +76,27 @@ export function Layout({ brand, tabs, active, onNav, github, footer, children }:
 
   return (
     <>
-      <button className="iconbtn menu-btn" onClick={() => setMenuOpen((o) => !o)} aria-label="Menu" aria-expanded={menuOpen}>
-        <i className={menuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'} />
+      <button className="iconbtn menu-btn" type="button" aria-controls="site-sidebar" onClick={() => setMenuOpen((o) => !o)} aria-label="Menu" aria-expanded={menuOpen}>
+        <i className={menuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'} aria-hidden="true" />
       </button>
       <div className="app-shell">
-        <aside className={`sidebar${menuOpen ? ' open' : ''}`}>
-          <a className="brand" href={brand.href || '#home'} onClick={(e) => { e.preventDefault(); nav(tabs[0].id); }}>
+        <aside id="site-sidebar" className={`sidebar${menuOpen ? ' open' : ''}`}>
+          <a className="brand" href={brand.href || '#home'} onClick={(e) => {
+            if (!tabs[0] || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            nav(tabs[0].id);
+          }}>
             <span className="logo">{brand.initials || 'go'}</span>
             <span className="txt">{brand.title} <span className="sub">{brand.sub}</span></span>
           </a>
-          <nav className={`tabs${menuOpen ? ' open' : ''}`}>
+          <nav aria-label="Sections" className={`tabs${menuOpen ? ' open' : ''}`}>
             {tabs.map((t) => (
-              <a key={t.id} className={`tab${active === t.id ? ' active' : ''}`} href={`#${t.id}`}
-                 onClick={(e) => { e.preventDefault(); nav(t.id); }}>
+              <a key={t.id} className={`tab${active === t.id ? ' active' : ''}`} href={`#${t.id}`} aria-current={active === t.id ? 'page' : undefined}
+                 onClick={(e) => {
+                   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                   e.preventDefault();
+                   nav(t.id);
+                 }}>
                 {t.icon
                   ? <i className={`tab-ico ${t.icon}`} aria-hidden="true" />
                   : t.dot && <span className="dot" style={{ background: t.dot }} />}
@@ -99,8 +107,8 @@ export function Layout({ brand, tabs, active, onNav, github, footer, children }:
           <div className="nav-actions">
             <ThemeToggle />
             {github && (
-              <a className="iconbtn star" href={github} target="_blank" rel="noopener">
-                <i className="fa-brands fa-github" /><span className="label">GitHub</span>
+              <a className="iconbtn star" href={github} target="_blank" rel="noopener noreferrer">
+                <i className="fa-brands fa-github" aria-hidden="true" /><span className="label">GitHub</span>
               </a>
             )}
           </div>
