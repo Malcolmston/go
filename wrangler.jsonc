@@ -14,7 +14,9 @@
   },
   "vars": {
     "CHAT_SANDBOX_ENABLED": "false",
-    "LIVE_PARITY_SANDBOX_ENABLED": "false"
+    "LIVE_PARITY_SANDBOX_ENABLED": "false",
+    "CHAT_MODEL": "@cf/openai/gpt-oss-20b",
+    "NEXT_PUBLIC_DEPLOY_ENV": "cloudflare-preview"
   },
   "observability": {
     "enabled": true,
@@ -28,6 +30,27 @@
         "api/_data/*.json"
       ],
       "fallthrough": false
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "ratelimits": [
+    {
+      "name": "CHAT_IP_LIMIT",
+      "namespace_id": "1093017421",
+      "simple": {
+        "limit": 3,
+        "period": 60
+      }
+    },
+    {
+      "name": "CHAT_TOTAL_LIMIT",
+      "namespace_id": "1093017422",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
     }
   ]
 }

@@ -44,7 +44,7 @@ export function scrubSpan<T extends { name: string; attributes: Record<string, u
 export const commonOptions = {
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
   enabled: Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN),
-  environment: process.env.NEXT_PUBLIC_VERCEL_ENV || process.env.NODE_ENV,
+  environment: process.env.NEXT_PUBLIC_DEPLOY_ENV || process.env.NEXT_PUBLIC_VERCEL_ENV || process.env.NODE_ENV,
   sendDefaultPii: false,
   enableLogs: true,
   tracesSampleRate: 0.1,

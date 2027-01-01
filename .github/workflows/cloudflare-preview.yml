@@ -1,0 +1,44 @@
+name: Cloudflare preview
+
+# The staging deployment remains separate from production until all migration
+# gates pass. Do not deploy it automatically on main yet.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.NEXT_PUBLIC_SENTRY_DSN }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      NEXT_PUBLIC_DEPLOY_ENV: cloudflare-preview
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - name: Verify credentials
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Cloudflare deployment token is not configured"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Cloudflare account ID is not configured"; exit 1; }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm cf:build
+      - run: pnpm cf:deploy:preview
+      - name: Verify public preview
+        run: pnpm cf:verify https://goported-migration-preview.malcolmstone11.workers.dev
