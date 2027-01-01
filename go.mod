@@ -1,3 +1,3 @@
-module github.com/malcolmston/nunjucks
+module goported.com/nunjucks
 
 go 1.24.7

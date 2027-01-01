@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/nunjucks"
+	"goported.com/nunjucks"
 )
 
 func main() {
