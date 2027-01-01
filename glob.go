@@ -2,7 +2,7 @@ package glob
 
 import (
 	"errors"
-	"github.com/malcolmston/minimatch"
+	"goported.com/minimatch"
 	"io/fs"
 	"os"
 	"sort"

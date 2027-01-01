@@ -1,5 +1,5 @@
-module github.com/malcolmston/glob
+module goported.com/glob
 
 go 1.24.7
 
-require github.com/malcolmston/minimatch v0.1.0
+require goported.com/minimatch v0.2.0

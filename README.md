@@ -5,7 +5,7 @@ Scoped, independent Go port of [`glob@15.0.21`](https://www.npmjs.com/package/gl
 ## Install
 
 ```sh
-go get github.com/malcolmston/glob@v0.1.0
+go get goported.com/glob@v0.2.0
 ```
 
 ## Features

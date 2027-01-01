@@ -2,7 +2,7 @@ package glob_test
 
 import (
 	"encoding/json"
-	"github.com/malcolmston/glob/internal/paritycase"
+	"goported.com/glob/internal/paritycase"
 	"os"
 	"reflect"
 	"testing"
