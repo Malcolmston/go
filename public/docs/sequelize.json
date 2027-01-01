@@ -1,0 +1,1954 @@
+{
+  "module": "github.com/malcolmston/sequelize",
+  "generatedAt": "2027-01-01T02:14:27Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/sequelize",
+      "name": "sequelize",
+      "synopsis": "Package sequelize is a dependency-light Go port of the Sequelize ORM, built entirely on top of the standard library's database/sql.",
+      "doc": "Package sequelize is a dependency-light Go port of the Sequelize ORM, built\nentirely on top of the standard library's database/sql.\n\nIt keeps upstream's shape: you Define models on a connection, Sync their\ntables, and then Create, Find, Update and Destroy through the model. Because\nSequelize is dynamically typed, records here are [Values] — maps keyed by\nattribute name — rather than tagged structs. That is the port's largest\ndeliberate deviation and is recorded in API-DEVIATIONS.md.\n\n# Getting started\n\nRegister a database/sql driver, hand its DSN to [New] (or an open *sql.DB to\n[Open]), define a model, and sync it:\n\n\timport (\n\t\t\"context\"\n\n\t\t\"github.com/malcolmston/sequelize\"\n\t\t_ \"modernc.org/sqlite\" // registers the \"sqlite\" driver\n\t)\n\n\tdb, err := sequelize.New(\"sqlite\", \"file:app.db\")\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer db.Close()\n\n\tUser := db.Define(\"User\", sequelize.Attributes{\n\t\t\"name\":  {Type: sequelize.STRING(64), AllowNull: sequelize.NotNull()},\n\t\t\"email\": {Type: sequelize.STRING(255), Unique: true},\n\t\t\"age\":   {Type: sequelize.INTEGER()},\n\t})\n\tif err := db.Sync(context.Background()); err != nil {\n\t\treturn err\n\t}\n\nThe package imports no driver itself: only the SQLite [Dialect] ships, and it\nis pure SQL generation. Which driver backs it is the caller's choice.\n\n# Models and attributes\n\n[Sequelize.Define] mirrors sequelize.define, so the defaults are upstream's\ndefaults and not Go's instincts:\n\n  - An attribute is nullable unless AllowNull is set to [NotNull], which is why\n    the zero [Attribute] is nullable.\n  - A model with no declared primary key gets an auto-increment \"id\".\n  - createdAt and updatedAt are managed automatically unless\n    [Timestamps](false) is passed. updatedAt moves on every update; createdAt\n    never moves.\n  - [Paranoid](true) turns Destroy into a soft delete: deletedAt is stamped,\n    every finder hides the row, and [Model.Restore] brings it back.\n\nThe table name is the model name snake_cased and pluralised — \"UserProfile\"\nbecomes \"user_profiles\" — and a column is its attribute name snake_cased.\nOverride either with [TableName] and [Attribute.Field].\n\n# Querying\n\nEvery read and write is built from a [Query], and filters are [Clause] trees\nbuilt with the [Op] vocabulary:\n\n\trows, err := User.FindAll(ctx, sequelize.Query{\n\t\tWhere: sequelize.And(\n\t\t\tsequelize.Op.Gte(\"age\", 18),\n\t\t\tsequelize.Op.In(\"name\", []string{\"ada\", \"grace\"}),\n\t\t),\n\t\tOrder: []sequelize.OrderTerm{sequelize.Desc(\"age\")},\n\t\tLimit: sequelize.Int(10),\n\t})\n\n[Op.In] with an empty set matches nothing rather than emitting invalid SQL, so\nit is safe to pass a filter result straight through.\n\n# Safety\n\nTwo rules hold everywhere. Values never reach the SQL text: each one becomes a\nplaceholder and a bind argument. Identifiers are validated against\n^[A-Za-z_][A-Za-z0-9_]*$ and quoted by the dialect; a name that fails is an\nerror wrapping [ErrInvalidIdentifier], never something the package escapes its\nway around. The single exception is DDL, which cannot take bind parameters, so\n[Attribute.DefaultValue] literals are restricted to what can be rendered\nprovably safely — see the documentation on [Attribute.DefaultValue].\n\nErrors are typed. Every failure wraps one of the package's sentinels, so\ncallers branch with errors.Is rather than on message text:\n\n\tif _, err := User.FindByPk(ctx, 42); errors.Is(err, sequelize.ErrRecordNotFound) {\n\t\t// no such user\n\t}\n\n# Transactions\n\n[Sequelize.Transaction] runs a function inside a transaction, committing on nil\nand rolling back on an error or a panic. Aim an operation at the transaction by\nsetting [Query.Tx]. [Tx.Transaction] nests via savepoints.\n\n# What is not here yet\n\nAssociations and eager loading ([Model.HasMany], [Include]), hooks\n([Model.AddHook]), attribute validation ([Attribute.Validate]) and scopes\n([Model.Scope]) are all in place. What is still missing: an association does\nnot synthesise its foreign-key column, so the attribute holding it must be\ndeclared; an [Include] cannot order or limit its children; there are no\nassociation setter methods (add/remove/set) — write the foreign key or the join\nrow yourself; and [Sequelize.Sync] has no ALTER path, so an existing table is\nleft as it is unless [Force] is passed.\n",
+      "consts": [
+        {
+          "names": [
+            "PostgresNotNullViolation",
+            "PostgresForeignKeyViolation",
+            "PostgresUniqueViolation"
+          ],
+          "signature": "const (\n\t// PostgresNotNullViolation is SQLSTATE 23502.\n\tPostgresNotNullViolation = \"23502\"\n\t// PostgresForeignKeyViolation is SQLSTATE 23503.\n\tPostgresForeignKeyViolation = \"23503\"\n\t// PostgresUniqueViolation is SQLSTATE 23505.\n\tPostgresUniqueViolation = \"23505\"\n)",
+          "doc": "The SQLSTATE codes the dialect recognises. PostgreSQL's class 23 is\n\"integrity constraint violation\"; the codes are stable across every server\nversion and are the documented way to tell these failures apart, which parsing\nthe English message text is not.\n"
+        },
+        {
+          "names": [
+            "DefaultCreatedAt",
+            "DefaultUpdatedAt",
+            "DefaultDeletedAt"
+          ],
+          "signature": "const (\n\t// DefaultCreatedAt is the attribute name used for the creation timestamp.\n\tDefaultCreatedAt = \"createdAt\"\n\t// DefaultUpdatedAt is the attribute name used for the update timestamp.\n\tDefaultUpdatedAt = \"updatedAt\"\n\t// DefaultDeletedAt is the attribute name used for the soft-delete timestamp.\n\tDefaultDeletedAt = \"deletedAt\"\n)",
+          "doc": "Default attribute names for the timestamp columns.\n"
+        }
+      ],
+      "vars": [
+        {
+          "names": [
+            "ErrUnknownDialect",
+            "ErrDialectRegistered",
+            "ErrInvalidIdentifier",
+            "ErrUnknownAttribute",
+            "ErrUnknownModel",
+            "ErrModelRedefined",
+            "ErrNoPrimaryKey",
+            "ErrNoValues",
+            "ErrRecordNotFound",
+            "ErrValidation",
+            "ErrUniqueConstraint",
+            "ErrForeignKeyConstraint",
+            "ErrInvalidType",
+            "ErrUnsupported",
+            "ErrClosed",
+            "ErrInvalidQuery"
+          ],
+          "signature": "var (\n\t// ErrUnknownDialect is returned by [New], [Open] and [DialectByName] when no\n\t// dialect has been registered under the requested name.\n\tErrUnknownDialect = errors.New(\"sequelize: unknown dialect\")\n\n\t// ErrDialectRegistered is returned by [Register] when a dialect with the same\n\t// name has already been registered.\n\tErrDialectRegistered = errors.New(\"sequelize: dialect already registered\")\n\n\t// ErrInvalidIdentifier is returned whenever a table, column, index or alias\n\t// name fails identifier validation. Identifiers must match\n\t// ^[A-Za-z_][A-Za-z0-9_]*$; the package never escapes its way around a bad\n\t// name, because a name that reaches the database unvalidated is an injection\n\t// vector.\n\tErrInvalidIdentifier = errors.New(\"sequelize: invalid SQL identifier\")\n\n\t// ErrUnknownAttribute is returned when a [Query], [Values] map or order term\n\t// names an attribute the model does not define.\n\tErrUnknownAttribute = errors.New(\"sequelize: unknown attribute\")\n\n\t// ErrUnknownModel is returned by [Sequelize.MustModel] and by operations that\n\t// reference a model name that was never defined.\n\tErrUnknownModel = errors.New(\"sequelize: unknown model\")\n\n\t// ErrModelRedefined is returned by [Sequelize.Define] when a model with the\n\t// same name already exists on the connection.\n\tErrModelRedefined = errors.New(\"sequelize: model already defined\")\n\n\t// ErrNoPrimaryKey is returned by operations that need to address a single row\n\t// ([Model.FindByPk], [Model.Upsert], returning the created row) on a model\n\t// that declares no primary key.\n\tErrNoPrimaryKey = errors.New(\"sequelize: model has no primary key\")\n\n\t// ErrNoValues is returned by [Model.Create], [Model.BulkCreate],\n\t// [Model.Update] and [Model.Upsert] when handed nothing to write.\n\tErrNoValues = errors.New(\"sequelize: no values supplied\")\n\n\t// ErrRecordNotFound is returned by [Model.FindOne] and [Model.FindByPk] when\n\t// no row matches. It is also wrapped by [RecordNotFoundError].\n\tErrRecordNotFound = errors.New(\"sequelize: record not found\")\n\n\t// ErrValidation is wrapped by [ValidationError].\n\tErrValidation = errors.New(\"sequelize: validation failed\")\n\n\t// ErrUniqueConstraint is wrapped by [UniqueConstraintError].\n\tErrUniqueConstraint = errors.New(\"sequelize: unique constraint violated\")\n\n\t// ErrForeignKeyConstraint is wrapped by [ForeignKeyError].\n\tErrForeignKeyConstraint = errors.New(\"sequelize: foreign key constraint violated\")\n\n\t// ErrInvalidType is returned when a value cannot be bound to, or decoded\n\t// from, the column type declared for its attribute.\n\tErrInvalidType = errors.New(\"sequelize: invalid value for data type\")\n\n\t// ErrUnsupported is returned when a dialect cannot express what was asked of\n\t// it, for example an unmapped [DataType].\n\tErrUnsupported = errors.New(\"sequelize: unsupported by dialect\")\n\n\t// ErrClosed is returned when a [Sequelize] whose database handle has been\n\t// closed, or a [Tx] that has already been committed or rolled back, is used\n\t// again.\n\tErrClosed = errors.New(\"sequelize: connection or transaction already closed\")\n\n\t// ErrInvalidQuery is returned when a [Query] is internally inconsistent, for\n\t// example a negative Limit or an aggregate over no attribute.\n\tErrInvalidQuery = errors.New(\"sequelize: invalid query\")\n)",
+          "doc": "Sentinel errors returned by the package. Every failure wraps exactly one of\nthese, so callers can branch with [errors.Is] instead of matching strings.\n"
+        },
+        {
+          "names": [
+            "Op"
+          ],
+          "signature": "var Op = opNamespace{}",
+          "doc": "Op is the operator vocabulary, mirroring Sequelize's Op: Op.Eq, Op.In,\nOp.Between and so on. Every method takes the attribute name first and returns\na [Clause] ready to place in [Query.Where].\n"
+        }
+      ],
+      "types": [
+        {
+          "name": "AlterRefusedError",
+          "signature": "type AlterRefusedError struct {\n\t// Model is the model being synced.\n\tModel string\n\t// Table is its table.\n\tTable string\n\t// Changes are the differences that were refused.\n\tChanges []SchemaChange\n\t// Reason says which option would have permitted them, or why nothing would.\n\tReason string\n}",
+          "doc": "AlterRefusedError reports that an alter was not performed because some of the\ndifferences it found need an option the caller did not pass, or cannot be\nperformed at all. It wraps [ErrUnsupported].\n\nNothing was applied: the alter is planned in full and refused before any DDL\nruns, so a refusal never leaves a half-migrated table.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "*AlterRefusedError",
+              "signature": "func (e *AlterRefusedError) Error() string",
+              "doc": "Error implements the error interface.\n"
+            },
+            {
+              "name": "Unwrap",
+              "recv": "*AlterRefusedError",
+              "signature": "func (e *AlterRefusedError) Unwrap() error",
+              "doc": "Unwrap makes the error match [ErrUnsupported] with [errors.Is].\n"
+            }
+          ]
+        },
+        {
+          "name": "Association",
+          "signature": "type Association struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "Association is a declared relationship between two models. Build one with\n[Model.HasOne], [Model.HasMany], [Model.BelongsTo] or [Model.BelongsToMany],\nthen eager-load it by naming it in [Include.Association].\n\nThis port does not synthesise the foreign-key column: the attribute an\nassociation names must already be declared on the model that holds it, so that\n[Sequelize.Sync] has exactly one description of the table. Declaring it with a\n[Reference] additionally renders the SQL FOREIGN KEY.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Err",
+              "recv": "*Association",
+              "signature": "func (a *Association) Err() error",
+              "doc": "Err reports why the association was rejected, or nil when it is usable. As\nwith [Sequelize.Define], the constructors carry no error so that a chain of\ndeclarations reads like upstream's; the error surfaces here and from any query\nthat includes the association.\n"
+            },
+            {
+              "name": "ForeignKey",
+              "recv": "*Association",
+              "signature": "func (a *Association) ForeignKey() string",
+              "doc": "ForeignKey returns the resolved foreign-key attribute name.\n"
+            },
+            {
+              "name": "Kind",
+              "recv": "*Association",
+              "signature": "func (a *Association) Kind() AssociationKind",
+              "doc": "Kind returns which of the four relationships this is.\n"
+            },
+            {
+              "name": "Name",
+              "recv": "*Association",
+              "signature": "func (a *Association) Name() string",
+              "doc": "Name returns the association's name, which is the key eager-loaded rows land\nunder.\n"
+            },
+            {
+              "name": "OtherKey",
+              "recv": "*Association",
+              "signature": "func (a *Association) OtherKey() string",
+              "doc": "OtherKey returns the resolved join-table attribute pointing at the target, and\n\"\" for the kinds that have no join table.\n"
+            },
+            {
+              "name": "Source",
+              "recv": "*Association",
+              "signature": "func (a *Association) Source() *Model",
+              "doc": "Source returns the model the association is declared on.\n"
+            },
+            {
+              "name": "SourceKey",
+              "recv": "*Association",
+              "signature": "func (a *Association) SourceKey() string",
+              "doc": "SourceKey returns the resolved source-side key attribute.\n"
+            },
+            {
+              "name": "String",
+              "recv": "*Association",
+              "signature": "func (a *Association) String() string",
+              "doc": "String renders the association for diagnostics.\n"
+            },
+            {
+              "name": "Target",
+              "recv": "*Association",
+              "signature": "func (a *Association) Target() *Model",
+              "doc": "Target returns the model at the far end.\n"
+            },
+            {
+              "name": "TargetKey",
+              "recv": "*Association",
+              "signature": "func (a *Association) TargetKey() string",
+              "doc": "TargetKey returns the resolved target-side key attribute.\n"
+            },
+            {
+              "name": "Through",
+              "recv": "*Association",
+              "signature": "func (a *Association) Through() *Model",
+              "doc": "Through returns the join-table model of a BelongsToMany, and nil for the other\nkinds.\n"
+            }
+          ]
+        },
+        {
+          "name": "AssociationKind",
+          "signature": "type AssociationKind int",
+          "doc": "AssociationKind distinguishes the four relationships a model may declare.\n",
+          "consts": [
+            {
+              "names": [
+                "AssocHasOne",
+                "AssocHasMany",
+                "AssocBelongsTo",
+                "AssocBelongsToMany"
+              ],
+              "signature": "const (\n\t// AssocHasOne is one row of the target referring back to this model.\n\tAssocHasOne AssociationKind = iota + 1\n\t// AssocHasMany is many rows of the target referring back to this model.\n\tAssocHasMany\n\t// AssocBelongsTo is this model holding the foreign key of one target row.\n\tAssocBelongsTo\n\t// AssocBelongsToMany is a many-to-many relationship through a join table.\n\tAssocBelongsToMany\n)",
+              "doc": "The association kinds, mirroring upstream's four association methods.\n"
+            }
+          ],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Multiple",
+              "recv": "AssociationKind",
+              "signature": "func (k AssociationKind) Multiple() bool",
+              "doc": "Multiple reports whether the association yields a list of rows rather than a\nsingle row. It is what decides between a JOIN and a batched follow-up query\nduring eager loading.\n"
+            },
+            {
+              "name": "String",
+              "recv": "AssociationKind",
+              "signature": "func (k AssociationKind) String() string",
+              "doc": "String returns the upstream spelling of the kind, for diagnostics.\n"
+            }
+          ]
+        },
+        {
+          "name": "AssociationOption",
+          "signature": "type AssociationOption func(*associationOptions)",
+          "doc": "AssociationOption overrides one of the names an association would otherwise\ninfer.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "As",
+              "signature": "func As(name string) AssociationOption",
+              "doc": "As names the association, which is both the key eager-loaded rows are stored\nunder and the name [Include.Association] refers to. It defaults to the target\nmodel's name lowercased — pluralised for the to-many kinds.\n"
+            },
+            {
+              "name": "ForeignKey",
+              "signature": "func ForeignKey(attribute string) AssociationOption",
+              "doc": "ForeignKey overrides the foreign-key attribute. For HasOne and HasMany it is\nan attribute of the *target*; for BelongsTo an attribute of the *source*; for\nBelongsToMany the attribute of the join table pointing at the source.\n\nIt is inferred as the owning model's name lowercased with \"Id\" appended, so\nUser.HasMany(Post) looks for Post.userId.\n"
+            },
+            {
+              "name": "OtherKey",
+              "signature": "func OtherKey(attribute string) AssociationOption",
+              "doc": "OtherKey overrides the join table's attribute pointing at the target, for\nBelongsToMany. It is inferred as the target model's name lowercased with \"Id\"\nappended.\n"
+            },
+            {
+              "name": "SourceKey",
+              "signature": "func SourceKey(attribute string) AssociationOption",
+              "doc": "SourceKey overrides the attribute of the source model the foreign key points\nat. It defaults to the source's primary key.\n"
+            },
+            {
+              "name": "TargetKey",
+              "signature": "func TargetKey(attribute string) AssociationOption",
+              "doc": "TargetKey overrides the attribute of the target model the foreign key points\nat. It defaults to the target's primary key, and is used by BelongsTo and\nBelongsToMany.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "Attribute",
+          "signature": "type Attribute struct {\n\t// Type is the abstract column type; it is required.\n\tType DataType\n\t// AllowNull mirrors upstream: a column is nullable unless told otherwise, so\n\t// the zero value — nil — is nullable.\n\t//\n\t// It is a *bool rather than a bool because a Go bool cannot default to true:\n\t// with a plain bool, \"unset\" and \"NOT NULL\" would be the same value and one of\n\t// the two meanings would be lost. Write [NotNull] to require a value and\n\t// [Null] to say nullable explicitly; ask [Attribute.Nullable] rather than\n\t// dereferencing it.\n\tAllowNull *bool\n\t// PrimaryKey marks the attribute as part of the primary key.\n\tPrimaryKey bool\n\t// AutoIncrement asks the database to generate the value. It is honoured only\n\t// for a single-column integer primary key.\n\tAutoIncrement bool\n\t// Unique adds a UNIQUE constraint on the column.\n\tUnique bool\n\t// DefaultValue is applied in Go when a write omits the attribute, and is also\n\t// rendered as a DDL DEFAULT when it is a scalar.\n\tDefaultValue any\n\t// Field is the physical column name. It defaults to the snake_cased\n\t// attribute key.\n\tField string\n\t// References declares a foreign key target.\n\tReferences *Reference\n\t// Validate lists per-attribute validators, run before every write. See\n\t// [Validator].\n\tValidate []Validator\n\t// Comment is a human-readable note. Dialects that cannot express column\n\t// comments ignore it.\n\tComment string\n}",
+          "doc": "Attribute describes one column of a model.\n\nThe zero value is nullable, which mirrors upstream: a Sequelize column is\nnullable unless told otherwise. Only [Attribute.Type] is required.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Nullable",
+              "recv": "Attribute",
+              "signature": "func (a Attribute) Nullable() bool",
+              "doc": "Nullable reports whether the attribute permits NULL, which it does unless\n[Attribute.AllowNull] was set to [NotNull].\n"
+            }
+          ]
+        },
+        {
+          "name": "Attributes",
+          "signature": "type Attributes map[string]Attribute",
+          "doc": "Attributes maps attribute names to their definitions.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "ChangeKind",
+          "signature": "type ChangeKind int",
+          "doc": "ChangeKind names one kind of difference between a live table and a model.\n",
+          "consts": [
+            {
+              "names": [
+                "ChangeAddColumn",
+                "ChangeDropColumn",
+                "ChangeColumnType",
+                "ChangeColumnNull",
+                "ChangeColumnDefault",
+                "ChangeAddIndex",
+                "ChangeDropIndex",
+                "ChangePrimaryKey",
+                "ChangeForeignKey"
+              ],
+              "signature": "const (\n\t// ChangeAddColumn is a column the model declares and the table lacks.\n\tChangeAddColumn ChangeKind = iota\n\t// ChangeDropColumn is a column the table has and the model no longer\n\t// declares. Applying it destroys that column's data.\n\tChangeDropColumn\n\t// ChangeColumnType is a column whose declared type differs.\n\tChangeColumnType\n\t// ChangeColumnNull is a column whose nullability differs.\n\tChangeColumnNull\n\t// ChangeColumnDefault is a column whose DEFAULT differs.\n\tChangeColumnDefault\n\t// ChangeAddIndex is an index the model declares and the table lacks.\n\tChangeAddIndex\n\t// ChangeDropIndex is an index the table has and the model no longer declares.\n\tChangeDropIndex\n\t// ChangePrimaryKey is a difference in the primary key's columns or order.\n\tChangePrimaryKey\n\t// ChangeForeignKey is a foreign key the model declares and the table lacks,\n\t// or the reverse. Referential actions are not compared; see [Model.SchemaDiff].\n\tChangeForeignKey\n)",
+              "doc": "The kinds of schema difference the diff reports.\n"
+            }
+          ],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "String",
+              "recv": "ChangeKind",
+              "signature": "func (k ChangeKind) String() string",
+              "doc": "String returns the kind's name.\n"
+            }
+          ]
+        },
+        {
+          "name": "Clause",
+          "signature": "type Clause struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "Clause is a node in a WHERE (or HAVING) tree: a comparison, a grouping of\nother clauses, or a literal SQL fragment. Build clauses with [Op], [Where],\n[And], [Or], [Not] and [Literal]; the zero value is not usable.\n\nA Clause carries attribute *names*; it is bound to physical columns and\nplaceholders only when a model renders it, which is why the same clause can be\nreused across queries.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "And",
+              "signature": "func And(clauses ...*Clause) *Clause",
+              "doc": "And groups clauses with AND. Nil entries are ignored, a single clause is\nreturned unwrapped, and an empty group matches everything.\n"
+            },
+            {
+              "name": "Literal",
+              "signature": "func Literal(sql string, args ...any) *Clause",
+              "doc": "Literal wraps a raw SQL fragment and its bind arguments as a clause, for the\nconditions the operator vocabulary cannot express.\n\nThe fragment is emitted verbatim: it is the one place in the package where the\ncaller, not the port, is responsible for the SQL's safety. Keep every value in\nargs and every identifier a constant in your own source.\n"
+            },
+            {
+              "name": "Not",
+              "signature": "func Not(clause *Clause) *Clause",
+              "doc": "Not negates a clause. Not(nil) matches nothing, since the negation of \"match\neverything\" is \"match nothing\".\n"
+            },
+            {
+              "name": "Or",
+              "signature": "func Or(clauses ...*Clause) *Clause",
+              "doc": "Or groups clauses with OR. Nil entries are ignored, a single clause is\nreturned unwrapped, and an empty group matches nothing.\n"
+            },
+            {
+              "name": "Where",
+              "signature": "func Where(values Values) *Clause",
+              "doc": "Where builds an AND of equality comparisons from a [Values] map, the shorthand\nupstream spells as `where: { id: 1, name: 'x' }`. Keys are visited in sorted\norder so the rendered SQL is deterministic.\n\nA nil value becomes IS NULL. A slice or array value becomes IN, so\nWhere(Values{\"id\": []int{1,2}}) matches either. A *[Clause] value is used\nverbatim, which lets a map mix shorthand with operator clauses; note that such\na clause carries its own attribute name, so the map key is then only\ndocumentation.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "IsEmpty",
+              "recv": "*Clause",
+              "signature": "func (c *Clause) IsEmpty() bool",
+              "doc": "IsEmpty reports whether the clause constrains nothing, which is true for a nil\nclause and for an empty [And].\n"
+            }
+          ]
+        },
+        {
+          "name": "ColumnDef",
+          "signature": "type ColumnDef struct {\n\t// Column is the physical column name.\n\tColumn string\n\t// Type is the column's abstract type.\n\tType DataType\n}",
+          "doc": "ColumnDef names one column and its abstract type. It is the minimum a dialect\nneeds in order to emit the statements that must surround a CREATE TABLE, and\ndeliberately carries no [Attribute] so that dialects do not depend on the\nmodel layer.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "ColumnInfo",
+          "signature": "type ColumnInfo struct {\n\t// Name is the physical column name.\n\tName string\n\t// Type is the column's declared type, verbatim as the schema spells it —\n\t// \"VARCHAR(255)\", \"INTEGER\", \"\" for an untyped SQLite column.\n\tType string\n\t// NotNull reports whether the column carries a NOT NULL constraint.\n\t//\n\t// SQLite reports 0 here for an INTEGER PRIMARY KEY, which is an alias for the\n\t// rowid and cannot hold NULL; the diff therefore never compares nullability\n\t// on a primary-key column.\n\tNotNull bool\n\t// Default is the column's DEFAULT as a SQL literal (\"1\", \"'x'\"), or the empty\n\t// string when it has none.\n\tDefault string\n\t// PrimaryKeyPos is the column's 1-based position in the primary key, or 0\n\t// when it is not part of it.\n\tPrimaryKeyPos int\n}",
+          "doc": "ColumnInfo is one column of a live table as the database reports it. It is\nwhat the model's declared [Attribute] is compared against.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "ColumnTyper",
+          "signature": "type ColumnTyper interface {\n\t// ColumnTypeFor renders the concrete SQL type for t on table.column. Both\n\t// names must be validated with [ValidateIdentifier].\n\tColumnTypeFor(table, column string, t DataType) (string, error)\n}",
+          "doc": "ColumnTyper is implemented by a [Dialect] whose concrete SQL type for a column\ndepends on where the column lives — a PostgreSQL native ENUM, for instance, is\na named type derived from the table and column name. Prefer\n[DialectColumnType], which falls back to [Dialect.ColumnType].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "DataType",
+          "signature": "type DataType struct {\n\t// Kind is the abstract type.\n\tKind TypeKind\n\t// Length is the maximum length for [KindString]; zero means the dialect\n\t// default (255).\n\tLength int\n\t// Precision is the total digit count for [KindDecimal]; zero means unspecified.\n\tPrecision int\n\t// Scale is the fractional digit count for [KindDecimal].\n\tScale int\n\t// Values enumerates the permitted strings for [KindEnum].\n\tValues []string\n}",
+          "doc": "DataType describes a column's abstract type. Build one with the constructors\n([INTEGER], [STRING], [ENUM], ...) rather than by literal, so that the\nkind-specific fields stay consistent.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "BIGINT",
+              "signature": "func BIGINT() DataType",
+              "doc": "BIGINT returns a 64-bit signed integer column type.\n"
+            },
+            {
+              "name": "BLOB",
+              "signature": "func BLOB() DataType",
+              "doc": "BLOB returns an opaque binary column type. Values round-trip as []byte.\n"
+            },
+            {
+              "name": "BOOLEAN",
+              "signature": "func BOOLEAN() DataType",
+              "doc": "BOOLEAN returns a truth-valued column type.\n"
+            },
+            {
+              "name": "DATE",
+              "signature": "func DATE() DataType",
+              "doc": "DATE returns a timestamp column type. Values round-trip as [time.Time] in UTC.\n"
+            },
+            {
+              "name": "DATEONLY",
+              "signature": "func DATEONLY() DataType",
+              "doc": "DATEONLY returns a calendar-date column type. Values round-trip as a\n[time.Time] whose clock is midnight UTC.\n"
+            },
+            {
+              "name": "DECIMAL",
+              "signature": "func DECIMAL(precisionScale ...int) DataType",
+              "doc": "DECIMAL returns an exact numeric column type. Pass no arguments for the\ndialect default, one for precision, or two for precision and scale; extra\narguments are ignored. Decimal values are carried as strings to avoid binary\nfloating-point rounding.\n"
+            },
+            {
+              "name": "ENUM",
+              "signature": "func ENUM(values ...string) DataType",
+              "doc": "ENUM returns a string column type restricted to values. Enum columns with no\nvalues are rejected at Sync time by dialects that need the list.\n"
+            },
+            {
+              "name": "FLOAT",
+              "signature": "func FLOAT() DataType",
+              "doc": "FLOAT returns a double-precision floating point column type.\n"
+            },
+            {
+              "name": "INTEGER",
+              "signature": "func INTEGER() DataType",
+              "doc": "INTEGER returns a 32-bit signed integer column type.\n"
+            },
+            {
+              "name": "JSON",
+              "signature": "func JSON() DataType",
+              "doc": "JSON returns a JSON document column type. Values are marshalled on write and\nunmarshalled into any on read.\n"
+            },
+            {
+              "name": "STRING",
+              "signature": "func STRING(length int) DataType",
+              "doc": "STRING returns a bounded variable-length string column type. A non-positive\nlength selects the dialect default of 255.\n"
+            },
+            {
+              "name": "TEXT",
+              "signature": "func TEXT() DataType",
+              "doc": "TEXT returns an unbounded string column type.\n"
+            },
+            {
+              "name": "UUID",
+              "signature": "func UUID() DataType",
+              "doc": "UUID returns a UUID column type. The port does not generate UUIDs; supply one\nas a value or a DefaultValue.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "IsZero",
+              "recv": "DataType",
+              "signature": "func (t DataType) IsZero() bool",
+              "doc": "IsZero reports whether the type was never initialised by a constructor.\n"
+            },
+            {
+              "name": "String",
+              "recv": "DataType",
+              "signature": "func (t DataType) String() string",
+              "doc": "String renders the type the way Sequelize spells it, e.g. \"STRING(64)\".\n"
+            }
+          ]
+        },
+        {
+          "name": "Dialect",
+          "signature": "type Dialect interface {\n\t// Name returns the dialect's short lowercase name, as passed to [New].\n\tName() string\n\n\t// Quote validates name with [ValidateIdentifier] and returns it quoted for\n\t// the backend. It must not attempt to escape an invalid identifier.\n\tQuote(name string) (string, error)\n\n\t// Placeholder renders the bind parameter marker for a 1-based argument\n\t// position, for example \"?\" or \"$1\".\n\tPlaceholder(position int) string\n\n\t// ColumnType renders the concrete SQL type for an abstract [DataType].\n\tColumnType(t DataType) (string, error)\n\n\t// AutoIncrementColumn returns the complete column definition for a\n\t// single-column auto-increment primary key. quoted is the already-quoted\n\t// column name.\n\tAutoIncrementColumn(quoted string, t DataType) (string, error)\n\n\t// BindValue converts an already portably-encoded value (see the DataType\n\t// encoding rules) into something the backend's driver accepts.\n\tBindValue(t DataType, v any) (any, error)\n\n\t// TranslateError maps a driver error onto [UniqueConstraintError],\n\t// [ForeignKeyError] or, when it recognises neither, returns err unchanged.\n\tTranslateError(err error) error\n\n\t// SupportsReturning reports whether INSERT ... RETURNING is available.\n\tSupportsReturning() bool\n}",
+          "doc": "Dialect captures everything that differs between database backends: how\nidentifiers are quoted, how bind parameters are spelled, how abstract\n[DataType] values map to concrete SQL, how driver errors map to the package's\ntyped errors, and how Go values are bound.\n\nImplement it to support a backend the package does not ship, then make it\navailable to [New] and [Open] with [Register]. The package ships one\nimplementation, [SQLite].\n",
+          "consts": [],
+          "vars": [
+            {
+              "names": [
+                "Postgres"
+              ],
+              "signature": "var Postgres Dialect = postgresDialect{/* contains filtered or unexported fields */}",
+              "doc": "Postgres is the PostgreSQL [Dialect]: double-quoted identifiers, positional\n\"$1\" placeholders, SERIAL/BIGSERIAL auto-increment, native BOOLEAN, TIMESTAMPTZ,\nNUMERIC, JSONB, UUID and BYTEA columns, native ENUM types created with\nCREATE TYPE, RETURNING on INSERT and UPDATE, upsert through\nON CONFLICT ... DO UPDATE, and ILIKE.\n\nIt is registered under the names \"postgres\" and \"postgresql\" when the package\nis loaded. Like the SQLite dialect it pulls in no driver: register a\ndatabase/sql driver yourself — github.com/lib/pq or\ngithub.com/jackc/pgx/v5/stdlib — and pass its DSN to [New], or hand an open\n*sql.DB to [Open]. Keeping the driver out of the module is what lets the core\nstay cgo-free and dependency-light, and it is why [Postgres] recognises driver\nerrors structurally (see [PostgresErrorCode]) rather than by importing a\ndriver's error type.\n"
+            },
+            {
+              "names": [
+                "SQLite"
+              ],
+              "signature": "var SQLite Dialect = sqliteDialect{/* contains filtered or unexported fields */}",
+              "doc": "SQLite is the SQLite [Dialect]: double-quoted identifiers, \"?\" placeholders,\nINTEGER PRIMARY KEY AUTOINCREMENT, and booleans stored as 0/1.\n\nIt is registered under the names \"sqlite\" and \"sqlite3\" when the package is\nloaded. The dialect itself pulls in no driver: to use it, register a\ndatabase/sql driver yourself — modernc.org/sqlite is the pure-Go choice the\npackage's own tests use — and pass its DSN to [New], or hand an open *sql.DB\nto [Open].\n"
+            }
+          ],
+          "funcs": [
+            {
+              "name": "DialectByName",
+              "signature": "func DialectByName(name string) (Dialect, error)",
+              "doc": "DialectByName returns the dialect registered under name, matched\ncase-insensitively, or an error wrapping [ErrUnknownDialect].\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "FieldError",
+          "signature": "type FieldError struct {\n\t// Attribute is the model attribute name that failed.\n\tAttribute string\n\t// Message describes the failure, without the attribute name.\n\tMessage string\n\t// Value is the offending value, if one was supplied.\n\tValue any\n}",
+          "doc": "FieldError is a single attribute-level validation failure, as collected by\n[ValidationError].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "FieldError",
+              "signature": "func (e FieldError) Error() string",
+              "doc": "Error implements the error interface.\n"
+            }
+          ]
+        },
+        {
+          "name": "ForeignKeyError",
+          "signature": "type ForeignKeyError struct {\n\t// Model is the model being written, when known.\n\tModel string\n\t// Fields lists the columns the driver named, when it named any.\n\tFields []string\n\t// Cause is the underlying driver error.\n\tCause error\n}",
+          "doc": "ForeignKeyError reports a violated FOREIGN KEY constraint. It wraps\n[ErrForeignKeyConstraint] and retains the driver error as its cause.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "*ForeignKeyError",
+              "signature": "func (e *ForeignKeyError) Error() string",
+              "doc": "Error implements the error interface.\n"
+            },
+            {
+              "name": "Underlying",
+              "recv": "*ForeignKeyError",
+              "signature": "func (e *ForeignKeyError) Underlying() error",
+              "doc": "Underlying returns the driver error that produced this failure, or nil.\n"
+            },
+            {
+              "name": "Unwrap",
+              "recv": "*ForeignKeyError",
+              "signature": "func (e *ForeignKeyError) Unwrap() error",
+              "doc": "Unwrap reports [ErrForeignKeyConstraint] so errors.Is matches.\n"
+            }
+          ]
+        },
+        {
+          "name": "ForeignKeyInfo",
+          "signature": "type ForeignKeyInfo struct {\n\t// Column is the referencing column in this table.\n\tColumn string\n\t// Table is the referenced table.\n\tTable string\n\t// Key is the referenced column. It is empty when the schema referenced the\n\t// parent's primary key without naming it.\n\tKey string\n\t// OnUpdate and OnDelete are the referential actions, as the schema spells\n\t// them (\"NO ACTION\" when unspecified).\n\tOnUpdate string\n\tOnDelete string\n}",
+          "doc": "ForeignKeyInfo is one foreign key of a live table.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Hook",
+          "signature": "type Hook func(ctx context.Context, hc *HookContext) error",
+          "doc": "Hook is a lifecycle callback. Returning an error aborts the operation: the\nstatement does not run (for a before hook), the error is returned to the\ncaller wrapping the hook's own error, and any transaction the write is running\nin is rolled back.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "HookContext",
+          "signature": "type HookContext struct {\n\t// Type is the lifecycle point that is firing.\n\tType HookType\n\t// Model is the model being written.\n\tModel *Model\n\t// Values is the row being created or the SET map of an update, with defaults\n\t// and timestamps already applied. It is nil for a destroy and for the bulk\n\t// hooks.\n\tValues Values\n\t// Rows is every row of a [Model.BulkCreate]. It is nil for single-row writes.\n\tRows []Values\n\t// Query is the query governing the write: the filter for an update or a\n\t// destroy, and the (Tx-carrying) options for a create. It is never nil.\n\tQuery *Query\n\t// Tx is the transaction the write is running in, or nil when it is not in one.\n\t// It is Query.Tx, exposed here so a hook can run its own statements on the\n\t// same transaction.\n\tTx *Tx\n\t// RowsAffected is set on afterUpdate and afterDestroy, and is zero elsewhere.\n\tRowsAffected int64\n}",
+          "doc": "HookContext is the single argument a [Hook] receives. Its mutable fields are\nValues and Rows: changing them before the statement runs changes what is\nwritten, which is how upstream's hooks normalise data.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "HookType",
+          "signature": "type HookType string",
+          "doc": "HookType names one point in a model's write lifecycle. The constants below are\nthe complete vocabulary; anything else is rejected by [Model.AddHook].\n\nThe order for a single-row write mirrors upstream exactly:\n\n\tbeforeValidate -\u003e (validators) -\u003e afterValidate -\u003e\n\tbeforeCreate | beforeUpdate | beforeDestroy -\u003e (the statement) -\u003e\n\tafterCreate  | afterUpdate  | afterDestroy\n",
+          "consts": [
+            {
+              "names": [
+                "BeforeValidate",
+                "AfterValidate",
+                "BeforeCreate",
+                "AfterCreate",
+                "BeforeUpdate",
+                "AfterUpdate",
+                "BeforeDestroy",
+                "AfterDestroy",
+                "BeforeBulkCreate",
+                "AfterBulkCreate"
+              ],
+              "signature": "const (\n\t// BeforeValidate runs before the attribute validators, on [Model.Create],\n\t// [Model.BulkCreate] and [Model.Update]. The values it receives are the row as\n\t// it will be written, defaults and timestamps already applied, and mutating\n\t// them changes what is validated and written.\n\tBeforeValidate HookType = \"beforeValidate\"\n\t// AfterValidate runs after the validators have passed. It does not run when\n\t// validation failed.\n\tAfterValidate HookType = \"afterValidate\"\n\t// BeforeCreate runs after validation and immediately before the INSERT.\n\tBeforeCreate HookType = \"beforeCreate\"\n\t// AfterCreate runs after a successful INSERT, with the row as written\n\t// including any generated primary key.\n\tAfterCreate HookType = \"afterCreate\"\n\t// BeforeUpdate runs after validation and immediately before the UPDATE.\n\tBeforeUpdate HookType = \"beforeUpdate\"\n\t// AfterUpdate runs after a successful UPDATE, with the number of rows changed\n\t// in [HookContext.RowsAffected].\n\tAfterUpdate HookType = \"afterUpdate\"\n\t// BeforeDestroy runs immediately before a delete or soft delete. Validation\n\t// does not run for a destroy, so no validate hooks fire around it.\n\tBeforeDestroy HookType = \"beforeDestroy\"\n\t// AfterDestroy runs after a successful delete or soft delete.\n\tAfterDestroy HookType = \"afterDestroy\"\n\t// BeforeBulkCreate runs once before a [Model.BulkCreate], with every prepared\n\t// row in [HookContext.Rows]. Mutating a row changes what is written.\n\tBeforeBulkCreate HookType = \"beforeBulkCreate\"\n\t// AfterBulkCreate runs once after a successful [Model.BulkCreate].\n\tAfterBulkCreate HookType = \"afterBulkCreate\"\n)",
+              "doc": "The lifecycle points hooks may be registered for.\n"
+            }
+          ],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "HookTypes",
+              "signature": "func HookTypes() []HookType",
+              "doc": "HookTypes returns every registrable [HookType], sorted, which is what a\ncaller validating configuration against the package needs.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "Include",
+          "signature": "type Include struct {\n\t// Association is the name of the association to load.\n\tAssociation string\n\t// As overrides the key the loaded rows are placed under.\n\tAs string\n\t// Where filters the associated rows. For a joined association it becomes an\n\t// extra ON condition, so it narrows the association without dropping parents.\n\tWhere *Clause\n\t// Attrs restricts which of the associated model's attributes are selected — it\n\t// is upstream's per-include `attributes`. The target's primary key, and any key\n\t// needed to stitch the rows together, are selected regardless.\n\tAttrs []string\n\t// Required drops parents that have no matching associated row.\n\t//\n\t// For the joined kinds (BelongsTo, HasOne) it is an INNER JOIN. For the batched\n\t// to-many kinds (HasMany, BelongsToMany) a join is not available — the children\n\t// arrive in a query of their own — so it becomes a subquery filter on the\n\t// parent select, `parentKey IN (SELECT foreignKey FROM children ...)`, which is\n\t// what upstream's `required` means there. Required on a nested include\n\t// propagates upwards, as upstream's does: an ancestor with no qualifying\n\t// descendant is dropped too.\n\tRequired bool\n\t// Order sorts the associated rows of a batched to-many association. It is\n\t// meaningless for the joined kinds, which yield at most one row per parent, and\n\t// setting it there is an error wrapping [ErrUnsupported].\n\t//\n\t// Ordering associated rows needs a result set of their own, so it is honoured by\n\t// [Model.FindAllEager] rather than by [Model.FindAll]; see [Include.Limit].\n\tOrder []OrderTerm\n\t// Limit caps the number of associated rows kept *per parent*, not across the\n\t// whole batch — upstream's `separate: true` + `limit` semantics. Use [Int] to\n\t// set it.\n\t//\n\t// A plain LIMIT on the batched IN (...) query would truncate the combined\n\t// result, so this is implemented with a window function where the dialect has\n\t// one and by trimming a single batched result set otherwise; either way it costs\n\t// one query for the whole batch. Because it needs a loader that knows about it,\n\t// it is honoured by [Model.FindAllEager]; [Model.FindAll] rejects it with an\n\t// error wrapping [ErrUnsupported] rather than silently ignoring it.\n\tLimit *int\n\t// Offset skips associated rows per parent, with the same caveats as\n\t// [Include.Limit]. Use [Int] to set it.\n\tOffset *int\n\t// Include nests further eager loading, to any depth.\n\tInclude []Include\n}",
+          "doc": "Include requests eager loading of an association declared with\n[Model.HasOne], [Model.HasMany], [Model.BelongsTo] or [Model.BelongsToMany].\n\nThe loaded rows are placed on each parent row under the association's name (or\n[Include.As]): a Values for a to-one association, nil when it matched nothing,\nand a []Values for a to-many one. Those keys are not model attributes, so a row\nthat has been eager-loaded cannot be handed back to a write unchanged.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Index",
+          "signature": "type Index struct {\n\t// Name is the index name. When empty it is derived as\n\t// idx_\u003ctable\u003e_\u003cfields joined by _\u003e.\n\tName string\n\t// Fields lists the attribute names to index, in order.\n\tFields []string\n\t// Unique makes the index a UNIQUE index.\n\tUnique bool\n}",
+          "doc": "Index describes a secondary index to create during [Sequelize.Sync].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "IndexInfo",
+          "signature": "type IndexInfo struct {\n\t// Name is the index name.\n\tName string\n\t// Unique reports whether the index is UNIQUE.\n\tUnique bool\n\t// Columns lists the indexed column names in index order. It is empty for an\n\t// index over an expression rather than plain columns.\n\tColumns []string\n\t// Origin says where the index came from, using SQLite's vocabulary: \"c\" for\n\t// a CREATE INDEX statement, \"u\" for a UNIQUE constraint in the table\n\t// definition, \"pk\" for the primary key. It is empty for a model's declared\n\t// index, which has not been created yet.\n\tOrigin string\n\t// Partial reports whether the index has a WHERE clause. A partial index\n\t// cannot be reconstructed from introspection alone.\n\tPartial bool\n}",
+          "doc": "IndexInfo is one index of a live table, or one index a model declares.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Expression",
+              "recv": "IndexInfo",
+              "signature": "func (i IndexInfo) Expression() bool",
+              "doc": "Expression reports whether the index covers an expression rather than a plain\nlist of columns, in which case it cannot be reconstructed from introspection.\n"
+            }
+          ]
+        },
+        {
+          "name": "LogFunc",
+          "signature": "type LogFunc func(ctx context.Context, query string, args []any)",
+          "doc": "LogFunc receives every statement the package executes, together with its bind\narguments, before it runs. Install one with [WithLogger].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Model",
+          "signature": "type Model struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "Model is a defined model: a name, a table, resolved attributes, and the\noptions that govern timestamps and soft deletes. Obtain one from\n[Sequelize.Define] or [Sequelize.Model]; the zero value is not usable.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "ActiveScopes",
+              "recv": "*Model",
+              "signature": "func (m *Model) ActiveScopes() []string",
+              "doc": "ActiveScopes returns the named scopes this view will apply, in order.\n"
+            },
+            {
+              "name": "AddHook",
+              "recv": "*Model",
+              "signature": "func (m *Model) AddHook(t HookType, name string, fn Hook) error",
+              "doc": "AddHook registers fn to run at t. The name is for [Model.RemoveHook]; pass \"\"\nfor an anonymous hook that cannot be removed. Hooks run in registration order.\n\nIt returns an error wrapping [ErrInvalidQuery] when t is not one of the\n[HookType] constants or fn is nil.\n"
+            },
+            {
+              "name": "AddScope",
+              "recv": "*Model",
+              "signature": "func (m *Model) AddScope(name string, q Query) error",
+              "doc": "AddScope defines a named scope, which [Model.Scope] composes on demand. It\nreturns an error wrapping [ErrInvalidQuery] when the name is empty or already\ndefined.\n"
+            },
+            {
+              "name": "AddScopeFunc",
+              "recv": "*Model",
+              "signature": "func (m *Model) AddScopeFunc(name string, fn ScopeFunc) error",
+              "doc": "AddScopeFunc is [Model.AddScope] with the query computed per statement.\n"
+            },
+            {
+              "name": "AlterTable",
+              "recv": "*Model",
+              "signature": "func (m *Model) AlterTable(ctx context.Context, opts ...SyncOption) ([]SchemaChange, error)",
+              "doc": "AlterTable migrates the model's table towards the model's declared\nattributes, creating it first if it does not exist, and returns the changes it\napplied. It is what [Sync] with [Alter] runs, exposed so that a caller can\nmigrate one model without syncing every other.\n\nIt applies nothing at all unless it can apply everything: the whole diff is\nplanned first, and any part of it needing an option that was not passed\nproduces an *[AlterRefusedError] before a single statement runs. See [Alter],\n[AlterDrop] and [AlterRebuild] for which differences need what.\n"
+            },
+            {
+              "name": "Association",
+              "recv": "*Model",
+              "signature": "func (m *Model) Association(name string) (*Association, bool)",
+              "doc": "Association returns the association declared under name.\n"
+            },
+            {
+              "name": "AssociationSummary",
+              "recv": "*Model",
+              "signature": "func (m *Model) AssociationSummary() string",
+              "doc": "AssociationSummary renders the model's associations one per line, which is\nhandy in a test failure or a startup log.\n"
+            },
+            {
+              "name": "Associations",
+              "recv": "*Model",
+              "signature": "func (m *Model) Associations() []*Association",
+              "doc": "Associations returns every association declared on the model, in declaration\norder.\n"
+            },
+            {
+              "name": "Attribute",
+              "recv": "*Model",
+              "signature": "func (m *Model) Attribute(name string) (Attribute, bool)",
+              "doc": "Attribute returns the resolved definition of one attribute.\n"
+            },
+            {
+              "name": "AttributeNames",
+              "recv": "*Model",
+              "signature": "func (m *Model) AttributeNames() []string",
+              "doc": "AttributeNames returns every attribute name in column order: primary keys\nfirst, then the remaining declared attributes in name order, then the\ntimestamp attributes.\n"
+            },
+            {
+              "name": "Attributes",
+              "recv": "*Model",
+              "signature": "func (m *Model) Attributes() Attributes",
+              "doc": "Attributes returns a copy of every resolved attribute, including the implicit\nprimary key and timestamps.\n"
+            },
+            {
+              "name": "BelongsTo",
+              "recv": "*Model",
+              "signature": "func (m *Model) BelongsTo(target *Model, opts ...AssociationOption) *Association",
+              "doc": "BelongsTo declares that this model holds the foreign key of one target row.\n\n\tpost.BelongsTo(user) // looks for Post.userId, stores the row under \"user\"\n"
+            },
+            {
+              "name": "BelongsToMany",
+              "recv": "*Model",
+              "signature": "func (m *Model) BelongsToMany(target, through *Model, opts ...AssociationOption) *Association",
+              "doc": "BelongsToMany declares a many-to-many relationship with target through the\njoin-table model through, which must declare an attribute pointing at each\nside.\n\n\tpost.BelongsToMany(tag, postTag) // PostTag.postId and PostTag.tagId\n"
+            },
+            {
+              "name": "BulkCreate",
+              "recv": "*Model",
+              "signature": "func (m *Model) BulkCreate(ctx context.Context, rows []Values, opts ...Query) ([]Values, error)",
+              "doc": "BulkCreate inserts many rows and returns them as written.\n\nWhen the model has a single auto-increment primary key and any row omits it,\nthe rows are inserted one statement each inside a transaction so that every\nreturned row carries its generated key. Otherwise they go in a single\nmulti-row INSERT. Either way the insert is all-or-nothing.\n\nBecause one statement covers every row, the column list is the union of the\nrows' attributes: a row that omits an attribute another row sets is written as\nNULL for it rather than falling back to a database-side default.\n\nbeforeBulkCreate fires once with every prepared row, then every row is\nvalidated — a failure reports the failed attributes of *all* the rows in one\n*[ValidationError] — and afterBulkCreate fires once on success. Per-row create\nhooks deliberately do not fire, as upstream's bulkCreate does not run them.\n"
+            },
+            {
+              "name": "Column",
+              "recv": "*Model",
+              "signature": "func (m *Model) Column(attribute string) (string, error)",
+              "doc": "Column returns the physical column name for an attribute, or an error\nwrapping [ErrUnknownAttribute].\n"
+            },
+            {
+              "name": "Count",
+              "recv": "*Model",
+              "signature": "func (m *Model) Count(ctx context.Context, q Query) (int64, error)",
+              "doc": "Count returns the number of rows matching q.\n\nWith q.Distinct the count is over distinct primary keys, so that a query which\nwould otherwise multiply rows counts parents rather than joined rows. With\nq.Group it counts groups.\n"
+            },
+            {
+              "name": "Create",
+              "recv": "*Model",
+              "signature": "func (m *Model) Create(ctx context.Context, values Values, opts ...Query) (Values, error)",
+              "doc": "Create inserts one row and returns it as written, including applied defaults,\ntimestamps, and the generated primary key when the database generated one.\n\nAttribute defaults are applied for keys the caller omitted; createdAt and\nupdatedAt are stamped unless the model was defined with Timestamps(false). At\nmost one [Query] may be supplied, and only its Tx is used.\n\nThe lifecycle runs in upstream's order: beforeValidate, the attribute\nvalidators, afterValidate, beforeCreate, the INSERT, afterCreate. A failed\nvalidator returns a *[ValidationError] naming every attribute that failed, and\na hook returning an error aborts the write and rolls back its transaction.\n"
+            },
+            {
+              "name": "CreateIndexSQL",
+              "recv": "*Model",
+              "signature": "func (m *Model) CreateIndexSQL() ([]string, error)",
+              "doc": "CreateIndexSQL returns one CREATE INDEX statement per index declared with\n[WithIndexes]. An index with no name is named idx_\u003ctable\u003e_\u003cfields\u003e.\n"
+            },
+            {
+              "name": "CreateTableSQL",
+              "recv": "*Model",
+              "signature": "func (m *Model) CreateTableSQL() (string, error)",
+              "doc": "CreateTableSQL returns the CREATE TABLE IF NOT EXISTS statement for the model,\nwith columns in attribute order: primary keys, then the declared attributes in\nname order, then the timestamps.\n\nThe statement carries no bind arguments, because DDL cannot take them. Every\nidentifier in it has been validated, and the only literals it can contain are\nthe scalar defaults described on [Attribute.DefaultValue].\n"
+            },
+            {
+              "name": "CreatedAtName",
+              "recv": "*Model",
+              "signature": "func (m *Model) CreatedAtName() string",
+              "doc": "CreatedAtName returns the creation timestamp attribute name.\n"
+            },
+            {
+              "name": "Decrement",
+              "recv": "*Model",
+              "signature": "func (m *Model) Decrement(ctx context.Context, deltas Values, q Query) (int64, error)",
+              "doc": "Decrement subtracts each delta in deltas from its attribute. It is\n[Model.Increment] with the signs flipped, and accepts the same numeric types.\n"
+            },
+            {
+              "name": "DeletedAtName",
+              "recv": "*Model",
+              "signature": "func (m *Model) DeletedAtName() string",
+              "doc": "DeletedAtName returns the soft-delete timestamp attribute name.\n"
+            },
+            {
+              "name": "Destroy",
+              "recv": "*Model",
+              "signature": "func (m *Model) Destroy(ctx context.Context, q Query) (int64, error)",
+              "doc": "Destroy removes the rows matching q and returns how many it affected.\n\nOn a paranoid model it is a soft delete: deletedAt is stamped and the row stays\nin the table, hidden from every finder. Pass Paranoid set to false on the query\nto force a hard DELETE, which is upstream's `force: true`.\n\nbeforeDestroy fires before the statement and afterDestroy after it, carrying\nthe number of rows affected. Validation does not run for a destroy, so no\nvalidate hooks fire around it.\n"
+            },
+            {
+              "name": "Drop",
+              "recv": "*Model",
+              "signature": "func (m *Model) Drop(ctx context.Context, opts ...SyncOption) error",
+              "doc": "Drop drops the model's table if it exists.\n"
+            },
+            {
+              "name": "DropTableSQL",
+              "recv": "*Model",
+              "signature": "func (m *Model) DropTableSQL() (string, error)",
+              "doc": "DropTableSQL returns the DROP TABLE statement for the model.\n"
+            },
+            {
+              "name": "Err",
+              "recv": "*Model",
+              "signature": "func (m *Model) Err() error",
+              "doc": "Err reports why the model definition was rejected, or nil when it is usable.\nBecause [Sequelize.Define] mirrors upstream's error-free signature, a bad\ndefinition surfaces here and from every operation on the model.\n"
+            },
+            {
+              "name": "FindAll",
+              "recv": "*Model",
+              "signature": "func (m *Model) FindAll(ctx context.Context, q Query) ([]Values, error)",
+              "doc": "FindAll returns every row matching q, as [Values] keyed by attribute name.\nAn empty result is an empty slice and a nil error, never an error.\n\nA paranoid model's soft-deleted rows are excluded unless q.Paranoid is set to\nfalse.\n\nWhen q.Include names associations, the rows carry their eager-loaded relations\nnested under the association names; see [Include] and [Model.HasMany].\n"
+            },
+            {
+              "name": "FindAllEager",
+              "recv": "*Model",
+              "signature": "func (m *Model) FindAllEager(ctx context.Context, q Query) ([]Values, error)",
+              "doc": "FindAllEager is [Model.FindAll] with the full [Include] vocabulary: as well as\nWhere, Attrs, Required and nesting, it honours [Include.Order],\n[Include.Limit] and [Include.Offset] on the batched to-many associations.\n\nIt exists as a separate entry point because ordering and per-parent limiting\nneed the children loaded by a loader that knows about them, and Include.Limit is\nrejected by FindAll rather than silently dropped. Everything else behaves\nexactly as FindAll: scopes, soft deletes, transactions and the shape of the\nreturned rows are unchanged.\n\nThe statement count is a function of the include tree, never of the number of\nrows. One select covers the model and its to-one includes; each to-many\nassociation costs one more (two for a BelongsToMany, for the join table and the\ntargets), at each level of nesting. A per-parent Limit or Offset does not add\none: it is folded into the association's own batched select with\nROW_NUMBER() OVER (PARTITION BY foreignKey ORDER BY ...), and where the dialect\nhas no window functions (see [DialectSupportsWindowFunctions]) the same single\nbatched select is trimmed per parent in Go instead. There is no per-parent query\non any path.\n"
+            },
+            {
+              "name": "FindAndCountAll",
+              "recv": "*Model",
+              "signature": "func (m *Model) FindAndCountAll(ctx context.Context, q Query) ([]Values, int64, error)",
+              "doc": "FindAndCountAll returns the rows matching q together with the total number of\nrows that match ignoring Limit and Offset, which is what a paginated listing\nneeds.\n"
+            },
+            {
+              "name": "FindByPk",
+              "recv": "*Model",
+              "signature": "func (m *Model) FindByPk(ctx context.Context, pk any, opts ...Query) (Values, error)",
+              "doc": "FindByPk returns the row with the given primary key.\n\nFor a single-column primary key, pass the key value. For a composite primary\nkey, pass a [Values] holding every key attribute. At most one [Query] may be\nsupplied, to carry Attrs, Tx or Paranoid; its Where is ANDed with the key\nfilter.\n"
+            },
+            {
+              "name": "FindOne",
+              "recv": "*Model",
+              "signature": "func (m *Model) FindOne(ctx context.Context, q Query) (Values, error)",
+              "doc": "FindOne returns the first row matching q.\n\nUnlike upstream, which returns null, a miss is a *[RecordNotFoundError]\nwrapping [ErrRecordNotFound], so that a missing row cannot be mistaken for an\nempty record. Test for it with errors.Is(err, sequelize.ErrRecordNotFound).\n"
+            },
+            {
+              "name": "FindOneEager",
+              "recv": "*Model",
+              "signature": "func (m *Model) FindOneEager(ctx context.Context, q Query) (Values, error)",
+              "doc": "FindOneEager is [Model.FindOne] with the full [Include] vocabulary. As with\nFindOne, a miss is a *[RecordNotFoundError].\n"
+            },
+            {
+              "name": "FindOrCreate",
+              "recv": "*Model",
+              "signature": "func (m *Model) FindOrCreate(ctx context.Context, q Query, defaults Values) (Values, bool, error)",
+              "doc": "FindOrCreate returns the first row matching q, creating it from q's equality\nfilters merged with defaults when nothing matches. The bool reports whether a\nrow was created.\n\nThe whole operation is atomic: when q carries no transaction, one is opened for\nthe duration, so two concurrent callers cannot both create. Values in defaults\nwin over values derived from the filter.\n"
+            },
+            {
+              "name": "HasMany",
+              "recv": "*Model",
+              "signature": "func (m *Model) HasMany(target *Model, opts ...AssociationOption) *Association",
+              "doc": "HasMany declares that many rows of target refer back to this model through a\nforeign key the target holds.\n\n\tuser.HasMany(post) // looks for Post.userId, stores rows under \"posts\"\n"
+            },
+            {
+              "name": "HasOne",
+              "recv": "*Model",
+              "signature": "func (m *Model) HasOne(target *Model, opts ...AssociationOption) *Association",
+              "doc": "HasOne declares that one row of target refers back to this model through a\nforeign key the target holds.\n\n\tuser.HasOne(profile) // looks for Profile.userId, stores rows under \"profile\"\n"
+            },
+            {
+              "name": "HookNames",
+              "recv": "*Model",
+              "signature": "func (m *Model) HookNames(t HookType) []string",
+              "doc": "HookNames returns the names of the hooks registered at t, in the order they\nrun. Anonymous hooks appear as empty strings.\n"
+            },
+            {
+              "name": "Increment",
+              "recv": "*Model",
+              "signature": "func (m *Model) Increment(ctx context.Context, deltas Values, q Query) (int64, error)",
+              "doc": "Increment adds each delta in deltas to the current value of its attribute for\nevery row matching q, and returns how many rows changed. Use a negative delta\nor [Model.Decrement] to go the other way.\n\nThe adjustment happens in the database — SET col = col + ? — so it is safe\nunder concurrency. updatedAt is stamped as for [Model.Update].\n"
+            },
+            {
+              "name": "InspectTable",
+              "recv": "*Model",
+              "signature": "func (m *Model) InspectTable(ctx context.Context, opts ...SyncOption) (TableInfo, error)",
+              "doc": "InspectTable reads the model's table back from the database: its columns with\ntheir declared types, nullability, defaults and primary-key positions, its\nindexes, its foreign keys, and the CREATE TABLE statement the database stores\nfor it. TableInfo.Exists is false, with no error, when the table is not there.\n\nIt accepts [SyncTx] so that it can read inside a transaction that has already\nchanged the schema.\n"
+            },
+            {
+              "name": "IsParanoid",
+              "recv": "*Model",
+              "signature": "func (m *Model) IsParanoid() bool",
+              "doc": "IsParanoid reports whether the model uses soft deletes.\n"
+            },
+            {
+              "name": "IsUnscoped",
+              "recv": "*Model",
+              "signature": "func (m *Model) IsUnscoped() bool",
+              "doc": "IsUnscoped reports whether this view drops the default scope.\n"
+            },
+            {
+              "name": "Max",
+              "recv": "*Model",
+              "signature": "func (m *Model) Max(ctx context.Context, attribute string, q Query) (any, error)",
+              "doc": "Max returns the largest value of attribute over the rows matching q, or nil\nwhen no rows match.\n"
+            },
+            {
+              "name": "Min",
+              "recv": "*Model",
+              "signature": "func (m *Model) Min(ctx context.Context, attribute string, q Query) (any, error)",
+              "doc": "Min returns the smallest value of attribute over the rows matching q, or nil\nwhen no rows match.\n"
+            },
+            {
+              "name": "Name",
+              "recv": "*Model",
+              "signature": "func (m *Model) Name() string",
+              "doc": "Name returns the model name as passed to [Sequelize.Define].\n"
+            },
+            {
+              "name": "Options",
+              "recv": "*Model",
+              "signature": "func (m *Model) Options() ModelOptions",
+              "doc": "Options returns a copy of the model's resolved options.\n"
+            },
+            {
+              "name": "PrimaryKeys",
+              "recv": "*Model",
+              "signature": "func (m *Model) PrimaryKeys() []string",
+              "doc": "PrimaryKeys returns the attribute names making up the primary key, in order.\n"
+            },
+            {
+              "name": "RemoveHook",
+              "recv": "*Model",
+              "signature": "func (m *Model) RemoveHook(t HookType, name string) bool",
+              "doc": "RemoveHook drops every hook registered at t under name and reports whether it\nremoved any.\n"
+            },
+            {
+              "name": "Restore",
+              "recv": "*Model",
+              "signature": "func (m *Model) Restore(ctx context.Context, q Query) (int64, error)",
+              "doc": "Restore clears deletedAt on the soft-deleted rows matching q and returns how\nmany it restored. It is only meaningful on a paranoid model; on any other it\nreturns an error wrapping [ErrInvalidQuery].\n\nThe soft-delete filter is deliberately inverted here: Restore looks only at\nrows a finder would hide.\n"
+            },
+            {
+              "name": "SchemaDiff",
+              "recv": "*Model",
+              "signature": "func (m *Model) SchemaDiff(ctx context.Context, opts ...SyncOption) ([]SchemaChange, error)",
+              "doc": "SchemaDiff reports every difference between the model's table as it exists in\nthe database and the attributes the model declares, in a stable order:\nprimary key, then columns in model order, then dropped columns, then indexes,\nthen foreign keys. An empty result means the table already matches.\n\nIt returns an error wrapping [ErrRecordNotFound] when the table does not\nexist; use [Model.InspectTable] if you want to ask without that being an\nerror.\n\nWhat is compared, and what is not:\n\n  - Types are compared as text against the dialect's rendering of the\n    declared [DataType], leniently: differences in letter case and in SQLite\n    type affinity aliases (\"INT\" against \"INTEGER\") are not differences, a\n    change of length or precision is.\n  - Nullability is not compared on a primary-key column, which is NOT NULL by\n    definition however the schema spells it.\n  - Defaults are compared as SQL literal text. A default the package cannot\n    render as a literal at all — see [Attribute.DefaultValue] — is applied in\n    Go rather than by the database, and so is not compared.\n  - Foreign keys are compared by (column, referenced table, referenced\n    column) only. Referential actions — ON DELETE, ON UPDATE — are not\n    compared, because a change to one still needs hand-written DDL.\n  - [Attribute.Comment] and the value list of an [ENUM] are not compared,\n    because the SQLite dialect renders neither: there is nothing in the schema\n    to compare them against.\n  - [Attribute.AutoIncrement] is not compared. SQLite reports a rowid alias's\n    type as plain INTEGER either way, so telling AUTOINCREMENT apart would\n    mean parsing the stored CREATE TABLE.\n  - CHECK constraints, collations, generated columns and table options such as\n    WITHOUT ROWID are neither introspected nor compared. A model that needs one\n    changed needs hand-written DDL.\n"
+            },
+            {
+              "name": "Scope",
+              "recv": "*Model",
+              "signature": "func (m *Model) Scope(names ...string) *Model",
+              "doc": "Scope returns a view of the model with the named scopes applied on top of the\ndefault scope, in the order given. It is upstream's `Model.scope(...)`.\n\nThe result is a distinct *Model that shares the original's attributes, hooks\nand associations, so it is cheap to build one per query:\n\n\tpublished, err := post.Scope(\"published\").FindAll(ctx, sequelize.Query{})\n\nNaming a scope that was never defined does not panic; the returned model\ncarries the error, so [Model.Err] and every operation on it report it.\n"
+            },
+            {
+              "name": "ScopeNames",
+              "recv": "*Model",
+              "signature": "func (m *Model) ScopeNames() []string",
+              "doc": "ScopeNames returns the names of every named scope defined on the model,\nsorted.\n"
+            },
+            {
+              "name": "Sequelize",
+              "recv": "*Model",
+              "signature": "func (m *Model) Sequelize() *Sequelize",
+              "doc": "Sequelize returns the connection the model was defined on.\n"
+            },
+            {
+              "name": "SetDefaultScope",
+              "recv": "*Model",
+              "signature": "func (m *Model) SetDefaultScope(q Query)",
+              "doc": "SetDefaultScope installs a default scope: the [Query] merged into every read\nand write on the model, as upstream's `defaultScope` is. Pass the zero Query\nto remove it.\n\nA default scope composes rather than replaces. Its Where is ANDed with the\ncaller's Where and with a paranoid model's deletedAt filter, and its Limit,\nOrder and Attrs apply only when the caller left them unset.\n"
+            },
+            {
+              "name": "SetDefaultScopeFunc",
+              "recv": "*Model",
+              "signature": "func (m *Model) SetDefaultScopeFunc(fn ScopeFunc)",
+              "doc": "SetDefaultScopeFunc is [Model.SetDefaultScope] with the query computed per\nstatement. A nil fn removes the default scope.\n"
+            },
+            {
+              "name": "Sum",
+              "recv": "*Model",
+              "signature": "func (m *Model) Sum(ctx context.Context, attribute string, q Query) (any, error)",
+              "doc": "Sum returns the sum of attribute over the rows matching q, or nil when no rows\nmatch. The result carries the attribute's own type: an integer column sums to\nan int64, a float column to a float64.\n"
+            },
+            {
+              "name": "Sync",
+              "recv": "*Model",
+              "signature": "func (m *Model) Sync(ctx context.Context, opts ...SyncOption) error",
+              "doc": "Sync creates the model's table if it does not exist, then its indexes. With\n[Alter] an existing table is migrated towards the model instead of being left\nalone; see [Model.AlterTable].\n"
+            },
+            {
+              "name": "TableName",
+              "recv": "*Model",
+              "signature": "func (m *Model) TableName() string",
+              "doc": "TableName returns the physical table name.\n"
+            },
+            {
+              "name": "Timestamps",
+              "recv": "*Model",
+              "signature": "func (m *Model) Timestamps() bool",
+              "doc": "Timestamps reports whether the model manages createdAt and updatedAt. It is\ntrue unless [Timestamps](false) was passed, and always true when the model is\nparanoid.\n"
+            },
+            {
+              "name": "Truncate",
+              "recv": "*Model",
+              "signature": "func (m *Model) Truncate(ctx context.Context, opts ...SyncOption) error",
+              "doc": "Truncate removes every row from the model's table, soft-deleted rows included.\n\nIt is rendered as an unqualified DELETE rather than TRUNCATE, which SQLite does\nnot have and which several backends spell differently; the effect on the rows\nis the same, the effect on auto-increment counters is not.\n"
+            },
+            {
+              "name": "Unscoped",
+              "recv": "*Model",
+              "signature": "func (m *Model) Unscoped() *Model",
+              "doc": "Unscoped returns a view of the model with the default scope and every active\nnamed scope removed, which is upstream's `Model.unscoped()`.\n\nSoft-delete filtering is *not* a scope here and survives Unscoped: a paranoid\nmodel still hides its deleted rows. Set [Query.Paranoid] to false to see them.\n"
+            },
+            {
+              "name": "Update",
+              "recv": "*Model",
+              "signature": "func (m *Model) Update(ctx context.Context, values Values, q Query) (int64, error)",
+              "doc": "Update writes values to every row matching q and returns the number of rows\nchanged. updatedAt is stamped unless the model was defined with\nTimestamps(false) or the caller set it explicitly; createdAt is never touched.\n\nAn empty q.Where updates every row, as upstream does; there is no accidental\nsafety net.\n\nThe lifecycle is beforeValidate, the validators, afterValidate, beforeUpdate,\nthe UPDATE, afterUpdate. Validation covers only the attributes values supplies,\nbecause an update names a subset of the row.\n"
+            },
+            {
+              "name": "UpdatedAtName",
+              "recv": "*Model",
+              "signature": "func (m *Model) UpdatedAtName() string",
+              "doc": "UpdatedAtName returns the update timestamp attribute name.\n"
+            },
+            {
+              "name": "Upsert",
+              "recv": "*Model",
+              "signature": "func (m *Model) Upsert(ctx context.Context, values Values, opts ...Query) (Values, bool, error)",
+              "doc": "Upsert inserts values, or updates the existing row when one already matches on\nthe primary key or on a unique attribute. The bool reports whether a row was\ninserted.\n\nThe conflict target is the primary key when values supplies all of it, and\notherwise the unique attributes that values supplies. With neither, there is\nnothing to conflict on and Upsert returns an error wrapping [ErrInvalidQuery].\n\nThe lookup and the write share a transaction — the caller's when q carries one,\na fresh one otherwise — so the decision cannot be raced.\n"
+            },
+            {
+              "name": "Validate",
+              "recv": "*Model",
+              "signature": "func (m *Model) Validate(values Values) error",
+              "doc": "Validate checks values against the model's attribute validators the way a\n[Model.Create] would: every declared validator runs for every attribute the\nmap supplies, and an attribute declared NOT NULL that the map leaves out (or\nsets to nil) is a failure.\n\nIt reports *every* problem it finds as a single *[ValidationError], not the\nfirst, so a form can be rendered with all of its errors at once. A nil return\nmeans the values are acceptable. The model's own defaults are not applied\nhere; [Model.Create] applies them before validating.\n"
+            },
+            {
+              "name": "ValidateChanges",
+              "recv": "*Model",
+              "signature": "func (m *Model) ValidateChanges(values Values) error",
+              "doc": "ValidateChanges checks values the way a [Model.Update] would: the validators\nrun only for the attributes the map supplies, and an omitted NOT NULL\nattribute is not a failure because an update names a subset of the row. An\nattribute set explicitly to nil is still a failure when it is NOT NULL.\n"
+            }
+          ]
+        },
+        {
+          "name": "ModelOption",
+          "signature": "type ModelOption func(*ModelOptions)",
+          "doc": "ModelOption configures a model at [Sequelize.Define] time.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "CreatedAtField",
+              "signature": "func CreatedAtField(name string) ModelOption",
+              "doc": "CreatedAtField renames the creation timestamp attribute.\n"
+            },
+            {
+              "name": "DeletedAtField",
+              "signature": "func DeletedAtField(name string) ModelOption",
+              "doc": "DeletedAtField renames the soft-delete timestamp attribute.\n"
+            },
+            {
+              "name": "Paranoid",
+              "signature": "func Paranoid(enabled bool) ModelOption",
+              "doc": "Paranoid enables soft deletes: [Model.Destroy] stamps deletedAt instead of\nremoving the row, every finder hides stamped rows, and [Model.Restore] clears\nthe stamp. Enabling it implies timestamps.\n"
+            },
+            {
+              "name": "TableName",
+              "signature": "func TableName(name string) ModelOption",
+              "doc": "TableName overrides the physical table name, which otherwise is the model\nname snake_cased and pluralised.\n"
+            },
+            {
+              "name": "Timestamps",
+              "signature": "func Timestamps(enabled bool) ModelOption",
+              "doc": "Timestamps turns the createdAt/updatedAt attributes on or off. They are on by\ndefault, as upstream.\n"
+            },
+            {
+              "name": "UpdatedAtField",
+              "signature": "func UpdatedAtField(name string) ModelOption",
+              "doc": "UpdatedAtField renames the update timestamp attribute.\n"
+            },
+            {
+              "name": "WithIndexes",
+              "signature": "func WithIndexes(indexes ...Index) ModelOption",
+              "doc": "WithIndexes appends secondary indexes to create during [Sequelize.Sync].\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "ModelOptions",
+          "signature": "type ModelOptions struct {\n\t// TableName overrides the derived physical table name.\n\tTableName string\n\t// Timestamps controls the createdAt/updatedAt attributes. Nil means the\n\t// upstream default, which is on.\n\tTimestamps *bool\n\t// Paranoid enables soft deletes via the deletedAt attribute.\n\tParanoid bool\n\t// CreatedAtField, UpdatedAtField and DeletedAtField rename the timestamp\n\t// attributes. Empty means the defaults createdAt, updatedAt and deletedAt.\n\tCreatedAtField string\n\tUpdatedAtField string\n\tDeletedAtField string\n\t// Indexes lists secondary indexes to create on Sync.\n\tIndexes []Index\n}",
+          "doc": "ModelOptions carries the model-level settings a [ModelOption] sets. Construct\nit through the options rather than by literal.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Operator",
+          "signature": "type Operator string",
+          "doc": "Operator is the SQL comparison an [Op] method builds. The constants exist so\nthat a rendered clause can be inspected in tests; build clauses through [Op]\nrather than naming operators directly.\n",
+          "consts": [
+            {
+              "names": [
+                "OpEq",
+                "OpNe",
+                "OpGt",
+                "OpGte",
+                "OpLt",
+                "OpLte",
+                "OpLike",
+                "OpNotLike",
+                "OpILike",
+                "OpNotILike"
+              ],
+              "signature": "const (\n\t// OpEq is \"=\".\n\tOpEq Operator = \"=\"\n\t// OpNe is \"\u003c\u003e\".\n\tOpNe Operator = \"\u003c\u003e\"\n\t// OpGt is \"\u003e\".\n\tOpGt Operator = \"\u003e\"\n\t// OpGte is \"\u003e=\".\n\tOpGte Operator = \"\u003e=\"\n\t// OpLt is \"\u003c\".\n\tOpLt Operator = \"\u003c\"\n\t// OpLte is \"\u003c=\".\n\tOpLte Operator = \"\u003c=\"\n\t// OpLike is \"LIKE\".\n\tOpLike Operator = \"LIKE\"\n\t// OpNotLike is \"NOT LIKE\".\n\tOpNotLike Operator = \"NOT LIKE\"\n\t// OpILike is \"ILIKE\", which only some backends provide.\n\tOpILike Operator = \"ILIKE\"\n\t// OpNotILike is \"NOT ILIKE\", which only some backends provide.\n\tOpNotILike Operator = \"NOT ILIKE\"\n)",
+              "doc": "The comparison operators the package renders.\n"
+            }
+          ],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "OperatorSupporter",
+          "signature": "type OperatorSupporter interface {\n\t// SupportsOperator reports whether the dialect can render op.\n\tSupportsOperator(op Operator) bool\n}",
+          "doc": "OperatorSupporter is implemented by a [Dialect] that wants to declare which\nmembers of the [Operator] vocabulary it can render. Prefer\n[DialectSupportsOperator], which answers conservatively for dialects that do\nnot implement this.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Option",
+          "signature": "type Option func(*config)",
+          "doc": "Option configures a connection at [New] or [Open] time.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "WithClock",
+              "signature": "func WithClock(now func() time.Time) Option",
+              "doc": "WithClock overrides the source of timestamps for createdAt, updatedAt and\ndeletedAt. It exists for deterministic tests; production code should leave it\nalone.\n"
+            },
+            {
+              "name": "WithDriver",
+              "signature": "func WithDriver(name string) Option",
+              "doc": "WithDriver overrides the database/sql driver name used by [New]. It defaults\nto the dialect name, which is right for drivers registered as \"sqlite\",\n\"postgres\" or \"mysql\" and wrong for anything else.\n"
+            },
+            {
+              "name": "WithLogger",
+              "signature": "func WithLogger(fn LogFunc) Option",
+              "doc": "WithLogger installs a statement logger. It is called with the rendered SQL and\nbind arguments immediately before execution; it must not retain args.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "OrderTerm",
+          "signature": "type OrderTerm struct {\n\t// Attribute is the model attribute to order by.\n\tAttribute string\n\t// Descending selects DESC instead of ASC.\n\tDescending bool\n}",
+          "doc": "OrderTerm is one entry of an ORDER BY list. Build terms with [Asc] and [Desc].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Asc",
+              "signature": "func Asc(attribute string) OrderTerm",
+              "doc": "Asc orders by attribute ascending.\n"
+            },
+            {
+              "name": "Desc",
+              "signature": "func Desc(attribute string) OrderTerm",
+              "doc": "Desc orders by attribute descending.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "PostgresSQLState",
+          "signature": "type PostgresSQLState interface {\n\t// SQLState returns the five-character SQLSTATE code.\n\tSQLState() string\n}",
+          "doc": "PostgresSQLState is implemented by driver errors that expose their SQLSTATE\ncode, as github.com/jackc/pgx/v5's *pgconn.PgError does. Implement it on your\nown error type to make [Postgres] translate it.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Querier",
+          "signature": "type Querier interface {\n\t// ExecContext runs a statement that returns no rows.\n\tExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)\n\t// QueryContext runs a statement that returns rows.\n\tQueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)\n}",
+          "doc": "Querier is the subset of database/sql that the port executes through. Both\n*sql.DB and *sql.Tx satisfy it, which is how a [Query] can be aimed at either\nby setting [Query.Tx].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Query",
+          "signature": "type Query struct {\n\t// Where filters rows. Nil means no filter.\n\tWhere *Clause\n\t// Order lists ORDER BY terms, in order.\n\tOrder []OrderTerm\n\t// Limit caps the number of rows. Nil means no cap; use [Int] to set it.\n\tLimit *int\n\t// Offset skips rows. Nil means no skip; use [Int] to set it.\n\tOffset *int\n\t// Attrs restricts the selected attributes. Empty selects them all.\n\tAttrs []string\n\t// Group lists GROUP BY attributes.\n\tGroup []string\n\t// Having filters groups.\n\tHaving *Clause\n\t// Include requests eager loading. See [Include].\n\tInclude []Include\n\t// Distinct adds DISTINCT to a select, and makes Count count distinct primary\n\t// keys.\n\tDistinct bool\n\t// Paranoid overrides the model's soft-delete filter for this query. Nil keeps\n\t// the model's behaviour; false includes soft-deleted rows.\n\tParanoid *bool\n\t// Tx runs the statement inside a transaction.\n\tTx *Tx\n\t// contains filtered or unexported fields\n}",
+          "doc": "Query describes one read or write. Every finder and mutation is built from it,\nand the zero value is a valid \"everything, unfiltered\" query.\n\nAttribute names, not column names, are used throughout; unknown names are an\nerror wrapping [ErrUnknownAttribute] rather than a silently ignored filter.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "QueryType",
+          "signature": "type QueryType int",
+          "doc": "QueryType tells [Sequelize.Query] how to run a raw statement: whether to\ncollect rows or to report an affected-row count.\n",
+          "consts": [
+            {
+              "names": [
+                "QueryTypeAuto",
+                "QueryTypeSelect",
+                "QueryTypeInsert",
+                "QueryTypeUpdate",
+                "QueryTypeDelete",
+                "QueryTypeRaw"
+              ],
+              "signature": "const (\n\t// QueryTypeAuto picks between a row-returning query and a statement by\n\t// looking at the statement's leading keyword. It is the default.\n\tQueryTypeAuto QueryType = iota\n\t// QueryTypeSelect collects rows.\n\tQueryTypeSelect\n\t// QueryTypeInsert runs a statement and reports RowsAffected and LastInsertID.\n\tQueryTypeInsert\n\t// QueryTypeUpdate runs a statement and reports RowsAffected.\n\tQueryTypeUpdate\n\t// QueryTypeDelete runs a statement and reports RowsAffected.\n\tQueryTypeDelete\n\t// QueryTypeRaw runs a statement and reports nothing but success, which is\n\t// what DDL needs.\n\tQueryTypeRaw\n)",
+              "doc": "The raw query types.\n"
+            }
+          ],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "String",
+              "recv": "QueryType",
+              "signature": "func (t QueryType) String() string",
+              "doc": "String returns the type's name.\n"
+            }
+          ]
+        },
+        {
+          "name": "RawOption",
+          "signature": "type RawOption func(*RawOptions)",
+          "doc": "RawOption configures [Sequelize.Query].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "WithArgs",
+              "signature": "func WithArgs(args ...any) RawOption",
+              "doc": "WithArgs supplies the bind arguments for the statement's placeholders.\n"
+            },
+            {
+              "name": "WithQueryType",
+              "signature": "func WithQueryType(t QueryType) RawOption",
+              "doc": "WithQueryType overrides the automatic choice between collecting rows and\nrunning a statement.\n"
+            },
+            {
+              "name": "WithTx",
+              "signature": "func WithTx(tx *Tx) RawOption",
+              "doc": "WithTx runs the statement inside tx.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "RawOptions",
+          "signature": "type RawOptions struct {\n\t// Args are the bind arguments for the statement's placeholders.\n\tArgs []any\n\t// Type selects how the statement is run; the zero value is [QueryTypeAuto].\n\tType QueryType\n\t// Tx runs the statement inside a transaction.\n\tTx *Tx\n}",
+          "doc": "RawOptions carries the settings a [RawOption] sets.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "RawResult",
+          "signature": "type RawResult struct {\n\t// Columns names the projected columns, in order, for a row-returning query.\n\tColumns []string\n\t// Rows holds the result rows, keyed by column name as the driver reported it.\n\tRows []Values\n\t// RowsAffected is the driver's count for a statement, or 0 when it does not\n\t// report one.\n\tRowsAffected int64\n\t// LastInsertID is the driver's generated key for an insert, or 0.\n\tLastInsertID int64\n}",
+          "doc": "RawResult is what [Sequelize.Query] returns.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "RecordNotFoundError",
+          "signature": "type RecordNotFoundError struct {\n\t// Model is the model that was searched.\n\tModel string\n\t// Where renders the clause that found nothing, for diagnostics only.\n\tWhere string\n}",
+          "doc": "RecordNotFoundError is returned by [Model.FindOne] and [Model.FindByPk] when\nno row matches. Upstream returns null from findOne; the port returns an error\nso that a miss cannot be mistaken for an empty record. It wraps\n[ErrRecordNotFound].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "*RecordNotFoundError",
+              "signature": "func (e *RecordNotFoundError) Error() string",
+              "doc": "Error implements the error interface.\n"
+            },
+            {
+              "name": "Unwrap",
+              "recv": "*RecordNotFoundError",
+              "signature": "func (e *RecordNotFoundError) Unwrap() error",
+              "doc": "Unwrap reports [ErrRecordNotFound] so errors.Is matches.\n"
+            }
+          ]
+        },
+        {
+          "name": "Reference",
+          "signature": "type Reference struct {\n\t// Table is the referenced physical table name. When Model is set, Table is\n\t// derived from it and may be left empty.\n\tTable string\n\t// Model is the referenced model, if it is defined on the same connection.\n\tModel *Model\n\t// Key is the referenced column name; it defaults to the target's single\n\t// primary key column.\n\tKey string\n\t// OnDelete is the referential action, for example \"CASCADE\" or \"SET NULL\".\n\t// It must be a bare SQL word sequence; anything else is rejected.\n\tOnDelete string\n\t// OnUpdate is the referential action for updates, spelled as OnDelete.\n\tOnUpdate string\n}",
+          "doc": "Reference declares a foreign key target for an attribute. Sync renders it as a\nREFERENCES clause.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Returner",
+          "signature": "type Returner interface {\n\t// ReturningClause renders the clause, including its leading space, that makes\n\t// an INSERT or UPDATE return the given (unquoted) columns.\n\tReturningClause(columns []string) (string, error)\n}",
+          "doc": "Returner is implemented by a [Dialect] that spells the clause returning the\nwritten row differently from the standard \" RETURNING a, b\". Prefer\n[DialectReturning].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "SchemaChange",
+          "signature": "type SchemaChange struct {\n\t// Kind says what sort of difference this is.\n\tKind ChangeKind\n\t// Attribute is the model attribute involved, empty when the change concerns\n\t// something the model does not declare (a dropped column or index).\n\tAttribute string\n\t// Column is the physical column involved, empty for an index-level change.\n\tColumn string\n\t// Index is the index name involved, empty for a column-level change.\n\tIndex string\n\t// From is the live schema's value: the old type, \"NULL\"/\"NOT NULL\", the old\n\t// default, the old key. It is empty where there was nothing.\n\tFrom string\n\t// To is the model's value, in the same spelling as From.\n\tTo string\n\t// contains filtered or unexported fields\n}",
+          "doc": "SchemaChange is one difference between a live table and a model's declared\nattributes, as reported by [Model.SchemaDiff].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Destructive",
+              "recv": "SchemaChange",
+              "signature": "func (c SchemaChange) Destructive() bool",
+              "doc": "Destructive reports whether applying the change loses data or a constraint,\nwhich requires [AlterDrop].\n"
+            },
+            {
+              "name": "NeedsRebuild",
+              "recv": "SchemaChange",
+              "signature": "func (c SchemaChange) NeedsRebuild() bool",
+              "doc": "NeedsRebuild reports whether applying the change needs the table rebuilt\nbecause the dialect cannot alter it in place, which requires [AlterRebuild].\n"
+            },
+            {
+              "name": "String",
+              "recv": "SchemaChange",
+              "signature": "func (c SchemaChange) String() string",
+              "doc": "String renders the change for a log line or an error message.\n"
+            }
+          ]
+        },
+        {
+          "name": "SchemaIntrospector",
+          "signature": "type SchemaIntrospector interface {\n\t// InspectTable reads table's columns, indexes and foreign keys through q,\n\t// returning a TableInfo whose Exists is false when there is no such table.\n\tInspectTable(ctx context.Context, q Querier, table string) (TableInfo, error)\n}",
+          "doc": "SchemaIntrospector is the optional [Dialect] extension that reads a live\ntable's shape. A dialect that implements it is used in preference to the\npackage's built-in reader, which understands SQLite only; a dialect that does\nnot gets an [ErrUnsupported] from [Model.InspectTable].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "ScopeFunc",
+          "signature": "type ScopeFunc func() Query",
+          "doc": "ScopeFunc produces the [Query] a named scope contributes. It is called once\nper statement, so a scope may depend on the clock or on configuration that\nchanges between calls — which is upstream's parameterised-scope case expressed\nas a closure.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Sequelize",
+          "signature": "type Sequelize struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "Sequelize is a connection: a database/sql handle, the [Dialect] that renders\nSQL for it, and the models defined against it. It is safe for concurrent use.\n\nCreate one with [New] (which opens the handle) or [Open] (which adopts one you\nalready have). [Sequelize.Close] closes the handle only when the connection\nopened it.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "New",
+              "signature": "func New(dialect, dsn string, opts ...Option) (*Sequelize, error)",
+              "doc": "New opens a database/sql handle for dsn using the driver named after dialect\n(override it with [WithDriver]) and returns a connection rendering SQL for\nthat dialect.\n\nThe driver must already be registered with database/sql; this package\ndeliberately imports no driver. As with sql.Open, no connection is\nestablished until the handle is first used, so a bad DSN surfaces on the first\nquery or on [Sequelize.Ping].\n"
+            },
+            {
+              "name": "Open",
+              "signature": "func Open(dialect string, db *sql.DB, opts ...Option) (*Sequelize, error)",
+              "doc": "Open adopts an already-open *sql.DB. The caller keeps ownership of the handle:\n[Sequelize.Close] will not close it.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Begin",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) Begin(ctx context.Context, opts ...TxOption) (*Tx, error)",
+              "doc": "Begin starts a transaction. The caller is responsible for calling\n[Tx.Commit] or [Tx.Rollback]; prefer [Sequelize.Transaction], which does that\nfor you.\n"
+            },
+            {
+              "name": "Close",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) Close() error",
+              "doc": "Close releases the connection. The underlying *sql.DB is closed only when this\npackage opened it, that is when the connection came from [New]. Close is\nidempotent.\n"
+            },
+            {
+              "name": "Connection",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) Connection() *Sequelize",
+              "doc": "Connection returns s.\n"
+            },
+            {
+              "name": "DB",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) DB() *sql.DB",
+              "doc": "DB returns the underlying database/sql handle, for the things this package\ndoes not do.\n"
+            },
+            {
+              "name": "Define",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) Define(name string, attrs Attributes, opts ...ModelOption) *Model",
+              "doc": "Define registers a model and returns it, mirroring sequelize.define. Only\n[Attribute.Type] is required per attribute; everything else defaults the way\nupstream defaults it, most importantly AllowNull, which permits NULL.\n\nThe signature carries no error, as upstream's does not. A rejected definition\n— a bad identifier, a missing Type, a redefinition — is reported by\n[Model.Err] and by every operation on the returned model. Use\n[Sequelize.DefineModel] when you would rather have the error immediately.\n"
+            },
+            {
+              "name": "DefineModel",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) DefineModel(name string, attrs Attributes, opts ...ModelOption) (*Model, error)",
+              "doc": "DefineModel is [Sequelize.Define] with the resolution error returned rather\nthan stored. It is an extension: upstream has no such method.\n\nOn failure it still returns the (unusable) model, so callers may inspect it.\n"
+            },
+            {
+              "name": "Dialect",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) Dialect() Dialect",
+              "doc": "Dialect returns the dialect rendering SQL for this connection.\n"
+            },
+            {
+              "name": "Drop",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) Drop(ctx context.Context, opts ...SyncOption) error",
+              "doc": "Drop drops every defined model's table, in reverse definition order so that a\ntable referenced by a foreign key goes after the table referencing it.\n"
+            },
+            {
+              "name": "InTransaction",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) InTransaction() bool",
+              "doc": "InTransaction reports false: a bare connection is not a transaction.\n"
+            },
+            {
+              "name": "Model",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) Model(name string) (*Model, bool)",
+              "doc": "Model returns the model defined under name.\n"
+            },
+            {
+              "name": "ModelNames",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) ModelNames() []string",
+              "doc": "ModelNames returns the names of every defined model, sorted.\n"
+            },
+            {
+              "name": "MustModel",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) MustModel(name string) (*Model, error)",
+              "doc": "MustModel returns the model defined under name, or an error wrapping\n[ErrUnknownModel]. It is an extension, for call sites that would otherwise\nhave to check a bool.\n"
+            },
+            {
+              "name": "Ping",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) Ping(ctx context.Context) error",
+              "doc": "Ping verifies that the database is reachable.\n"
+            },
+            {
+              "name": "Querier",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) Querier() Querier",
+              "doc": "Querier returns the connection's *sql.DB.\n"
+            },
+            {
+              "name": "Query",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) Query(ctx context.Context, query string, opts ...RawOption) (*RawResult, error)",
+              "doc": "Query runs raw SQL. It is the escape hatch for everything the model API cannot\nexpress, and the only place where the SQL text is the caller's responsibility.\n\nValues still belong in [WithArgs], not in the statement: the placeholders are\nwhatever the dialect uses, \"?\" for SQLite. Rows come back keyed by the column\nnames the driver reports, with no model to say how to type them, so a value is\nwhatever the driver produced except that []byte is converted to string.\n\nThe statement's leading keyword decides whether rows are collected; override\nthat with [WithQueryType].\n"
+            },
+            {
+              "name": "Sync",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) Sync(ctx context.Context, opts ...SyncOption) error",
+              "doc": "Sync creates the table for every defined model, in definition order, plus each\nmodel's indexes.\n\nAn existing table is left alone unless [Force] or [Alter] is passed: Force\ndrops and recreates it, losing its data, while Alter migrates it towards the\nmodel. Without either, a model whose attributes changed needs a migration\nwritten by hand.\n"
+            },
+            {
+              "name": "Transaction",
+              "recv": "*Sequelize",
+              "signature": "func (s *Sequelize) Transaction(ctx context.Context, fn func(tx *Tx) error, opts ...TxOption) error",
+              "doc": "Transaction runs fn inside a transaction, committing when fn returns nil and\nrolling back when it returns an error or panics. The panic is re-raised after\nthe rollback.\n\nA commit failure is returned as-is; a rollback failure is joined onto fn's\nerror so neither is lost.\n"
+            }
+          ]
+        },
+        {
+          "name": "SyncOption",
+          "signature": "type SyncOption func(*SyncOptions)",
+          "doc": "SyncOption configures [Sequelize.Sync], [Model.Sync] and the drop helpers.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Alter",
+              "signature": "func Alter(alter bool) SyncOption",
+              "doc": "Alter makes Sync migrate an existing table towards the model instead of\nleaving it alone. It is upstream's `alter: true`, and it is deliberately\nconservative about anything that can lose data:\n\n  - Applied: a column the model declares and the table lacks (ALTER TABLE ...\n    ADD COLUMN), an index the model declares and the table lacks, and an index\n    the table has that the model no longer declares.\n  - Applied only with [AlterDrop]: dropping a column the model no longer\n    declares, which destroys that column's data, and dropping a UNIQUE\n    constraint the model no longer declares.\n  - Applied only with [AlterRebuild]: a column whose type, nullability,\n    default or foreign key changed, a change of primary key, a UNIQUE\n    constraint added or removed, and a new column SQLite cannot add in place\n    (a UNIQUE or primary-key column). SQLite has no ALTER COLUMN, so these\n    need the table rebuilt — see [AlterRebuild].\n  - Never applied, and never guessed at: everything else. A difference Sync\n    will not apply is reported as an *[AlterRefusedError] listing it, rather\n    than skipped quietly.\n\nUse [Model.SchemaDiff] to see what an alter would do before running it.\n"
+            },
+            {
+              "name": "AlterDrop",
+              "signature": "func AlterDrop(drop bool) SyncOption",
+              "doc": "AlterDrop permits the destructive half of [Alter]: dropping a column the model\nno longer declares, and with it every value stored in that column. It is off\nby default and an alter that needs it fails with an *[AlterRefusedError]\ninstead, because no amount of convenience is worth deleting a column of\nproduction data on the strength of an edited struct literal.\n\nIt also permits dropping a UNIQUE constraint the live table has and the model\ndoes not declare. That loses no rows, but it is a guarantee that cannot be put\nback once duplicates exist, so it is the caller's decision too.\n"
+            },
+            {
+              "name": "AlterRebuild",
+              "signature": "func AlterRebuild(rebuild bool) SyncOption",
+              "doc": "AlterRebuild permits the table rebuild that a retype, a nullability change, a\ndefault change or a foreign-key change needs on SQLite, which has no ALTER\nCOLUMN. The rebuild is upstream's strategy and SQLite's documented one:\ninside a transaction, create a new table with the target schema, copy every\nrow across, drop the original, rename the new table into its place, and\nrecreate the indexes.\n\nIt is off by default and an alter that needs it fails with an\n*[AlterRefusedError] instead. The reason is that the copy goes through\nSQLite's type conversion rules: rebuilding a VARCHAR column as INTEGER\nsucceeds and silently rewrites every value it can coerce. That is a data\nmigration, not a schema migration, and it should be a decision rather than a\nside effect of passing [Alter].\n\nA rebuild is all-or-nothing: it either commits with every row present or rolls\nback leaving the original table untouched. It refuses to start if it would\nlose an index it cannot rebuild from introspection (a partial or expression\nindex) or, without [AlterDrop], a UNIQUE constraint the model does not declare.\n"
+            },
+            {
+              "name": "Force",
+              "signature": "func Force(force bool) SyncOption",
+              "doc": "Force makes Sync drop each table before creating it. Everything in the table\nis lost; it exists for tests and scratch databases.\n"
+            },
+            {
+              "name": "SyncTx",
+              "signature": "func SyncTx(tx *Tx) SyncOption",
+              "doc": "SyncTx runs the DDL inside tx.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "SyncOptions",
+          "signature": "type SyncOptions struct {\n\t// Force drops each table before recreating it, losing its data. It is\n\t// upstream's `force: true`.\n\tForce bool\n\t// Alter migrates an existing table towards the model instead of leaving it\n\t// alone. See [Alter] for exactly which differences are applied.\n\tAlter bool\n\t// AlterDrop permits the destructive half of an alter: dropping a column the\n\t// model no longer declares. See [AlterDrop].\n\tAlterDrop bool\n\t// AlterRebuild permits the copy-and-rename table rebuild that a retype, a\n\t// nullability change or a default change needs on SQLite. See [AlterRebuild].\n\tAlterRebuild bool\n\t// Tx runs the DDL inside a transaction. Not every backend makes DDL\n\t// transactional; SQLite does.\n\tTx *Tx\n}",
+          "doc": "SyncOptions carries the settings a [SyncOption] sets.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "TableDDLer",
+          "signature": "type TableDDLer interface {\n\t// BeforeCreateTable returns statements to execute, in order, immediately\n\t// before the table's CREATE TABLE.\n\tBeforeCreateTable(table string, columns []ColumnDef) ([]string, error)\n\t// AfterDropTable returns statements to execute, in order, immediately after\n\t// the table's DROP TABLE.\n\tAfterDropTable(table string, columns []ColumnDef) ([]string, error)\n}",
+          "doc": "TableDDLer is implemented by a [Dialect] that needs statements executed\naround a CREATE TABLE or DROP TABLE — PostgreSQL's CREATE TYPE ... AS ENUM\nbeing the motivating case, since a native enum is a schema object with a\nlifetime of its own. Prefer [DialectBeforeCreateTable] and\n[DialectAfterDropTable], which return nothing for dialects that need nothing.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "TableInfo",
+          "signature": "type TableInfo struct {\n\t// Name is the table name that was inspected.\n\tName string\n\t// Exists reports whether the table is there at all. When it is false every\n\t// other field is zero.\n\tExists bool\n\t// Columns lists the columns in schema order.\n\tColumns []ColumnInfo\n\t// Indexes lists every index on the table, primary-key and UNIQUE-constraint\n\t// indexes included.\n\tIndexes []IndexInfo\n\t// ForeignKeys lists the table's foreign keys.\n\tForeignKeys []ForeignKeyInfo\n\t// SQL is the CREATE TABLE statement the database stores for the table, which\n\t// is the only fully faithful record of it.\n\tSQL string\n}",
+          "doc": "TableInfo is a live table's shape, read back from the database. It is the\nfoundation the schema diff is computed from: without it a migration tool can\nonly ever create or drop.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Column",
+              "recv": "TableInfo",
+              "signature": "func (t TableInfo) Column(name string) (ColumnInfo, bool)",
+              "doc": "Column returns the named column, matched case-insensitively as SQL does.\n"
+            },
+            {
+              "name": "Index",
+              "recv": "TableInfo",
+              "signature": "func (t TableInfo) Index(name string) (IndexInfo, bool)",
+              "doc": "Index returns the named index, matched case-insensitively.\n"
+            },
+            {
+              "name": "PrimaryKey",
+              "recv": "TableInfo",
+              "signature": "func (t TableInfo) PrimaryKey() []string",
+              "doc": "PrimaryKey returns the primary key's column names in key order.\n"
+            }
+          ]
+        },
+        {
+          "name": "Transactionable",
+          "signature": "type Transactionable interface {\n\t// Querier returns the handle statements should run against.\n\tQuerier() Querier\n\t// InTransaction reports whether that handle is a transaction.\n\tInTransaction() bool\n\t// Connection returns the owning connection.\n\tConnection() *Sequelize\n}",
+          "doc": "Transactionable is satisfied by *Sequelize and *Tx: anything that can hand out\na [Querier] and say whether it is inside a transaction. It is the plumbing that\nlets the finders and mutations be written once.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Tx",
+          "signature": "type Tx struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "Tx is an open transaction, or a savepoint inside one. Pass it to an operation\nthrough [Query.Tx] so the statement joins the transaction.\n\nA Tx is single-use: after [Tx.Commit] or [Tx.Rollback], every method returns\n[ErrClosed].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Commit",
+              "recv": "*Tx",
+              "signature": "func (t *Tx) Commit() error",
+              "doc": "Commit commits the transaction, or releases the savepoint when t is a nested\ntransaction.\n"
+            },
+            {
+              "name": "Connection",
+              "recv": "*Tx",
+              "signature": "func (t *Tx) Connection() *Sequelize",
+              "doc": "Connection returns the connection the transaction was begun on.\n"
+            },
+            {
+              "name": "Done",
+              "recv": "*Tx",
+              "signature": "func (t *Tx) Done() bool",
+              "doc": "Done reports whether t has been committed or rolled back.\n"
+            },
+            {
+              "name": "InTransaction",
+              "recv": "*Tx",
+              "signature": "func (t *Tx) InTransaction() bool",
+              "doc": "InTransaction reports true.\n"
+            },
+            {
+              "name": "Querier",
+              "recv": "*Tx",
+              "signature": "func (t *Tx) Querier() Querier",
+              "doc": "Querier returns the underlying *sql.Tx.\n"
+            },
+            {
+              "name": "Rollback",
+              "recv": "*Tx",
+              "signature": "func (t *Tx) Rollback() error",
+              "doc": "Rollback rolls the transaction back, or rolls back to the savepoint when t is\na nested transaction.\n"
+            },
+            {
+              "name": "SQLTx",
+              "recv": "*Tx",
+              "signature": "func (t *Tx) SQLTx() *sql.Tx",
+              "doc": "SQLTx exposes the underlying *sql.Tx, for the things this package does not do.\n"
+            },
+            {
+              "name": "Savepoint",
+              "recv": "*Tx",
+              "signature": "func (t *Tx) Savepoint(ctx context.Context) (*Tx, error)",
+              "doc": "Savepoint opens a nested transaction inside t and returns it. Committing the\nreturned Tx releases the savepoint; rolling it back returns to it.\n"
+            },
+            {
+              "name": "Transaction",
+              "recv": "*Tx",
+              "signature": "func (t *Tx) Transaction(ctx context.Context, fn func(tx *Tx) error) error",
+              "doc": "Transaction runs fn inside a savepoint nested in t, releasing the savepoint\nwhen fn returns nil and rolling back to it otherwise. The enclosing\ntransaction survives a failed nested block.\n"
+            }
+          ]
+        },
+        {
+          "name": "TxOption",
+          "signature": "type TxOption func(*txConfig)",
+          "doc": "TxOption configures a transaction at begin time.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "WithIsolation",
+              "signature": "func WithIsolation(level sql.IsolationLevel) TxOption",
+              "doc": "WithIsolation sets the transaction's isolation level. Levels a driver cannot\nhonour make BeginTx fail; sql.LevelDefault leaves it to the database.\n"
+            },
+            {
+              "name": "WithReadOnly",
+              "signature": "func WithReadOnly(readOnly bool) TxOption",
+              "doc": "WithReadOnly marks the transaction read-only, when the driver supports it.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "TypeKind",
+          "signature": "type TypeKind int",
+          "doc": "TypeKind enumerates the abstract column types the port understands. Each\ndialect maps a kind to concrete SQL; see [Dialect.ColumnType].\n",
+          "consts": [
+            {
+              "names": [
+                "KindInvalid",
+                "KindInteger",
+                "KindBigInt",
+                "KindFloat",
+                "KindDecimal",
+                "KindString",
+                "KindText",
+                "KindBoolean",
+                "KindDate",
+                "KindDateOnly",
+                "KindJSON",
+                "KindBlob",
+                "KindUUID",
+                "KindEnum"
+              ],
+              "signature": "const (\n\t// KindInvalid is the zero value and is never produced by a constructor.\n\tKindInvalid TypeKind = iota\n\t// KindInteger is a 32-bit signed integer.\n\tKindInteger\n\t// KindBigInt is a 64-bit signed integer.\n\tKindBigInt\n\t// KindFloat is a double-precision floating point number.\n\tKindFloat\n\t// KindDecimal is an exact numeric with optional precision and scale.\n\tKindDecimal\n\t// KindString is a bounded variable-length string.\n\tKindString\n\t// KindText is an unbounded string.\n\tKindText\n\t// KindBoolean is a truth value.\n\tKindBoolean\n\t// KindDate is a timestamp.\n\tKindDate\n\t// KindDateOnly is a calendar date with no time component.\n\tKindDateOnly\n\t// KindJSON is a JSON document, decoded into any on read.\n\tKindJSON\n\t// KindBlob is opaque binary data.\n\tKindBlob\n\t// KindUUID is a 36-character UUID string.\n\tKindUUID\n\t// KindEnum is a string restricted to a fixed set of values.\n\tKindEnum\n)",
+              "doc": "The abstract column kinds, mirroring Sequelize's DataTypes.\n"
+            }
+          ],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "String",
+              "recv": "TypeKind",
+              "signature": "func (k TypeKind) String() string",
+              "doc": "String returns the kind's Sequelize-style name, for example \"STRING\".\n"
+            }
+          ]
+        },
+        {
+          "name": "UniqueConstraintError",
+          "signature": "type UniqueConstraintError struct {\n\t// Model is the model being written, when known.\n\tModel string\n\t// Fields lists the columns the driver named, when it named any.\n\tFields []string\n\t// Cause is the underlying driver error.\n\tCause error\n}",
+          "doc": "UniqueConstraintError reports a violated UNIQUE or PRIMARY KEY constraint. It\nwraps [ErrUniqueConstraint] and retains the driver error as its cause.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "*UniqueConstraintError",
+              "signature": "func (e *UniqueConstraintError) Error() string",
+              "doc": "Error implements the error interface.\n"
+            },
+            {
+              "name": "Underlying",
+              "recv": "*UniqueConstraintError",
+              "signature": "func (e *UniqueConstraintError) Underlying() error",
+              "doc": "Underlying returns the driver error that produced this failure, or nil.\n"
+            },
+            {
+              "name": "Unwrap",
+              "recv": "*UniqueConstraintError",
+              "signature": "func (e *UniqueConstraintError) Unwrap() error",
+              "doc": "Unwrap reports [ErrUniqueConstraint] so errors.Is matches.\n"
+            }
+          ]
+        },
+        {
+          "name": "Upserter",
+          "signature": "type Upserter interface {\n\t// UpsertClause renders the clause, including its leading space, that turns an\n\t// INSERT into an insert-or-update. conflictColumns names the unique columns to\n\t// match on and updateColumns the columns to overwrite; an empty\n\t// updateColumns means \"leave the existing row alone\".\n\tUpsertClause(conflictColumns, updateColumns []string) (string, error)\n}",
+          "doc": "Upserter is implemented by a [Dialect] with a native insert-or-update\nconflict clause, such as PostgreSQL's ON CONFLICT ... DO UPDATE or MySQL's\nON DUPLICATE KEY UPDATE. Prefer [DialectUpsert].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "ValidationError",
+          "signature": "type ValidationError struct {\n\t// Model is the name of the model being written.\n\tModel string\n\t// Errors holds one entry per failed attribute, in attribute-name order.\n\tErrors []FieldError\n}",
+          "doc": "ValidationError reports every attribute that failed validation for one write,\nmirroring upstream's aggregate ValidationError rather than stopping at the\nfirst problem. It wraps [ErrValidation].\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Attributes",
+              "recv": "*ValidationError",
+              "signature": "func (e *ValidationError) Attributes() []string",
+              "doc": "Attributes returns the names of the attributes that failed, in order.\n"
+            },
+            {
+              "name": "Error",
+              "recv": "*ValidationError",
+              "signature": "func (e *ValidationError) Error() string",
+              "doc": "Error implements the error interface, listing every failed attribute.\n"
+            },
+            {
+              "name": "Unwrap",
+              "recv": "*ValidationError",
+              "signature": "func (e *ValidationError) Unwrap() error",
+              "doc": "Unwrap reports [ErrValidation] so errors.Is matches.\n"
+            }
+          ]
+        },
+        {
+          "name": "Validator",
+          "signature": "type Validator func(value any) error",
+          "doc": "Validator checks one attribute value and returns a message-bearing error when\nit is unacceptable. Validators are declared on [Attribute.Validate] and are\nrun before every write by [Model.Create], [Model.BulkCreate] and\n[Model.Update]; see validation.go for the built-in set ([NotEmpty], [Len],\n[MinValue], [MaxValue], [Matches], [IsIn], [IsEmail], [Custom], ...).\n\nA validator is never called with a nil value: nullability is\n[Attribute.AllowNull]'s business.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Custom",
+              "signature": "func Custom(message string, ok func(value any) bool) Validator",
+              "doc": "Custom builds a validator from a predicate, for the checks the built-ins do\nnot cover. message is what the resulting [FieldError] reports; ok is called\nonly for non-nil values.\n\n\t\"age\": {Type: sequelize.INTEGER(), Validate: []sequelize.Validator{\n\t    sequelize.Custom(\"must be even\", func(v any) bool {\n\t        n, _ := v.(int64)\n\t        return n%2 == 0\n\t    }),\n\t}}\n"
+            },
+            {
+              "name": "IsEmail",
+              "signature": "func IsEmail() Validator",
+              "doc": "IsEmail rejects a string that is not a plausible email address. It is\ndeliberately \"email-ish\": it accepts what net/mail can parse as a single\naddress with a domain part, and makes no attempt to decide whether the\nmailbox exists.\n"
+            },
+            {
+              "name": "IsIn",
+              "signature": "func IsIn(allowed ...any) Validator",
+              "doc": "IsIn rejects anything that is not one of allowed. Values are compared by their\nprinted form, so IsIn(1, 2) accepts an int64 1 read back from the database as\nreadily as an int 1 written to it.\n"
+            },
+            {
+              "name": "Len",
+              "signature": "func Len(min, max int) Validator",
+              "doc": "Len rejects a string whose rune length is outside the inclusive range\n[min, max]. It is upstream's `len: [min, max]`.\n"
+            },
+            {
+              "name": "Matches",
+              "signature": "func Matches(pattern string) Validator",
+              "doc": "Matches rejects a string that the regular expression does not match anywhere.\nAnchor the pattern yourself when you mean the whole value.\n\nA pattern that does not compile produces a validator that fails every value\nwith the compilation error, rather than panicking at definition time or\nsilently accepting everything.\n"
+            },
+            {
+              "name": "MaxLen",
+              "signature": "func MaxLen(n int) Validator",
+              "doc": "MaxLen rejects a string longer than n characters, counted in runes.\n"
+            },
+            {
+              "name": "MaxValue",
+              "signature": "func MaxValue(max float64) Validator",
+              "doc": "MaxValue rejects a number above max.\n"
+            },
+            {
+              "name": "MinLen",
+              "signature": "func MinLen(n int) Validator",
+              "doc": "MinLen rejects a string shorter than n characters. Length is counted in runes,\nnot bytes, so a multi-byte character counts once.\n"
+            },
+            {
+              "name": "MinValue",
+              "signature": "func MinValue(min float64) Validator",
+              "doc": "MinValue rejects a number below min. Every Go integer, unsigned integer and\nfloating-point type is accepted.\n"
+            },
+            {
+              "name": "NotEmpty",
+              "signature": "func NotEmpty() Validator",
+              "doc": "NotEmpty rejects a string that is empty or contains only whitespace.\n"
+            },
+            {
+              "name": "NotIn",
+              "signature": "func NotIn(denied ...any) Validator",
+              "doc": "NotIn rejects anything that is one of denied, compared as [IsIn] compares.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "Values",
+          "signature": "type Values map[string]any",
+          "doc": "Values is an attribute-name-keyed record: the port's stand-in for a Sequelize\nmodel instance. Keys are *attribute* names as declared in [Attributes], not\nphysical column names; the mapping to columns is the model's job.\n\nSequelize is dynamically typed, so the port is map-based rather than\nstruct-tag based. This is its single biggest deliberate deviation from Go ORM\nconvention and is recorded in API-DEVIATIONS.md.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Clone",
+              "recv": "Values",
+              "signature": "func (v Values) Clone() Values",
+              "doc": "Clone returns a shallow copy of v. Nested values are shared.\n"
+            },
+            {
+              "name": "Keys",
+              "recv": "Values",
+              "signature": "func (v Values) Keys() []string",
+              "doc": "Keys returns v's attribute names, sorted, so callers get deterministic output.\n"
+            }
+          ]
+        },
+        {
+          "name": "WindowFunctioner",
+          "signature": "type WindowFunctioner interface {\n\t// SupportsWindowFunctions reports whether the backend has window functions.\n\tSupportsWindowFunctions() bool\n}",
+          "doc": "WindowFunctioner is an optional extension to [Dialect]: a dialect implements it\nto declare whether it can render an OVER (PARTITION BY ... ORDER BY ...) window\nclause, which is what a per-parent [Include.Limit] is built from.\n\nIt is an optional interface rather than a method on [Dialect] for the reason\ngiven there: [Dialect] is the seam every third-party backend is written\nagainst. Prefer [DialectSupportsWindowFunctions] to type-asserting.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Bool",
+          "signature": "func Bool(v bool) *bool",
+          "doc": "Bool returns a pointer to v, for setting [Attribute.AllowNull] and other\ntri-state fields inline.\n"
+        },
+        {
+          "name": "DialectAfterDropTable",
+          "signature": "func DialectAfterDropTable(d Dialect, table string, columns []ColumnDef) ([]string, error)",
+          "doc": "DialectAfterDropTable returns the statements that must run immediately after\ntable's DROP TABLE, or nil when d needs none.\n"
+        },
+        {
+          "name": "DialectBeforeCreateTable",
+          "signature": "func DialectBeforeCreateTable(d Dialect, table string, columns []ColumnDef) ([]string, error)",
+          "doc": "DialectBeforeCreateTable returns the statements that must run immediately\nbefore table's CREATE TABLE, or nil when d needs none.\n"
+        },
+        {
+          "name": "DialectColumnType",
+          "signature": "func DialectColumnType(d Dialect, table, column string, t DataType) (string, error)",
+          "doc": "DialectColumnType renders the concrete SQL type for t on table.column, using\nd's [ColumnTyper] implementation when it has one and [Dialect.ColumnType]\notherwise. Callers that genuinely have no column in hand may pass empty\nstrings, which selects the plain [Dialect.ColumnType] rendering.\n"
+        },
+        {
+          "name": "DialectReturning",
+          "signature": "func DialectReturning(d Dialect, columns []string) (string, error)",
+          "doc": "DialectReturning renders the clause, leading space included, that makes an\nINSERT or UPDATE hand back the given columns — the only way PostgreSQL reports\na generated key, and a way to avoid a second round trip everywhere it works.\n\nIt returns an error wrapping [ErrUnsupported] when d reports no RETURNING\nsupport, and one wrapping [ErrInvalidQuery] when columns is empty. Column\nnames are quoted by d, so an invalid one is [ErrInvalidIdentifier].\n"
+        },
+        {
+          "name": "DialectSupportsOperator",
+          "signature": "func DialectSupportsOperator(d Dialect, op Operator) bool",
+          "doc": "DialectSupportsOperator reports whether d can render op.\n\nA dialect that implements [OperatorSupporter] answers for itself. Otherwise\nthe answer is conservative: every operator in the portable core is supported,\nand the non-portable ones ([OpILike], [OpNotILike]) are not. Rendering an\nunsupported operator produces SQL the backend rejects at execution time, so a\ncaller building a clause should check here first and fail with a Go error\ninstead.\n"
+        },
+        {
+          "name": "DialectSupportsWindowFunctions",
+          "signature": "func DialectSupportsWindowFunctions(d Dialect) bool",
+          "doc": "DialectSupportsWindowFunctions reports whether d can render a window function.\n\nA dialect implementing [WindowFunctioner] answers for itself; otherwise the\nanswer comes from a conservative allow-list of the dialects known to have them.\nA false answer is not a loss of correctness, only of efficiency: the per-parent\nlimit is then applied to a single batched result set in Go instead of in SQL.\n"
+        },
+        {
+          "name": "DialectUpsert",
+          "signature": "func DialectUpsert(d Dialect, conflictColumns, updateColumns []string) (string, error)",
+          "doc": "DialectUpsert renders the clause, leading space included, that turns an INSERT\ninto an insert-or-update on a conflict over conflictColumns.\n\nThere is no portable spelling, so a dialect that does not implement\n[Upserter] returns an error wrapping [ErrUnsupported] and the caller must fall\nback to a select-then-write inside a transaction. An empty conflictColumns is\n[ErrInvalidQuery]; an empty updateColumns asks for \"do nothing on conflict\",\nwhich is a legitimate request rather than an error.\n"
+        },
+        {
+          "name": "Dialects",
+          "signature": "func Dialects() []string",
+          "doc": "Dialects returns the names of every registered dialect, sorted.\n"
+        },
+        {
+          "name": "Int",
+          "signature": "func Int(n int) *int",
+          "doc": "Int returns a pointer to n, for setting [Query.Limit] and [Query.Offset]\ninline.\n"
+        },
+        {
+          "name": "NewValidationError",
+          "signature": "func NewValidationError(model string, errs []FieldError) error",
+          "doc": "NewValidationError builds a [ValidationError] for model from errs. It returns\nnil when errs is empty, so callers can return its result directly.\n"
+        },
+        {
+          "name": "NotNull",
+          "signature": "func NotNull() *bool",
+          "doc": "NotNull is the [Attribute.AllowNull] value that requires a value: it renders\nNOT NULL. It reads as `AllowNull: sequelize.NotNull()`, which is this port's\nspelling of upstream's `allowNull: false`.\n"
+        },
+        {
+          "name": "Null",
+          "signature": "func Null() *bool",
+          "doc": "Null is the [Attribute.AllowNull] value that permits NULL. It is the default,\nso it only ever needs writing for emphasis.\n"
+        },
+        {
+          "name": "PostgresEnumTypeName",
+          "signature": "func PostgresEnumTypeName(table, column string) (string, error)",
+          "doc": "PostgresEnumTypeName returns the name of the native enum type the dialect uses\nfor table.column, \"\u003ctable\u003e_\u003ccolumn\u003e_enum\". Both names are validated, and the\nresult is rejected if it would exceed PostgreSQL's identifier length — a\ntruncated type name would collide with a neighbouring column's.\n"
+        },
+        {
+          "name": "PostgresErrorCode",
+          "signature": "func PostgresErrorCode(err error) string",
+          "doc": "PostgresErrorCode extracts the five-character SQLSTATE code from a driver\nerror, or returns \"\" when it carries none.\n\nIt works without importing a driver, which is what keeps the module free of\ndriver dependencies. It walks the [errors.Unwrap] chain looking for, in order,\nan error implementing [PostgresSQLState] (pgx) and an error struct with a\nstring-kinded Code field (lib/pq). Only a well-formed code — five characters\nof digits and upper-case letters — is accepted, so an unrelated Code field on\nsome other error type cannot be mistaken for a SQLSTATE.\n"
+        },
+        {
+          "name": "Register",
+          "signature": "func Register(d Dialect) error",
+          "doc": "Register makes d available to [New] and [Open] under d.Name(). It returns an\nerror wrapping [ErrDialectRegistered] if the name is taken, or\n[ErrInvalidIdentifier] if the name is empty. Registration is safe for\nconcurrent use and is typically done from an init function.\n"
+        },
+        {
+          "name": "ValidateIdentifier",
+          "signature": "func ValidateIdentifier(name string) error",
+          "doc": "ValidateIdentifier reports whether name is a legal SQL identifier for this\npackage, returning an error wrapping [ErrInvalidIdentifier] if it is not.\n\nThe rule is deliberately strict — ^[A-Za-z_][A-Za-z0-9_]*$ — because the port\nnever interpolates a user value into SQL text, and an identifier is the one\npiece of a statement that cannot become a placeholder. A name that fails here\nis a bug or an attack, never something to quote around.\n"
+        }
+      ],
+      "examples": [
+        {
+          "name": "",
+          "code": "package main\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"os\"\n\t\"path/filepath\"\n\n\t\"github.com/malcolmston/sequelize\"\n\t_ \"modernc.org/sqlite\"\n)\n\nfunc main() {\n\tdir, err := os.MkdirTemp(\"\", \"sequelize-example\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdefer os.RemoveAll(dir)\n\n\tdb, err := sequelize.New(\"sqlite\", \"file:\"+filepath.Join(dir, \"example.db\"))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdefer db.Close()\n\n\t// Only Type is required. AllowNull defaults to nullable, as upstream; ask for\n\t// NotNull() to require a value. Paranoid(true) turns Destroy into a soft\n\t// delete.\n\tTask := db.Define(\"Task\", sequelize.Attributes{\n\t\t\"title\": {Type: sequelize.STRING(64), AllowNull: sequelize.NotNull()},\n\t\t\"done\":  {Type: sequelize.BOOLEAN(), DefaultValue: false},\n\t\t\"size\":  {Type: sequelize.INTEGER()},\n\t}, sequelize.Paranoid(true))\n\n\tctx := context.Background()\n\tif err := db.Sync(ctx); err != nil {\n\t\tpanic(err)\n\t}\n\n\tif _, err := Task.BulkCreate(ctx, []sequelize.Values{\n\t\t{\"title\": \"write the port\", \"size\": 3},\n\t\t{\"title\": \"write the tests\", \"size\": 5},\n\t\t{\"title\": \"write the docs\", \"size\": 1},\n\t}); err != nil {\n\t\tpanic(err)\n\t}\n\n\t// Read with a filter, an order and a limit.\n\trows, err := Task.FindAll(ctx, sequelize.Query{\n\t\tWhere: sequelize.Op.Gte(\"size\", 3),\n\t\tOrder: []sequelize.OrderTerm{sequelize.Desc(\"size\")},\n\t})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfor _, row := range rows {\n\t\tfmt.Printf(\"%s (%v)\\n\", row[\"title\"], row[\"size\"])\n\t}\n\n\t// Update by filter; updatedAt moves on its own.\n\tchanged, err := Task.Update(ctx, sequelize.Values{\"done\": true},\n\t\tsequelize.Query{Where: sequelize.Op.Eq(\"title\", \"write the docs\")})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(\"updated:\", changed)\n\n\t// A soft delete hides the row from every finder...\n\tif _, err := Task.Destroy(ctx, sequelize.Query{Where: sequelize.Op.Eq(\"size\", 1)}); err != nil {\n\t\tpanic(err)\n\t}\n\tvisible, err := Task.Count(ctx, sequelize.Query{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(\"visible:\", visible)\n\n\t// ...until Restore brings it back.\n\tif _, err := Task.Restore(ctx, sequelize.Query{Where: sequelize.Op.Eq(\"size\", 1)}); err != nil {\n\t\tpanic(err)\n\t}\n\tvisible, err = Task.Count(ctx, sequelize.Query{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(\"restored:\", visible)\n\n\t// A miss is a typed error, not a zero record.\n\tif _, err := Task.FindOne(ctx, sequelize.Query{Where: sequelize.Op.Eq(\"title\", \"nap\")}); err != nil {\n\t\tfmt.Println(\"not found:\", errors.Is(err, sequelize.ErrRecordNotFound))\n\t}\n\n}",
+          "output": "write the tests (5)\nwrite the port (3)\nupdated: 1\nvisible: 2\nrestored: 3\nnot found: true",
+          "doc": "Example walks the whole lifecycle: connect, define, sync, write, read, update,\nsoft-delete and restore.\n"
+        },
+        {
+          "name": "Model (AddHook)",
+          "code": "ctx := context.Background()\ndb, _ := New(\"sqlite\", \"file:example_hooks?mode=memory\u0026cache=shared\")\ndefer db.Close()\n\nuser := db.Define(\"User\", Attributes{\"email\": {Type: STRING(64)}})\n_ = user.AddHook(BeforeCreate, \"lowercase\", func(_ context.Context, hc *HookContext) error {\n\thc.Values[\"email\"] = strings.ToLower(fmt.Sprint(hc.Values[\"email\"]))\n\treturn nil\n})\n_ = db.Sync(ctx)\n\nrow, _ := user.Create(ctx, Values{\"email\": \"Ada@Example.COM\"})\nfmt.Println(row[\"email\"])",
+          "output": "ada@example.com",
+          "doc": "ExampleModel_AddHook normalises a value before it is written.\n"
+        },
+        {
+          "name": "Model (HasMany)",
+          "code": "ctx := context.Background()\ndb, _ := New(\"sqlite\", \"file:example_hasmany?mode=memory\u0026cache=shared\")\ndefer db.Close()\n\nauthor := db.Define(\"Author\", Attributes{\"name\": {Type: STRING(32)}})\nbook := db.Define(\"Book\", Attributes{\n\t\"title\":    {Type: STRING(32)},\n\t\"authorId\": {Type: INTEGER()},\n})\nauthor.HasMany(book)\nbook.BelongsTo(author)\n_ = db.Sync(ctx)\n\nrowling, _ := author.Create(ctx, Values{\"name\": \"Rowling\"})\n_, _ = book.Create(ctx, Values{\"title\": \"Philosopher's Stone\", \"authorId\": rowling[\"id\"]})\n\nrows, _ := author.FindAll(ctx, Query{Include: []Include{{Association: \"books\"}}})\nbooks := rows[0][\"books\"].([]Values)\nfmt.Println(rows[0][\"name\"], \"wrote\", books[0][\"title\"])",
+          "output": "Rowling wrote Philosopher's Stone",
+          "doc": "ExampleModel_HasMany shows eager loading a to-many association: one query for\nthe parents, one for all of their children.\n"
+        },
+        {
+          "name": "Model (Scope)",
+          "code": "ctx := context.Background()\ndb, _ := New(\"sqlite\", \"file:example_scope?mode=memory\u0026cache=shared\")\ndefer db.Close()\n\narticle := db.Define(\"Article\", Attributes{\n\t\"title\":     {Type: STRING(32)},\n\t\"published\": {Type: BOOLEAN()},\n\t\"views\":     {Type: INTEGER()},\n})\narticle.SetDefaultScope(Query{Where: Op.Eq(\"published\", true)})\n_ = article.AddScope(\"popular\", Query{Where: Op.Gte(\"views\", 100)})\n_ = db.Sync(ctx)\n_, _ = article.Unscoped().BulkCreate(ctx, []Values{\n\t{\"title\": \"hit\", \"published\": true, \"views\": 500},\n\t{\"title\": \"quiet\", \"published\": true, \"views\": 1},\n\t{\"title\": \"draft\", \"published\": false, \"views\": 900},\n})\n\nrows, _ := article.Scope(\"popular\").FindAll(ctx, Query{})\nfmt.Println(titles(rows))",
+          "output": "[hit]",
+          "doc": "ExampleModel_Scope composes a named scope over a default one.\n"
+        },
+        {
+          "name": "Model (Validate)",
+          "code": "db, _ := New(\"sqlite\", \"file:example_validate?mode=memory\u0026cache=shared\")\ndefer db.Close()\n\nuser := db.Define(\"User\", Attributes{\n\t\"email\": {Type: STRING(64), AllowNull: NotNull(), Validate: []Validator{IsEmail()}},\n\t\"age\":   {Type: INTEGER(), Validate: []Validator{MinValue(18)}},\n})\n\nerr := user.Validate(Values{\"email\": \"nope\", \"age\": 12})\nvar ve *ValidationError\nif errors.As(err, \u0026ve) {\n\tfmt.Println(strings.Join(ve.Attributes(), \" \"))\n}",
+          "output": "age email",
+          "doc": "ExampleModel_Validate reports every failure at once.\n"
+        },
+        {
+          "name": "Sequelize (Transaction)",
+          "code": "package main\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"os\"\n\t\"path/filepath\"\n\n\t\"github.com/malcolmston/sequelize\"\n\t_ \"modernc.org/sqlite\"\n)\n\nfunc main() {\n\tdir, err := os.MkdirTemp(\"\", \"sequelize-tx\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdefer os.RemoveAll(dir)\n\n\tdb, err := sequelize.New(\"sqlite\", \"file:\"+filepath.Join(dir, \"tx.db\"))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdefer db.Close()\n\n\tAccount := db.Define(\"Account\", sequelize.Attributes{\n\t\t\"owner\":   {Type: sequelize.STRING(32), AllowNull: sequelize.NotNull()},\n\t\t\"balance\": {Type: sequelize.INTEGER(), DefaultValue: 0},\n\t})\n\tctx := context.Background()\n\tif err := db.Sync(ctx); err != nil {\n\t\tpanic(err)\n\t}\n\n\terr = db.Transaction(ctx, func(tx *sequelize.Tx) error {\n\t\tif _, err := Account.Create(ctx, sequelize.Values{\"owner\": \"ada\", \"balance\": 100},\n\t\t\tsequelize.Query{Tx: tx}); err != nil {\n\t\t\treturn err\n\t\t}\n\t\treturn errors.New(\"changed my mind\")\n\t})\n\tfmt.Println(\"rolled back:\", err != nil)\n\n\tn, err := Account.Count(ctx, sequelize.Query{})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(\"accounts:\", n)\n\n}",
+          "output": "rolled back: true\naccounts: 0",
+          "doc": "ExampleSequelize_Transaction commits a unit of work, or rolls all of it back.\n"
+        }
+      ]
+    }
+  ]
+}

@@ -34,7 +34,7 @@ export function LibCard({ lib, onOpen }: LibCardProps) {
       onKeyDown={onKeyDown}
     >
       <span className="arrow" aria-hidden="true">↗</span>
-      <VersionBadge repo={ghrepo(lib)} />
+      {lib.inRepo ? <span className="tag">In-repo</span> : <VersionBadge repo={ghrepo(lib)} />}
       <Html html={lib.icon} className="ico" />
       <h3>{lib.name} <span className="tag" style={{ borderColor: hx(lib.accent, '55'), color: lib.accent, background: hx(lib.accent, '12') }}>Go</span></h3>
       <div className="mono pkg">{lib.pkg}</div>

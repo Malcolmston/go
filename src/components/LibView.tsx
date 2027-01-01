@@ -74,7 +74,7 @@ export function LibView({ lib }: LibViewProps) {
               the external github.io docs site. Source ≠ docs, so the GitHub pill
               above still points at the repository. */}
           <button type="button" className="pill b" onClick={() => setSub('api')}><i className="fa-solid fa-book" /> API docs</button>
-          <VersionBadge repo={ghrepo(lib)} href={`${lib.repo}/releases`} />
+          {lib.inRepo ? <span className="pill">In-repo module</span> : <VersionBadge repo={ghrepo(lib)} href={`${lib.repo}/releases`} />}
           <span className="pill">ports <b style={{ color: 'var(--fg)', marginLeft: '.25rem' }}>{lib.node}</b></span>
         </div>
       </div>
@@ -113,10 +113,10 @@ export function LibView({ lib }: LibViewProps) {
           tabIndex={0}
         >
           <div className="sec-h" id={`${idb}-install`}><span className="bar" /><h3 style={{ margin: 0 }}>Install</h3></div>
-          <CodeBlock lang="shell" html={`<span class="tok-c">$</span> go get ${lib.pkg}`} />
+          {lib.inRepo ? <><p className="muted">Maintained in the aggregator. Clone the repository to use this module locally.</p><CodeBlock lang="shell" html={`git clone https://github.com/malcolmston/go\ncd go/${lib.id}\n${lib.tool ? 'GOWORK=off go build -o react .' : 'GOWORK=off go test ./...'}`} /></> : <CodeBlock lang="shell" html={`<span class="tok-c">$</span> go get ${lib.pkg}`} />}
 
           <div className="sec-h" id={`${idb}-quick`}><span className="bar" /><h3 style={{ margin: 0 }}>Quick start</h3></div>
-          <CodeBlock lang="main.go" html={hi(lib.go_code)} />
+          <CodeBlock lang={lib.tool ? 'shell' : 'main.go'} html={hi(lib.go_code)} />
 
           <div className="sec-h" id={`${idb}-feat`}><span className="bar" /><h3 style={{ margin: 0 }}>Features</h3></div>
           <ul className="feat" style={{ '--lib-accent': lib.accent } as CSSProperties}>
@@ -133,16 +133,17 @@ export function LibView({ lib }: LibViewProps) {
           aria-labelledby={tabId('examples')}
           tabIndex={0}
         >
-          <div className="sec-h" id={`${idb}-cmp`}><span className="bar" /><h3 style={{ margin: 0 }}>{source} → Go</h3></div>
+          {!lib.tool && <><div className="sec-h" id={`${idb}-cmp`}><span className="bar" /><h3 style={{ margin: 0 }}>{source} → Go</h3></div>
           <p className="muted">The same program, written in {source} and in its Go port — the API is designed to read the same way.</p>
           <div className="compare">
             <CompareCard name={source} color="var(--node)" html={hi(lib.node_code)} />
             <CompareCard name="Go" color="var(--go)" html={hi(lib.go_code)} />
           </div>
 
+          </>}
           <div className="sec-h" id={`${idb}-more`}><span className="bar" /><h3 style={{ margin: 0 }}>Going further</h3></div>
           <p className="muted">A fuller example wiring {lib.name} into a real program.</p>
-          <CodeBlock lang="go" html={lib.integrate} />
+          <CodeBlock lang={lib.tool ? 'shell' : 'go'} html={lib.integrate} />
 
           <div className="note">
             More runnable, per-package examples are in the <button type="button" className="linklike" onClick={() => setSub('api')}>API reference</button> — every function and type documents its own usage.
@@ -215,7 +216,7 @@ export function LibView({ lib }: LibViewProps) {
               {lib.name} is not yet audited against an upstream test suite, so it has no live parity score. Its pipeline still
               builds and tests the port on every push — see the <Link href="/parity">Parity</Link> page for how a
               measured score is produced, or{' '}
-              <a href={`${lib.repo}/actions`} target="_blank" rel="noopener">view CI ↗</a>.
+              <a href={lib.inRepo ? 'https://github.com/malcolmston/go/actions' : `${lib.repo}/actions`} target="_blank" rel="noopener">view CI ↗</a>.
             </p>
           )}
         </div>

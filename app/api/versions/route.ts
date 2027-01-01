@@ -46,7 +46,7 @@ const TIMEOUT_MS = 8000;
 // path can reach api.github.com.
 const REPOS: readonly string[] = Array.from(
   new Set(
-    LIBS.map((l) => String(l.repo ?? '').split('/').filter(Boolean).pop() ?? '')
+    LIBS.filter((l) => !l.inRepo).map((l) => String(l.repo ?? '').split('/').filter(Boolean).pop() ?? '')
       .map((r) => r.replace(/\.git$/, ''))
       .filter((r) => r !== '')
       .concat(['go'])

@@ -6,6 +6,9 @@ import { SecH } from './SecH';
 // listed here is standard-library only.
 const EXTRA_DEPS: Record<string, string> = {
   chalk: 'x/term',
+  sqlite: 'database driver',
+  sequelize: 'SQLite (tests)',
+  reactcli: 'cobra, fsnotify, chalk',
 };
 
 // About is the "about" tab with the library summary table.
@@ -17,7 +20,7 @@ export function About() {
   return (
     <section className="view active" id="view-about">
       <SecH h="h2">About</SecH>
-      <p><span className="grad-text" style={{ fontWeight: 700 }}>malcolmston/go</span> is a family of Go libraries that recreate the most-loved building blocks of the Node.js ecosystem — with the same ergonomics, on top of Go&apos;s standard library.</p>
+      <p><span className="grad-text" style={{ fontWeight: 700 }}>malcolmston/go</span> is a family of Go libraries that recreate the most-loved building blocks of multiple software ecosystems — preserving familiar ergonomics while using idiomatic Go.</p>
       <SecH>The libraries</SecH>
       <p className="muted">
         All {LIBS.length} modules, what each one ports, and its import path. Every library is an independent Go module —

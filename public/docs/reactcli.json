@@ -1,0 +1,532 @@
+{
+  "module": "github.com/malcolmston/reactcli",
+  "generatedAt": "2027-01-01T02:14:28Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/reactcli",
+      "name": "main",
+      "synopsis": "Command react is the toolchain for the Go port of React 19.",
+      "doc": "Command react is the toolchain for the Go port of React 19.\n\nIt scaffolds projects, wires in ecosystem tooling as pinned standalone\nbinaries, rebuilds and serves on save, generates components, and checks for\nthe react-specific mistakes the Go compiler cannot catch.\n\n\treact new blog\n\treact add tailwind\n\treact dev\n\treact doctor\n\nA project is an ordinary Go module with a main package, so the CLI is a\nconvenience rather than a dependency: go run . produces the same output that\nreact build does.\n",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/reactcli/internal/analyze",
+      "name": "analyze",
+      "synopsis": "Package analyze implements `react doctor`: static checks for the mistakes this port makes easy to write and hard to notice.",
+      "doc": "Package analyze implements `react doctor`: static checks for the mistakes\nthis port makes easy to write and hard to notice.\n\nThe checks are deliberately specific to the react library rather than being\ngeneral Go lint. Everything here is something `go vet` will never flag, that\ncompiles cleanly, and that fails at run time — or worse, produces a subtly\nwrong tree — with a message far from the cause:\n\n  - a hook called conditionally, which hands the next hook another hook's\n    state, because a hook slot is identified by call index and nothing else;\n  - a component written as a bare func(Props) Node, which the runtime\n    dispatches past because it matches on the named Component type;\n  - a keyless element built in a loop, which makes state follow list\n    positions instead of list items.\n\nAnalysis is syntactic. It parses with go/parser and never type-checks, which\nkeeps `react doctor` instant and dependency-free at the cost of reasoning\nabout names rather than types — the trade-off is called out on each check\nwhere it can produce a false positive.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Finding",
+          "signature": "type Finding struct {\n\tSeverity Severity\n\tPos      token.Position\n\n\t// Check is the short identifier of the rule that fired, so a finding can be\n\t// looked up, discussed, or suppressed by name.\n\tCheck string\n\n\t// Message states what is wrong.\n\tMessage string\n\n\t// Hint states what to do about it. A checker that reports a problem without\n\t// a remedy makes the reader do the work twice.\n\tHint string\n}",
+          "doc": "Finding is one reported problem.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Result",
+          "signature": "type Result struct {\n\tFindings []Finding\n\n\t// Files is the number of Go files parsed, reported so a run that checked\n\t// nothing is visibly different from a run that found nothing.\n\tFiles int\n}",
+          "doc": "Result is a whole run.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Run",
+              "signature": "func Run(dir string) (Result, error)",
+              "doc": "Run analyses every Go file under dir and returns what it found.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Errors",
+              "recv": "Result",
+              "signature": "func (r Result) Errors() int",
+              "doc": "Errors returns how many findings are of Error severity.\n"
+            }
+          ]
+        },
+        {
+          "name": "Severity",
+          "signature": "type Severity int",
+          "doc": "Severity distinguishes a definite defect from a likely one.\n",
+          "consts": [
+            {
+              "names": [
+                "Warning",
+                "Error"
+              ],
+              "signature": "const (\n\t// Warning marks a pattern that is usually but not always wrong.\n\tWarning Severity = iota\n\n\t// Error marks a pattern that is wrong in every case the checker can\n\t// construct — a genuine defect, not a style preference.\n\tError\n)",
+              "doc": ""
+            }
+          ],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "String",
+              "recv": "Severity",
+              "signature": "func (s Severity) String() string",
+              "doc": "String renders the severity for output.\n"
+            }
+          ]
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/reactcli/internal/cli",
+      "name": "cli",
+      "synopsis": "Package cli assembles the command tree.",
+      "doc": "Package cli assembles the command tree.\n",
+      "consts": [],
+      "vars": [
+        {
+          "names": [
+            "ErrReported"
+          ],
+          "signature": "var ErrReported = errors.New(\"reported\")",
+          "doc": "ErrReported is returned by a command that has already printed its own\ndiagnostics and only needs the process to exit non-zero. [Execute] recognises\nit and prints nothing more.\n"
+        }
+      ],
+      "types": [],
+      "funcs": [
+        {
+          "name": "Execute",
+          "signature": "func Execute(ctx context.Context, args []string) int",
+          "doc": "Execute builds the command tree and runs it, returning the process exit code.\n\nIt returns a code rather than calling os.Exit so that main stays the only\nplace the process can end, and so the whole tree is testable in-process.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/reactcli/internal/integration",
+      "name": "integration",
+      "synopsis": "Package integration wires ecosystem tooling that the React world takes for granted — Tailwind first — into a Go react project.",
+      "doc": "Package integration wires ecosystem tooling that the React world takes for\ngranted — Tailwind first — into a Go react project.\n\nThe guiding constraint is that a react project must stay a Go project. None\nof these integrations introduce package.json, node_modules or a JavaScript\ntoolchain; each one is a self-contained binary the CLI fetches, pins and runs.\nThat is only possible for tools that ship a standalone build, which is the\nhonest boundary of what this package can offer: an npm-only tool cannot be\nwired up this way, and the registry says so rather than shelling out to npx\nbehind the user's back.\n",
+      "consts": [],
+      "vars": [
+        {
+          "names": [
+            "TailwindVersion"
+          ],
+          "signature": "var TailwindVersion string",
+          "doc": "Version is the version to install; empty means \"resolve the latest release\nnow and pin it\".\n"
+        }
+      ],
+      "types": [
+        {
+          "name": "Entry",
+          "signature": "type Entry = project.Integration",
+          "doc": "Entry is an alias so integrations do not each import the project package for\none type name.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Env",
+          "signature": "type Env struct {\n\tManifest *project.Manifest\n\tPrinter  *ui.Printer\n}",
+          "doc": "Env is what an integration is given to do its work.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Integration",
+          "signature": "type Integration interface {\n\t// Name is the identifier used on the command line.\n\tName() string\n\n\t// Summary is the one-line description shown by `react add --list`.\n\tSummary() string\n\n\t// Install fetches whatever tooling is needed, writes any source files the\n\t// tool expects, and returns the manifest entry recording what was done.\n\t// It must be safe to run twice.\n\tInstall(ctx context.Context, env Env) (Entry, error)\n\n\t// Head returns Go expressions — each a react.Node — that this integration\n\t// contributes to the document head. They are written into the generated\n\t// app/integrations.go, so they must be valid Go referencing only the react\n\t// package.\n\tHead(entry Entry) []string\n\n\t// Build runs the tool as part of `react build` and `react dev`.\n\tBuild(ctx context.Context, env Env, entry Entry) error\n}",
+          "doc": "Integration is one wireable ecosystem tool.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "All",
+              "signature": "func All() []Integration",
+              "doc": "All returns every registered integration, ordered by name so listings and\nhelp output are stable.\n"
+            },
+            {
+              "name": "Lookup",
+              "signature": "func Lookup(name string) (Integration, bool)",
+              "doc": "Lookup returns the integration with the given name.\n"
+            }
+          ],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Names",
+          "signature": "func Names() []string",
+          "doc": "Names returns the registered integration names, sorted.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/reactcli/internal/project",
+      "name": "project",
+      "synopsis": "Package project models a react project on disk: the react.json manifest, the conventions around it, and the discovery walk that lets every command be run from anywhere inside the tree.",
+      "doc": "Package project models a react project on disk: the react.json manifest, the\nconventions around it, and the discovery walk that lets every command be run\nfrom anywhere inside the tree.\n",
+      "consts": [
+        {
+          "names": [
+            "ManifestName"
+          ],
+          "signature": "const ManifestName = \"react.json\"",
+          "doc": "ManifestName is the file that marks the root of a react project. Its presence\nis the only thing that makes a directory a project — there is no global\nregistry and no hidden state elsewhere.\n"
+        }
+      ],
+      "vars": [
+        {
+          "names": [
+            "ErrNotFound"
+          ],
+          "signature": "var ErrNotFound = errors.New(\"no react.json found in this directory or any parent\")",
+          "doc": "ErrNotFound is returned by [Find] when no manifest exists in the current\ndirectory or any parent. Commands match on it to print a \"run react new\nfirst\" hint instead of a bare path error.\n"
+        }
+      ],
+      "types": [
+        {
+          "name": "Integration",
+          "signature": "type Integration struct {\n\t// Version is the exact version installed, never a range. A CLI that\n\t// resolves \"latest\" on every machine is a CLI that produces different\n\t// output on every machine.\n\tVersion string `json:\"version\"`\n\n\t// Input and Output are the integration's source and generated artifact,\n\t// both relative to the project root. For Tailwind these are the CSS entry\n\t// and the compiled stylesheet.\n\tInput  string `json:\"input,omitempty\"`\n\tOutput string `json:\"output,omitempty\"`\n}",
+          "doc": "Integration is one wired-up ecosystem tool.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Manifest",
+          "signature": "type Manifest struct {\n\t// Name is the human-readable project name. It defaults to the directory\n\t// name and is used only in output.\n\tName string `json:\"name\"`\n\n\t// Entry is the Go package, relative to the project root, whose main\n\t// function renders the site. The CLI runs it with `go run`, so a project is\n\t// an ordinary Go program that the CLI orchestrates rather than a plugin\n\t// loaded into the CLI's own process.\n\tEntry string `json:\"entry\"`\n\n\t// Out is the directory build output is written to, relative to the root.\n\tOut string `json:\"out\"`\n\n\t// Static, when set, is a directory whose contents are copied verbatim into\n\t// Out before the render runs.\n\tStatic string `json:\"static,omitempty\"`\n\n\t// Client is the directory holding JavaScript client components — modules\n\t// marked \"use client\". Empty means the project has no interactive half.\n\tClient string `json:\"client,omitempty\"`\n\n\t// RSCPath is the URL the browser fetches the Flight payload from, and\n\t// MountID the element it renders into. Both are recorded rather than\n\t// assumed because the generated Go and the generated browser entry must\n\t// agree on them, and a project may serve the payload anywhere.\n\tRSCPath string `json:\"rscPath,omitempty\"`\n\tMountID string `json:\"mountId,omitempty\"`\n\n\t// Integrations records the ecosystem tools wired into this project, keyed\n\t// by integration name. Committing this is what makes a clone reproducible:\n\t// `react install` reads it and restores the same tool versions.\n\tIntegrations map[string]Integration `json:\"integrations,omitempty\"`\n\t// contains filtered or unexported fields\n}",
+          "doc": "Manifest is the project configuration. It is deliberately small: everything\nin it is either something the CLI cannot infer (which page renders where) or\nsomething that must survive across machines (which integrations are wired\nup, and at which versions).\n\nAnything derivable from the Go toolchain — the module path, the dependency\nset, the Go version — is deliberately absent, because duplicating go.mod into\na second file is how the two drift apart.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Find",
+              "signature": "func Find(dir string) (*Manifest, error)",
+              "doc": "Find locates the project containing dir by walking upward until a manifest\nappears, mirroring how git finds .git and npm finds package.json. Running a\ncommand from a subdirectory is the common case, not the exception.\n"
+            },
+            {
+              "name": "Load",
+              "signature": "func Load(path string) (*Manifest, error)",
+              "doc": "Load reads a manifest from an explicit path and applies defaults for the\nfields a hand-edited file may have left out.\n"
+            },
+            {
+              "name": "New",
+              "signature": "func New(root, name string) *Manifest",
+              "doc": "New builds a manifest for a project being created at root.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "OutDir",
+              "recv": "*Manifest",
+              "signature": "func (m *Manifest) OutDir() string",
+              "doc": "OutDir returns the absolute build output directory.\n"
+            },
+            {
+              "name": "Path",
+              "recv": "*Manifest",
+              "signature": "func (m *Manifest) Path(rel string) string",
+              "doc": "Path resolves a manifest-relative path against the project root, so callers\nnever have to remember which of the two a given field is expressed in.\n"
+            },
+            {
+              "name": "Root",
+              "recv": "*Manifest",
+              "signature": "func (m *Manifest) Root() string",
+              "doc": "Root returns the absolute path of the directory holding the manifest.\n"
+            },
+            {
+              "name": "Save",
+              "recv": "*Manifest",
+              "signature": "func (m *Manifest) Save() error",
+              "doc": "Save writes the manifest back, formatted the way a human would format it —\nthis file is meant to be read, diffed and hand-edited, so it gets indentation\nand a trailing newline.\n"
+            },
+            {
+              "name": "ToolsDir",
+              "recv": "*Manifest",
+              "signature": "func (m *Manifest) ToolsDir() string",
+              "doc": "ToolsDir returns the directory where downloaded integration binaries live. It\nis inside the project rather than in a shared cache so that two projects can\npin different versions of the same tool without fighting, and so that\ndeleting the project removes everything it installed.\n"
+            }
+          ]
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/reactcli/internal/rsccompile",
+      "name": "rsccompile",
+      "synopsis": "Package rsccompile is the \"use client\" compiler: it finds the JavaScript modules a project marks as client components and generates the two things that have to agree about them — the Go declarations the server references them by, and the browser entry that loads them.",
+      "doc": "Package rsccompile is the \"use client\" compiler: it finds the JavaScript\nmodules a project marks as client components and generates the two things\nthat have to agree about them — the Go declarations the server references\nthem by, and the browser entry that loads them.\n\n# Why a compiler is needed at all\n\nThe Go server has to name a client component in a way the browser can later\nresolve: a module id, the chunks to load first, and the export to pick. Written\nby hand, those strings live in two places and drift the moment a file is\nrenamed — and the failure mode is a blank component at runtime, not a build\nerror. Deriving them from the source removes the possibility.\n\n# No bundler\n\nReact's browser client passes a null bundler config, and its reference\nresolver then uses the module id and chunk list from the payload verbatim.\nNothing consults a webpack manifest. So if the id and the chunk are both just\nthe module's URL, and the two functions React calls to load it are shimmed\nwith a dynamic import, client components work as plain ES modules — no\nwebpack, no bundle step, no manifest file.\n\nThe cost of that choice is that client components must be browser-ready\nJavaScript. A file containing JSX needs a transform first, from any tool; this\npackage neither provides one nor pretends to.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Export",
+          "signature": "type Export struct {\n\tModule Module\n\n\t// Name is the JavaScript export name, which may be \"default\".\n\tName string\n\n\t// GoName is the identifier the generated Go declaration uses. For a default\n\t// export it is derived from the file name, since \"default\" is neither a\n\t// usable Go identifier nor a meaningful one.\n\tGoName string\n}",
+          "doc": "Export pairs a module with one of its exported components.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Module",
+          "signature": "type Module struct {\n\t// Path is the absolute path of the source file.\n\tPath string\n\n\t// Rel is its path relative to the client root, with forward slashes. It is\n\t// what the browser URL is built from.\n\tRel string\n\n\t// URL is the module's browser URL — the module id, the chunk to load, and\n\t// the import specifier, all at once. Keeping them the same value is what\n\t// removes the need for a manifest.\n\tURL string\n\n\t// Exports are the component names the module exports, sorted. \"default\" is\n\t// included when there is a default export.\n\tExports []string\n}",
+          "doc": "Module is one JavaScript module marked with a \"use client\" directive.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Options",
+          "signature": "type Options struct {\n\t// Package is the Go package the declarations are generated into.\n\tPackage string\n\n\t// RSCPath is the URL the Go server serves the Flight payload from.\n\tRSCPath string\n\n\t// MountID is the id of the element the client mounts into.\n\tMountID string\n\n\t// EntryURL is the URL the generated browser entry is served at.\n\tEntryURL string\n\n\t// ReactVersion pins the React the browser loads. It must match the version\n\t// the payload was verified against, because the wire format is coupled to\n\t// it — a mismatch here is exactly the failure the pin exists to prevent.\n\tReactVersion string\n\n\t// ESMHost serves React to the browser as ES modules. Defaulting to a CDN\n\t// keeps a project free of a JavaScript toolchain; point it at a local copy\n\t// to remove the third-party dependency.\n\tESMHost string\n}",
+          "doc": "Options configure code generation.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "ImportMap",
+              "recv": "Options",
+              "signature": "func (o Options) ImportMap() map[string]any",
+              "doc": "ImportMap returns the browser import map: the three specifiers the entry and\nthe client components resolve.\n\nClient components import \"react\" by bare specifier, exactly as they would in\na bundled app, so the same source file works either way.\n"
+            }
+          ]
+        },
+        {
+          "name": "Result",
+          "signature": "type Result struct {\n\t// Modules are the client modules found, ordered by URL so that generated\n\t// output is stable across runs.\n\tModules []Module\n\n\t// Warnings describe things worth telling the user that did not stop the\n\t// scan: a module needing a transform, an export form not understood.\n\tWarnings []string\n}",
+          "doc": "Result is a completed scan.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Scan",
+              "signature": "func Scan(root, urlPrefix string) (Result, error)",
+              "doc": "Scan walks root and returns every module carrying a \"use client\" directive.\n\nurlPrefix is the path the client directory is served under, so that a module\nat \u003croot\u003e/ui/Button.js with prefix \"/client\" gets the URL \"/client/ui/Button.js\".\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Exports",
+              "recv": "Result",
+              "signature": "func (r Result) Exports() []Export",
+              "doc": "Exports flattens the result into one entry per exported component.\n"
+            }
+          ]
+        }
+      ],
+      "funcs": [
+        {
+          "name": "GenerateEntry",
+          "signature": "func GenerateEntry(opts Options) (string, error)",
+          "doc": "GenerateEntry renders the browser entry — the init script that fetches the\npayload the Go server produced and mounts it.\n"
+        },
+        {
+          "name": "GenerateGo",
+          "signature": "func GenerateGo(exports []Export, opts Options) (string, error)",
+          "doc": "GenerateGo renders the Go declarations for the discovered client components.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/reactcli/internal/scaffold",
+      "name": "scaffold",
+      "synopsis": "Package scaffold holds the file templates the CLI writes: new projects, generated components, and the one file the CLI owns inside a user's project.",
+      "doc": "Package scaffold holds the file templates the CLI writes: new projects,\ngenerated components, and the one file the CLI owns inside a user's project.\n\nEverything here is plain text/template over small parameter structs. There is\nno embedded binary asset and no network fetch, so `react new` works offline\nand the generated code is reviewable in this file rather than downloaded from\nsomewhere.\n",
+      "consts": [
+        {
+          "names": [
+            "SampleClientComponent"
+          ],
+          "signature": "const SampleClientComponent = `'use client';\n\n// The \"use client\" directive above is what makes this a client component. The\n// Go server never runs this file; it sends a reference to it, and the browser\n// loads and renders it. That is why the state below actually works: this code\n// runs in the browser, with a real React runtime.\n\nimport React, { useState } from 'react';\n\nexport function Counter({ start = 0, children }) {\n  const [count, setCount] = useState(start);\n\n  return React.createElement(\n    'div',\n    { className: 'counter' },\n    children,\n    React.createElement(\n      'button',\n      { type: 'button', onClick: () =\u003e setCount((n) =\u003e n + 1) },\n      'clicked ', count, ' times'\n    )\n  );\n}\n`",
+          "doc": "SampleClientComponent is the component `react init` writes to show what a\nclient component looks like.\n\nIt is deliberately plain ES-module JavaScript rather than JSX: a browser can\nload it with no transform, which is what keeps a react project free of a\nJavaScript build step. The trade-off is React.createElement instead of JSX —\nthe same trade-off the Go side makes, for the same reason.\n"
+        }
+      ],
+      "vars": [],
+      "types": [
+        {
+          "name": "ComponentParams",
+          "signature": "type ComponentParams struct {\n\t// Package is the Go package the component is generated into.\n\tPackage string\n\n\t// Name is the exported component name, e.g. \"UserCard\".\n\tName string\n\n\t// Props are the typed props the component accepts.\n\tProps []PropSpec\n\n\t// WithState adds a UseState example to the body.\n\tWithState bool\n}",
+          "doc": "ComponentParams are the values the component generator is rendered against.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "File",
+          "signature": "type File struct {\n\t// Path is relative to the destination directory, using forward slashes.\n\tPath string\n\n\t// Content is the fully rendered file body.\n\tContent string\n\n\t// Generated marks a file the CLI owns and may rewrite without asking. User\n\t// code is never marked, so a rewrite can never silently discard hand-edits.\n\tGenerated bool\n}",
+          "doc": "File is one file a template set produces.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Project",
+              "signature": "func Project(p Params) ([]File, error)",
+              "doc": "Project returns every file a new project is made of.\n"
+            }
+          ],
+          "methods": []
+        },
+        {
+          "name": "Params",
+          "signature": "type Params struct {\n\t// Name is the project name, used in the page title and go.mod comment.\n\tName string\n\n\t// Module is the Go module path of the generated project.\n\tModule string\n\n\t// ReactVersion is the version of the react library to require.\n\tReactVersion string\n}",
+          "doc": "Params are the values every project template is rendered against.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "PropSpec",
+          "signature": "type PropSpec struct {\n\t// Name is the props-map key, e.g. \"title\".\n\tName string\n\n\t// Local is the Go variable the accessor binds the prop to.\n\tLocal string\n\n\t// Field is the Go accessor used to read it, chosen from the prop's type.\n\tField string\n\n\t// Type is the Go type the accessor yields.\n\tType string\n}",
+          "doc": "PropSpec is one declared prop on a generated component.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Component",
+          "signature": "func Component(p ComponentParams) (string, error)",
+          "doc": "Component renders a single generated component file.\n"
+        },
+        {
+          "name": "Integrations",
+          "signature": "func Integrations(heads []string) (string, error)",
+          "doc": "Integrations renders the CLI-owned file that injects installed integrations'\nelements into the document head.\n\nIt is a whole generated file rather than a patch applied to the user's\napp.go, which is the important design choice here: `react add` and `react\nremove` rewrite it wholesale and can never mangle hand-written code, and a\nuser who wants to see what an integration did can read one short file.\n"
+        },
+        {
+          "name": "Write",
+          "signature": "func Write(dir string, files []File) error",
+          "doc": "Write creates files under dir. It refuses to overwrite an existing file\nunless that file is one the CLI generated, which is what keeps `react add`\nsafe to re-run while `react new` still declines to clobber a real project.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/reactcli/internal/ui",
+      "name": "ui",
+      "synopsis": "Package ui is the CLI's output layer: every byte the user sees goes through here, styled with chalk.",
+      "doc": "Package ui is the CLI's output layer: every byte the user sees goes through\nhere, styled with chalk.\n\nIt exists so that colour is decided in exactly one place. chalk already\ndisables itself when stdout is not a terminal or NO_COLOR is set, so the\nhelpers below are safe to use unconditionally — piping the CLI into a file\nyields clean, unstyled text with no flag to remember.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Printer",
+          "signature": "type Printer struct {\n\tOut io.Writer\n\tErr io.Writer\n\n\t// Quiet suppresses progress chatter — steps, notes and the banner — while\n\t// leaving warnings, errors and real results alone. Scripts want this.\n\tQuiet bool\n}",
+          "doc": "Printer writes styled output to a pair of streams. Diagnostics go to stderr\nand results to stdout, so `react render \u003e page.html` produces a usable file\nwhile progress messages still reach the terminal.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "New",
+              "signature": "func New() *Printer",
+              "doc": "New returns a Printer wired to the process's standard streams.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Banner",
+              "recv": "*Printer",
+              "signature": "func (p *Printer) Banner(text string)",
+              "doc": "Banner prints the one-line header the long-running commands open with. It is\ndeliberately not printed by short commands: a tool that announces itself\nbefore every trivial operation becomes noise.\n"
+            },
+            {
+              "name": "Blank",
+              "recv": "*Printer",
+              "signature": "func (p *Printer) Blank()",
+              "doc": "Blank prints an empty separator line.\n"
+            },
+            {
+              "name": "Error",
+              "recv": "*Printer",
+              "signature": "func (p *Printer) Error(format string, args ...any)",
+              "doc": "Error reports a failure. It ignores Quiet, for the same reason as Warn.\n"
+            },
+            {
+              "name": "NextSteps",
+              "recv": "*Printer",
+              "signature": "func (p *Printer) NextSteps(steps ...string)",
+              "doc": "NextSteps prints the closing \"here is what to do now\" block that scaffolding\ncommands end with. Each entry is printed as a shell command, because the one\nthing a user reliably wants after a scaffold is the next thing to type.\n"
+            },
+            {
+              "name": "Note",
+              "recv": "*Printer",
+              "signature": "func (p *Printer) Note(format string, args ...any)",
+              "doc": "Note prints an indented secondary line under whatever came before.\n"
+            },
+            {
+              "name": "Result",
+              "recv": "*Printer",
+              "signature": "func (p *Printer) Result(s string)",
+              "doc": "Result writes a command's actual output to stdout, unstyled and unbuffered.\nAnything a user might redirect or pipe belongs here.\n"
+            },
+            {
+              "name": "Resultln",
+              "recv": "*Printer",
+              "signature": "func (p *Printer) Resultln(s string)",
+              "doc": "Resultln is [Printer.Result] with a trailing newline.\n"
+            },
+            {
+              "name": "Step",
+              "recv": "*Printer",
+              "signature": "func (p *Printer) Step(format string, args ...any)",
+              "doc": "Step reports the start of a unit of work.\n"
+            },
+            {
+              "name": "Success",
+              "recv": "*Printer",
+              "signature": "func (p *Printer) Success(format string, args ...any)",
+              "doc": "Success reports a completed unit of work.\n"
+            },
+            {
+              "name": "Table",
+              "recv": "*Printer",
+              "signature": "func (p *Printer) Table(rows [][2]string)",
+              "doc": "Table renders aligned two-column output — the shape `react add --list` and\n`react doctor` summaries need. Widths are measured with chalk's\n[chalk.VisibleWidth] rather than len, so styled cells and CJK or emoji\ncontent still line up: a coloured cell carries invisible escape bytes, and a\nwide rune occupies two terminal cells while counting as one rune.\n"
+            },
+            {
+              "name": "Warn",
+              "recv": "*Printer",
+              "signature": "func (p *Printer) Warn(format string, args ...any)",
+              "doc": "Warn reports something the user should know about but that does not stop the\ncommand. It ignores Quiet: a suppressed warning is a bug report waiting to\nhappen.\n"
+            }
+          ]
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Accent",
+          "signature": "func Accent(s string) string",
+          "doc": "Accent styles a term being introduced or emphasised.\n"
+        },
+        {
+          "name": "Command",
+          "signature": "func Command(cmd string) string",
+          "doc": "Command styles a shell command the user is being told to run.\n"
+        },
+        {
+          "name": "Dim",
+          "signature": "func Dim(s string) string",
+          "doc": "Dim styles de-emphasised text.\n"
+        },
+        {
+          "name": "File",
+          "signature": "func File(path string) string",
+          "doc": "File styles a path for inclusion in a message.\n"
+        }
+      ]
+    }
+  ]
+}
