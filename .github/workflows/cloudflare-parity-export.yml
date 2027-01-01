@@ -57,7 +57,7 @@ jobs:
 
   registry-upload:
     # This manual handoff accepts ONLY the already reviewed, successful export
-    # run. It uses the existing scoped credential without granting new access.
+    # run. It uses a temporary registry push credential, not the site API token.
     if: inputs.registry_upload && (github.ref == 'refs/heads/cloudflare-parity-registry-upload' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -93,25 +93,30 @@ jobs:
           sha256sum -c image.tar.gz.sha256
           gzip -dc image.tar.gz | docker load
           test "$(docker image inspect "goported-parity-$RUNTIME:cloudflare" --format '{{.Os}}/{{.Architecture}}')" = 'linux/amd64'
-      - name: Install the project-pinned Cloudflare CLI
-        run: npm install --prefix "$RUNNER_TEMP/registry-cli" --no-audit --no-fund wrangler@4.177.0
-      - name: Upload the verified image with the existing scoped token
+      - name: Upload the verified image with an expiring push-only registry credential
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          REGISTRY_USERNAME: ${{ secrets.GOPORTED_PARITY_TEMP_REGISTRY_USER }}
+          REGISTRY_PASSWORD: ${{ secrets.GOPORTED_PARITY_TEMP_REGISTRY_PASSWORD }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$REGISTRY_USERNAME"
+          test -n "$REGISTRY_PASSWORD"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
+          export DOCKER_CONFIG="$RUNNER_TEMP/parity-docker-auth"
+          mkdir -m 700 -p "$DOCKER_CONFIG"
+          trap 'docker logout registry.cloudflare.com >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$REGISTRY_PASSWORD" | docker login registry.cloudflare.com --username "$REGISTRY_USERNAME" --password-stdin >/dev/null 2>&1
+          tag="registry.cloudflare.com/$CLOUDFLARE_ACCOUNT_ID/goported-parity-$RUNTIME:cloudflare"
+          docker tag "goported-parity-$RUNTIME:cloudflare" "$tag"
           log="$RUNNER_TEMP/registry-push.log"
-          if ! "$RUNNER_TEMP/registry-cli/node_modules/.bin/wrangler" containers push "goported-parity-$RUNTIME:cloudflare" --config cloudflare-runner/wrangler.jsonc >"$log" 2>&1; then
+          if ! docker push "$tag" >"$log" 2>&1; then
             python3 - "$log" <<'PYDIAG'
           import re,sys
           s=open(sys.argv[1]).read()
-          codes=re.findall(r'\[code:\s*([0-9]+)\]',s,re.I)
-          print("Registry upload failed; API error codes:", ",".join(codes) or "none")
-          for label,pattern in [("authorization or permission failure",r'authentication|unauthorized|forbidden|permission|not authorized'),("connection interrupted",r'unexpected EOF|timeout|connection reset'),("Docker failure",r'Docker command exited')]:
+          for label,pattern in [("authorization or permission failure",r'authentication|unauthorized|forbidden|permission|not authorized|denied'),("connection interrupted",r'unexpected EOF|timeout|connection reset')]:
               if re.search(pattern,s,re.I): print(label)
+          print("Registry push failed")
           PYDIAG
             exit 1
           fi
