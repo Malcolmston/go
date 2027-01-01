@@ -59,12 +59,13 @@ func (e RecoveredError) Unwrap() error {
 // equivalent of a class component with componentDidCatch, which React 19 still
 // has no hook-based replacement for.
 //
-// Scope, matching React's: a boundary catches panics raised *during rendering*
+// Go scope: a boundary catches panics raised *during rendering*
 // of the subtree beneath it — the component function bodies, and everything the
 // recursive descent through [reconcileChildren] runs. It does not catch:
 //
 //   - panics from effects, which run after the commit, off the boundary's call
-//     stack entirely (they propagate out of [Root.Flush] to the caller);
+//     stack entirely (they propagate out of [Root.Flush] to the caller). This
+//     is narrower than React's handling of commit-phase errors;
 //   - panics from event handlers or goroutines the subtree started later, for
 //     the same reason;
 //   - panics in the boundary's own fallback function — those are re-panicked,
@@ -86,8 +87,8 @@ func (e RecoveredError) Unwrap() error {
 // in class state; here the boundary simply re-attempts its children on every
 // render, so it recovers on its own as soon as they stop panicking. That costs
 // one extra try/recover per render and never loops, since catching an error
-// schedules no update. For React's sticky behavior, keep the failing subtree
-// from re-rendering, or change the boundary element's Key to force a remount.
+// schedules no update. Use [ErrorBoundaryWithOptions] with Sticky enabled
+// for React-style latched errors and an explicit reset token.
 func ErrorBoundary(fallback func(err any) Node, children ...Node) *Element {
 	return &Element{
 		Type: errorBoundaryTag{},
@@ -98,24 +99,69 @@ func ErrorBoundary(fallback func(err any) Node, children ...Node) *Element {
 	}
 }
 
-// errorBoundaryState is the boundary's memory, kept in the fiber's state slot.
-// It is deliberately small: because the boundary retries on every render, the
-// only thing it must remember between renders is which of the two trees —
-// children or fallback — is currently mounted.
-type errorBoundaryState struct {
-	showFallback bool
+const errorBoundaryOptionsKey = "react:errorBoundary.options"
 
-	// recovered is the value from the most recent catch, kept for debugging and
-	// so a future reset API has something to report. Nothing reads it today.
-	recovered any
+// ErrorBoundaryOptions configures an opt-in boundary policy. The ordinary
+// [ErrorBoundary] retains its historical retry-on-every-render behavior.
+type ErrorBoundaryOptions struct {
+	// Sticky keeps a caught render error latched despite subsequent renders.
+	// A successful render of the children requires an explicit reset.
+	Sticky bool
+
+	// ResetKey is a caller-controlled token. Changing it clears a latched
+	// error, tears down the fallback, and retries the children. It does not
+	// remount otherwise healthy content; change Element.Key to remount the
+	// entire boundary, analogous to React's keyed class boundaries.
+	ResetKey string
+
+	// OnCaughtError is notified after the fallback successfully reconciles
+	// and survives to the commit, separately from rendering the fallback. It
+	// receives the original panic value and runs once per caught render.
+	// Sticky re-renders do not report the latched error again. An error in
+	// this callback is a commit-phase error and propagates to the caller.
+	OnCaughtError func(err any)
 }
 
-// renderErrorBoundary is the boundary's element renderer.
+// ErrorBoundaryWithOptions is ErrorBoundary with an opt-in sticky policy,
+// explicit reset token and a post-commit caught-error notification. The
+// underlying renderer and its render-only catch scope remain unchanged.
+func ErrorBoundaryWithOptions(options ErrorBoundaryOptions, fallback func(err any) Node, children ...Node) *Element {
+	el := ErrorBoundary(fallback, children...)
+	el.Props[errorBoundaryOptionsKey] = options
+	return el
+}
+
+// errorBoundaryState is the boundary's memory, kept in the fiber's state slot.
+type errorBoundaryState struct {
+	showFallback bool
+	recovered    any
+	sticky       bool
+	resetKey     string
+	reportHook   *hook
+}
+
 func renderErrorBoundary(f *fiber) {
 	st, _ := f.state.(*errorBoundaryState)
 	if st == nil {
 		st = &errorBoundaryState{}
 		f.state = st
+	}
+
+	options, _ := f.props.Get(errorBoundaryOptionsKey).(ErrorBoundaryOptions)
+	if st.sticky != options.Sticky || options.Sticky && st.resetKey != options.ResetKey {
+		if st.showFallback {
+			boundaryDropChildren(f)
+			st.showFallback, st.recovered = false, nil
+		}
+		st.sticky, st.resetKey = options.Sticky, options.ResetKey
+	}
+
+	fallback, _ := f.props.Get(errorBoundaryFallbackKey).(func(err any) Node)
+	if st.sticky && st.showFallback {
+		// Preserve the fallback's own hook state while the boundary is
+		// latched. Don't run the failing children or report the same error.
+		reconcileChildren(f, []Node{errorBoundaryFallbackNode(fallback, st.recovered)})
+		return
 	}
 
 	value, caught := errorBoundaryAttempt(f, st)
@@ -125,9 +171,32 @@ func renderErrorBoundary(f *fiber) {
 	}
 
 	st.showFallback, st.recovered = true, value
-
-	fallback, _ := f.props.Get(errorBoundaryFallbackKey).(func(err any) Node)
 	reconcileChildren(f, []Node{errorBoundaryFallbackNode(fallback, value)})
+	// Register only after fallback reconciliation succeeds. An outer failed
+	// attempt or unmount cancels/skips the effect via its owning fiber.
+	if options.OnCaughtError != nil {
+		queueCaughtError(f, st, options.OnCaughtError, value)
+	}
+}
+
+// queueCaughtError uses the existing commit effect mechanism rather than
+// changing the root loop or calling an application callback during rendering.
+// The synthetic slot identifies the latest report for this boundary; only
+// mounted, reachable owner fibers are visited by runEffects.
+func queueCaughtError(f *fiber, st *errorBoundaryState, callback func(any), value any) {
+	r := f.root
+	if r == nil {
+		return
+	}
+	if st.reportHook == nil {
+		st.reportHook = &hook{}
+	}
+	r.mu.Lock()
+	r.pendingEffects = append(r.pendingEffects, &pendingEffect{
+		h: st.reportHook, owner: f, phase: layoutPhase,
+		create: func() func() { callback(value); return nil },
+	})
+	r.mu.Unlock()
 }
 
 // errorBoundaryAttempt renders the boundary's children and reports the panic

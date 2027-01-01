@@ -203,8 +203,8 @@ func TestErrorBoundaryRecoversWhenChildrenStopPanicking(t *testing.T) {
 }
 
 func TestErrorBoundaryDoesNotCatchEffectPanics(t *testing.T) {
-	// Effects run after the commit, off the boundary's call stack — exactly
-	// React's rule that error boundaries catch errors during rendering only.
+	// Effects run after the commit, off the Go boundary's call stack.
+	// This port only catches render errors, unlike React's commit handling.
 	var c Component = func(Props) Node {
 		h, first := nextHook("effect")
 		if first {
@@ -284,5 +284,112 @@ func TestRecoveredErrorUnwraps(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestStickyBoundaryResetAndNotification(t *testing.T) {
+	var attempts, reports, fallbackMounts, fallbackCleanups int
+	var received any
+	var broken Component = func(p Props) Node {
+		attempts++
+		if fail, _ := p.Bool("fail"); fail {
+			panic("failure")
+		}
+		return H("p", nil, "healthy")
+	}
+	var fallbackComponent Component = func(p Props) Node {
+		UseLayoutEffect(func() func() {
+			fallbackMounts++
+			return func() { fallbackCleanups++ }
+		}, []any{})
+		return H("p", nil, p.String("message"))
+	}
+	fallback := func(err any) Node { return CreateElement(fallbackComponent, Props{"message": fmt.Sprint(err)}) }
+	tree := func(key string, fail bool) Node {
+		return ErrorBoundaryWithOptions(ErrorBoundaryOptions{
+			Sticky: true, ResetKey: key, OnCaughtError: func(err any) {
+				if fallbackMounts == 0 {
+					t.Error("report ran before fallback layout commit")
+				}
+				reports++
+				received = err
+			},
+		}, fallback, CreateElement(broken, Props{"fail": fail}))
+	}
+	root := NewRoot(tree("a", true))
+	defer root.Unmount()
+	if got := dump(root.tree()); got != "(p \"failure\")" || reports != 1 || received != "failure" || attempts != 1 || fallbackMounts != 1 {
+		t.Fatalf("initial catch: tree=%s reports=%d attempts=%d mounts=%d", got, reports, attempts, fallbackMounts)
+	}
+	root.Render(tree("a", false))
+	if got := dump(root.tree()); got != "(p \"failure\")" || attempts != 1 || reports != 1 || fallbackMounts != 1 || fallbackCleanups != 0 {
+		t.Fatalf("sticky re-render changed state: tree=%s attempts=%d reports=%d mounts=%d cleanups=%d", got, attempts, reports, fallbackMounts, fallbackCleanups)
+	}
+	root.Render(tree("b", false))
+	if got := dump(root.tree()); got != "(p \"healthy\")" || attempts != 2 || reports != 1 || fallbackCleanups != 1 {
+		t.Fatalf("reset: tree=%s attempts=%d reports=%d cleanups=%d", got, attempts, reports, fallbackCleanups)
+	}
+	root.Render(tree("b", true))
+	if got := dump(root.tree()); got != "(p \"failure\")" || attempts != 3 || reports != 2 || fallbackMounts != 2 {
+		t.Fatalf("second catch: tree=%s attempts=%d reports=%d mounts=%d", got, attempts, reports, fallbackMounts)
+	}
+	root.Render(tree("c", true))
+	if got := dump(root.tree()); got != "(p \"failure\")" || attempts != 4 || reports != 3 || fallbackMounts != 3 || fallbackCleanups != 2 {
+		t.Fatalf("reset that fails again: tree=%s attempts=%d reports=%d mounts=%d cleanups=%d", got, attempts, reports, fallbackMounts, fallbackCleanups)
+	}
+}
+
+func TestStickyBoundaryPreservesSuspensionAndDropsUncommittedReports(t *testing.T) {
+	gate := make(chan struct{})
+	notify := suspenseNotify()
+	reports := 0
+	opts := ErrorBoundaryOptions{Sticky: true, OnCaughtError: func(any) { reports++ }}
+	root := NewRoot(suspenseRetries(notify, boundaryHost("p", "loading"),
+		ErrorBoundaryWithOptions(opts, errorText, suspendUntil(gate, "ready"))))
+	defer root.Unmount()
+	if got := dump(root.tree()); got != "(p \"loading\")" || reports != 0 {
+		t.Fatalf("suspension: %s, reports=%d", got, reports)
+	}
+	close(gate)
+	<-notify
+	if got := dump(root.tree()); got != "(p \"ready\")" || reports != 0 {
+		t.Fatalf("resolution: %s, reports=%d", got, reports)
+	}
+
+	var inner Component = func(Props) Node { panic("inner") }
+	var outer Component = func(Props) Node { panic("outer") }
+	reports = 0
+	doomed := NewRoot(ErrorBoundaryWithOptions(ErrorBoundaryOptions{Sticky: true}, errorText,
+		ErrorBoundaryWithOptions(opts, errorText, CreateElement(inner, nil)),
+		CreateElement(outer, nil)))
+	defer doomed.Unmount()
+	if got := dump(doomed.tree()); got != "(p \"outer\")" || reports != 0 {
+		t.Fatalf("abandoned fallback reported: %s, reports=%d", got, reports)
+	}
+}
+
+func TestErrorBoundaryResetTokenDoesNotRemountHealthyContent(t *testing.T) {
+	mounts, cleanups := 0, 0
+	var healthy Component = func(Props) Node {
+		UseLayoutEffect(func() func() {
+			mounts++
+			return func() { cleanups++ }
+		}, []any{})
+		return H("p", nil, "healthy")
+	}
+	tree := func(reset, key string) *Element {
+		el := ErrorBoundaryWithOptions(ErrorBoundaryOptions{Sticky: true, ResetKey: reset}, errorText, CreateElement(healthy, nil))
+		el.Key = key
+		return el
+	}
+	root := NewRoot(tree("a", "same"))
+	defer root.Unmount()
+	root.Render(tree("b", "same"))
+	if mounts != 1 || cleanups != 0 {
+		t.Fatalf("ResetKey remounted healthy content: %d mounts, %d cleanups", mounts, cleanups)
+	}
+	root.Render(tree("b", "new"))
+	if mounts != 2 || cleanups != 1 {
+		t.Fatalf("changing Element.Key did not remount: %d mounts, %d cleanups", mounts, cleanups)
 	}
 }
