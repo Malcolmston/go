@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=./ci.schema.json
+api: goported/v1
+name: GoPorted module checks
+triggers: [manual]
+go: '1.25.2'
+stages:
+  - id: test
+    steps: [git.checkout, go.verify, go.build, go.test]
+  - id: quality
+    steps: [git.checkout, go.vet, go.race]
+    timeout: 40

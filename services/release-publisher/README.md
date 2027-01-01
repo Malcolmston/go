@@ -1,5 +1,8 @@
 # Verified GoPorted release promotion
 
+The [PortCI definition](../../.goported/ci.yml) controls validation and release jobs.
+See the [language reference](../../tools/portci/README.md) to edit, preview and regenerate the workflow.
+
 The download registry remains read-only. This workflow is the only new
 general-purpose publisher; it has no public write route. A source repository
 must be in the reviewed hosted-repository allowlist. Trigger

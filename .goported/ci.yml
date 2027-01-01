@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../tools/portci/ci.schema.json
+api: goported/v1
+name: GoPorted verified release publishing
+triggers: [manual, validated]
+go: '1.25.2'
+
+stages:
+  - id: validate
+    timeout: 25
+    steps: [git.checkout, go.verify, go.build, go.test]
+
+  - id: stage
+    timeout: 25
+    steps: [git.checkout, go.stage]
+
+  - id: publish
+    timeout: 15
+    steps: [approval.owner, r2.publish, registry.verify]
