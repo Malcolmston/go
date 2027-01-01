@@ -3,7 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	p "github.com/malcolmston/dayjs"
+	p "goported.com/dayjs"
 	"os"
 )
 
