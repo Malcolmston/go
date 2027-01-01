@@ -32,7 +32,9 @@ if git('rev-parse','HEAD') != commit: raise SystemExit('Parent source pin mismat
 for id, entry in expected.items():
     child=root/id
     if git('rev-parse','HEAD',cwd=child) != entry['gitSha']: raise SystemExit('Go source pin mismatch '+id)
-    if git('rev-parse','HEAD:parity',cwd=child) != entry['oracleTree']: raise SystemExit('Oracle tree pin mismatch '+id)
+    # The manifest records the parent repo's parity/<id> tree, not a
+    # similarly named directory in the port's submodule.
+    if git('rev-parse','HEAD:parity/'+id,cwd=root) != entry['oracleTree']: raise SystemExit('Oracle tree pin mismatch '+id)
     # Re-run and independently check the generated evidence; never load an old verdict.
     if (out/id).exists(): shutil.rmtree(out/id)
     args=['python3','scripts/live-parity/sandbox_driver.py',runtime,id]
