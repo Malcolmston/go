@@ -3,7 +3,7 @@ package lucene_test
 import (
 	"fmt"
 
-	"github.com/malcolmston/lucene"
+	"goported.com/lucene"
 )
 
 // Example demonstrates indexing a few documents and running a parsed query with

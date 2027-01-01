@@ -24,7 +24,7 @@ third-party modules.
 ## Install
 
 ```
-go get github.com/malcolmston/lucene
+go get goported.com/lucene
 ```
 
 Requires Go 1.24 or later.
@@ -37,7 +37,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/malcolmston/lucene"
+	"goported.com/lucene"
 )
 
 func main() {

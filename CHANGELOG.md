@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.0
+
+- Move the Go module and imports to `goported.com/lucene`. Existing GitHub-path releases remain unchanged.
+
 All notable changes to this project are documented here. This project adheres
 to semantic versioning.
 

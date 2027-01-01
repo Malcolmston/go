@@ -1,3 +1,3 @@
-module github.com/malcolmston/lucene
+module goported.com/lucene
 
 go 1.24.7

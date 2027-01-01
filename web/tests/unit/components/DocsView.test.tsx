@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/lucene',
+  module: 'goported.com/lucene',
   packages: [
     {
-      importPath: 'github.com/malcolmston/lucene',
+      importPath: 'goported.com/lucene',
       name: 'lucene',
       synopsis: 'Package lucene is a standard-library-only in-memory full-text search engine.',
       doc: 'Package lucene is a standard-library-only in-memory full-text search engine.',

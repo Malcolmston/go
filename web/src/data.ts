@@ -10,7 +10,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const LUCENE: Lib = {
   id:"lucene", name:"Lucene", icon:'<i class="fa-solid fa-magnifying-glass"></i>', accent:"#3fb6a8",
-  pkg:"github.com/malcolmston/lucene", node:"apache/lucene",
+  pkg:"goported.com/lucene", node:"apache/lucene",
   repo:"https://github.com/malcolmston/lucene", docs:"https://malcolmston.github.io/lucene/",
   tagline:"Embedded full-text search for Go, in the style of Apache Lucene.",
   blurb:"A small, dependency-free, in-memory full-text search engine written in pure Go, modelled on Apache "+
@@ -51,7 +51,7 @@ Query q = new QueryParser("body", new StandardAnalyzer()).parse("programming +go
 TopDocs hits = searcher.search(q, 10);
 System.out.println("matches: " + hits.totalHits.value);`,
   go_code:
-`import "github.com/malcolmston/lucene"
+`import "goported.com/lucene"
 
 idx := lucene.NewIndex(lucene.NewStandardAnalyzer())
 _ = idx.Add(lucene.Document{ID: "1", Fields: map[string]string{
