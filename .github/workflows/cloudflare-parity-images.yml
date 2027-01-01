@@ -1,0 +1,42 @@
+name: Cloudflare parity images (validation)
+
+on:
+  push:
+    branches: [cloudflare-migration]
+    paths:
+      - 'docker/cloudflare-parity/**'
+      - 'scripts/prepare-cloudflare-parity-context.mjs'
+      - '.github/workflows/cloudflare-parity-images.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-parity-images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        runtime: [node, python, java, ruby, elixir, rust, c]
+    env:
+      RUNTIME: ${{ matrix.runtime }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Prepare pinned harness context
+        run: node scripts/prepare-cloudflare-parity-context.mjs "$RUNTIME" "$RUNNER_TEMP/parity-context"
+      - name: Build and verify fixed harnesses without network at verification time
+        run: docker build --platform linux/amd64 --progress plain --tag "goported-parity-$RUNTIME:validation" "$RUNNER_TEMP/parity-context"

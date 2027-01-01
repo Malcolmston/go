@@ -1,0 +1,56 @@
+{
+  "name": "goported-runner-staging",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-31",
+  "compatibility_flags": [
+    "enable_request_signal"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "VERIFICATION",
+        "class_name": "PlaygroundVerification"
+      },
+      {
+        "name": "PLAYGROUND",
+        "class_name": "PlaygroundSandbox"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "PlaygroundVerification"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "PlaygroundSandbox"
+      ]
+    }
+  ],
+  "containers": [
+    {
+      "class_name": "PlaygroundVerification",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "playground": {
+          "image": "registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-cloudflare-playground@sha256:40e4aee329c39067b81cf246c204a80719969fe44532c235bfe791ff807b1734"
+        }
+      }
+    },
+    {
+      "class_name": "PlaygroundSandbox",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "playground": {
+          "image": "registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-cloudflare-playground@sha256:40e4aee329c39067b81cf246c204a80719969fe44532c235bfe791ff807b1734"
+        }
+      }
+    }
+  ]
+}

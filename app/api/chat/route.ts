@@ -221,8 +221,41 @@ async function handlePOST(req: Request): Promise<Response> {
   }
 
 
-  const model = process.env.CHAT_MODEL?.trim();
-  if (!model) return errorResponse(503, 'assistant_not_configured');
+  const modelName = process.env.CHAT_MODEL?.trim();
+  if (!modelName) return errorResponse(503, 'assistant_not_configured');
+
+  // Cloudflare Workers AI is authenticated by a binding, rather than a
+  // Vercel gateway credential. Fail closed if production cost controls are
+  // not configured. An unconfigured model must never trigger a paid call.
+  let model: Parameters<typeof streamText>[0]['model'] = modelName;
+  const isCloudflareModel = modelName.startsWith('@cf/');
+  if (isCloudflareModel) {
+    if (modelName !== '@cf/openai/gpt-oss-20b') return errorResponse(503, 'assistant_not_configured');
+    try {
+      const [{ getCloudflareContext }, { createAI }] = await Promise.all([
+        import('@opennextjs/cloudflare'),
+        import('agents/models/ai-sdk'),
+      ]);
+      const { env } = getCloudflareContext();
+      type Limiter = { limit(input: { key: string }): Promise<{ success: boolean }> };
+      const bindings = env as typeof env & {
+        AI?: NonNullable<Extract<Parameters<typeof createAI>[0], { binding: unknown }>['binding']>;
+        CHAT_IP_LIMIT?: Limiter;
+        CHAT_TOTAL_LIMIT?: Limiter;
+      };
+      if (!bindings.AI || !bindings.CHAT_IP_LIMIT || !bindings.CHAT_TOTAL_LIMIT) {
+        return errorResponse(503, 'assistant_not_configured');
+      }
+      const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+      if (!(await bindings.CHAT_IP_LIMIT.limit({ key: ip })).success ||
+          !(await bindings.CHAT_TOTAL_LIMIT.limit({ key: 'chat' })).success) {
+        return errorResponse(429, 'rate_limited');
+      }
+      model = createAI({ binding: bindings.AI })(modelName);
+    } catch {
+      return errorResponse(503, 'assistant_not_configured');
+    }
+  }
 
   // The runCode tool is opt-in: it is mounted only when sandbox execution is
   // explicitly enabled by env. When it is off, we still tell the model so that,
@@ -244,6 +277,7 @@ async function handlePOST(req: Request): Promise<Response> {
     // costs getSecurityNotes → searchSymbols → answer, so the budget has to
     // leave room for the extra tool without starving the existing chain.
     stopWhen: stepCountIs(sandboxOn ? 10 : 8),
+    ...(isCloudflareModel ? { maxOutputTokens: 2048 } : {}),
     tools: {
       ...(sandboxOn ? { runCode: makeRunCodeTool() } : {}),
       searchSymbols: tool({

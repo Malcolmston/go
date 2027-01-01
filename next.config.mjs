@@ -111,7 +111,7 @@ export default withSentryConfig(nextConfig, {
   org: 'malcolm-w2',
   project: 'goported',
   authToken: process.env.SENTRY_AUTH_TOKEN,
-  silent: true,
+  silent: !process.env.SENTRY_AUTH_TOKEN,
   sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN, delete: true },
   reactComponentAnnotation: { enabled: true },
 });

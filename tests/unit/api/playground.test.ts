@@ -1,9 +1,11 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { create, list, getExample } = vi.hoisted(() => ({
+const { create, list, getExample, context, fetchRunner, limit } = vi.hoisted(() => ({
   create: vi.fn(), list: vi.fn(), getExample: vi.fn(),
+  context: vi.fn(), fetchRunner: vi.fn(), limit: vi.fn(),
 }));
+vi.mock('@opennextjs/cloudflare', () => ({ getCloudflareContext: context }));
 vi.mock('@vercel/sandbox', () => ({ Sandbox: { create, list } }));
 vi.mock('../../../api/_lib/data', () => ({ getExample }));
 import { POST } from '../../../app/api/playground/route';
@@ -21,6 +23,7 @@ const box = { runCommand: vi.fn(), writeFiles: vi.fn(), stop: vi.fn() };
 
 beforeEach(() => {
   vi.resetAllMocks();
+  context.mockImplementation(() => { throw Error('not Cloudflare'); });
   vi.stubEnv('GO_PLAYGROUND_SNAPSHOT_ID', 'test-snapshot');
   list.mockResolvedValue({ sandboxes: [] });
   create.mockResolvedValue(box);
@@ -50,6 +53,30 @@ describe('POST /api/playground', () => {
     expect(cmd.args[1]).toContain('GOPROXY=off');
     expect(cmd.args[1]).not.toContain('edited');
     expect(box.stop).toHaveBeenCalledOnce();
+  });
+  it('uses the private Cloudflare binding instead of a Vercel snapshot', async () => {
+    context.mockReturnValue({ env: { PLAYGROUND_RUNNER: { fetch: fetchRunner }, PLAYGROUND_IP_LIMIT: { limit } } });
+    limit.mockResolvedValue({ success: true });
+    fetchRunner.mockResolvedValue(Response.json({ stdout: 'edited', stderr: '', exitCode: 0, timedOut: false, durationMs: 42 }));
+    const result = await request(body, { 'cf-connecting-ip': '192.0.2.1' });
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({ stdout: 'edited', exitCode: 0 });
+    expect(limit).toHaveBeenCalledWith({ key: '192.0.2.1' });
+    const internal = fetchRunner.mock.calls[0][0] as Request;
+    expect(new URL(internal.url).pathname).toBe('/run');
+    expect(await internal.json()).toEqual({ library: 'sample', variant: 'project', files: { ...body.files, 'extra.go': 'package main' } });
+    expect(list).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+  it('fails closed when Cloudflare rate limiting or binding is unavailable', async () => {
+    context.mockReturnValue({ env: { PLAYGROUND_RUNNER: { fetch: fetchRunner }, PLAYGROUND_IP_LIMIT: { limit } } });
+    limit.mockResolvedValue({ success: false });
+    expect((await request()).status).toBe(429);
+    expect(fetchRunner).not.toHaveBeenCalled();
+    context.mockReturnValue({ env: {} });
+    vi.stubEnv('NEXT_PUBLIC_DEPLOY_ENV', 'cloudflare-production');
+    expect((await request()).status).toBe(503);
+    expect(create).not.toHaveBeenCalled();
   });
   it('runs a quick start without including other project sources, and reports timeouts', async () => {
     box.runCommand.mockResolvedValueOnce({ exitCode: 124, stdout: async () => '', stderr: async () => 'partial' });

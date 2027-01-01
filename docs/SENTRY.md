@@ -1,6 +1,6 @@
 # GoPorted observability
 Production project: malcolm-w2/goported (Sentry Next.js).
-Vercel: NEXT_PUBLIC_SENTRY_DSN is the public ingestion DSN; SENTRY_AUTH_TOKEN is a sensitive build-only CI token for source maps. Never commit a token. GitHub main deploys production through the existing Vercel workflow.
+Cloudflare: NEXT_PUBLIC_SENTRY_DSN is the public ingestion DSN (browser build and Worker secret); SENTRY_AUTH_TOKEN is a dedicated org:ci build-only token stored in GitHub Actions secrets. Never commit a token. The production Cloudflare deployment uses the Next.js Cloudflare-specific Sentry entrypoint, and GitHub deployment still needs its scoped Cloudflare credential. The 2027-01-01 production build uploaded Node, Edge, and browser source maps successfully. Production server requests plus opted-in browser page views, component dwell, and interactions were confirmed in Sentry Logs with environment cloudflare-production. No real visitor data or consent settings were modified.
 
 Errors and request exceptions are captured from client, server, and edge with request data and user fields removed. Error type and stack frames are preserved; raw error message text is not retained. Automated traces sample 10% for cost control. API logs report route, method, response status and duration, not payloads. No uptime monitor is configured.
 
