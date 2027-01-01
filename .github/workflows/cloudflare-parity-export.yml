@@ -60,7 +60,7 @@ jobs:
     # run. It uses a temporary registry push credential, not the site API token.
     if: inputs.registry_upload && (github.ref == 'refs/heads/cloudflare-parity-registry-upload' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 55
     permissions:
       contents: read
       actions: read
@@ -68,7 +68,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        runtime: [c, java, ruby, rust, elixir, python]
+        runtime: [python]
     env:
       RUNTIME: ${{ matrix.runtime }}
     steps:
@@ -110,7 +110,8 @@ jobs:
           tag="registry.cloudflare.com/$CLOUDFLARE_ACCOUNT_ID/goported-parity-$RUNTIME:cloudflare"
           docker tag "goported-parity-$RUNTIME:cloudflare" "$tag"
           log="$RUNNER_TEMP/registry-push.log"
-          if ! docker push "$tag" >"$log" 2>&1; then
+          # Keep only non-sensitive layer status in the live Actions log.
+          if ! docker push "$tag" 2>&1 | tee "$log" | awk '/^[0-9a-f]+: (Pushed|Layer already exists|Preparing|Waiting|Retrying in [0-9]+ seconds)/ {print; fflush()}'; then
             python3 - "$log" <<'PYDIAG'
           import re,sys
           s=open(sys.argv[1]).read()
