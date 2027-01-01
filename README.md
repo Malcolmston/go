@@ -3,7 +3,7 @@
 Finite-sample descriptive statistics and regression. Independent Go implementation of a scoped subset of [simple-statistics](https://github.com/simple-statistics/simple-statistics), compared against the published upstream release 8.0.1.
 
 ```sh
-go get github.com/malcolmston/simple-statistics@v0.1.0
+go get goported.com/simple-statistics@v0.2.0
 go run ./examples
 ```
 

@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	lib "github.com/malcolmston/simple-statistics"
+	lib "goported.com/simple-statistics"
 	"os"
 )
 
