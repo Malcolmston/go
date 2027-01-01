@@ -314,6 +314,9 @@ test('in-page jump links scroll to an existing target', async ({ page }) => {
 
 test('documentation search navigates to the API tab and exact symbol', async ({ page }) => {
   await gotoTab(page, 'ask');
+  // The search form hydrates separately from the persistent navigation.
+  await page.waitForFunction(() => Object.keys(document.querySelector('#ask-doc-query') ?? {})
+    .some(key => key.startsWith('__reactProps$')));
   await page.getByRole('searchbox', { name: 'Search documentation' }).fill('Listen');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   const hit = page.locator('.doc-hit-title a[href*="/sym-"]').first();
@@ -405,7 +408,7 @@ test('individual library sections share the page and preserve highlighted, copya
   await expect(project.locator('.ace_keyword, .ace_storage').first()).toBeAttached();
   const jump = project.getByRole('combobox', { name: 'Jump to function' });
   await jump.selectOption({ index: 2 });
-  await expect.poll(() => project.locator('pre').evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  await expect.poll(() => project.locator('.ace_scrollbar-v').first().evaluate(el => el.scrollTop)).toBeGreaterThan(0);
   await project.getByRole('button', { name: 'Wrap lines' }).click();
   await panel.getByRole('button', { name: 'go.mod', exact: true }).click();
   await project.getByRole('button', { name: 'Copy' }).click();
@@ -419,4 +422,30 @@ test('individual library sections share the page and preserve highlighted, copya
   await expect(panel.getByRole('link', { name: 'Full parity report' })).toHaveAttribute('href', '/parity/express');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('tab', { name: 'Parity' })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('edits an Ace example, runs the draft, displays output and resets it', async ({ page }) => {
+  // Local CI never provisions VMs. scripts/verify-playgrounds.mjs checks the deployed runner.
+  const submissions: string[] = [];
+  await page.route('**/api/playground', async route => {
+    const body = route.request().postDataJSON();
+    submissions.push(body.files['main.go']);
+    await route.fulfill({ json: { exitCode: 0, stdout: 'sample output', stderr: '', timedOut: false, durationMs: 85 } });
+  });
+  await gotoTab(page, 'express');
+  for (const section of ['.gp-quick', '.portal-example-code']) {
+    if (section === '.portal-example-code') await page.getByRole('tab', { name: 'Examples' }).click();
+    const editor = page.locator(section);
+    await editor.locator('.gp-editor[data-state=ready] textarea.ace_text-input').focus();
+    await page.keyboard.insertText('// browser edit\n');
+    await expect(editor.locator('.gp-status')).toHaveText('Edited');
+    if (section === '.gp-quick') await page.keyboard.press('Control+Enter');
+    else await editor.getByRole('button', { name: 'Run', exact: true }).click();
+    await expect(editor.getByLabel('Standard output')).toHaveText('sample output');
+    expect(submissions.at(-1)).toContain('// browser edit');
+    await editor.getByRole('button', { name: 'Reset' }).click();
+    await expect(editor.locator('.gp-output')).toHaveCount(0);
+    await expect(editor.getByRole('button', { name: 'Reset' })).toBeDisabled();
+  }
+  expect(submissions).toHaveLength(2);
 });

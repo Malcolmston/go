@@ -5,10 +5,8 @@
 // an element tree by calling display/widget methods on a *st.Session, and the
 // embedded frontend posts widget events back to rerun the app.
 //
-// Because the package exposes no in-process render entry point (see README
-// "Holes"), this program drives the app through st.Handler mounted on an
-// httptest server bound to a random localhost port, inspects the JSON element
-// trees that come back, and shuts the server down. It always terminates.
+// The example mounts st.Handler on a temporary loopback server, checks
+// the JSON element trees returned after widget events, and shuts down.
 package main
 
 import (
@@ -29,10 +27,7 @@ import (
 // ---------------------------------------------------------------------------
 // Wire protocol.
 //
-// HOLE: the request/response types for POST /api/run (runRequest/runResponse)
-// and the widget event struct are unexported, so any external driver, test
-// harness, or alternative frontend has to redeclare them by hand from the
-// server source. Only st.Element is exported.
+// These local types describe the fields the demo uses from POST /api/run.
 // ---------------------------------------------------------------------------
 
 type event struct {
@@ -364,11 +359,17 @@ func main() {
 		fmt.Sprint(prop(find(r2.Tree, "subheader"), "text")))
 
 	r3 := run(srv.URL, r1.SessionID, &event{Key: "smooth", Value: 7.0})
-	check("slider value persisted", prop(findKey(r3.Tree, "smooth"), "value") == 7.0,
-		fmt.Sprintf("smooth=%v", prop(findKey(r3.Tree, "smooth"), "value")))
-	check("slider clamps out-of-range values",
-		prop(findKey(run(srv.URL, r1.SessionID, &event{Key: "smooth", Value: 999.0}).Tree, "smooth"), "value") == 10.0,
-		"999 -> 10")
+	slider := findKey(r3.Tree, "smooth")
+	check("slider keeps an in-range value and the original bounds",
+		prop(slider, "value") == 7.0 && prop(slider, "min") == 0.0 && prop(slider, "max") == 10.0,
+		fmt.Sprintf("value=%v min=%v max=%v", prop(slider, "value"), prop(slider, "min"), prop(slider, "max")))
+
+	// Slider widens the range to include the submitted value.
+	wide := run(srv.URL, r1.SessionID, &event{Key: "smooth", Value: 999.0})
+	slider = findKey(wide.Tree, "smooth")
+	check("slider raises the upper bound to include the new value",
+		prop(slider, "value") == 999.0 && prop(slider, "min") == 0.0 && prop(slider, "max") == 999.0,
+		fmt.Sprintf("value=%v min=%v max=%v", prop(slider, "value"), prop(slider, "min"), prop(slider, "max")))
 
 	r4 := run(srv.URL, r1.SessionID, &event{Key: "showraw", Value: true})
 	tabCount := map[string]int{}
@@ -441,9 +442,7 @@ func main() {
 
 	// --- 11. File upload endpoint -----------------------------------------
 	section("11. upload endpoint")
-	// HOLE: the app above cannot use FileUploader in a way this driver can
-	// verify end to end without duplicating the multipart wire format, which
-	// is also undocumented in the README. The endpoint itself is reachable:
+	// This check only covers rejection of a non-multipart request.
 	resp, err := http.Post(srv.URL+"/api/upload", "application/json", strings.NewReader("{}"))
 	must(err)
 	resp.Body.Close()

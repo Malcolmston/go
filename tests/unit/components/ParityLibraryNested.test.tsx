@@ -2,7 +2,7 @@
 // collapsed-row summaries only, and the bodies are fetched from
 // /parity/<lib>/nested the first time a disclosure is opened. These tests drive
 // the component the way the page does — a harness with an empty `nested` map plus
-// an explicit summary list — and assert nothing is requested until an open.
+// an explicit summary list — and assert no nested payload is requested until an open.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -39,7 +39,11 @@ function mockFetch(body: unknown, init: { ok?: boolean; bytes?: number } = {}) {
     body: { cancel: async () => undefined },
     json: async () => JSON.parse(text),
   }));
-  vi.stubGlobal('fetch', fn);
+  // Live parity checks its runner catalog independently on mount. Count
+  // every other request so early or duplicate nested downloads still fail.
+  vi.stubGlobal('fetch', (url: string) => url === '/api/parity/live/catalog'
+    ? Promise.resolve(Response.json({ runners: {} }))
+    : fn(url));
   return fn;
 }
 
@@ -48,7 +52,7 @@ afterEach(() => {
 });
 
 describe('ParityLibrary nested payload split', () => {
-  it('renders the collapsed rows from summaries alone, fetching nothing', () => {
+  it('renders the collapsed rows from summaries alone without fetching nested data', () => {
     const fetchMock = mockFetch({ nested });
     renderSplit();
     expect(screen.getByRole('heading', { level: 3, name: /Nested package ports \(1\)/ })).toBeInTheDocument();

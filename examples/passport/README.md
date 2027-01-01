@@ -5,8 +5,7 @@ A single runnable program that exercises
 against an in-process `net/http/httptest` server.
 
 - **Module under test:** `goported.com/passport`
-- **Resolved version:** `v0.3.0` (a real semver tag, not a pseudo-version;
-  `go get goported.com/passport@latest` selected it)
+- **Example version** `v0.5.0`, pinned in `go.mod`.
 - No `replace` directive: the library is consumed exactly as a published module.
 - No outbound network calls, no external identity provider, and the program
   terminates on its own (exit 0 when every assertion holds).

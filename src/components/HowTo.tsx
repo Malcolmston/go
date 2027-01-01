@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CodeBlock } from 'go-ui';
+import { AceCode } from './AceCode';
 import { LIBS } from '../data';
 import { SecH } from './SecH';
 
@@ -22,13 +22,13 @@ export function HowTo() {
       <div className="portal-guide-steps">
         <div className="card"><span className="guide-step">1</span><h3>Choose a library</h3><p>Find the matching upstream ecosystem or search for an API symbol.</p><Link href="/">Browse the catalog</Link></div>
         <div className="card"><span className="guide-step">2</span><h3>Install a version</h3><p>Read the library’s module manifest and pin a published version.</p><Link href="/releases">View releases</Link></div>
-        <div className="card"><span className="guide-step">3</span><h3>Run an example</h3><p>Use the complete example project with its own main.go and dependency files.</p><Link href="/lib/express#examples">Open an example</Link></div>
+        <div className="card"><span className="guide-step">3</span><h3>Run an example</h3><p>Edit main.go in your browser and press Run to see the output. Each run starts in a fresh sandbox.</p><Link href="/lib/express#examples">Open an example</Link></div>
       </div>
       <SecH id="howto-install">Install a Go module</SecH>
       <p>Choose a Go toolchain compatible with the target module’s go.mod. Start in a new project directory:</p>
-      <CodeBlock lang="shell" text={'go mod init example\ngo get goported.com/express@v0.6.0\ngo doc goported.com/express'}/>
-      <p>To reproduce a committed example exactly, clone the collection without initializing submodules and run the example’s standalone module.</p>
-      <CodeBlock lang="shell" text={'git clone --depth 1 https://github.com/Malcolmston/go.git\ncd go/examples/express\nGOWORK=off go mod download\nGOWORK=off go run .'}/>
+      <AceCode language="sh" label="Terminal" text={'go mod init example\ngo get goported.com/express@v0.6.0\ngo doc goported.com/express'}/>
+      <p>To run the same project on your computer, clone the collection and open the standalone example module.</p>
+      <AceCode language="sh" label="Terminal" text={'git clone --depth 1 https://github.com/Malcolmston/go.git\ncd go/examples/express\nGOWORK=off go mod download\nGOWORK=off go run .'}/>
       <SecH>Examples by category</SecH>
       <p>Open any of the {LIBS.length} library pages to access its API and its actual example project.</p>
       <div className="portal-guide-categories">

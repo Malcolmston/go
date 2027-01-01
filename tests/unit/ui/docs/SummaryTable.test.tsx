@@ -48,8 +48,10 @@ describe('SummaryTable', () => {
   });
 
   it('shows the inline signature and the first sentence of the doc', () => {
-    render(<SummaryTable title="Function Summary" rows={rows} />);
-    expect(screen.getByText('func New() *Router')).toBeInTheDocument();
+    const { container } = render(<SummaryTable title="Function Summary" rows={rows} />);
+    const signature = container.querySelector('.gd-sig-inline');
+    expect(signature).toHaveTextContent('func New() *Router');
+    expect(signature?.querySelector('.tok-k')).toHaveTextContent('func');
     expect(screen.getByText('New builds a router.')).toBeInTheDocument();
   });
 

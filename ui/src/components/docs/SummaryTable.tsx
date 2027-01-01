@@ -1,3 +1,5 @@
+import { hi } from '../../highlight';
+
 // SummaryTable renders a Javadoc/godoc-style "summary" table: one row per symbol
 // with a monospace name that links to its detail anchor (#sym-...) and a
 // description cell holding an optional inline signature line plus the first
@@ -75,7 +77,7 @@ export function SummaryTable({ title, rows, id, packagePath }: SummaryTableProps
                   {dep ? <span className="gd-dep-badge">Deprecated</span> : null}
                 </td>
                 <td>
-                  {row.signature ? <div className="gd-sig-inline">{row.signature}</div> : null}
+                  {row.signature ? <div className="gd-sig-inline" dangerouslySetInnerHTML={{ __html: hi(row.signature) }} /> : null}
                   {summary ? <span>{summary}</span> : null}
                 </td>
               </tr>

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 // The chat transport is not what these tests are about: stub @ai-sdk/react so
@@ -70,6 +70,41 @@ describe('Ask', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(chat.clearError).toHaveBeenCalled();
+  });
+
+  it('highlights Go code in Markdown answers and leaves inline code inline', async () => {
+    const fence = '```';
+    chat.messages = [{ id: 'answer', role: 'assistant', parts: [{ type: 'text',
+      text: ['Use `fmt`.', '', fence + 'go', 'fmt.Println("hello")', fence, '', fence, 'package main', fence].join('\n'),
+    }] }];
+    const { container } = render(<Ask />);
+    await waitFor(() => expect(container.querySelector('.lib-code .ace_string')).toHaveTextContent('"hello"'));
+    expect(container.querySelectorAll('.lib-code')).toHaveLength(2);
+    expect(container.querySelector('.ask-md p > code')).toHaveTextContent('fmt');
+    expect(screen.getAllByRole('button', { name: 'Copy' })).toHaveLength(2);
+  });
+
+  it('inserts a line with Shift+Enter and sends with Enter', async () => {
+    const user = userEvent.setup();
+    render(<Ask />);
+    await user.type(screen.getByRole('textbox'), 'First line{Shift>}{Enter}{/Shift}Next line');
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+    await user.keyboard('{Enter}');
+    expect(chat.sendMessage).toHaveBeenCalledWith({ text: 'First line\nNext line' });
+  });
+
+  it('keeps identically named symbols linked to the correct subpackage', () => {
+    const hit = { name: 'New', library: 'express', kind: 'func', url: '/lib/express#sym-New' };
+    chat.messages = [{ id: 'reply', role: 'assistant', parts: [{
+      type: 'tool-searchSymbols', state: 'output-available', output: [
+        { ...hit, package: 'goported.com/express' },
+        { ...hit, package: 'goported.com/express/router' },
+      ],
+    }] }];
+    render(<Ask />);
+    const links = screen.getAllByRole('link', { name: 'New' });
+    expect(links[0]).toHaveAttribute('href', '/lib/express#doc/goported.com%2Fexpress/sym-New');
+    expect(links[1]).toHaveAttribute('href', '/lib/express#doc/goported.com%2Fexpress%2Frouter/sym-New');
   });
 
   it('offers a Stop control only while a response is streaming', () => {

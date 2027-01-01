@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Metadata } from 'next';
+import '../status-pages.css';
 import { loadSecurity } from '../../api/_lib/security';
 import { Security, type SecurityData, type SecurityFinding } from '../../src/components/Security';
 import { pageMetadata } from '../seo';

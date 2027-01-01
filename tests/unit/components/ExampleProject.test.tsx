@@ -24,7 +24,10 @@ describe('ExampleProject', () => {
     expect(link).toHaveAttribute('href', '/example-projects/migrate.zip');
     expect(link).toHaveAttribute('download', 'migrate.zip');
     await userEvent.click(screen.getByRole('button', { name: 'migrations/create.up.sql' }));
-    expect(document.querySelector('.portal-example-code pre')).toHaveTextContent(sql);
+    const input = await screen.findByLabelText(/Edit migrations\/create\.up\.sql/);
+    const ace = await import('ace-builds');
+    const editor = ace.edit(input.closest<HTMLElement>('.ace_editor')!);
+    expect(editor.getValue()).toBe(sql);
   });
 
   it('does not offer a truncated source as a complete download', () => {

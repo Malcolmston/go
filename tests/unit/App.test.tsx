@@ -42,6 +42,6 @@ describe('route views', () => {
 
   it('renders the About view', () => {
     render(<About />);
-    expect(screen.getByRole('heading', { level: 2, name: 'About' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /About/i })).toBeInTheDocument();
   });
 });

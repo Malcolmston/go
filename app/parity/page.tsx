@@ -4,7 +4,7 @@
 // index rows (no per-case or per-symbol bulk) to the client view, so the page
 // works identically on Vercel and in the static export.
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import '../status-pages.css';
 import { Parity } from '../../src/components/Parity';
 import { LIBS } from '../../src/data';
 import { repoKey } from '../../src/parityLookup';
@@ -26,5 +26,5 @@ export default function Page() {
     id: l.id,
     name: l.name,
   }));
-  return <><div className="note" style={{ marginTop: '1rem' }}><b>Portfolio coverage:</b> <Link href="/parity/gaps">Explore the ranked API gap audit</Link> to see missing, differing and untested surfaces separately from case parity.</div><Parity generatedAt={data.generatedAt} rows={rows} unaudited={unaudited} /></>;
+  return <Parity generatedAt={data.generatedAt} rows={rows} unaudited={unaudited} />;
 }

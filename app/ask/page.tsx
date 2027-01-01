@@ -4,6 +4,7 @@ import AskClient from './AskClient';
 import { DocumentationAsk } from '../../src/components/DocumentationAsk';
 
 import { pageMetadata } from '../seo';
+import '../answers.css';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Ask about the libraries',

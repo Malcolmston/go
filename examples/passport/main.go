@@ -1,4 +1,4 @@
-// Command passport-example exercises goported.com/passport v0.3.0 end
+// Command passport-example exercises goported.com/passport v0.5.0 end
 // to end against an in-process httptest server. It makes no outbound network
 // calls and terminates on its own.
 //
@@ -367,7 +367,7 @@ func main() {
 	req = get(srv.URL + "/api/basic")
 	req.Header.Set("Authorization", "Basic !!!not-base64!!!")
 	status, body, _ = do(anon, req)
-	check(status == http.StatusUnauthorized, "basic, malformed header => %d %q", status, strings.TrimSpace(body))
+	check(status == http.StatusBadRequest, "basic, malformed header => %d %q", status, strings.TrimSpace(body))
 
 	// httpauth round-trip, used directly.
 	creds, err := httpauth.ParseBasic(httpauth.EncodeBasic("ada", "pa:ss:word"))

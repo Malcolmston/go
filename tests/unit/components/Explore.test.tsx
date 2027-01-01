@@ -199,6 +199,9 @@ describe('Explore', () => {
     // Identity + measured/declared parity + the distance metric it is showing.
     expect(text).toMatch(/github\.com\/x\/alpha\/sub/);
     expect(text).toMatch(/97%/);
+    expect(screen.getByRole('link', { name: 'Package API' })).toHaveAttribute(
+      'href', '/lib/alpha#doc/github.com%2Fx%2Falpha%2Fsub/',
+    );
     expect(text).toMatch(/Cluster distance/);
     expect(text).toMatch(/Hop count = shortest path over/);
     // Both neighbours are one hop away over all edge kinds.
@@ -249,5 +252,20 @@ describe('Explore', () => {
     // Nothing was removed — the non-match is only de-emphasised.
     expect(document.querySelectorAll('.xpl-node')).toHaveLength(2);
     expect(document.querySelectorAll('.xpl-node.is-dim')).toHaveLength(1);
+  });
+
+  it('offers real example queries and searchable library shortcuts', async () => {
+    const user = userEvent.setup();
+    render(<Explore />);
+    expect(screen.getByRole('heading', { name: 'Explore', level: 1 })).toBeInTheDocument();
+    const input = screen.getByRole('combobox');
+    await user.click(screen.getByRole('button', { name: 'Router' }));
+    expect(input).toHaveValue('Router');
+    expect(input).toHaveFocus();
+    await user.clear(input);
+    await user.type(input, 'expressjs/express');
+    expect(screen.getByRole('link', { name: 'Express' })).toHaveAttribute('href', '/lib/express');
+    await user.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(input).toHaveFocus();
   });
 });

@@ -1,10 +1,10 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { LIBS } from '../data';
 import { withBase } from '../basePath';
 import './AccentText.css';
-import { SecH } from './SecH';
+import NextLink from 'next/link';
 import { accentVar } from './accentText';
 import {
   hasApi,
@@ -72,7 +72,10 @@ const MODE_LABEL: Record<DistMode, string> = { all: 'all edges', deps: 'dependen
 const ACCENT_BY_LIB: Record<string, string> = Object.fromEntries(
   LIBS.map((l) => [l.id, l.accent]),
 );
-const accentFor = (lib: string): string => ACCENT_BY_LIB[lib] || 'var(--accent)';
+// Graph keys are repository names, while links use catalog slugs.
+const librarySlug = (id: string) => id === 'socket.io' ? 'socketio' : id;
+const accentFor = (lib: string): string => ACCENT_BY_LIB[librarySlug(lib)] || 'var(--accent)';
+const catalog = new Map(LIBS.map(lib => [lib.id, lib]));
 
 interface XY {
   x: number;
@@ -368,6 +371,11 @@ export function Explore() {
   const [view, setView] = useState({ tx: 0, ty: 0, k: 1 });
   const drag = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
   const reqId = useRef(0);
+  const [currentHit, setCurrentHit] = useState<SearchHit | null>(null);
+  const filter = q.trim().toLowerCase();
+  const libraryResults = filter
+    ? LIBS.filter(lib => [lib.name, lib.id, lib.node, lib.pkg].some(value => value.toLowerCase().includes(filter))).slice(0, 5)
+    : [];
 
   // Load bundled graph + probe the API once. Both helpers are documented to
   // resolve rather than reject, but a .catch keeps a future regression from
@@ -420,6 +428,7 @@ export function Explore() {
 
   // Symbol search against the API (or the bundled index).
   useEffect(() => {
+    const id = ++reqId.current;
     if (!dq) {
       setHits([]);
       setBackend(null);
@@ -427,7 +436,7 @@ export function Explore() {
       return;
     }
     setSearching(true);
-    const id = ++reqId.current;
+    setHits([]);
     search(dq, HIT_CAP)
       .then((res) => {
         if (id !== reqId.current) return; // a newer query superseded this one
@@ -446,7 +455,10 @@ export function Explore() {
   }, [dq]);
 
   // Typing invalidates the keyboard position in the results list.
-  useEffect(() => setCursor(-1), [dq]);
+  useEffect(() => setCursor(-1), [q]);
+  useEffect(() => {
+    if (cursor >= 0) document.getElementById('xpl-hit-' + cursor)?.scrollIntoView?.({ block: 'nearest' });
+  }, [cursor]);
   // "Searching…" is only honest while a query is in flight or pending.
   const pending = searching || (q.trim() !== '' && dq !== q.trim());
 
@@ -550,15 +562,16 @@ export function Explore() {
     [graph, measuredParity],
   );
 
-  // Fit the whole graph on first load. This runs on `sub`, which changes only
-  // when the graph data itself does, so it does not fight the user's panning.
-  useEffect(() => {
+  // Refit the overview when the viewport changes. Keep a selected package
+  // centered when the details column opens or switches to a stacked layout.
+  const fitGraph = useCallback(() => {
     const pane = paneRef.current;
-    const w = pane?.clientWidth ?? 720;
-    const h = pane?.clientHeight ?? 420;
-    const fit = sub.extent > 0 ? Math.min(1, (Math.min(w, h) / 2 - 30) / sub.extent) : 1;
-    setView({ tx: w / 2, ty: h / 2, k: Math.max(0.08, fit) });
-  }, [sub]);
+    if (!pane) return;
+    const w = pane.clientWidth || 720;
+    const h = pane.clientHeight || 420;
+    const fit = sub.extent > 0 ? Math.min(1, (Math.min(w, h) / 2 - 22) / sub.extent) : 1;
+    setView({ tx: w / 2, ty: h / 2, k: Math.max(0.04, fit) });
+  }, [sub.extent]);
 
   /** Pan (and optionally zoom) the view so a package sits in the middle. */
   const centreOn = useCallback((id: string, zoomTo?: number) => {
@@ -573,15 +586,26 @@ export function Explore() {
     });
   }, [sub.pos]);
 
-  // Centre the view on the best match when a search resolves, so a hit in a
-  // distant cluster is not left off-screen.
   useEffect(() => {
-    if (!matched.size) return;
-    const first = sub.nodes.find((n) => matched.has(n.id));
-    if (first) centreOn(first.id);
-    // Only react to a new set of matches, not to panning.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [matched]);
+    const pane = paneRef.current;
+    const resize = () => selected ? centreOn(selected, LABEL_ZOOM + 0.2) : fitGraph();
+    resize();
+    if (!pane || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(resize);
+    observer.observe(pane);
+    return () => observer.disconnect();
+  }, [selected, centreOn, fitGraph]);
+
+  useEffect(() => {
+    if (!matched.size) {
+      if (!selected) fitGraph();
+      return;
+    }
+    if (selected) return;
+    const first = sub.nodes.find(n => n.importPath === hits[0]?.packageImportPath)
+      ?? sub.nodes.find(n => matched.has(n.id));
+    if (first) centreOn(first.id, LABEL_ZOOM + 0.2);
+  }, [matched, hits, sub.nodes, centreOn, fitGraph, selected]);
 
   // --- pan / zoom handlers ---
   const onPaneDown = (e: ReactPointerEvent) => {
@@ -602,32 +626,40 @@ export function Explore() {
       /* pointer already released */
     }
   };
-  const onWheel = (e: ReactWheelEvent) => {
+  const zoom = useCallback((factor: number, point?: XY) => {
     const pane = paneRef.current;
     if (!pane) return;
-    const r = pane.getBoundingClientRect();
-    const mx = e.clientX - r.left;
-    const my = e.clientY - r.top;
-    setView((v) => {
-      const k = Math.min(2.4, Math.max(0.2, v.k * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
-      // zoom toward the cursor
-      const tx = mx - ((mx - v.tx) * k) / v.k;
-      const ty = my - ((my - v.ty) * k) / v.k;
-      return { tx, ty, k };
+    const { x, y } = point ?? { x: pane.clientWidth / 2, y: pane.clientHeight / 2 };
+    setView(v => {
+      const k = Math.min(2.4, Math.max(0.04, v.k * factor));
+      return { tx: x - (x - v.tx) * k / v.k, ty: y - (y - v.ty) * k / v.k, k };
     });
-  };
-  const zoom = (f: number) =>
-    setView((v) => ({ ...v, k: Math.min(2.4, Math.max(0.2, v.k * f)) }));
+  }, []);
+
+  // Leave page scrolling alone until the user has focused the map.
+  useEffect(() => {
+    const pane = paneRef.current;
+    if (!pane) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!pane.contains(document.activeElement) || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      const r = pane.getBoundingClientRect();
+      zoom(event.deltaY < 0 ? 1.12 : 1 / 1.12, { x: event.clientX - r.left, y: event.clientY - r.top });
+    };
+    pane.addEventListener('wheel', onWheel, { passive: false });
+    return () => pane.removeEventListener('wheel', onWheel);
+  }, [zoom]);
 
   const accent = accentFor(selectedPkg?.library ?? '');
 
   const goLibrary = (library: string) => {
-    if (library) router.push('/lib/' + encodeURIComponent(library));
+    if (library) router.push('/lib/' + encodeURIComponent(librarySlug(library)));
   };
 
   /** Select a package and bring it into view; used by nodes, hits and chips. */
   const pick = useCallback(
     (id: string, opts?: { centre?: boolean; focusPanel?: boolean }) => {
+      setCurrentHit(null);
       setSelected(id);
       if (opts?.centre) centreOn(id, LABEL_ZOOM + 0.2);
       if (opts?.focusPanel) requestAnimationFrame(() => panelRef.current?.focus());
@@ -646,6 +678,7 @@ export function Explore() {
         return;
       }
       pick(node.id, { centre: true, focusPanel });
+      setCurrentHit(h);
     },
     // goLibrary closes over a stable router
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -654,8 +687,9 @@ export function Explore() {
 
   // Keyboard driving of the results list from the search field.
   const onSearchKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
-    if (!hits.length) {
+    if (!hits.length || pending) {
       if (e.key === 'Escape' && q) {
+        setSelected(null);
         setQ('');
         e.preventDefault();
       }
@@ -674,6 +708,7 @@ export function Explore() {
     } else if (e.key === 'Escape') {
       e.preventDefault();
       setQ('');
+      setSelected(null);
       setCursor(-1);
     }
   };
@@ -686,7 +721,7 @@ export function Explore() {
     if (step) {
       e.preventDefault();
       const at = selected ? sub.nodes.findIndex((n) => n.id === selected) : -1;
-      const next = sub.nodes[(at + step + sub.nodes.length) % sub.nodes.length];
+      const next = sub.nodes[at === -1 && step < 0 ? sub.nodes.length - 1 : (at + step + sub.nodes.length) % sub.nodes.length];
       if (next) pick(next.id, { centre: true });
     } else if (e.key === 'Enter' && selected) {
       e.preventDefault();
@@ -702,6 +737,8 @@ export function Explore() {
     paneRef.current?.focus();
   }, []);
 
+  const apiUrl = selectedPkg && '/lib/' + encodeURIComponent(librarySlug(selectedPkg.library)) +
+    '#doc/' + encodeURIComponent(selectedPkg.importPath) + '/' + encodeURIComponent(currentHit?.anchor ?? '');
   const parity = selectedPkg ? parityFor(selectedPkg.library) : null;
   const far = view.k < LABEL_ZOOM;
 
@@ -739,44 +776,25 @@ export function Explore() {
   );
 
   return (
-    <section className="view active" id="view-explore">
-      <SecH h="h2">Explore</SecH>
-      <p className="muted">
-        Search every exported symbol across all ports, and browse how every library's packages connect — one graph, the
-        whole ecosystem. Search uses this deployment's bundled symbol corpus, with a browser-side index when the API is unavailable.
-      </p>
+    <section className="view active discovery" id="view-explore">
+      <header className="portal-page-head">
+        <h1>Explore</h1>
+        <p className="lead">
+          Search for a Go package, function or type. Choose a result to see its connections and open the API reference.
+        </p>
+      </header>
 
-      {/* mode badge */}
-      <div className="xpl-mode">
-        {live === null ? (
-          <span className="xpl-badge xpl-badge-idle">
-            <span className="xpl-dot" /> checking API…
-          </span>
-        ) : live ? (
-          <span className="xpl-badge xpl-badge-live">
-            <span className="xpl-dot" /> Live API — local symbol index
-          </span>
-        ) : (
-          <span className="xpl-badge xpl-badge-fallback">
-            <span className="xpl-dot" /> Bundled fallback — offline index
-          </span>
-        )}
-      </div>
-
-      {/* search — highlights matches in place, never filters the graph down */}
-      <div className="xpl-search">
-        <span className="xpl-search-ico" aria-hidden>
-          ⌕
-        </span>
+      <div className="discovery-search">
+        <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
         <label className="sr-only" htmlFor="xpl-q">Search symbols and packages</label>
         <input
           id="xpl-q"
           ref={inputRef}
           className="xpl-search-input"
           type="search"
-          placeholder="Search symbols and packages — highlights them on the graph…"
+          placeholder="Search by name or import path"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => { setQ(e.target.value); setSelected(null); }}
           onKeyDown={onSearchKey}
           spellCheck={false}
           autoComplete="off"
@@ -787,22 +805,39 @@ export function Explore() {
           // #xpl-hitlist and moves a virtual cursor over its options — so name
           // the role explicitly rather than dropping the state.
           role="combobox"
-          aria-expanded={hits.length > 0}
-          aria-controls="xpl-hitlist"
+          aria-expanded={!pending && hits.length > 0}
+          aria-controls={q.trim() ? "xpl-hitlist" : undefined}
           aria-autocomplete="list"
-          aria-activedescendant={cursor >= 0 && hits[cursor] ? `xpl-hit-${cursor}` : undefined}
+          aria-activedescendant={!pending && cursor >= 0 && hits[cursor] ? `xpl-hit-${cursor}` : undefined}
           aria-describedby="xpl-search-help"
         />
         {q && (
-          <button type="button" className="xpl-search-clear" onClick={() => setQ('')} aria-label="Clear search">
+          <button type="button" className="xpl-search-clear" onClick={() => { setQ(''); setSelected(null); inputRef.current?.focus(); }} aria-label="Clear search">
             ×
           </button>
         )}
       </div>
-      <p className="xpl-search-help" id="xpl-search-help">
-        Matches stay on the map: hits light up, everything else recedes. Use the up and down arrows to step through
-        results, Enter to open the details panel.
-      </p>
+      <div className="discovery-meta">
+        {q.trim() ? (
+          <span id="xpl-search-help">Use ↑ and ↓ to preview results, Enter to view details and Esc to clear.</span>
+        ) : (
+          <div className="discovery-examples" id="xpl-search-help">
+            <span>Try</span>
+            {['Router', 'DataFrame', 'NewFigure', 'Parse'].map(term => (
+              <button key={term} type="button" onClick={() => { setQ(term); setSelected(null); inputRef.current?.focus(); }}>{term}</button>
+            ))}
+          </div>
+        )}
+        <span className="discovery-service">
+          {live === null ? 'Checking index…' : live && backend !== 'fallback' ? 'Live index' : 'Offline index'}
+        </span>
+      </div>
+      {libraryResults.length > 0 && (
+        <div className="discovery-examples discovery-libraries">
+          <span>Libraries</span>
+          {libraryResults.map(lib => <NextLink prefetch={false} key={lib.id} href={'/lib/' + lib.id}>{lib.name}</NextLink>)}
+        </div>
+      )}
 
       {q.trim() && (
         <div className="xpl-results">
@@ -811,30 +846,26 @@ export function Explore() {
               'Searching…'
             ) : (
               <>
-                {hits.length} result{hits.length === 1 ? '' : 's'}
+                {hits.length === HIT_CAP ? 'Top ' : ''}{hits.length} result{hits.length === 1 ? '' : 's'}
                 {matched.size > 0 && (
                   <span className="xpl-results-hl">
                     {matched.size} package{matched.size === 1 ? '' : 's'} highlighted
-                  </span>
-                )}
-                {backend && (
-                  <span className="xpl-results-backend">
-                    via {backend === 'memory' ? 'local symbol index' : 'bundled index'}
                   </span>
                 )}
               </>
             )}
           </div>
           {!pending && hits.length === 0 && (
-            <div className="xpl-empty">No symbols match “{q.trim()}”.</div>
+            <div className="discovery-empty">No symbols match “{q.trim()}”. Try a shorter name or browse the <NextLink href="/about#module-index">module index</NextLink>.</div>
           )}
           <ul className="xpl-hitlist" id="xpl-hitlist" role="listbox" aria-label="Search results">
-            {hits.map((h, i) => (
+            {!pending && hits.map((h, i) => (
               <li key={h.id} role="presentation">
                 <button
                   type="button"
                   id={`xpl-hit-${i}`}
                   role="option"
+                  tabIndex={-1}
                   aria-selected={i === cursor}
                   className={`xpl-hit${i === cursor ? ' is-cursor' : ''}`}
                   onClick={() => {
@@ -864,8 +895,8 @@ export function Explore() {
       )}
 
       {/* graph summary — one graph, every package, clustered by library */}
-      <div className="xpl-picker">
-        <span className="xpl-graph-title">Package graph</span>
+      <div className="discovery-title">
+        <h2>Package graph</h2>
         {sub.nodes.length > 0 ? (
           <span className="xpl-cap">
             {sub.nodes.length.toLocaleString()} packages across {sub.clusters.length} libraries
@@ -891,9 +922,30 @@ export function Explore() {
           : ''}
       </div>
 
-      {/* stage: the left panel is a sibling of the pane so it can overlay on
-          wide screens and stack below the graph on narrow ones */}
-      <div className={`xpl-stage${selectedPkg ? ' has-panel' : ''}`}>
+      {sub.nodes.length > 0 && (
+        <div className="xpl-toolbar">
+          <div className="discovery-examples">
+            <span>Focus on</span>
+            {sub.clusters.slice(0, 4).map(cluster => {
+              const root = sub.nodes.find(node => node.library === cluster.id && sub.roots.has(node.id));
+              if (!root) return null;
+              return (
+                <button type="button" key={root.id} aria-pressed={selected === root.id}
+                  onClick={() => pick(root.id, { centre: true, focusPanel: true })}>
+                  {catalog.get(librarySlug(root.library))?.name ?? root.name}
+                </button>
+              );
+            })}
+          </div>
+          <div className="xpl-zoom">
+            <button type="button" onClick={() => zoom(1 / 1.3)} aria-label="Zoom out">−</button>
+            <button type="button" onClick={() => { setQ(''); setSelected(null); fitGraph(); }} aria-label="Fit all packages">Fit</button>
+            <button type="button" onClick={() => zoom(1.3)} aria-label="Zoom in">+</button>
+          </div>
+        </div>
+      )}
+
+      <div className={`xpl-stage${selectedPkg ? ' has-panel' : ''}`} hidden={!sub.nodes.length}>
         <div
           className="xpl-pane"
           ref={paneRef}
@@ -904,7 +956,6 @@ export function Explore() {
           onPointerMove={onPaneMove}
           onPointerUp={onPaneUp}
           onPointerCancel={onPaneUp}
-          onWheel={onWheel}
           onKeyDown={onPaneKey}
         >
           <div className="xpl-bg" />
@@ -917,14 +968,17 @@ export function Explore() {
             </svg>
 
             {/* one label per cluster, so the map reads as libraries not a blob */}
-            {sub.clusters.map((c) => (
+            {(far ? sub.clusters.slice(0, 4) : sub.clusters).map((c) => (
               <span
                 key={c.id}
                 className="xpl-cluster-label acc-text"
-                style={accentVar(accentFor(c.id), { left: c.x, top: c.y - c.r - 18 })}
+                style={accentVar(accentFor(c.id), {
+                  left: c.x, top: far ? c.y : c.y - c.r - 18,
+                  transform: `translate(-50%, -50%) scale(${far ? 1 / view.k : 1})`,
+                })}
                 aria-hidden
               >
-                {c.id}
+                {catalog.get(librarySlug(c.id))?.name ?? c.id}
               </span>
             ))}
 
@@ -965,37 +1019,9 @@ export function Explore() {
             })}
           </div>
 
-          {/* zoom controls */}
-          <div className="xpl-zoom">
-            <button type="button" onClick={() => zoom(1.2)} aria-label="Zoom in">
-              +
-            </button>
-            <button type="button" onClick={() => zoom(1 / 1.2)} aria-label="Zoom out">
-              −
-            </button>
-          </div>
-
-          {/* legend: edge kinds, or hop rings once something is selected */}
-          <div className="xpl-legend">
-            {selectedPkg
-              ? [0, 1, 2].map((i) => (
-                  <span key={i} className="xpl-leg">
-                    <span className="xpl-leg-dot" style={{ background: RING_COLOR[i] }} />
-                    {i + 1} hop{i ? 's' : ''} ({rings.counts[i]})
-                  </span>
-                ))
-              : (Object.keys(KIND_COLOR) as EdgeKind[]).map((k) => (
-                  <span key={k} className="xpl-leg">
-                    <span className="xpl-leg-sw" style={{ background: KIND_COLOR[k] }} />
-                    {k}
-                  </span>
-                ))}
-          </div>
-
-          <div className="xpl-hint">drag to pan · scroll to zoom · click a node for its cluster distance</div>
         </div>
 
-        {/* left info panel for the selected package */}
+        {/* Details sit beside the graph on wide screens. */}
         {selectedPkg && (
           <aside
             className="xpl-panel"
@@ -1024,6 +1050,9 @@ export function Explore() {
             >
               {selectedPkg.library} →
             </button>
+            {apiUrl && <NextLink href={apiUrl} className="xpl-doc-link">
+              {currentHit ? 'View ' + currentHit.name : 'Package API'} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+            </NextLink>}
             <div className="xpl-panel-path">{selectedPkg.importPath}</div>
             {selectedPkg.synopsis && <p className="xpl-panel-syn">{selectedPkg.synopsis}</p>}
 
@@ -1115,7 +1144,28 @@ export function Explore() {
         )}
       </div>
 
-      <style>{styles}</style>
+      {sub.nodes.length > 0 && (
+        <div className="xpl-key">
+          {/* legend: edge kinds, or hop rings once something is selected */}
+          <div className="xpl-legend">
+            {selectedPkg
+              ? [0, 1, 2].map((i) => (
+                  <span key={i} className="xpl-leg">
+                    <span className="xpl-leg-dot" style={{ background: RING_COLOR[i] }} />
+                    {i + 1} hop{i ? 's' : ''} ({rings.counts[i]})
+                  </span>
+                ))
+              : (Object.keys(KIND_COLOR) as EdgeKind[]).map((k) => (
+                  <span key={k} className="xpl-leg">
+                    <span className="xpl-leg-sw" style={{ background: KIND_COLOR[k] }} />
+                    {k}
+                  </span>
+                ))}
+          </div>
+
+          <span>Drag to pan · Focus the graph to zoom with the scroll wheel</span>
+        </div>
+      )}
     </section>
   );
 }
@@ -1176,6 +1226,7 @@ const GraphNode = memo(function GraphNode({
       tabIndex={-1}
       onClick={() => onSelect(id)}
       title={path}
+      aria-label={path}
       aria-current={active ? 'true' : undefined}
     >
       <span className="xpl-node-dot" style={{ background: accent }} />
@@ -1185,217 +1236,3 @@ const GraphNode = memo(function GraphNode({
     </button>
   );
 });
-
-const styles = `
-#view-explore .sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
-#view-explore .xpl-mode { margin: .2rem 0 1rem; }
-.xpl-badge {
-  display: inline-flex; align-items: center; gap: .5rem;
-  padding: .32rem .7rem; border-radius: 999px; font-size: .78rem; font-weight: 600;
-  border: 1px solid var(--edge); background: var(--glass); backdrop-filter: var(--blur); box-shadow: var(--hi);
-}
-.xpl-badge .xpl-dot { width: 8px; height: 8px; border-radius: 50%; }
-.xpl-badge-live { color: var(--fg); }
-.xpl-badge-live .xpl-dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
-.xpl-badge-fallback { color: var(--fg-muted); }
-.xpl-badge-fallback .xpl-dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-.xpl-badge-idle { color: var(--fg-dim); }
-.xpl-badge-idle .xpl-dot { background: var(--fg-dim); animation: xpl-pulse 1.1s ease-in-out infinite; }
-
-.xpl-search {
-  position: relative; display: flex; align-items: center; margin: .2rem 0 .4rem;
-  border: 1px solid var(--edge); border-radius: 14px; background: var(--glass);
-  backdrop-filter: var(--blur); box-shadow: var(--hi); transition: border-color .15s, box-shadow .15s;
-}
-.xpl-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-.xpl-search-ico { padding: 0 .1rem 0 .9rem; color: var(--fg-dim); font-size: 1.15rem; }
-.xpl-search-input {
-  flex: 1; min-width: 0; border: none; background: transparent; color: var(--fg);
-  font: inherit; font-size: 1.02rem; padding: .85rem .7rem; outline: none;
-}
-.xpl-search-input::placeholder { color: var(--fg-dim); }
-.xpl-search-clear {
-  border: none; background: transparent; color: var(--fg-dim); cursor: pointer;
-  font-size: 1.3rem; line-height: 1; padding: 0 .9rem;
-}
-.xpl-search-clear:hover { color: var(--fg); }
-.xpl-search-help { font-size: .74rem; color: var(--fg-dim); margin: .1rem 0 .2rem; }
-
-.xpl-results { margin: .3rem 0 1.4rem; }
-.xpl-results-hd { font-size: .8rem; color: var(--fg-dim); margin: .2rem 0 .5rem; display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
-.xpl-results-hl { color: var(--accent); font-weight: 600; }
-.xpl-results-backend { color: var(--fg-muted); font-family: "SF Mono", ui-monospace, monospace; font-size: .74rem; }
-.xpl-empty { color: var(--fg-muted); font-size: .9rem; padding: .4rem 0; }
-.xpl-hitlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; max-height: 15rem; overflow-y: auto; }
-.xpl-hit {
-  width: 100%; display: flex; align-items: center; gap: .6rem; text-align: left;
-  padding: .55rem .8rem; border-radius: 11px; border: 1px solid var(--edge);
-  background: var(--glass); color: var(--fg); font: inherit; cursor: pointer;
-  transition: border-color .12s, background .12s, transform .12s;
-}
-.xpl-hit:hover { border-color: var(--edge-2); background: var(--glass-2); transform: translateX(2px); }
-.xpl-hit.is-cursor { border-color: var(--accent); background: var(--glass-2); }
-.xpl-hit-name { font-weight: 600; font-family: "SF Mono", ui-monospace, monospace; font-size: .92rem; flex: none; }
-.xpl-chip { flex: none; padding: .1rem .5rem; border-radius: 999px; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
-.xpl-hit-pkg { flex: 1; min-width: 0; color: var(--fg-dim); font-size: .78rem; font-family: "SF Mono", ui-monospace, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.xpl-hit-lib { flex: none; font-size: .8rem; font-weight: 600; }
-
-.xpl-picker { display: flex; align-items: center; gap: .6rem; margin: .4rem 0 .9rem; flex-wrap: wrap; }
-.xpl-cap { font-size: .76rem; color: var(--fg-dim); font-family: "SF Mono", ui-monospace, monospace; }
-.xpl-graph-title { font-size: .82rem; color: var(--fg-muted); font-weight: 600; }
-
-/* Stage — pane plus the left-hand detail panel. */
-.xpl-stage { position: relative; display: flex; flex-direction: column; gap: .8rem; }
-.xpl-pane {
-  position: relative; width: 100%; height: 520px; border-radius: 16px;
-  border: 1px solid var(--edge); background: var(--code-bg); overflow: hidden;
-  cursor: grab; touch-action: none; box-shadow: var(--hi);
-}
-.xpl-pane:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.xpl-pane:active { cursor: grabbing; }
-.xpl-bg {
-  position: absolute; inset: 0; pointer-events: none;
-  background-image: radial-gradient(circle, var(--edge-2) 1.2px, transparent 1.2px);
-  background-size: 26px 26px; opacity: .5;
-}
-.xpl-world { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
-.xpl-edges { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
-
-.xpl-node {
-  position: absolute; transform: translate(-50%, -50%);
-  display: inline-flex; align-items: center; gap: .4rem;
-  padding: .34rem .6rem; border-radius: 10px; border: 1px solid var(--edge);
-  background: var(--glass-2); backdrop-filter: var(--blur); color: var(--fg);
-  font: inherit; font-size: .78rem; font-weight: 600; white-space: nowrap; cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0,0,0,.14); transition: opacity .12s, transform .08s, box-shadow .12s;
-}
-.xpl-node:hover { transform: translate(-50%, -50%) scale(1.04); z-index: 3; }
-.xpl-node.is-root { font-size: .86rem; padding: .45rem .75rem; border-width: 2px; z-index: 2; }
-.xpl-node.is-active { z-index: 6; opacity: 1; }
-.xpl-node.is-dim { opacity: .1; }
-/* Hop shading: the nearer the selection, the more present the node. */
-.xpl-node.is-n1 { opacity: 1; z-index: 5; }
-.xpl-node.is-n2 { opacity: .68; z-index: 4; }
-.xpl-node.is-n3 { opacity: .42; }
-/* A search hit stays fully opaque and sits above everything else. */
-.xpl-node.is-hit { opacity: 1; z-index: 5; }
-/* Zoomed far enough out that labels are unreadable, nodes become bare dots.
-   With 600+ packages on screen this is the difference between a map and a
-   wall of overlapping text. */
-.xpl-node.is-far { padding: 0; border-radius: 50%; width: 11px; height: 11px; gap: 0; box-shadow: none; }
-.xpl-node.is-far .xpl-node-label,
-.xpl-node.is-far .xpl-node-count { display: none; }
-.xpl-node.is-far .xpl-node-dot { width: 7px; height: 7px; }
-.xpl-node.is-far.is-hit, .xpl-node.is-far.is-active { width: 15px; height: 15px; }
-.xpl-node-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.xpl-node-label { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
-.xpl-node-count { font-size: .64rem; color: var(--fg-dim); font-family: "SF Mono", ui-monospace, monospace; }
-.xpl-node-hop {
-  font-size: .62rem; font-weight: 800; line-height: 1; padding: .12rem .3rem;
-  border-radius: 999px; background: var(--glass); color: var(--fg-muted);
-  border: 1px solid var(--edge); font-family: "SF Mono", ui-monospace, monospace;
-}
-
-.xpl-cluster-label {
-  position: absolute; transform: translate(-50%, -50%);
-  font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: lowercase;
-  /* Was .55, which cancelled most of the contrast the acc-text mix buys back:
-     at .55 the worst accent lands near 2.7:1 on the light theme. .92 keeps the
-     label subordinate to the nodes while staying above 5:1 in both themes. */
-  opacity: .92; pointer-events: none; white-space: nowrap; z-index: 1;
-}
-
-/* The detail panel overlays the left edge of the graph on wide screens. */
-.xpl-panel {
-  position: absolute; top: 14px; left: 14px; z-index: 7; width: 290px;
-  max-height: calc(520px - 28px); overflow-y: auto;
-  background: var(--glass); border: 1px solid var(--edge); border-radius: 14px;
-  padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.24); backdrop-filter: var(--blur);
-}
-.xpl-panel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.xpl-panel-hd { display: flex; align-items: center; gap: .5rem; }
-.xpl-panel-name {
-  margin: 0; font-weight: 700; font-size: .98rem; color: var(--fg);
-  font-family: "SF Mono", ui-monospace, monospace; flex: 1; min-width: 0;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.xpl-panel-x { border: none; background: transparent; color: var(--fg-dim); font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 0 .2rem; }
-.xpl-panel-x:hover { color: var(--fg); }
-.xpl-panel-lib { border: none; background: transparent; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; padding: 0; margin: .2rem 0 0; }
-.xpl-panel-lib:hover { text-decoration: underline; }
-.xpl-panel-path { font-size: .72rem; color: var(--fg-dim); font-family: "SF Mono", ui-monospace, monospace; margin: .3rem 0; word-break: break-all; }
-.xpl-panel-syn { font-size: .8rem; color: var(--fg-muted); line-height: 1.5; margin: .35rem 0 .55rem; }
-.xpl-panel-facts { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem .6rem; margin: .1rem 0 .2rem; }
-.xpl-panel-facts dt { font-size: .62rem; text-transform: uppercase; letter-spacing: .05em; color: var(--fg-dim); }
-.xpl-panel-facts dd { margin: .1rem 0 0; font-size: .8rem; font-weight: 600; color: var(--fg); }
-.xpl-panel-sec { margin-top: .75rem; border-top: 1px solid var(--edge); padding-top: .6rem; }
-.xpl-panel-sec-t { font-size: .66rem; text-transform: uppercase; letter-spacing: .05em; color: var(--fg-dim); margin-bottom: .4rem; }
-.xpl-panel-note { font-size: .68rem; color: var(--fg-dim); line-height: 1.45; margin: .35rem 0 0; }
-.xpl-modes { display: inline-flex; border: 1px solid var(--edge); border-radius: 999px; overflow: hidden; }
-.xpl-modebtn { border: none; background: transparent; color: var(--fg-dim); font: inherit; font-size: .7rem; font-weight: 600; padding: .22rem .6rem; cursor: pointer; }
-.xpl-modebtn.is-on { background: var(--glass-2); color: var(--fg); }
-.xpl-distbar { display: flex; gap: .5rem; margin-top: .5rem; }
-.xpl-distcell { flex: 1; display: flex; flex-direction: column; gap: .1rem; padding: .35rem .4rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--glass-2); }
-.xpl-distnum { font-size: .95rem; font-weight: 800; font-family: "SF Mono", ui-monospace, monospace; }
-.xpl-distlab { font-size: .62rem; color: var(--fg-dim); }
-.xpl-nearlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .2rem; }
-.xpl-near {
-  width: 100%; display: flex; align-items: center; gap: .4rem; text-align: left;
-  border: 1px solid transparent; background: transparent; color: var(--fg-muted);
-  font: inherit; font-size: .74rem; border-radius: 8px; padding: .25rem .35rem; cursor: pointer;
-}
-.xpl-near:hover, .xpl-near:focus-visible { border-color: var(--edge-2); background: var(--glass-2); color: var(--fg); }
-.xpl-near-hops { flex: none; width: 1.1rem; font-weight: 800; font-family: "SF Mono", ui-monospace, monospace; }
-.xpl-near-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.xpl-near-kind { flex: none; font-size: .62rem; }
-.xpl-near-lib { flex: none; font-size: .66rem; font-weight: 700; }
-
-.xpl-zoom {
-  position: absolute; bottom: 14px; right: 14px; z-index: 5; display: flex; flex-direction: column;
-  border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; background: var(--glass);
-  backdrop-filter: var(--blur); box-shadow: 0 6px 24px rgba(0,0,0,.16);
-}
-.xpl-zoom button { width: 32px; height: 32px; border: none; background: transparent; color: var(--fg); cursor: pointer; font-size: 16px; display: grid; place-items: center; }
-.xpl-zoom button:first-child { border-bottom: 1px solid var(--edge); }
-.xpl-zoom button:hover { background: var(--glass-2); }
-
-.xpl-legend {
-  position: absolute; top: 14px; right: 14px; z-index: 5; display: flex; flex-wrap: wrap; gap: .4rem .7rem;
-  padding: .5rem .7rem; border-radius: 10px; border: 1px solid var(--edge); background: var(--glass);
-  backdrop-filter: var(--blur); box-shadow: var(--hi); max-width: 46%;
-}
-.xpl-leg { display: inline-flex; align-items: center; gap: .35rem; font-size: .7rem; color: var(--fg-muted); }
-.xpl-leg-sw { width: 12px; height: 3px; border-radius: 2px; }
-.xpl-leg-dot { width: 9px; height: 9px; border-radius: 50%; }
-
-.xpl-hint {
-  position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 4;
-  font-size: .7rem; color: var(--fg-muted); font-family: "SF Mono", ui-monospace, monospace;
-  background: var(--glass); border: 1px solid var(--edge); padding: 4px 11px; border-radius: 20px;
-  box-shadow: 0 4px 16px rgba(0,0,0,.12); white-space: nowrap;
-}
-
-/* Narrow screens: the panel must not sit on top of the graph, so it stops
-   being an overlay and stacks underneath it instead. */
-@media (max-width: 900px) {
-  .xpl-panel {
-    position: static; width: auto; max-width: none; max-height: none;
-    order: 2; box-shadow: var(--hi);
-  }
-  .xpl-stage.has-panel .xpl-pane { order: 1; }
-}
-@media (max-width: 640px) {
-  .xpl-hint { display: none; }
-  .xpl-pane { height: 400px; }
-  .xpl-panel-facts { grid-template-columns: 1fr; }
-}
-
-@keyframes xpl-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) {
-  .xpl-badge-idle .xpl-dot { animation: none; }
-  .xpl-node, .xpl-hit { transition: none; }
-}
-`;

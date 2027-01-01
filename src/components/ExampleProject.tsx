@@ -1,23 +1,58 @@
 'use client';
+
 import { useState } from 'react';
 import type { ExampleDoc } from '../../api/_lib/data';
-import { AceCode, type Language } from './AceCode';
+import { AceCode } from './AceCode';
+import { downloadBlob, GoPlayground, type ProjectFile } from './GoPlayground';
 import { withBase } from '../basePath';
 import { SecH } from './SecH';
 
-type ProjectFile = { name: string; content: string; truncated?: boolean };
+function ProjectDownload({ folder, edits }: { folder: string; edits: Record<string, string> }) {
+  const [status, setStatus] = useState<'idle' | 'packing' | 'failed'>('idle');
+  const href = withBase('example-projects/' + folder + '.zip');
+  if (!Object.keys(edits).length) {
+    return (
+      <a href={href} download={folder + '.zip'}>
+        <i className="fa-solid fa-file-zipper" aria-hidden="true" /> Download project
+      </a>
+    );
+  }
 
-function projectLanguage(name: string): Language {
-  if (name.endsWith('.md')) return 'markdown';
-  if (name.endsWith('.sql')) return 'sql';
-  if (/\.(html|mustache)$/.test(name)) return 'html';
-  if (/\.(snap|txt)$/.test(name)) return 'text';
-  return 'golang';
+  async function downloadEdited() {
+    setStatus('packing');
+    try {
+      // Patch the bundled archive to keep full README text and pinned modules,
+      // even when one of the previews is truncated.
+      const [response, { unzipSync, zipSync, strToU8 }] = await Promise.all([
+        fetch(href), import('fflate'),
+      ]);
+      if (!response.ok) throw new Error('Could not load the project ZIP');
+      const files = unzipSync(new Uint8Array(await response.arrayBuffer()));
+      for (const [name, text] of Object.entries(edits)) {
+        const path = folder + '/' + name;
+        if (!Object.hasOwn(files, path)) throw new Error('Missing source file');
+        files[path] = strToU8(text);
+      }
+      const bytes = Uint8Array.from(zipSync(files));
+      downloadBlob(new Blob([bytes], { type: 'application/zip' }), folder + '.zip');
+      setStatus('idle');
+    } catch {
+      setStatus('failed');
+    }
+  }
+
+  return (
+    <>
+      <button type="button" className="lib-action" disabled={status === 'packing'} onClick={downloadEdited}>
+        <i className="fa-solid fa-file-zipper" aria-hidden="true" />
+        {status === 'packing' ? 'Preparing ZIP…' : 'Download project'}
+      </button>
+      {status === 'failed' && <span role="alert">Could not prepare the edited ZIP. Try again.</span>}
+    </>
+  );
 }
 
 export function ExampleProject({ example }: { example: ExampleDoc }) {
-  const [selected, setSelected] = useState('main.go');
-  const [downloaded, setDownloaded] = useState('');
   const files: ProjectFile[] = [
     { name: 'main.go', content: example.code, truncated: example.codeTruncated },
     ...(example.files ?? []),
@@ -25,60 +60,24 @@ export function ExampleProject({ example }: { example: ExampleDoc }) {
     ...(example.goSum ? [{ name: 'go.sum', content: example.goSum }] : []),
     ...(example.readme ? [{ name: 'README.md', content: example.readme, truncated: example.readmeTruncated }] : []),
   ];
-  const active = files.find(file => file.name === selected) ?? files[0];
-  const directory = /^examples\/[a-z0-9._-]+\/main\.go$/.test(example.path)
-    ? example.path.slice(0, -'/main.go'.length) : null;
-
-  const folder = directory?.split('/')[1];
-  function download(file: ProjectFile) {
-    if (file.truncated || !file.content) return;
-    const url = URL.createObjectURL(new Blob([file.content], { type: 'text/plain;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = file.name.split('/').pop() ?? file.name;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setDownloaded(file.name);
-  }
+  const folder = /^examples\/([a-z0-9._-]+)\/main\.go$/.exec(example.path)?.[1];
 
   return (
     <section className="lib-project" aria-label="Runnable example project">
-      <div className="lib-section-row">
-        <SecH>Example project</SecH>
-        {folder && <div className="lib-actions">
-          <a href={'https://github.com/Malcolmston/go/tree/main/' + directory} target="_blank" rel="noopener noreferrer">
-            <i className="fa-brands fa-github" aria-hidden="true" /> View source
-          </a>
-          <a href={withBase('example-projects/' + folder + '.zip')} download={folder + '.zip'}>
-            <i className="fa-solid fa-file-zipper" aria-hidden="true" /> Download project
-          </a>
-        </div>}
-      </div>
-      <div className="lib-files" role="group" aria-label="Project files">
-        {files.map(file => (
-          <button key={file.name} type="button" aria-pressed={active.name === file.name}
-            onClick={() => { setSelected(file.name); setDownloaded(''); }}>
-            {file.name}
-          </button>
-        ))}
-      </div>
-      <div className="portal-example-code">
-        <p role="status" className="sr-only">{downloaded ? downloaded + ' download requested' : ''}</p>
-        {active.truncated && <p>Preview is shortened. View the complete file in the repository.</p>}
-        <AceCode key={active.name} numbered text={active.content}
-          label={active.content.trimEnd().split('\n').length + ' lines'}
-          language={projectLanguage(active.name)}
-          actions={
-            <button type="button" onClick={() => download(active)} disabled={!!active.truncated || !active.content}>
-              <i className="fa-solid fa-download" aria-hidden="true" /> Download
-            </button>
-          } />
-      </div>
+      <GoPlayground library={example.library} variant="project" files={files} heading={edits => (
+        <div className="lib-section-row">
+          <SecH>Example project</SecH>
+          {folder && <div className="lib-actions">
+            <a href={'https://github.com/Malcolmston/go/tree/main/examples/' + folder} target="_blank" rel="noopener noreferrer">
+              <i className="fa-brands fa-github" aria-hidden="true" /> View source
+            </a>
+            <ProjectDownload folder={folder} edits={edits} />
+          </div>}
+        </div>
+      )} />
       {folder && <section className="lib-section">
         <SecH>Run locally</SecH>
-        <p>Extract the project ZIP and open a terminal in the parent directory. Check the README for any additional setup.</p>
+        <p>Download the project to keep your edits. Extract the ZIP and open a terminal in the parent directory. Check the README for any additional setup.</p>
         <AceCode label="Terminal" language="sh" text={[
           'cd ' + folder,
           'GOWORK=off go mod download',

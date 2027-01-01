@@ -2,7 +2,7 @@ export const libraryGuides: Record<string, { summary: string; quickStart: string
   "express": {
     summary: "Express routes HTTP requests through middleware in Node.js. The Go port keeps the request, response, and next pattern for routes with path parameters, templates, and streaming responses.",
     original: "Express",
-    quickStart: "Start the server on port 3000 and request /users/42. The route reads 42 from the path and returns it as a string in the JSON field id.",
+    quickStart: "Send a test request to /users/42 in memory. Express reads the path parameter and returns a JSON object with id set to the string “42”. The program prints the HTTP status and response body.",
     goNote: "Request.Cookie reads cookies directly. Express 4.21.2 needs cookie-parser to populate req.cookies. You can also mount existing net/http handlers with WrapHandler.",
   },
   "passport": {
@@ -14,7 +14,7 @@ export const libraryGuides: Record<string, { summary: string; quickStart: string
   "socketio": {
     summary: "Socket.IO lets clients and servers exchange events in real time. The Go implementation supports rooms, namespaces, and broadcasts over WebSocket or HTTP long polling.",
     original: "Socket.IO",
-    quickStart: "Start the server and connect two Socket.IO clients to http://127.0.0.1:3000. Both join the general room. Emit a chat event from one client to receive its arguments on both.",
+    quickStart: "Register a server-side chat listener, then emit a message with a sender and text. The listener prints “Ada says hello” in the same Go process. Change the arguments to try another message.",
     goNote: "The server plugs into net/http. The Go client supports reconnecting and waiting for an acknowledgement with EmitWithAck.",
   },
   "chalk": {
@@ -26,19 +26,19 @@ export const libraryGuides: Record<string, { summary: string; quickStart: string
   "morgan": {
     summary: "Morgan records HTTP requests as they pass through a Node.js server. Its Go counterpart includes named log formats, custom tokens, and buffered writes.",
     original: "Morgan",
-    quickStart: "Start the server and open http://127.0.0.1:8080. The browser displays “Hello!” and Morgan logs each request to the terminal in its compact development format.",
+    quickStart: "Wrap an HTTP handler with Morgan and send it a test request for /hello. The development log shows the method, path, status, and elapsed time. The last line prints the response body.",
     goNote: "Direct the log to any io.Writer or skip selected requests with a Go callback.",
   },
   "fastmcp": {
     summary: "Python’s FastMCP turns application functions into tools that AI clients can call. The Go package also serves resources and prompts over standard input and output or HTTP.",
     original: "FastMCP",
-    quickStart: "Configure an MCP client to launch this program over standard input and output. Call the add tool with integer fields a and b. Inputs 2 and 3 return 5.",
+    quickStart: "Register an add tool and call it with a single JSON-RPC message in memory. The response contains the sum of 2 and 3. Change the two arguments to try a different calculation.",
     goNote: "The server derives the input schema from a Go struct and passes context.Context into the tool handler.",
   },
   "streamlit": {
     summary: "Streamlit builds interactive data apps from Python scripts. The Go version reruns your page when a visitor changes a widget and includes tables, metrics, and line charts.",
     original: "Streamlit",
-    quickStart: "Open http://127.0.0.1:8501 after starting the app. Move the slider from its initial value of 50 to update the displayed number. Press Go to display “Clicked!”.",
+    quickStart: "Simulate a visitor moving the quantity slider to 4. The app doubles the selected quantity and prints “Total: 8”. Change the value in the test event to see how the page responds.",
     goNote: "A Go callback describes the page. The package serves the embedded web interface and tracks state for each session.",
   },
   "algebra": {
@@ -50,7 +50,7 @@ export const libraryGuides: Record<string, { summary: string; quickStart: string
   "opencv": {
     summary: "OpenCV provides algorithms for image processing and computer vision. This Go package focuses on 8-bit grayscale and color images, with filters, edge detection, drawing, and geometric transforms.",
     original: "OpenCV",
-    quickStart: "Place a color PNG named in.png in the working directory. The program converts it to grayscale, smooths it with a Gaussian blur, then writes the detected edges to edges.png.",
+    quickStart: "Draw a white square on a black grayscale image, smooth it with a Gaussian blur, and run the Canny edge detector. The program counts the edge pixels. Try resizing the square to see how its outline changes.",
     goNote: "FromImage and ToImage connect the processing pipeline to Go’s image package without cgo.",
   },
   "oban": {
@@ -62,7 +62,7 @@ export const libraryGuides: Record<string, { summary: string; quickStart: string
   "gltf": {
     summary: "Khronos defines glTF as a format for exchanging 3D scenes and models. The Go library reads, writes, and validates both JSON glTF documents and binary GLB files.",
     original: "glTF 2.0",
-    quickStart: "Place a binary glTF file named model.glb in the working directory. The program counts vertices and indices for the first primitive in the first mesh. A non-indexed primitive reports zero indices.",
+    quickStart: "Build a triangle in memory and connect its binary data to the glTF document. Decode the POSITION attribute and print the three vertices as coordinates in 3D space.",
     goNote: "Typed accessors decode vectors and indices into Go slices. Extension data stays available as json.RawMessage.",
   },
   "sled": {

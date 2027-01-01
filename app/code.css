@@ -1,0 +1,70 @@
+/* Same palette for Ace editors, selectable examples, and Go API signatures. */
+:root {
+  --syntax-key: #d4a6ff; --syntax-str: #9bdfb8; --syntax-number: #ffbf8d;
+  --syntax-name: #8ac9ff; --syntax-type: #7adad9;
+}
+:root[data-theme="light"] {
+  --syntax-key: #7738a1; --syntax-str: #146741; --syntax-number: #a14b11;
+  --syntax-name: #1357ab; --syntax-type: #006572;
+}
+
+:root {
+  --tok-k: var(--syntax-key); --tok-s: var(--syntax-str); --tok-n: var(--syntax-number);
+  --tok-f: var(--syntax-name); --tok-t: var(--syntax-type); --tok-c: var(--fg-muted);
+}
+.portal-terminal { --tok-k: #9dd9ff; --tok-n: #ffbf8d; }
+.view .lib-code {
+  min-width: 0;
+  border: 1px solid var(--edge);
+  background: var(--code-bg);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.library-view .sec-h + .lib-code { margin-top: 13px; }
+.view .lib-code + .lib-action { margin-top: 12px; }
+.view .lib-code-tools {
+  display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap;
+  padding: 5px 12px; background: var(--glass-2); border-bottom: 1px solid var(--edge);
+}
+.view .lib-code-label { color: var(--fg-muted); font-size: 12px; font-weight: 600; margin-right: auto; }
+.view .lib-code-tools button, .view .lib-code-tools select {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%;
+  border: 0; padding: 5px 4px; color: var(--fg-muted); background: transparent; cursor: pointer;
+  font-family: inherit; line-height: 1.5; font-weight: 600; font-size: 12px;
+}
+.view .lib-code-tools button:disabled { opacity: .6; cursor: default; }
+.view .lib-code-tools button:hover { color: var(--link); }
+.view .lib-code-tools select { max-width: 200px; background-color: var(--glass-2); }
+.view .lib-code pre {
+  display: block; margin: 0; position: relative; overflow: auto; max-width: 100%;
+  padding: 15px 16px; font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-align: left; tab-size: 4; white-space: pre; background: none; color: var(--fg);
+}
+.view .lib-code pre code { color: inherit; font: inherit; background: none; padding: 0; border: 0; white-space: inherit; }
+.view .lib-code pre:focus-visible { outline-offset: -3px; }
+.view .lib-code pre.lib-numbered { max-height: clamp(320px, 57vh, 640px); padding-left: 0; }
+.view .lib-code pre:not(.lib-numbered), .view .lib-code pre.lib-wrap {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.view .lib-code-tools button[aria-pressed=true] { color: var(--link); background: var(--portal-selected); border-radius: 5px; }
+.view .lib-numbered .lib-line { display: block; min-height: 1lh; position: relative; padding-left: 5.2em; }
+.view .lib-numbered .lib-line::before {
+  position: absolute; left: 0;
+  display: inline-block; content: attr(data-line); width: 4em; padding-right: 1em; text-align: right;
+  color: var(--fg-dim); border-right: 1px solid var(--edge); margin-right: 1.2em; user-select: none;
+}
+
+.lib-code :is(.ace_keyword,.ace_storage,.ace_meta.ace_tag) { color: var(--syntax-key); }
+.lib-code :is(.ace_entity,.ace_support,.ace_variable,.ace_markup.ace_heading) { color: var(--syntax-name); }
+.lib-code :is(.ace_type,.ace_class,.ace_language) { color: var(--syntax-type); }
+.lib-code :is(.ace_constant,.ace_numeric) { color: var(--syntax-number); }
+.lib-code .ace_string { color: var(--syntax-str); }
+.lib-code .ace_comment { color: var(--fg-muted); font-style: italic; }
+
+@media (max-width: 640px) {
+  .view .lib-code-tools { gap: 3px 6px; padding: 5px 8px; }
+  .view .lib-code-tools select { order: 3; flex-basis: 100%; max-width: 100%; }
+  .view .lib-code pre { font-size: 12px; padding: 13px 11px; tab-size: 2; }
+  .view .lib-code .lib-numbered .lib-line { padding-left: 3.9em; }
+  .view .lib-code .lib-numbered .lib-line::before { width: 3.2em; margin-right: .7em; padding-right: .6em; }
+}

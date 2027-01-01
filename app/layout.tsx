@@ -8,6 +8,7 @@ import '@fortawesome/fontawesome-free/css/solid.min.css';
 import '@fortawesome/fontawesome-free/css/brands.min.css';
 import '../ui/src/styles.css';
 import './site.css';
+import './code.css';
 import { THEME_BOOTSTRAP } from '../ui/src/theme';
 
 // Page metadata is declared through the App Router's metadata export rather

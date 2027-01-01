@@ -142,9 +142,8 @@ export function PackageView({ pkg, embedded = false, exampleRenderer }: PackageV
       <ExampleRenderer.Provider value={exampleRenderer}>
       {embedded ? (
         <>
-          <code className="gd-import" id={'sym-' + pkg.name}>
-            {pkg.isCommand ? pkg.importPath : 'import "' + pkg.importPath + '"'}
-          </code>
+          <code className="gd-import" id={'sym-' + pkg.name}
+            dangerouslySetInnerHTML={{ __html: hi(pkg.isCommand ? pkg.importPath : 'import "' + pkg.importPath + '"') }} />
           {(hasSummary || pkgExamples.length > 0) && (
             <nav className="gd-jumps" aria-label="Package sections">
               {pkgExamples.length > 0 && <a href={docHref(pkg.importPath, 'api-examples')}>Examples</a>}
