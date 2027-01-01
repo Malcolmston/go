@@ -8,7 +8,7 @@ const {values} = parseArgs({options:{
   'token-file':{type:'string'},
   'sql-file':{type:'string'}
 }});
-const allowed = new Set(['submissions:read','submissions:write','submissions:review']);
+const allowed = new Set(['submissions:read','submissions:write','submissions:review','submissions:publish','submissions:run']);
 const scopes = [...new Set(values.scopes.split(','))];
 const days = Number(values.days);
 if (!values.principal || !/^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$/.test(values.principal) || !scopes.length ||
