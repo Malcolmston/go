@@ -22,7 +22,7 @@ export function HowTo() {
       <p className="lead">Install one module at a time and work from its published API reference and pinned, runnable example project.</p>
       <div className="portal-guide-steps">
         <div className="card"><span className="guide-step">1</span><h3>Choose a library</h3><p>Find the matching upstream ecosystem or search for an API symbol.</p><Link href="/">Browse the catalog</Link></div>
-        <div className="card"><span className="guide-step">2</span><h3>Install a version</h3><p>Find a module and pin a published version in your project.</p><Link href={GO_REPOSITORY}>Browse the Go repository</Link></div>
+        <div className="card"><span className="guide-step">2</span><h3>Install a version</h3><p>Find a module and pin a published version in your project.</p><Link href={GO_REPOSITORY + '#modules'}>Browse the Go repository</Link></div>
         <div className="card"><span className="guide-step">3</span><h3>Run an example</h3><p>Edit main.go in your browser and press Run to see the output. Each run starts in a fresh sandbox.</p><Link href="/lib/express#examples">Open an example</Link></div>
       </div>
       <SecH id="howto-install">Install a Go module</SecH>

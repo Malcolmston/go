@@ -3,26 +3,41 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import GitBrowser from '../../../app/git/GitBrowser';
 
-const main = { name: 'refs/heads/main', kind: 'branch', shortName: 'main', hash: 'a'.repeat(40) };
+const main = { name: 'refs/heads/main', kind: 'branch', shortName: 'main', hash: '5885d9ea2c2341e80560f50a9969b590ce838846' };
 const release = { name: 'refs/tags/v0.6.0', kind: 'tag', shortName: 'v0.6.0', hash: 'b'.repeat(40) };
 const commit = { hash: 'c'.repeat(40), message: 'Update the Express example', author: 'Taylor', date: '2026-12-31' };
 const contents = 'module goported.com/express\n\n// <em>source text</em>\ngo 1.23';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  localStorage.removeItem('goported:git-stars:v1');
   window.history.replaceState(null, '', '/');
 });
 
 function start(hash = '', unavailable = false) {
   const requests: URLSearchParams[] = [];
+  const activities: URLSearchParams[] = [];
   const fetcher = vi.fn(async (input: string) => {
     const url = new URL(input, window.location.href);
     const params = url.searchParams;
     if (url.pathname !== '/api/git' || params.get('repo') !== 'express') return new Response(null, { status: 404 });
+    const ref = params.get('ref') || 'HEAD';
+    const selected = ref === 'HEAD' ? main.name : ref;
+    const refs = [main, release];
+    const hash = refs.find(entry => entry.name === selected)?.hash ?? selected;
+    const base = { ref: selected, hash, refs, hasMore: false };
+    if (params.get('view') === 'activity') {
+      activities.push(params);
+      return Response.json({ ...base, activity: {
+        sampleSize: 4, uniqueAuthors: 2,
+        authors: [{ name: 'Taylor', count: 3 }, { name: 'Morgan', count: 1 }],
+        dates: [{ date: '2026-12-30', count: 1 }, { date: '2026-12-31', count: 3 }],
+        latest: { ...commit, hash },
+        ciPath: selected === release.name ? '.goported/ci.yml' : null,
+      } });
+    }
     requests.push(params);
     if (unavailable && requests.length === 1) return new Response(null, { status: 503 });
-    const ref = params.get('ref') || 'HEAD';
-    const base = { ref: ref === 'HEAD' ? main.name : ref, refs: [main, release], hasMore: false };
     switch (params.get('view')) {
       case 'commits': return Response.json({ ...base, commits: [commit] });
       case 'refs': return Response.json(base);
@@ -34,8 +49,8 @@ function start(hash = '', unavailable = false) {
   });
   vi.stubGlobal('fetch', fetcher);
   window.history.replaceState(null, '', '/git' + hash);
-  render(<GitBrowser />);
-  return { requests, fetcher };
+  const { unmount } = render(<GitBrowser />);
+  return { requests, activities, fetcher, unmount };
 }
 
 describe('Git browser', () => {
@@ -61,6 +76,70 @@ describe('Git browser', () => {
     await user.click(screen.getByRole('link', { name: /All repositories/ }));
     expect(await screen.findByRole('heading', { name: 'Git' })).toBeInTheDocument();
     expect(window.location.hash).toBe('');
+  });
+
+  it('restores stars after remounting and filters them without loading any repository', async () => {
+    const user = userEvent.setup();
+    const first = start();
+    const star = screen.getByRole('button', { name: 'Star Express' });
+    expect(star).toHaveAttribute('aria-pressed', 'false');
+    await user.click(star);
+    expect(star).toHaveAttribute('aria-pressed', 'true');
+    expect(first.fetcher).not.toHaveBeenCalled();
+    first.unmount();
+
+    const { fetcher } = start();
+    await user.click(screen.getByRole('button', { name: 'Starred (1)' }));
+    expect(screen.getByRole('link', { name: 'Browse Express' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Browse chalk' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Star Express', pressed: true }));
+    expect(screen.getByText(/Select a star/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByRole('button', { name: 'Star Express', pressed: false })).toBeVisible();
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('links to PortCI only at a revision that contains its configuration', async () => {
+    const user = userEvent.setup();
+    const { activities, requests } = start('#repo-express');
+    expect(await screen.findByText(main.hash.slice(0, 8))).toBeVisible();
+    expect(screen.queryByRole('link', { name: /PortCI configured/ })).toBeNull();
+    await user.click(screen.getByRole('link', { name: 'Branches & tags' }));
+    await user.click(await screen.findByRole('link', { name: /v0\.6\.0 Tag/ }));
+    const badge = await screen.findByRole('link', { name: /PortCI configured/ });
+    expect(activities.map(params => params.get('ref'))).toEqual(['HEAD', release.name]);
+    await user.click(badge);
+    await waitFor(() => expect(requests.at(-1)?.get('path')).toBe('.goported/ci.yml'));
+    expect(requests.at(-1)?.get('view')).toBe('file');
+    expect(requests.at(-1)?.get('ref')).toBe(release.name);
+  });
+
+  it('shows author shares and daily counts, then opens the contribution guide without reloading activity', async () => {
+    const user = userEvent.setup();
+    const { requests, activities } = start('#repo-express');
+    await user.click(await screen.findByRole('link', { name: 'Contributors' }));
+    expect(await screen.findByRole('heading', { name: 'Commit activity' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Contributors 2' })).toBeVisible();
+    expect(screen.getByText('Taylor')).toBeVisible();
+    expect(screen.getByText('75%')).toBeVisible();
+    expect(screen.getByText('Morgan')).toBeVisible();
+    expect(screen.getByText('25%')).toBeVisible();
+    expect(screen.getByText('2 active days · Peak of 3 commits')).toBeVisible();
+    await user.click(screen.getByRole('link', { name: 'Contribute' }));
+    expect(await screen.findByRole('heading', { name: 'Contribute to express' })).toBeVisible();
+    for (const [name, url] of [
+      [/New code proposal/, 'https://api.goported.com/dashboard/new'],
+      [/Request a package/, 'https://api.goported.com/dashboard/request'],
+      [/Contribution dashboard/, 'https://api.goported.com/dashboard'],
+      [/Contribution policy/, 'https://git.goported.com/contribute'],
+    ] as const) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', url);
+    }
+    await user.click(screen.getByRole('button', { name: 'Create a working branch' }));
+    expect(screen.getByRole('heading', { name: 'Create a branch' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Create browser fork' })).toBeEnabled();
+    expect(activities).toHaveLength(1);
+    expect(requests).toHaveLength(1);
   });
 
   it('opens a file as selectable source, preserves its URL and follows history back to the tree', async () => {
@@ -108,10 +187,11 @@ describe('Git browser', () => {
 
   it('offers a retry and recovers without losing the selected repository', async () => {
     const user = userEvent.setup();
-    const { requests } = start('#repo-express', true);
+    const { requests, activities } = start('#repo-express', true);
     await user.click(await screen.findByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('link', { name: 'go.mod' })).toBeInTheDocument();
     expect(requests.map(params => params.get('repo'))).toEqual(['express', 'express']);
+    expect(activities).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 });

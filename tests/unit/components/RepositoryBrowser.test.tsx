@@ -8,16 +8,26 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-function start(id = '', fetcher = vi.fn(async (url: string) => url === '/api/repository'
+function start(id = '#modules', fetcher = vi.fn(async (url: string) => url === '/api/repository'
   ? Response.json({ modules: ['express', 'reactcli', 'registry-demo'] })
   : Response.json({ versions: ['v0.6.0', 'v0.5.0'], latest: 'v0.6.0' }))) {
-  window.history.replaceState(null, '', '/repository' + (id === '#setup' ? id : id ? '#module-' + id : ''));
+  window.history.replaceState(null, '', '/repository' + (id.startsWith('#') ? id : id ? '#module-' + id : ''));
   vi.stubGlobal('fetch', fetcher);
   render(<RepositoryBrowser />);
   return fetcher;
 }
 
 describe('Go Repository browser', () => {
+  it('opens the base route on Setup and puts Modules second', async () => {
+    start('');
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map(tab => tab.textContent)).toEqual(['Setup', 'Modules']);
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel', { name: 'Setup' })).toBeVisible();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    await screen.findByText('3 of 3 modules');
+  });
+
   it('fetches only the catalog and selected module, then pins the chosen version locally', async () => {
     const user = userEvent.setup();
     const fetcher = start();
@@ -51,7 +61,7 @@ describe('Go Repository browser', () => {
     expect(await screen.findByLabelText('Terminal')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Hide versions for React CLI' }));
     expect(screen.queryByLabelText('Terminal')).not.toBeInTheDocument();
-    expect(window.location.hash).toBe('');
+    expect(window.location.hash).toBe('#modules');
   });
 
   it('resolves a direct CLI link and responds to browser history without requesting the default module', async () => {
@@ -66,6 +76,7 @@ describe('Go Repository browser', () => {
       'https://git.goported.com/v1/repositories/registry-demo');
     window.history.replaceState(null, '', '/repository');
     fireEvent.popState(window);
+    expect(screen.getByRole('tab', { name: 'Setup', selected: true })).toBeVisible();
     expect(screen.queryByLabelText('Terminal')).not.toBeInTheDocument();
   });
 
@@ -94,13 +105,17 @@ describe('Go Repository browser', () => {
       'go env -w GOPROXY=https://repository.goported.com,https://proxy.golang.org,direct');
     expect(screen.getByLabelText('Remove the saved override')).toHaveTextContent('go env -u GOPROXY');
     setup.focus();
-    await user.keyboard('{ArrowLeft}');
+    await user.keyboard('{ArrowRight}');
     expect(screen.getByRole('tab', { name: 'Modules', selected: true })).toHaveFocus();
-    expect(window.location.hash).toBe('');
+    expect(window.location.hash).toBe('#modules');
     expect(screen.queryByText(/GOPROXY/)).not.toBeInTheDocument();
-    await user.keyboard('{End}');
+    await user.keyboard('{Home}');
     expect(setup).toHaveFocus();
     expect(window.location.hash).toBe('#setup');
+    await user.keyboard('{End}');
+    expect(screen.getByRole('tab', { name: 'Modules', selected: true })).toHaveFocus();
+    await user.keyboard('{ArrowLeft}');
+    expect(setup).toHaveFocus();
     expect(fetcher.mock.calls.map(call => call[0])).toEqual(['/api/repository']);
   });
 

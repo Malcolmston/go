@@ -38,7 +38,7 @@ export default function DevelopersPage() {
           <p>Install a published version from your Go project. This command uses the GoPorted proxy for one download and leaves your settings unchanged.</p>
           <AceCode language="sh" label="Install Express" text={`GOPROXY=${GO_PROXY},https://proxy.golang.org,direct go get goported.com/express@v0.6.0`} />
           <div className="developer-links">
-            <Link href={GO_REPOSITORY}>Browse modules <i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>
+            <Link href={GO_REPOSITORY + '#modules'}>Browse modules <i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link>
             <Link href="/repository#setup">Set up GOPROXY</Link>
             <Link href="/howto#howto-install">Installation guide</Link>
           </div>

@@ -53,7 +53,7 @@ function RepositorySetup() {
       <p>This optional setting applies across projects. Go checks GoPorted first. If a proxy returns 404 or 410,
         Go tries the next source. A shell variable overrides your saved setting.</p>
       <AceCode language="sh" label="Save and verify" text={'go env -w GOPROXY=' + proxies + '\ngo env GOPROXY'} />
-      <p>Return to Modules and run the install command from your project directory.
+      <p>Choose a version in Modules and run the install command from your project directory.
         For a new project, follow the <Link href="/howto#howto-install">installation guide</Link>.</p>
 
       <h3>Undo the change</h3>
@@ -113,7 +113,7 @@ export default function RepositoryBrowser() {
   const [query, setQuery] = useState('');
   const [source, setSource] = useState('');
   const [current, setCurrent] = useState('');
-  const [setup, setSetup] = useState(false);
+  const [setup, setSetup] = useState(true);
   const tabs = useRef<HTMLDivElement>(null);
   const switchingTabs = useRef(false);
   const input = useRef<HTMLInputElement>(null);
@@ -136,11 +136,11 @@ export default function RepositoryBrowser() {
 
   useEffect(() => {
     function sync() {
-      const showSetup = window.location.hash === '#setup';
-      setSetup(showSetup);
-      if (showSetup) return;
-      const match = /^#module-([a-z0-9][a-z0-9_-]{0,62})$/.exec(window.location.hash);
-      setCurrent(match?.[1] || '');
+      const hash = window.location.hash;
+      const match = /^#module-([a-z0-9][a-z0-9_-]{0,62})$/.exec(hash);
+      const showModules = hash === '#modules' || !!match;
+      setSetup(!showModules);
+      if (hash !== '#setup') setCurrent(match?.[1] || '');
     }
     sync();
     window.addEventListener('hashchange', sync);
@@ -153,12 +153,12 @@ export default function RepositoryBrowser() {
 
   // A direct link may name a newly published module absent from the local catalog.
   useEffect(() => {
-    if (setup || switchingTabs.current) {
+    if (switchingTabs.current) {
       switchingTabs.current = false;
       tabs.current?.scrollIntoView?.({ block: 'start' });
       return;
     }
-    if (!current) return;
+    if (setup || !current) return;
     const row = document.getElementById('module-' + current);
     row?.querySelector('button')?.focus({ preventScroll: true });
     row?.scrollIntoView?.({ block: 'start' });
@@ -166,16 +166,16 @@ export default function RepositoryBrowser() {
 
   function changeTab(showSetup: boolean) {
     if (showSetup === setup) return;
-    const modulesPath = current ? repositoryPage(current) : GO_REPOSITORY;
+    const modulesPath = current ? repositoryPage(current) : GO_REPOSITORY + '#modules';
     window.history.pushState(null, '', withBase(showSetup ? GO_REPOSITORY + '#setup' : modulesPath));
     switchingTabs.current = true;
     setSetup(showSetup);
-    tabs.current?.querySelectorAll('button')[showSetup ? 1 : 0]?.focus({ preventScroll: true });
+    tabs.current?.querySelectorAll('button')[showSetup ? 0 : 1]?.focus({ preventScroll: true });
   }
 
   function choose(id: string) {
     if (id === current) return;
-    window.history.pushState(null, '', withBase(id ? repositoryPage(id) : GO_REPOSITORY));
+    window.history.pushState(null, '', withBase(id ? repositoryPage(id) : GO_REPOSITORY + '#modules'));
     setCurrent(id);
   }
 
@@ -183,7 +183,7 @@ export default function RepositoryBrowser() {
     <section className="view active status-page repo-browser" id="view-repository">
       <header className="portal-page-head">
         <h1>Go Repository</h1>
-        <p className="lead">Browse published module versions, copy an install command or configure Go to use the GoPorted proxy.</p>
+        <p className="lead">Configure the GoPorted proxy or choose a published module version to install.</p>
         <div className="status-links">
           <Link href="/howto#howto-install">Installation guide →</Link>
           <Link href="/git">Browse Git →</Link>
@@ -194,9 +194,9 @@ export default function RepositoryBrowser() {
           const key = event.key;
           if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(key)) return;
           event.preventDefault();
-          changeTab(key === 'Home' ? false : key === 'End' ? true : !setup);
+          changeTab(key === 'Home' ? true : key === 'End' ? false : !setup);
         }}>
-        {['Modules', 'Setup'].map(label => {
+        {['Setup', 'Modules'].map(label => {
           const active = setup === (label === 'Setup');
           const panel = 'repository-' + label.toLowerCase();
           return (
