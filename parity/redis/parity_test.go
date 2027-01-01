@@ -375,11 +375,11 @@ func (r *reply) GetError() string {
 
 func goModuleVersion(t *testing.T) string {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-m", "github.com/malcolmston/redis")
+	cmd := exec.Command("go", "list", "-m", "goported.com/redis")
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err := cmd.Output()
 	if err != nil {
-		return "github.com/malcolmston/redis (version unknown)"
+		return "goported.com/redis (version unknown)"
 	}
 	return strings.TrimSpace(string(out))
 }
