@@ -11,6 +11,7 @@ import { LibraryMark } from '../../src/components/LibraryMark';
 import { ReleaseMenu } from '../../src/components/ReleaseMenu';
 import { AceCode, type Language } from '../../src/components/AceCode';
 import { ActionPanel, Contribute, Star, useStars, type Panel } from './ProjectActions';
+import { isReview, Reviews, useReviewCounts, type ReviewView } from './Reviews';
 import { Contributors, type Activity } from './Contributors';
 import { ForkChanges, LocalFileEditor, useLocalFork } from './LocalFork';
 import '../status-pages.css';
@@ -30,8 +31,8 @@ const extensions = new Map<string, Language>([
   ['c', 'c_cpp'], ['h', 'c_cpp'], ['cpp', 'c_cpp'],
 ]);
 
-type View = 'tree' | 'file' | 'commits' | 'refs' | 'contributors' | 'contribute' | 'changes';
-type Page = { fork?: string; view?: View; ref?: string; path?: string; cursor?: string; offset?: string };
+type View = ReviewView | 'tree' | 'file' | 'commits' | 'refs' | 'contributors' | 'contribute' | 'changes';
+type Page = { number?: string; fork?: string; view?: View; ref?: string; path?: string; cursor?: string; offset?: string };
 type GitResult = {
   hash: string;
   activity?: Activity;
@@ -58,9 +59,12 @@ function readPage(hash: string) {
   const id = prefix.startsWith('#repo-') ? prefix.slice(6) : '';
   const params = new URLSearchParams(search);
   const view = params.get('view');
+  const number = params.get('number');
   const page: Page = {
-    fork: params.get('fork') === '1' ? '1' : '',
-    view: view === 'contributors' || view === 'contribute' || view === 'changes' ||
+    number: (view === 'issues' || view === 'pulls') && number && /^[1-9]\d*$/.test(number) &&
+      Number.isSafeInteger(Number(number)) ? number : undefined,
+    fork: !isReview(view) && params.get('fork') === '1' ? '1' : '',
+    view: isReview(view) || view === 'contributors' || view === 'contribute' || view === 'changes' ||
       view === 'file' || view === 'commits' || view === 'refs' ? view : 'tree',
     ref: params.get('ref') || 'HEAD',
     path: params.get('path') || '',
@@ -96,8 +100,9 @@ function useActivity(id: string, ref: string) {
 type Workspace = ReturnType<typeof useLocalFork>;
 type Href = (next: Page, original?: boolean) => string;
 
-function Project({ id, page, back, starred, toggle, heading }: {
+function Project({ id, page, back, starred, toggle, heading, navigation, replaceHash }: {
   id: string; page: Page; back: () => void; starred: boolean; toggle: () => void;
+  navigation: number; replaceHash: (hash: string) => void;
   heading: React.RefObject<HTMLHeadingElement | null>;
 }) {
   const lib = libraries.get(id)!;
@@ -105,6 +110,7 @@ function Project({ id, page, back, starred, toggle, heading }: {
   const fork = page.fork ? workspace.fork : null;
   const ref = fork?.base || page.ref || 'HEAD';
   const { result, failed, retry } = useActivity(id, ref);
+  const { counts, refresh } = useReviewCounts(id);
   const [panel, setPanel] = useState<Panel>(null);
   const { view } = page;
   const activity = result?.activity;
@@ -122,9 +128,11 @@ function Project({ id, page, back, starred, toggle, heading }: {
     window.location.href = href({ fork: '1', ref: base, path: page.path, view: view === 'file' ? 'file' : 'tree' });
   };
   const tabs = [
-    ['tree', 'Files', 'folder-open'], ['commits', 'Commits', 'code-commit'],
+    ['tree', 'Files', 'folder-open'], ['issues', 'Issues', 'circle-dot'],
+    ['pulls', 'Pull requests', 'code-pull-request'], ['stacks', 'Stacked merges', 'layer-group'],
+    ['commits', 'Commits', 'code-commit'],
     ['refs', 'Branches & tags', 'code-branch'], ['contributors', 'Contributors', 'users'],
-    ['contribute', 'Contribute', 'code-pull-request'],
+    ['contribute', 'Contribute', 'hand-holding-heart'],
   ] as const;
   const close = () => setPanel(null);
   const notice = failed ? <p role="status">Activity unavailable. <button type="button" onClick={retry}>Reload activity</button></p> :
@@ -173,13 +181,21 @@ function Project({ id, page, back, starred, toggle, heading }: {
       <nav className="libtabs git-tabs" aria-label="Repository views">
         {tabs.map(([key, label, icon]) => {
           const active = view === key || (key === 'tree' && view === 'file');
+          const count = isReview(key) ? counts?.[key] : undefined;
           return <a key={key} className={'libtab' + (active ? ' active' : '')}
-            aria-current={active ? 'page' : undefined} href={href({ view: key })} onClick={close}>
-            <i className={'fa-solid fa-' + icon} aria-hidden="true" />{label}</a>;
+            aria-current={active ? 'page' : undefined} aria-label={count == null ? undefined : label + ', ' + count + ' open'}
+            href={href({ view: key }, Boolean(fork && isReview(key)))} onClick={close}>
+            <i className={'fa-solid fa-' + icon} aria-hidden="true" />{label}
+            {count != null && <span className="git-review-count" title={count + ' open'}>{count > 99 ? '99+' : count}</span>}</a>;
         })}
       </nav>
       {workspace.error && !panel && <p role="alert">{workspace.error}</p>}
-      <div className="git-project-body">
+      {isReview(view) ? <Reviews key={navigation} id={id} view={view} number={page.number}
+        refName={ref} refresh={refresh} navigate={(next, number) => {
+          const url = href({ view: next, number });
+          window.history.replaceState(window.history.state, '', url);
+          replaceHash(window.location.hash);
+        }} /> : <div className="git-project-body">
         <div className="git-work">
           {page.fork && !workspace.fork && view !== 'changes' &&
             <p role="status">This local fork isn’t available here. Showing the original source.</p>}
@@ -223,7 +239,7 @@ function Project({ id, page, back, starred, toggle, heading }: {
             <a href={href({ view: 'contribute' })}>How to contribute →</a>
           </section>
         </aside>
-      </div>
+      </div>}
     </>
   );
 }
@@ -337,6 +353,7 @@ function Source({ id, page, href, activity, local, openBranch }: {
 
 export default function GitBrowser() {
   const [hash, setHash] = useState('');
+  const [navigation, setNavigation] = useState(0);
   const { stars, toggle, warning } = useStars();
   const [savedOnly, setSavedOnly] = useState(false);
   const [query, setQuery] = useState('');
@@ -352,7 +369,10 @@ export default function GitBrowser() {
   const first = groups[0]?.[1][0];
 
   useEffect(() => {
-    const sync = () => setHash(window.location.hash);
+    const sync = () => {
+      setHash(window.location.hash);
+      setNavigation(current => current + 1);
+    };
     sync();
     window.addEventListener('hashchange', sync);
     window.addEventListener('popstate', sync);
@@ -371,7 +391,7 @@ export default function GitBrowser() {
   return (
     <section className="view active status-page repo-browser git-browser" id="view-git">
       {warning && <p role="status">{warning}</p>}
-      {lib ? <Project key={id + ':' + page.ref} id={id} page={page} heading={heading}
+      {lib ? <Project key={id + ':' + page.ref} id={id} page={page} heading={heading} navigation={navigation} replaceHash={setHash}
         starred={stars.includes(id)} toggle={() => toggle(id)} back={() => {
           window.history.pushState(null, '', withBase('/git'));
           setHash('');
@@ -379,7 +399,7 @@ export default function GitBrowser() {
         }} /> : <>
         <header className="portal-page-head">
           <h1 ref={heading} tabIndex={-1}>Git</h1>
-          <p className="lead">Browse library source code, read commit history or check out a branch or release tag.</p>
+          <p className="lead">Browse source code, track issues and review pull requests in each library.</p>
           <div className="status-links">
             <Link href="/repository">Go Repository →</Link>
             <Link href="/developers#git">Cloning guide →</Link>
