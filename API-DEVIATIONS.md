@@ -323,9 +323,11 @@ additive — nothing in React's surface changes shape because of it.
 - **Keys only need to be unique among siblings**, not globally.
 - **A change of element type remounts**, discarding hook state, even when the
   new type renders identical output.
-- **Effect ordering**: layout effects run before any passive effect, both in
-  tree order; each effect's previous cleanup runs immediately before its new
-  body; unmount cleanups run leaves-first.
+- **Effect mount/update ordering**: insertion effects and layout cleanups run
+  child-first, followed by child-first layout setup, then passive cleanups and
+  passive setups in separate child-first passes. The port still unmounts
+  effect cleanups leaves-first rather than React's parent-first deletion
+  order; StrictMode's development-only effect replay is not implemented.
 - **Deps semantics**: `nil` means every render, empty non-nil means mount only.
 - **Providers render transparently** — wrapping a subtree in a provider never
   changes the shape of the output.

@@ -62,7 +62,7 @@ all of it. What is left is the long tail:
 
 - [ ] `UseSyncExternalStore` server-snapshot argument, once there is anything to
       hydrate.
-- [ ] `UseEffectEvent` (React's `useEffectEvent`) for reading latest props from
+- [x] `UseEffectEvent` (React's `useEffectEvent`) for reading latest props from
       an effect without adding a dependency.
 - [ ] Dependency-list linting: a `go vet`-style analyzer that flags a captured
       variable missing from a deps list. This is where most React bugs live and

@@ -1,6 +1,7 @@
 package react
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -32,7 +33,7 @@ func memoCompute[T any](kind string, create func() T, deps []any) T {
 
 	v := create()
 	h.value = memoBox[T]{v: v}
-	h.deps = deps
+	h.deps = slices.Clone(deps)
 	return v
 }
 
