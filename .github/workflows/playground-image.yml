@@ -1,0 +1,80 @@
+name: Playground image
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docker/playground-go/**'
+      - '.github/workflows/playground-image.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playground-image
+  cancel-in-progress: false
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TEAM_ID: ${{ secrets.VERCEL_ORG_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+      - name: Build, verify and push Go image
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 -t go-playground:1.25.2 docker/playground-go
+          docker run --rm --network none go-playground:1.25.2 go version
+          vercel vcr login docker --project "$VERCEL_PROJECT_ID" --scope "$VERCEL_TEAM_ID" --token "$VERCEL_TOKEN"
+          vercel vcr build docker docker/playground-go go:1.25.2 --platform linux/amd64 --push --project "$VERCEL_PROJECT_ID" --scope "$VERCEL_TEAM_ID" --token "$VERCEL_TOKEN"
+      - name: Execute a Go program in the Vercel image
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/playground-smoke"
+          cd "$RUNNER_TEMP/playground-smoke"
+          npm install --no-audit --no-fund @vercel/sandbox@3.0.0
+          cat > smoke.mjs <<'JS'
+          import { Sandbox } from '@vercel/sandbox';
+          const creds = {
+            token: process.env.VERCEL_TOKEN,
+            teamId: process.env.VERCEL_TEAM_ID,
+            projectId: process.env.VERCEL_PROJECT_ID,
+          };
+          let sandbox;
+          for (let i = 0; i < 12; i++) {
+            try {
+              sandbox = await Sandbox.create({
+                ...creds, image: 'go:1.25.2', timeout: 120000,
+                networkPolicy: 'deny-all', persistent: false,
+              });
+              break;
+            } catch (error) {
+              if (i === 11 || !['image_not_ready', 'not_found'].includes(error?.json?.error?.code)) throw error;
+              await new Promise(resolve => setTimeout(resolve, 10000));
+            }
+          }
+          try {
+            await sandbox.writeFiles([
+              { path: 'go.mod', content: 'module smoke\n\ngo 1.25.2\n' },
+              { path: 'main.go', content: 'package main\nimport "fmt"\nfunc main() { fmt.Println("PLAYGROUND_GO_OK") }\n' },
+            ]);
+            const result = await sandbox.runCommand('go', ['run', '.'], { timeoutMs: 90000 });
+            if (result.exitCode !== 0 || (await result.stdout()).trim() !== 'PLAYGROUND_GO_OK') {
+              throw new Error('Go sandbox smoke test failed: ' + await result.stderr());
+            }
+            console.log('Go sandbox smoke test passed.');
+          } finally {
+            await sandbox.stop();
+          }
+          JS
+          node smoke.mjs
