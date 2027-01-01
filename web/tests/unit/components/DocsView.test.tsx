@@ -5,10 +5,10 @@ import type { DocIndex } from 'go-ui';
 
 // A minimal DocIndex the stubbed fetch returns for DocsApp's doc.json request.
 const DOC_INDEX: DocIndex = {
-  module: 'github.com/malcolmston/streamlit',
+  module: 'goported.com/streamlit',
   packages: [
     {
-      importPath: 'github.com/malcolmston/streamlit/st',
+      importPath: 'goported.com/streamlit/st',
       name: 'st',
       synopsis: 'Package st is a standard-library-only Go port of Python Streamlit.',
       doc: 'Package st is a standard-library-only Go port of Python Streamlit.',

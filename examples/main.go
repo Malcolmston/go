@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/streamlit/st"
+	"goported.com/streamlit/st"
 )
 
 func main() {
@@ -164,7 +164,7 @@ func extras(s *st.Session, t *st.Container, series []float64) {
 	t.Badge("stable", "green")
 	t.Badge("std-lib only", "violet")
 	t.LinkButton("Streamlit docs", "https://docs.streamlit.io")
-	t.PageLink("https://pkg.go.dev/github.com/malcolmston/streamlit/st", "API reference")
+	t.PageLink("https://pkg.go.dev/goported.com/streamlit/st", "API reference")
 	t.Latex(`f(x) = A\sin(2\pi x)`)
 
 	// st.markdown is safe by default: this renders as literal text, not a tag.

@@ -1,6 +1,6 @@
 # st — from-scratch, standard-library-only Go port of Python's Streamlit
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/streamlit/st.svg)](https://pkg.go.dev/github.com/malcolmston/streamlit/st)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/streamlit/st.svg)](https://pkg.go.dev/goported.com/streamlit/st)
 
 Package st is a from-scratch, standard-library-only Go port of Python's
 Streamlit: a framework for building interactive web and data apps by writing a
@@ -15,11 +15,11 @@ your app function top to bottom to produce the page.
 ## Install
 
 ```sh
-go get github.com/malcolmston/streamlit@v0.4.0
+go get goported.com/streamlit@v0.5.0
 ```
 
 ```go
-import "github.com/malcolmston/streamlit/st"
+import "goported.com/streamlit/st"
 ```
 
 ## Exported surface
@@ -182,7 +182,7 @@ import "github.com/malcolmston/streamlit/st"
 `DefaultMaxSessions`, `DefaultSessionIdleTimeout`, `DefaultMaxUploadBytes`, `DefaultMaxRequestBytes`, `DefaultMaxWidgetEntries`, `DefaultMaxWidgetStateBytes`, `DefaultMaxCacheEntries`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/streamlit/st).
+[pkg.go.dev](https://pkg.go.dev/goported.com/streamlit/st).
 
 ## Deviations from upstream
 
@@ -191,6 +191,6 @@ module-wide [`API-DEVIATIONS.md`](../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/streamlit`](..).
+MIT, as part of [`goported.com/streamlit`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

@@ -29,7 +29,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/malcolmston/streamlit/st"
+	"goported.com/streamlit/st"
 )
 
 func main() {

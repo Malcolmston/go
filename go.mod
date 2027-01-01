@@ -1,3 +1,3 @@
-module github.com/malcolmston/streamlit
+module goported.com/streamlit
 
 go 1.24

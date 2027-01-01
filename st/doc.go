@@ -50,7 +50,7 @@
 //
 //	package main
 //
-//	import "github.com/malcolmston/streamlit/st"
+//	import "goported.com/streamlit/st"
 //
 //	func main() {
 //		st.Run(app, ":8501")

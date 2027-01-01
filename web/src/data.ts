@@ -11,7 +11,7 @@ export const NODE_ACCENT = '#8cc84b';
 
 export const STREAMLIT: Lib = {
   id:"streamlit", name:"streamlit", icon:'<i class="fa-solid fa-chart-line"></i>', accent:"#ff4b4b",
-  pkg:"github.com/malcolmston/streamlit", node:"streamlit/streamlit",
+  pkg:"goported.com/streamlit", node:"streamlit/streamlit",
   repo:"https://github.com/malcolmston/streamlit", docs:"https://malcolmston.github.io/streamlit/",
   tagline:"Interactive data apps in Go.",
   blurb:"A from-scratch, standard-library-only Go port of Python's Streamlit: build interactive data and web "+
@@ -47,7 +47,7 @@ if st.button("Celebrate"):
 `import (
     "fmt"
 
-    "github.com/malcolmston/streamlit/st"
+    "goported.com/streamlit/st"
 )
 
 func main() {

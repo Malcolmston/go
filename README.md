@@ -3,8 +3,8 @@
 [![Go Test](https://github.com/Malcolmston/streamlit/actions/workflows/go-test.yml/badge.svg)](https://github.com/Malcolmston/streamlit/actions/workflows/go-test.yml)
 [![Go Lint](https://github.com/Malcolmston/streamlit/actions/workflows/go-lint.yml/badge.svg)](https://github.com/Malcolmston/streamlit/actions/workflows/go-lint.yml)
 [![Go Vuln](https://github.com/Malcolmston/streamlit/actions/workflows/go-vuln.yml/badge.svg)](https://github.com/Malcolmston/streamlit/actions/workflows/go-vuln.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/streamlit.svg)](https://pkg.go.dev/github.com/malcolmston/streamlit)
-[![Go Report Card](https://goreportcard.com/badge/github.com/malcolmston/streamlit)](https://goreportcard.com/report/github.com/malcolmston/streamlit)
+[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/streamlit.svg)](https://pkg.go.dev/goported.com/streamlit)
+[![Go Report Card](https://goreportcard.com/badge/goported.com/streamlit)](https://goreportcard.com/report/goported.com/streamlit)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/Malcolmston/streamlit)](go.mod)
 [![Release](https://img.shields.io/github/v/release/Malcolmston/streamlit?sort=semver)](https://github.com/Malcolmston/streamlit/releases)
 [![Last Commit](https://img.shields.io/github/last-commit/Malcolmston/streamlit)](https://github.com/Malcolmston/streamlit/commits)
@@ -29,7 +29,7 @@ external charting library.
 ## Installation
 
 ```sh
-go get github.com/malcolmston/streamlit
+go get goported.com/streamlit
 ```
 
 Requires Go 1.24+.
@@ -45,7 +45,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/streamlit/st"
+	"goported.com/streamlit/st"
 )
 
 func main() {
@@ -167,7 +167,7 @@ and the resource limits.
 
 ## Documentation
 
-- Full API reference on [pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/streamlit/st).
+- Full API reference on [pkg.go.dev](https://pkg.go.dev/goported.com/streamlit/st).
 - [The execution model](docs/execution-model.md) — reruns, widget identity and
   keys, the three state lifetimes, `Stop`/`Rerun`, caching. Read this one first.
 - [Security notes](docs/security.md) — escaping, the URL allowlist, origin
