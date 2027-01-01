@@ -1,26 +1,33 @@
-name: Cloudflare preview
+name: Cloudflare production (manual)
 
-# The staging deployment remains separate from production until all migration
-# gates pass. Do not deploy it automatically on main yet.
+# This Worker now serves the live domain. Keep deployments manual until the
+# remaining migration gates pass and CI credentials have been verified.
 on:
   workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: Deploy to the live goported.com Worker
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-preview
-  cancel-in-progress: true
+  group: cloudflare-production
+  cancel-in-progress: false
 
 jobs:
-  preview:
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_production
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.NEXT_PUBLIC_SENTRY_DSN }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-      NEXT_PUBLIC_DEPLOY_ENV: cloudflare-preview
+      NEXT_PUBLIC_DEPLOY_ENV: cloudflare-production
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,6 +46,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
       - run: pnpm cf:build
-      - run: pnpm cf:deploy:preview
-      - name: Verify public preview
-        run: pnpm cf:verify https://goported-migration-preview.malcolmstone11.workers.dev
+      - run: pnpm cf:deploy
+      - name: Verify live domain
+        run: pnpm cf:verify https://goported.com

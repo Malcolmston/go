@@ -16,7 +16,7 @@
     "CHAT_SANDBOX_ENABLED": "false",
     "LIVE_PARITY_SANDBOX_ENABLED": "false",
     "CHAT_MODEL": "@cf/openai/gpt-oss-20b",
-    "NEXT_PUBLIC_DEPLOY_ENV": "cloudflare-preview"
+    "NEXT_PUBLIC_DEPLOY_ENV": "cloudflare-production"
   },
   "observability": {
     "enabled": true,
@@ -51,6 +51,16 @@
         "limit": 20,
         "period": 60
       }
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "www.goported.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "goported.com",
+      "custom_domain": true
     }
   ]
 }

@@ -1,8 +1,16 @@
-# Cloudflare migration (staging)
+# Cloudflare migration — production website cutover
 
-This branch adds a separate Cloudflare Workers preview for the existing Next.js app. It must not replace production until functional parity is verified. The Vercel workflow and registrar settings remain unchanged during staging.
+On 2027-01-01 the owner approved moving the public site to Cloudflare while native execution remains disabled. The existing Worker (internal name `goported-migration-preview`) now serves both the apex and www hostnames. The Vercel project is retained for rollback and the registration remains with Vercel. This is not full functional parity yet.
 
-## Build and preview
+## Verified live
+
+- The Cloudflare zone is active using `dante.ns.cloudflare.com` and `marge.ns.cloudflare.com`; the registry delegation and public TLS were verified. The original Vercel DNS records were copied before delegation. The apex and www use managed Worker records; the existing wildcard Vercel CNAME is retained temporarily. The existing CAA records are preserved.
+- Public HTTPS returned 200 for both hosts before reinstating the original www-to-apex 307 redirect; the Cloudflare redirect preserves the path and query string. Always Use HTTPS is enabled.
+- `pnpm cf:verify https://goported.com` passed against production: core APIs, all 106 library routes and all 106 Go vanity import paths.
+- The assistant uses Workers AI and documentation tools. Live streaming and searchSymbols execution were verified on the same Worker before the custom domain switch. The assistant is limited to 2,048 output tokens, 3 requests/minute per IP and 20 requests/minute per Cloudflare location (approximate rate limits, not a hard global budget).
+- Sentry browser DSN is configured. Server event delivery and source maps remain unverified. Cloudflare observability is sampled to avoid excessive log charges.
+
+## Build and deployment
 
 Use Node 22+ and pnpm 10.33.0. Clone without recursive submodules (the project has a cyclic submodule graph).
 
@@ -10,27 +18,28 @@ Use Node 22+ and pnpm 10.33.0. Clone without recursive submodules (the project h
 pnpm install --frozen-lockfile
 pnpm cf:build
 pnpm cf:preview
-# In a second terminal, using the preview URL:
+# In a second terminal:
 pnpm cf:verify http://127.0.0.1:8787
 ```
 
-The preview uses OpenNext and static asset hosting on Workers. The build additionally copies the generated corpus into Wrangler text modules so the existing synchronous data loaders can read it from the Workers virtual filesystem. The read-only smoke test passed locally and on the deployed Cloudflare preview for the core APIs, all 106 library routes and all 106 Go vanity imports. Preview: https://goported-migration-preview.malcolmstone11.workers.dev (AI-enabled deployment version c84e7422-7c47-458e-bdea-82a07fd72e84 (before the DSN secret update)). Native sandbox and parity execution are not migrated yet. The assistant uses Workers AI with its package-documentation tools; live streaming and searchSymbols tool execution passed. The Cloudflare assistant is limited to 2,048 output tokens, 3 requests/minute per IP and 20 requests/minute per Cloudflare location (approximate rate limits, not a hard global budget). The Sentry browser DSN has been configured, but server event delivery and source-map upload still require verification. The preview bundle was approximately 8.8 MiB compressed, so monitor the 10 MiB Workers Paid bundle limit as the corpus grows. The preview config has no custom domain and does not request access to Vercel snapshots or credentials. The manual GitHub preview workflow is prepared but has not been run; repository secrets for the account ID and Sentry DSN are set, while a scoped Cloudflare deployment API token is still needed. Cloudflare CLI zone-management authorization expired before approval; renew it before attempting DNS migration. Cloudflare observability is sampled to avoid excessive log charges. The adapter requires Next 15.5.31 or later in the 15.5 series.
+OpenNext serves the existing Next.js app and static assets on Workers; the build copies the corpus into Wrangler text modules for synchronous data loaders. The compressed Worker bundle is approximately 8.8 MiB, close to the 10 MiB Workers Paid limit. Monitor this as the corpus grows. The adapter requires Next 15.5.31 or later in the 15.5 series.
 
-To deploy the preview from an already authorized Cloudflare CLI:
+**The following command deploys the live site, not a disposable preview:**
 
 ```sh
-pnpm cf:deploy:preview
+pnpm cf:deploy
+pnpm cf:verify https://goported.com
 ```
 
-## Production gates
+The production manual workflow is prepared, not yet run or merged. Repository secrets for Cloudflare account ID and Sentry DSN are set. Cloudflare rejected the creation of a per-Worker scoped deployment token through CLI OAuth; configure an account-owned token with Editor scoped to this Worker through Cloudflare, then set it as the GitHub encrypted secret. Do not grant account-wide Workers write access merely to work around the rejection. The workflow requires explicit production confirmation on main. The current deployment was built with the preview telemetry label; the next build uses the production label.
 
-- Test all library pages, documentation, Go vanity import discovery (`?go-get=1`), search, GraphQL, release and security pages, and static assets on the actual Workers runtime.
-- Replace Vercel snapshot-based playground and sandbox parity services with isolated, short-lived Cloudflare compute. Preserve no-secret/no-network isolation where required, file/output/time bounds, rate limits, cleanup and cost controls. Native Go binaries and other language processes cannot execute directly inside Workers.
-- Migrate the prepared live-parity artifacts and test the existing evidence and identity checks for each runner. Regenerate and verify the example dependency cache for all 106 libraries; do not reuse Vercel snapshot IDs.
-- Workers AI text streaming and documentation grounding are verified in preview; optional isolated execution is still pending.
-- Verify Sentry browser and server event delivery and configure build-time source-map upload through encrypted secrets; the existing sensitive source-map token could not be exported. Review remaining Upstash or other credentials for actual usage.
-- Finish configuring and test GitHub deployment to Cloudflare, retaining nonrecursive checkout and the existing checks. Do not run the Vercel and Cloudflare production pipelines in parallel indefinitely.
-- Copy DNS records into the Cloudflare zone before changing authoritative nameservers. Attach both apex and www hostnames, preserve redirects and TLS, and verify Go module resolution.
-- Remove only this project's Vercel deployment, credentials, and associated sandbox resources after production health/feature verification; do not touch other Vercel projects or the domain registration before the registrar transfer completes.
+## Remaining gates before Vercel removal
 
-The domain was registered with Vercel on 2027-01-01. Vercel's 60-day transfer restriction applies separately from DNS hosting; check registrar eligibility around 2027-03-02. Keep the domain registered and renewed until transfer completes.
+- Replace Vercel snapshot-based playground and live parity services with isolated, short-lived Cloudflare compute. Preserve no-secret/no-network isolation where required, file/output/time bounds, rate limits, cleanup and cost controls. Native Go binaries and other languages cannot execute directly inside Workers.
+- Migrate the live-parity artifacts and test evidence and identity checks for each runner. Regenerate and verify example dependency caches for all 106 libraries without reusing Vercel snapshot IDs.
+- Verify optional assistant isolated execution; native sandbox flags remain disabled.
+- Verify Sentry browser and server delivery and encrypted build-time source-map upload; existing sensitive source-map token could not be exported. Review other credentials for actual use.
+- Finish and test GitHub deployment and transition off the Vercel pipeline.
+- Remove the temporary wildcard Vercel DNS record once any remaining subdomain dependencies are ruled out. Remove only this project's Vercel deployment, credentials and associated sandbox resources following production feature parity; do not touch other Vercel projects or the domain registration before registrar transfer.
+
+The domain was registered with Vercel on 2027-01-01. The 60-day registrar transfer restriction is separate from DNS hosting; check eligibility around 2027-03-02. Keep registration and renewal intact until transfer completes.
