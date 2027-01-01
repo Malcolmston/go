@@ -1,3 +1,3 @@
-module github.com/malcolmston/rrule
+module goported.com/rrule
 
 go 1.24.7

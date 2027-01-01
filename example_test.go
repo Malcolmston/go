@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malcolmston/rrule"
+	"goported.com/rrule"
 )
 
 // implExampleStart is the anchor the examples share.

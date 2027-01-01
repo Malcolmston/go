@@ -65,7 +65,7 @@ event* recurs, and to interoperate with anything that speaks iCalendar.
 ## Install
 
 ```sh
-go get github.com/malcolmston/rrule
+go get goported.com/rrule
 ```
 
 Requires Go 1.24 or newer.
