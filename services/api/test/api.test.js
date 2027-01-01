@@ -11,6 +11,7 @@ function fixture() {
   db.exec(readFileSync(new URL('../migrations/0001_contributions.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0002_dashboard.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0003_publication_guards.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0004_guard_nulls.sql',import.meta.url),'utf8'));
   let readBarrier=null;
   function synchronizeNextTwoLoads(){
     let count=0, release;
@@ -186,6 +187,7 @@ test('dashboard authenticates, protects sessions, reviews immutable exact change
  assert.equal((await request(path+'/review',{method:'POST',cookie:rev,form:{revision:'1',decision:'approved',note:'Reviewed'}})).status,303);
  assert.throws(()=>db.prepare('UPDATE code_proposals SET new_text=? WHERE id=?').run('tampered',id));
  assert.throws(()=>db.prepare("UPDATE code_proposals SET state='published',revision=revision+1 WHERE id=?").run(id));
+ assert.throws(()=>db.prepare("UPDATE code_proposals SET state='queued',publisher_id='publisher',last_actor='publisher',revision=revision+1 WHERE id=?").run(id));
  assert.equal((await request(path+'/queue',{method:'POST',cookie:rev,form:{revision:'2',note:'tests'}})).status,403);
  current=commit;assert.equal((await request(path+'/queue',{method:'POST',cookie:pub,form:{revision:'2',note:'reviewed validation'}})).status,409);
  current=base;assert.equal((await request(path+'/queue',{method:'POST',cookie:pub,form:{revision:'2',note:'reviewed validation'}})).status,303);
