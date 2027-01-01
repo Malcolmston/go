@@ -97,11 +97,11 @@ function clipBytes(s: string, max: number): string {
 // Per-language toolchain + default command. All commands avoid the network:
 //   - TypeScript runs via Node's native type-stripping (Node ≥22.6 / node24),
 //     the same mechanism this repo uses in its own scripts — no npm install.
-//   - Go uses the universal image and `go run .`; if the image has no Go
-//     toolchain we detect exit 127 and degrade clearly rather than hang.
+//   - Go uses the project's pinned VCR image built by playground-image.yml;
+//     Vercel's universal image does not contain the Go toolchain.
 interface Toolchain {
   // Either a managed runtime or an image is passed to Sandbox.create().
-  create: { runtime: 'node24' | 'python3.13' } | { image: 'universal' };
+  create: { runtime: 'node24' | 'python3.13' } | { image: 'go:1.25.2' };
   entry: string; // default entry file if the model didn't supply a command
   command: string[]; // default argv
 }
@@ -119,7 +119,7 @@ function toolchainFor(language: Language): Toolchain {
     case 'python':
       return { create: { runtime: 'python3.13' }, entry: 'main.py', command: ['python3', 'main.py'] };
     case 'go':
-      return { create: { image: 'universal' }, entry: 'main.go', command: ['go', 'run', '.'] };
+      return { create: { image: 'go:1.25.2' }, entry: 'main.go', command: ['go', 'run', '.'] };
   }
 }
 
@@ -151,7 +151,7 @@ const inputSchema = z.object({
     .max(64)
     .optional()
     .describe(
-      'Go only: a malcolmston library id (e.g. "express", "jwt") to demonstrate. When set, a go.mod is created requiring github.com/malcolmston/<id> and `go mod tidy` runs first. Needs network; degrades clearly if unavailable.',
+      'Go only: a malcolmston library id (e.g. "express", "jwt") to demonstrate. When set, `go mod tidy` resolves the program imports through the public Go module proxy before offline execution. Needs network for dependency resolution; degrades clearly if unavailable.',
     ),
 });
 
@@ -181,6 +181,14 @@ async function executeInSandbox(input: RunCodeInput): Promise<RunCodeResult> {
     return { stdout: '', stderr: '', exitCode: -1, durationMs: 0, timedOut: false, note: filesRejection };
   }
 
+  const moduleId = input.language === 'go' ? input.goModule?.trim().toLowerCase() : undefined;
+  if (input.language === 'go' && input.goModule && (!moduleId || !LIBRARY_RE.test(moduleId))) {
+    return {
+      stdout: '', stderr: '', exitCode: -1, durationMs: 0, timedOut: false,
+      note: 'Rejected: invalid malcolmston library id.',
+    };
+  }
+
   const tc = toolchainFor(input.language);
   const creds = sandboxCredentials();
   const started = Date.now();
@@ -196,39 +204,28 @@ async function executeInSandbox(input: RunCodeInput): Promise<RunCodeResult> {
       ...(creds ?? {}),
       ...tc.create,
       timeout: SANDBOX_TIMEOUT_MS,
+      persistent: false,
+      // Standalone snippets never need internet access. Resolve Go modules
+      // only through the public module proxy and checksum service.
+      networkPolicy: moduleId
+        ? { allow: ['proxy.golang.org', 'sum.golang.org', 'storage.googleapis.com'] }
+        : 'deny-all',
       signal: ac.signal,
     });
 
-    // Build the file set. For a Go module demo, synthesize a go.mod (unless the
-    // model already supplied one) so `go mod tidy` / `go run` resolve the port.
+    // All Go programs need a module for the default `go run .` command.
+    // Do not invent a v0.0.0 dependency: go mod tidy resolves actual imports
+    // against released module versions or valid pseudo-versions.
     const files = input.files.map((f) => ({ path: f.path, content: f.content }));
-    let goModuleNote: string | undefined;
-    if (input.language === 'go' && input.goModule) {
-      const id = input.goModule.trim().toLowerCase();
-      if (!LIBRARY_RE.test(id)) {
-        return {
-          stdout: '',
-          stderr: '',
-          exitCode: -1,
-          durationMs: Date.now() - started,
-          timedOut: false,
-          note: `Rejected: "${clipBytes(input.goModule, 40)}" is not a valid malcolmston library id.`,
-        };
-      }
-      if (!files.some((f) => f.path === 'go.mod')) {
-        files.push({
-          path: 'go.mod',
-          content: `module sandbox\n\ngo 1.23\n\nrequire github.com/malcolmston/${id} v0.0.0\n`,
-        });
-      }
-      goModuleNote = `Attempted to fetch github.com/malcolmston/${id}; if the sandbox has no network the fetch fails and this run degrades.`;
+    if (input.language === 'go' && !files.some((f) => f.path === 'go.mod')) {
+      files.push({ path: 'go.mod', content: 'module sandbox\n\ngo 1.25.2\n' });
     }
 
-    await sandbox.writeFiles(files);
+    await sandbox.writeFiles(files, { signal: ac.signal });
 
     // Go with a module dependency needs its graph resolved first. This requires
     // network; on failure we still return its stderr so the degrade is visible.
-    if (input.language === 'go' && input.goModule) {
+    if (moduleId) {
       const tidy = await sandbox.runCommand('go', ['mod', 'tidy'], {
         timeoutMs: RUN_TIMEOUT_MS,
         signal: ac.signal,
@@ -241,12 +238,13 @@ async function executeInSandbox(input: RunCodeInput): Promise<RunCodeResult> {
           exitCode: tidy.exitCode,
           durationMs: Date.now() - started,
           timedOut: false,
-          note:
-            'go mod tidy failed — the sandbox likely has no network access to fetch the module. ' +
-            (goModuleNote ?? ''),
+          note: 'Go dependency resolution failed; inspect the compiler output.',
         };
       }
     }
+
+    // Dependency downloads are complete. User code runs without internet.
+    if (moduleId) await sandbox.updateNetworkPolicy('deny-all', { signal: ac.signal });
 
     // Run the command. A custom command goes through `sh -c`; the default argv
     // runs directly. Either way, no env is forwarded.
@@ -267,7 +265,7 @@ async function executeInSandbox(input: RunCodeInput): Promise<RunCodeResult> {
     const note =
       finished.exitCode === 127
         ? `The ${input.language} toolchain was not found in the sandbox image.`
-        : goModuleNote;
+        : undefined;
 
     return {
       stdout,

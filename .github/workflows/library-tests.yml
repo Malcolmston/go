@@ -1,9 +1,8 @@
 name: Library tests
 
-# Runs each bundled outside library's own Go test suite from within the
-# aggregator, one job per submodule. Pulls each submodule's latest main so this
-# also catches upstream drift, not just the pinned commit.
-
+# Test the exact libraries integrated into go.work, including first-party
+# modules and new submodules, without maintaining a second manual list.
+# Scheduled runs additionally check the latest upstream submodule commits.
 on:
   push:
     branches: ["main"]
@@ -16,36 +15,13 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: ${{ matrix.lib }}
+  libraries:
+    name: Library shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        # Every submodule that actually contains a Go module. The remaining
-        # entries in .gitmodules are still-empty placeholders for planned ports
-        # (README → "Planned ports"); listing one here would produce a job that
-        # silently passes on zero packages, which is worse than no job at all.
-        # Keep this list in sync with the `use` block of /go.work.
-        lib:
-          - algebra
-          - chalk
-          - express
-          - fastmcp
-          - jose
-          - jq
-          - markdown
-          - morgan
-          - opencv
-          - passport
-          - rrule
-          - socket.io
-          - streamlit
-          - yaml
-          - zod
-          - jsonpatch
-          - commander
-          - xmlparser
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,23 +29,82 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.work
-          cache: true
-      - name: Pull latest ${{ matrix.lib }}
-        run: git submodule update --remote --checkout -- "${{ matrix.lib }}"
-      # Without this, a submodule that failed to check out leaves an empty
-      # directory and `go build ./...` / `go test ./...` exit 0 having compiled
-      # nothing — a green tick for an untested library.
-      - name: Assert ${{ matrix.lib }} is a populated Go module
+          cache: false
+      - name: Build and race-test workspace libraries
+        env:
+          SHARD: ${{ matrix.shard }}
+          EVENT: ${{ github.event_name }}
+        shell: bash
         run: |
-          set -euo pipefail
-          lib='${{ matrix.lib }}'
-          [ -f "$lib/go.mod" ] || { echo "::error::$lib/go.mod is missing — submodule not checked out"; exit 1; }
-          n=$(find "$lib" -name '*.go' -not -path '*/.git/*' | wc -l)
-          echo "$lib contains $n .go files"
-          [ "$n" -gt 0 ] || { echo "::error::$lib contains no Go source"; exit 1; }
-      - name: Build + test ${{ matrix.lib }}
-        working-directory: ${{ matrix.lib }}
+          set -uo pipefail
+          mapfile -t libs < <(go work edit -json go.work | jq -r '.Use[].DiskPath | sub("^\\./"; "") | select(contains("/") | not)' | sort -u)
+          if [ "${#libs[@]}" -eq 0 ]; then
+            echo "::error::No workspace modules found"
+            exit 1
+          fi
+          failed=0
+          for i in "${!libs[@]}"; do
+            if (( i % 8 != SHARD )); then continue; fi
+            lib="${libs[$i]}"
+            echo "::group::$lib"
+            if [[ "$EVENT" == schedule ]] && git ls-files --stage -- "$lib" | grep -q '^160000 '; then
+              if ! git submodule update --remote --checkout -- "$lib"; then
+                echo "::error::$lib upstream checkout failed"
+                failed=1
+                echo "::endgroup::"
+                continue
+              fi
+            fi
+            if [[ ! -f "$lib/go.mod" ]] || [[ -z "$(find "$lib" -name '*.go' -print -quit)" ]]; then
+              echo "::error::$lib is not a populated Go module"
+              failed=1
+            elif ! (cd "$lib" && GOWORK=off go build ./... && GOWORK=off go test -race -count=1 ./...); then
+              echo "::error::$lib build or tests failed"
+              failed=1
+            else
+              echo "PASS $lib"
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
+
+  examples:
+    name: Example shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.work
+          cache: false
+      - name: Compile and test examples
+        env:
+          SHARD: ${{ matrix.shard }}
+        shell: bash
         run: |
-          set -euo pipefail
-          go build ./...
-          go test -race ./...
+          set -uo pipefail
+          mapfile -t examples < <(find examples -mindepth 2 -maxdepth 2 -name go.mod -print | sort)
+          if [ "${#examples[@]}" -eq 0 ]; then
+            echo "::error::No example modules found"
+            exit 1
+          fi
+          failed=0
+          for i in "${!examples[@]}"; do
+            if (( i % 4 != SHARD )); then continue; fi
+            dir="$(dirname "${examples[$i]}")"
+            echo "::group::$dir"
+            if ! (cd "$dir" && GOWORK=off go test -count=1 ./...); then
+              echo "::error::$dir failed"
+              failed=1
+            else
+              echo "PASS $dir"
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
