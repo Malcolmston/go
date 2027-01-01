@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/nextjs';
+import { CLAUDE_MODEL } from '../../../src/claudeConfig';
 
 const toolNames = new Set(['findLibraries', 'getConnections', 'searchSymbols', 'getExample', 'getSecurityNotes', 'runCode']);
 const agentName = 'GoPorted Ask';
@@ -16,9 +17,9 @@ function endSpan(span: Sentry.Span | undefined, outcome: Outcome) {
 // Each invocation owns its spans. The route returns before the stream finishes,
 // and multiple tools may overlap. Never forward SDK callback objects to Sentry.
 // In particular call IDs are local map keys only, never span attributes.
-export function monitorAsk(cloudflare: boolean, signal: AbortSignal) {
+export function monitorAsk(signal: AbortSignal) {
   const started = Date.now();
-  const model = cloudflare ? '@cf/openai/gpt-oss-20b' : 'gateway';
+  const model = CLAUDE_MODEL;
   const agent = Sentry.startInactiveSpan({
     name: 'invoke_agent ' + agentName, op: 'gen_ai.invoke_agent',
     attributes: { 'gen_ai.operation.name': 'invoke_agent', 'gen_ai.agent.name': agentName },
@@ -73,7 +74,7 @@ export function monitorAsk(cloudflare: boolean, signal: AbortSignal) {
           name: 'chat ' + model, op: 'gen_ai.chat', parentSpan: agent,
           attributes: {
             'gen_ai.operation.name': 'chat', 'gen_ai.agent.name': agentName,
-            'gen_ai.request.model': model, 'gen_ai.provider.name': cloudflare ? 'cloudflare' : 'vercel.ai_gateway',
+            'gen_ai.request.model': model, 'gen_ai.provider.name': 'anthropic',
           },
         }));
       },

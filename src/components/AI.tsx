@@ -70,7 +70,7 @@ export function AI({ assistant = false, decimal }: AIProps) {
         <h2>The site assistant</h2>
         <div>
           <p>{assistant ? (
-            <>The <Link href="/ask">Go assistant</Link> searches the API index and can retrieve
+            <>The <Link href="/ask">Claude assistant</Link> searches the API index and can retrieve
               runnable projects. Check its citations against the source before using an answer.</>
           ) : (
             <>This deployment uses <Link href="/ask">documentation search</Link>. It finds
@@ -78,7 +78,7 @@ export function AI({ assistant = false, decimal }: AIProps) {
           )}</p>
           <details>
             <summary>What can the optional AI assistant access?</summary>
-            <p>When a deployment sets <code>CHAT_MODEL</code>, the assistant can cite API entries,
+            <p>Claude can cite API entries,
               retrieve examples and look up <Link href="/security">recorded security findings</Link>.
               Those records describe affected versions and any documented fixes.</p>
             <p>Code execution in chat requires <code>CHAT_SANDBOX_ENABLED</code>. With that option enabled,
