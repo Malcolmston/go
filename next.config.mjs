@@ -3,6 +3,10 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Vercel refuses prebuilt function references to VCS metadata. None of
+// these files is required by the app; keep them out of every route trace.
+const vcsTraceExcludes = ['.git', '.git/**', '**/.git', '**/.git/**', '.gitmodules', '**/.gitmodules', '.hg', '.hg/**', '**/.hg', '**/.hg/**', '.svn', '.svn/**', '**/.svn', '**/.svn/**', 'CVS', 'CVS/**', '**/CVS', '**/CVS/**'];
+
 // public/ holds generated, browser-fetched data bundles (public/docs/<lib>.json,
 // search-index.json, graph.json, parity.json). Next serves everything under
 // public/ with `cache-control: public, max-age=0`, so a repeat visit re-downloads
@@ -52,6 +56,10 @@ const nextConfig = {
   // and force-include the JSON data the /api routes read via fs (dynamic reads
   // the tracer can't infer).
   outputFileTracingRoot: __dirname,
+  outputFileTracingExcludes: {
+    '/*': vcsTraceExcludes,
+    'next-server': vcsTraceExcludes,
+  },
   outputFileTracingIncludes: {
     '/api/**': ['api/_data/**', 'api/_lib/**'],
   },
