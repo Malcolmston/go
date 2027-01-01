@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // The components the rendering tests share. They are package-level vars rather

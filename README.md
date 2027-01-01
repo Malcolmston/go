@@ -1,8 +1,8 @@
 # react
 
 [![Go Test](https://github.com/Malcolmston/react/actions/workflows/go-test.yml/badge.svg)](https://github.com/Malcolmston/react/actions/workflows/go-test.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/react.svg)](https://pkg.go.dev/github.com/malcolmston/react)
-[![Go Report Card](https://goreportcard.com/badge/github.com/malcolmston/react)](https://goreportcard.com/report/github.com/malcolmston/react)
+[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/react.svg)](https://pkg.go.dev/goported.com/react)
+[![Go Report Card](https://goreportcard.com/badge/goported.com/react)](https://goreportcard.com/report/goported.com/react)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/Malcolmston/react)](go.mod)
 [![Release](https://img.shields.io/github/v/release/Malcolmston/react?sort=semver)](https://github.com/Malcolmston/react/releases)
 [![Last Commit](https://img.shields.io/github/last-commit/Malcolmston/react)](https://github.com/Malcolmston/react/commits)
@@ -27,12 +27,12 @@ Standard library only. The [shared Go collection](https://github.com/Malcolmston
 tracked as the [`reactcli`](reactcli) submodule; it keeps its own Go module,
 release history and dependencies. To work on both together, run
 `git submodule update --init -- reactcli`. The published install command remains
-`go install github.com/malcolmston/reactcli@latest`.
+`go install goported.com/reactcli@latest`.
 
 ## Install
 
 ```sh
-go get github.com/malcolmston/react@v0.1.0
+go get goported.com/react@v0.2.0
 ```
 
 Requires **Go 1.24+** (the package uses generics and range-over-int).
@@ -45,7 +45,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // Components are a named function type, so a func literal must be given that

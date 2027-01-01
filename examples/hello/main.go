@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // Greeting is a component. Note the type: react.Component, not a bare

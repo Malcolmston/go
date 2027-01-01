@@ -33,7 +33,7 @@ import (
 	"reflect"
 	"sort"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // TargetVersion is the React version this encoder was verified against by

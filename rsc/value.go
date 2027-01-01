@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // React encodes values that JSON cannot represent as strings with a "$" prefix,

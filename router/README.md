@@ -1,9 +1,9 @@
-# router — Go port of react-router v7's declarative routing, built on github.com/malcolmston/react
+# router — Go port of react-router v7's declarative routing, built on goported.com/react
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/malcolmston/react/router.svg)](https://pkg.go.dev/github.com/malcolmston/react/router)
+[![Go Reference](https://pkg.go.dev/badge/goported.com/react/router.svg)](https://pkg.go.dev/goported.com/react/router)
 
 Package router is a Go port of react-router v7's declarative routing, built on
-`github.com/malcolmston/react`.
+`goported.com/react`.
 
 A route table is data, a URL is matched against it by specificity, and the
 winning chain of routes renders as nested components:
@@ -29,12 +29,12 @@ directory rather than its own GitHub repository, so it is **not fetchable with
 `go get`** yet. Use it through the committed `go.work`, or add a `replace`:
 
 ```
-require github.com/malcolmston/react v0.0.0
-replace github.com/malcolmston/react => ../path/to/go/react
+require goported.com/react v0.0.0
+replace goported.com/react => ../path/to/go/react
 ```
 
 ```go
-import "github.com/malcolmston/react/router"
+import "goported.com/react/router"
 ```
 
 Local version: `0.1.0` (see [`VERSION`](../VERSION)).
@@ -126,7 +126,7 @@ Local version: `0.1.0` (see [`VERSION`](../VERSION)).
 `ActiveClassProp`, `EndProp`
 
 Full signatures, doc comments and every runnable example are on
-[pkg.go.dev](https://pkg.go.dev/github.com/malcolmston/react/router).
+[pkg.go.dev](https://pkg.go.dev/goported.com/react/router).
 
 ## Deviations from upstream
 
@@ -135,6 +135,6 @@ module-wide [`API-DEVIATIONS.md`](../API-DEVIATIONS.md).
 
 ## License
 
-MIT, as part of [`github.com/malcolmston/react`](..).
+MIT, as part of [`goported.com/react`](..).
 An independent re-implementation, not affiliated with or endorsed by the
 original project.

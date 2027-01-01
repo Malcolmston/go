@@ -114,7 +114,7 @@ func CreateRef[T any]() *Ref[T] {
 //     [RegisterTransparentType] — which covers *[MemoType], *[LazyType], the
 //     Suspense, StrictMode, Profiler and ErrorBoundary markers, every context
 //     provider, and marker types declared by other packages such as
-//     [github.com/malcolmston/react/rsc].
+//     [goported.com/react/rsc].
 //
 // Typed nil pointers are rejected even when their type is registered: a
 // (*MemoType)(nil) passes the type test but its handler panics on the nil, so

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // The round trip: a payload this encoder produced, handed to React's own client

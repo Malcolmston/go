@@ -3,7 +3,7 @@ package router
 import (
 	"testing"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // renderLink renders one element inside a Router at path and returns the HTML.

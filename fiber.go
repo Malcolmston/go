@@ -255,7 +255,7 @@ func RegisterElementRenderer(sample any, fn func(f *fiber)) {
 // It exists because [RegisterElementRenderer] takes a handler over the internal
 // fiber type, which no package outside this one can name. A marker element — a
 // reference to a component that will be rendered somewhere else entirely, as in
-// [github.com/malcolmston/react/rsc] — needs its children reconciled normally
+// [goported.com/react/rsc] — needs its children reconciled normally
 // while remaining identifiable by its own type to whoever walks the result.
 // This is the supported way to declare one from another package.
 func RegisterTransparentType(sample any) {

@@ -3,7 +3,7 @@ package router
 import (
 	"net/url"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // This file is the read side of the package: the hooks a route component uses

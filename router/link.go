@@ -3,7 +3,7 @@ package router
 import (
 	"strings"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // This file holds the three elements that are about *going somewhere*: [Link],

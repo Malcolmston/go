@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // renderIn renders body at path inside a Router over routes, and returns the

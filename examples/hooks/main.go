@@ -14,7 +14,7 @@ import (
 	"log"
 	"strings"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // theme is context: a value any depth of the tree can read without every

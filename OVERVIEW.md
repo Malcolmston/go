@@ -5,7 +5,7 @@ components, props, hooks, context, reconciliation, Suspense — onto Go's runtim
 It depends only on the standard library and compiles into whatever binary uses
 it.
 
-- `github.com/malcolmston/react` — the whole port; one package, no sub-packages.
+- `goported.com/react` — the whole port; one package, no sub-packages.
 
 The thing it deliberately does *not* port is the browser. There is no DOM, no
 event system and no scheduler here, so the output of a render is HTML text
@@ -270,7 +270,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 var Item react.Component = func(p react.Props) react.Node {

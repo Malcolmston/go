@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // propChildKeyPrefix marks a child that is really an element-valued prop.

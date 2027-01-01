@@ -1,5 +1,5 @@
 // Package router is a Go port of react-router v7's declarative routing, built
-// on [github.com/malcolmston/react].
+// on [goported.com/react].
 //
 // A route table is data, a URL is matched against it by specificity, and the
 // winning chain of routes renders as nested components:
@@ -62,7 +62,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // routerValue is everything a subtree needs to know about routing that does not

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // The fixtures in testdata were produced by React 19.2.8 itself — by rendering

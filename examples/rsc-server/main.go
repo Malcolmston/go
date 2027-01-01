@@ -36,8 +36,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/malcolmston/react"
-	"github.com/malcolmston/react/rsc"
+	"goported.com/react"
+	"goported.com/react/rsc"
 )
 
 //go:embed client/*.js entry.js

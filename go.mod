@@ -1,3 +1,3 @@
-module github.com/malcolmston/react
+module goported.com/react
 
 go 1.24

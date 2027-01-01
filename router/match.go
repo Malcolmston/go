@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/malcolmston/react"
+	"goported.com/react"
 )
 
 // This file is the matcher — the part of react-router that actually earns the
