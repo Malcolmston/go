@@ -15,7 +15,7 @@ The developer server and production prebuild generate the local graph, symbol
 and security data from the committed documentation and manifests. No private
 Font Awesome registry or external search index is needed. Search is ranked
 locally with BM25; filters are applied before the result limit. The browser
-has a compact bundled index as a fallback. GitHub release history is fetched only when the visitor requests a particular repository, through the existing cached API. The aggregate catalog no longer loads every release badge at once, so ordinary browsing requires no GitHub credential.
+has a compact bundled index as a fallback. GitHub release history is fetched only when the visitor requests a particular repository, through the cached API. If the API is unavailable, the browser requests only that repository’s public releases directly from GitHub. The aggregate catalog no longer loads every release badge at once, so ordinary browsing requires no GitHub credential.
 
 ## Security data
 
