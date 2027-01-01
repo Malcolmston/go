@@ -183,8 +183,11 @@ code, and the file's contents are always exactly a function of `react.json`.
   esbuild (no Node installation required). It emits one browser ES module per
   source, keeps module IDs stable, and rewrites local imports to emitted paths.
   Bare imports must be available in the browser import map; the React runtime
-  still comes from an external ESM host. npm dependency bundling, TypeScript
-  type-checking, CSS imports, and Fast Refresh are not implemented.
+  still comes from an external ESM host. React, React DOM and the Flight
+  decoder are pinned together at 19.2.9; rebuild existing RSC sites with the
+  updated CLI and redeploy their generated output to apply this runtime update.
+  npm dependency bundling, TypeScript type-checking, CSS imports, and Fast
+  Refresh are not implemented.
 - The download path has not been exercised against the live GitHub API in
   automated tests; the checksum and pinning logic is unit-reviewed, not
   integration-tested.

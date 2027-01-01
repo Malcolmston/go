@@ -49,7 +49,7 @@ func (o Options) withDefaults() Options {
 		o.EntryURL = "/rsc/entry.js"
 	}
 	if o.ReactVersion == "" {
-		o.ReactVersion = "19.2.8"
+		o.ReactVersion = "19.2.9"
 	}
 	if o.ESMHost == "" {
 		o.ESMHost = "https://esm.sh"
@@ -57,7 +57,7 @@ func (o Options) withDefaults() Options {
 	return o
 }
 
-// ImportMap returns the browser import map: the three specifiers the entry and
+// ImportMap returns the browser import map: the pinned specifiers the entry and
 // the client components resolve.
 //
 // Client components import "react" by bare specifier, exactly as they would in
