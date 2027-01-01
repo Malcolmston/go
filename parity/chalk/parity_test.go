@@ -5,7 +5,7 @@
 //
 // Run with:
 //
-//	GOWORK=off go test ./parity/chalk/
+//	cd parity/chalk && GOWORK=off go test -count=1 .
 //
 // The suite skips (never fails) when Node or the pinned upstream install is
 // unavailable, so a Go-only checkout stays green.
@@ -20,7 +20,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
-	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -94,11 +93,11 @@ func loadCases(t *testing.T, dir string) []caseSpec {
 // ------------------------------------------------------------------- runners
 
 type reply struct {
-	ID    string          `json:"id"`
-	OK    bool            `json:"ok"`
-	Value json.RawMessage `json:"value"`
-	Error string          `json:"error"`
-	Transport bool        `json:"-"`
+	ID        string          `json:"id"`
+	OK        bool            `json:"ok"`
+	Value     json.RawMessage `json:"value"`
+	Error     string          `json:"error"`
+	Transport bool            `json:"-"`
 }
 
 // runner is one long-lived subprocess speaking JSON Lines. Requests are
@@ -263,17 +262,55 @@ type score struct {
 	Mismatches    []string              `json:"mismatches"`
 }
 
-var modLine = regexp.MustCompile(`github\.com/malcolmston/chalk\s+(v\S+)`)
-
+// goModuleVersion records what the runner actually resolved, including a
+// checkout selected via go.mod or a live runner's replacement. A require-line
+// version alone is not proof of which implementation was exercised.
 func goModuleVersion() string {
-	raw, err := os.ReadFile("go.mod")
+	const modulePath = "github.com/malcolmston/chalk"
+	type moduleInfo struct {
+		Path, Version, Dir string
+		Replace            *moduleInfo
+	}
+	raw, err := exec.Command("go", "list", "-m", "-json", modulePath).Output()
+	var m moduleInfo
+	if err != nil || json.Unmarshal(raw, &m) != nil {
+		return modulePath + " (source unknown)"
+	}
+	if m.Replace == nil {
+		return m.Path + " " + m.Version
+	}
+	r := m.Replace
+	if r.Version != "" {
+		return m.Path + " => " + r.Path + " " + r.Version
+	}
+	if r.Dir == "" {
+		return modulePath + " (local replacement; commit unknown)"
+	}
+	// Only report a Git revision if the replacement really is the root
+	// of a checkout; an enclosing aggregator revision isn't proof.
+	top, err := exec.Command("git", "-C", r.Dir, "rev-parse", "--show-toplevel").Output()
 	if err != nil {
-		return "unknown"
+		return modulePath + " (local replacement; commit unknown)"
 	}
-	if m := modLine.FindSubmatch(raw); m != nil {
-		return "github.com/malcolmston/chalk " + string(m[1])
+	root, err1 := filepath.EvalSymlinks(strings.TrimSpace(string(top)))
+	dir, err2 := filepath.EvalSymlinks(r.Dir)
+	if err1 != nil || err2 != nil || root != dir {
+		return modulePath + " (local replacement; commit unknown)"
 	}
-	return "unknown"
+	sha, err := exec.Command("git", "-C", r.Dir, "rev-parse", "HEAD").Output()
+	if err != nil {
+		return modulePath + " (local replacement; commit unknown)"
+	}
+	result := modulePath + " " + strings.TrimSpace(string(sha))
+	state, err := exec.Command("git", "-C", r.Dir, "status", "--porcelain", "--untracked-files=normal").Output()
+	switch {
+	case err != nil:
+		return result + " (local checkout; state unknown)"
+	case len(state) != 0:
+		return result + " (dirty local checkout)"
+	default:
+		return result + " (local checkout)"
+	}
 }
 
 // ------------------------------------------------------------------- harness
