@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/malcolmston/quicklru"
+	"goported.com/quicklru"
 )
 
 func main() {

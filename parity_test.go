@@ -2,7 +2,7 @@ package quicklru_test
 
 import (
 	"encoding/json"
-	"github.com/malcolmston/quicklru/internal/paritycase"
+	"goported.com/quicklru/internal/paritycase"
 	"os"
 	"reflect"
 	"testing"

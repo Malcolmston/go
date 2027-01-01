@@ -5,7 +5,7 @@ Scoped, independent Go port of [`quick-lru@8.0.0`](https://www.npmjs.com/package
 ## Install
 
 ```sh
-go get github.com/malcolmston/quicklru@v0.1.0
+go get goported.com/quicklru@v0.2.0
 ```
 
 ## Features
