@@ -8,7 +8,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const read = p => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
 const check = process.argv.includes('--check');
 const ports = ['zod', 'jsonpatch', 'commander', 'xmlparser'];
-const requested = process.argv.slice(2).filter(x => x !== '--check');
+const projectionOnly = process.argv.includes('--projection-only');
+const requested = process.argv.slice(2).filter(x => x !== '--check' && x !== '--projection-only');
+assert(!projectionOnly || requested.length === 0, 'projection-only cannot specify ports');
 assert(requested.every(p => ports.includes(p)), 'unknown port');
 const write = (p, content) => {
   const file = path.join(root, p);
@@ -19,7 +21,7 @@ const json = x => JSON.stringify(x, null, 2)+'\n';
 const counts = () => ({cases:0,match:0,mismatch:0,deviations:0});
 const xmlSymbols = {parse:['XMLParser.parse','Parser.Parse'],build:['XMLBuilder.build','Builder.Build'],validate:['XMLValidator.validate','Validate']};
 const patchSymbols = {apply:['applyPatch','ApplyPatch'],operation:['applyOperation','ApplyOperation'],compare:['compare','Compare'],validate:['validate','Validate'],pointer:['getValueByPointer','GetValueByPointer']};
-for (const port of requested.length ? requested : ports) {
+for (const port of projectionOnly ? [] : (requested.length ? requested : ports)) {
   const prefix = port + '/parity';
   const source = read(port === 'jsonpatch' ? prefix+'/parity.json' : port+'/parity.json');
   const raw = read(prefix+'/cases.json');
@@ -86,7 +88,8 @@ for (const port of requested.length ? requested : ports) {
 
 // The browser and Node-based test loaders share this lightweight projection.
 // Importing raw JSON directly in TypeScript requires loader-specific attributes.
-const projection = Object.fromEntries(ports.map(port => {
+const phaseTwoPorts = ["decimal", "exceljs", "networkx", "graphql", "docx", "scipy", "sklearn", "turf", "jsonata", "toml"];
+const projection = Object.fromEntries([...ports, ...phaseTwoPorts].map(port => {
   const {upstream,cases,match,mismatch,deviations,parityPercent} = read('parity/'+port+'/parity.json');
   return [port,{upstream,cases,match,mismatch,deviations,parityPercent}];
 }));

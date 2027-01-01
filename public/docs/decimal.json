@@ -1,0 +1,216 @@
+{
+  "module": "github.com/malcolmston/go/decimal",
+  "generatedAt": "2027-01-01T02:59:56Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/decimal",
+      "name": "decimal",
+      "synopsis": "Package decimal implements finite, arbitrary-precision decimal arithmetic with significant-digit contexts inspired by decimal.js.",
+      "doc": "Package decimal implements finite, arbitrary-precision decimal arithmetic\nwith significant-digit contexts inspired by decimal.js.\n",
+      "consts": [],
+      "vars": [
+        {
+          "names": [
+            "ErrInvalidNumber",
+            "ErrDivisionByZero",
+            "ErrRange"
+          ],
+          "signature": "var (\n\tErrInvalidNumber  = errors.New(\"invalid finite decimal number\")\n\tErrDivisionByZero = errors.New(\"division by zero is not finite\")\n\tErrRange          = errors.New(\"decimal precision, places or exponent out of supported range\")\n)",
+          "doc": ""
+        }
+      ],
+      "types": [
+        {
+          "name": "Context",
+          "signature": "type Context struct {\n\tPrecision int\n\tRounding  Rounding\n}",
+          "doc": "Context controls the significant digits retained by arithmetic and the\nrounding direction. Its zero value represents the default context.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewContext",
+              "signature": "func NewContext(precision int, mode Rounding) (Context, error)",
+              "doc": "NewContext creates a checked context. The default is 20, RoundHalfUp.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "New",
+              "recv": "Context",
+              "signature": "func (c Context) New(text string) (Decimal, error)",
+              "doc": "New parses a number with the specified arithmetic context.\n"
+            }
+          ]
+        },
+        {
+          "name": "Decimal",
+          "signature": "type Decimal struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "Decimal is immutable. Its zero value behaves as decimal zero.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "New",
+              "signature": "func New(text string) (Decimal, error)",
+              "doc": "New parses a finite base-ten string, retaining its full precision.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Abs",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Abs() Decimal",
+              "doc": "Abs returns the exact nonnegative magnitude.\n"
+            },
+            {
+              "name": "Cmp",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Cmp(other Decimal) int",
+              "doc": "Cmp compares two finite decimals.\n"
+            },
+            {
+              "name": "Div",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Div(other Decimal) (Decimal, error)",
+              "doc": "Div returns the rounded quotient, or ErrDivisionByZero.\n"
+            },
+            {
+              "name": "Equal",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Equal(other Decimal) bool",
+              "doc": "Equal reports exact numerical equality.\n"
+            },
+            {
+              "name": "IsNegative",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) IsNegative() bool",
+              "doc": "IsNegative reports whether this decimal is negative, excluding signed zero.\n"
+            },
+            {
+              "name": "IsZero",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) IsZero() bool",
+              "doc": "IsZero reports whether this decimal equals zero.\n"
+            },
+            {
+              "name": "MarshalText",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) MarshalText() ([]byte, error)",
+              "doc": "MarshalText emits the canonical decimal string.\n"
+            },
+            {
+              "name": "Minus",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Minus(other Decimal) Decimal",
+              "doc": "Minus returns the rounded difference.\n"
+            },
+            {
+              "name": "Neg",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Neg() Decimal",
+              "doc": "Neg returns the exact additive inverse.\n"
+            },
+            {
+              "name": "Plus",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Plus(other Decimal) Decimal",
+              "doc": "Plus returns the rounded sum.\n"
+            },
+            {
+              "name": "String",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) String() string",
+              "doc": "String returns normalized decimal.js-style decimal or scientific notation,\nusing the default upstream thresholds -7 and 21.\n"
+            },
+            {
+              "name": "Times",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) Times(other Decimal) Decimal",
+              "doc": "Times returns the rounded product.\n"
+            },
+            {
+              "name": "ToDecimalPlaces",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) ToDecimalPlaces(places int, mode ...Rounding) (Decimal, error)",
+              "doc": "ToDecimalPlaces rounds this value to at most places decimal places.\n"
+            },
+            {
+              "name": "ToFixed",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) ToFixed(places int, mode ...Rounding) (string, error)",
+              "doc": "ToFixed formats this value with exactly places decimal places. Trailing\nzeros are preserved and scientific notation is never used.\n"
+            },
+            {
+              "name": "ToSignificantDigits",
+              "recv": "Decimal",
+              "signature": "func (d Decimal) ToSignificantDigits(digits int, mode ...Rounding) (Decimal, error)",
+              "doc": "ToSignificantDigits rounds this value to the supplied significant digits.\n"
+            },
+            {
+              "name": "UnmarshalText",
+              "recv": "*Decimal",
+              "signature": "func (d *Decimal) UnmarshalText(text []byte) error",
+              "doc": "UnmarshalText parses a finite decimal into this value.\n"
+            }
+          ]
+        },
+        {
+          "name": "Rounding",
+          "signature": "type Rounding int",
+          "doc": "Rounding describes how an exact value is rounded to a decimal boundary.\n",
+          "consts": [
+            {
+              "names": [
+                "RoundUp",
+                "RoundDown",
+                "RoundCeil",
+                "RoundFloor",
+                "RoundHalfUp",
+                "RoundHalfDown",
+                "RoundHalfEven",
+                "RoundHalfCeil",
+                "RoundHalfFloor"
+              ],
+              "signature": "const (\n\tRoundUp    Rounding = iota // away from zero\n\tRoundDown                  // toward zero\n\tRoundCeil                  // toward positive infinity\n\tRoundFloor                 // toward negative infinity\n\tRoundHalfUp\n\tRoundHalfDown\n\tRoundHalfEven\n\tRoundHalfCeil\n\tRoundHalfFloor\n)",
+              "doc": ""
+            }
+          ],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    },
+    {
+      "importPath": "github.com/malcolmston/go/decimal/cmd/parity",
+      "name": "main",
+      "synopsis": "Command parity evaluates decimal.js-shaped JSON requests.",
+      "doc": "Command parity evaluates decimal.js-shaped JSON requests.\n",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tFn    string\n\tInput Input\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Input",
+          "signature": "type Input struct {\n\tA, B      string\n\tPrecision int\n\tRounding  *decimal.Rounding\n\tPlaces    int\n\tDigits    int\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    }
+  ]
+}

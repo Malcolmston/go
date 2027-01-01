@@ -1,0 +1,187 @@
+{
+  "module": "github.com/malcolmston/go/networkx",
+  "generatedAt": "2027-01-01T02:59:56Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/networkx",
+      "name": "networkx",
+      "synopsis": "Package networkx implements a string-labelled subset of NetworkX's graph API.",
+      "doc": "Package networkx implements a string-labelled subset of NetworkX's graph API.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Error",
+          "signature": "type Error struct{ Code, Message string }",
+          "doc": "Error carries the corresponding NetworkX exception class.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "*Error",
+              "signature": "func (e *Error) Error() string",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Graph",
+          "signature": "type Graph struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "Graph is an insertion-ordered simple graph with no parallel edges. Use NewGraph\nor NewDiGraph. A zero-value Graph is an empty undirected graph.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewDiGraph",
+              "signature": "func NewDiGraph() *Graph",
+              "doc": "NewDiGraph constructs a directed graph.\n"
+            },
+            {
+              "name": "NewGraph",
+              "signature": "func NewGraph() *Graph",
+              "doc": "NewGraph constructs an undirected graph.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "AddEdge",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) AddEdge(u, v string)",
+              "doc": "AddEdge creates any missing endpoint and inserts the edge.\n"
+            },
+            {
+              "name": "AddEdgesFrom",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) AddEdgesFrom(edges [][2]string)",
+              "doc": "AddEdgesFrom inserts a sequence of edges.\n"
+            },
+            {
+              "name": "AddNode",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) AddNode(n string)",
+              "doc": "AddNode inserts a node if absent.\n"
+            },
+            {
+              "name": "AddNodesFrom",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) AddNodesFrom(nodes []string)",
+              "doc": "AddNodesFrom inserts each node in the provided order.\n"
+            },
+            {
+              "name": "Degree",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) Degree(n string) (int, error)",
+              "doc": "Degree counts incident edges; a self-loop counts twice.\n"
+            },
+            {
+              "name": "Edges",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) Edges() [][2]string",
+              "doc": "Edges returns an insertion-ordered snapshot; undirected edges appear once.\n"
+            },
+            {
+              "name": "HasEdge",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) HasEdge(u, v string) bool",
+              "doc": "HasEdge reports whether the edge exists.\n"
+            },
+            {
+              "name": "HasNode",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) HasNode(n string) bool",
+              "doc": "HasNode reports whether n exists.\n"
+            },
+            {
+              "name": "IsDirected",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) IsDirected() bool",
+              "doc": ""
+            },
+            {
+              "name": "Neighbors",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) Neighbors(n string) ([]string, error)",
+              "doc": "Neighbors returns the outgoing neighbors (or adjacent nodes for an undirected graph).\n"
+            },
+            {
+              "name": "Nodes",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) Nodes() []string",
+              "doc": "Nodes returns a snapshot of labels in insertion order.\n"
+            },
+            {
+              "name": "NumberOfEdges",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) NumberOfEdges() int",
+              "doc": ""
+            },
+            {
+              "name": "NumberOfNodes",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) NumberOfNodes() int",
+              "doc": ""
+            },
+            {
+              "name": "RemoveEdge",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) RemoveEdge(u, v string) error",
+              "doc": "RemoveEdge deletes a present edge; a missing edge returns a NetworkXError.\n"
+            },
+            {
+              "name": "RemoveNode",
+              "recv": "*Graph",
+              "signature": "func (g *Graph) RemoveNode(n string) error",
+              "doc": "RemoveNode deletes a node and all incident edges.\n"
+            }
+          ]
+        }
+      ],
+      "funcs": [
+        {
+          "name": "ConnectedComponents",
+          "signature": "func ConnectedComponents(g *Graph) ([][]string, error)",
+          "doc": "ConnectedComponents returns undirected components, preserving component\ndiscovery order and sorting labels within each component.\n"
+        },
+        {
+          "name": "HasPath",
+          "signature": "func HasPath(g *Graph, source, target string) (bool, error)",
+          "doc": "HasPath reports reachability. It returns a NodeNotFound error if either label is unknown.\n"
+        },
+        {
+          "name": "IsConnected",
+          "signature": "func IsConnected(g *Graph) (bool, error)",
+          "doc": "IsConnected reports whether an undirected graph has exactly one component.\n"
+        },
+        {
+          "name": "NumberConnectedComponents",
+          "signature": "func NumberConnectedComponents(g *Graph) (int, error)",
+          "doc": "NumberConnectedComponents counts the connected components of an undirected graph.\n"
+        },
+        {
+          "name": "ShortestPath",
+          "signature": "func ShortestPath(g *Graph, source, target string) ([]string, error)",
+          "doc": "ShortestPath returns one shortest unweighted path from source to target.\nOn ties it prefers first discovery in BFS insertion order.\n"
+        },
+        {
+          "name": "ShortestPathLength",
+          "signature": "func ShortestPathLength(g *Graph, source, target string) (int, error)",
+          "doc": "ShortestPathLength returns the number of edges in a shortest path.\n"
+        },
+        {
+          "name": "SingleSourceShortestPathLength",
+          "signature": "func SingleSourceShortestPathLength(g *Graph, source string) (map[string]int, error)",
+          "doc": "SingleSourceShortestPathLength returns distances to all reachable nodes.\n"
+        }
+      ],
+      "examples": [
+        {
+          "name": "ShortestPath",
+          "code": "g := NewGraph()\ng.AddEdgesFrom([][2]string{{\"a\", \"b\"}, {\"b\", \"c\"}})\npath, _ := ShortestPath(g, \"a\", \"c\")\nfmt.Println(path)",
+          "output": "[a b c]"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1736 @@
+{
+  "cases": [
+    {
+      "id": "simple-scalar",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ hello }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "multiple-fields",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ hello n f flag id }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "named-operation",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "query Get { hello }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "unnamed-query",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "query { hello }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alias",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ greeting: hello }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nested-object",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ user { name age active id }}",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nested-null",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ user { friend { name age friend { name } } } }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nested-list",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ users { name age }}",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "list-scalars",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ values }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nested-lists",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ matrix }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "root-typename",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ __typename }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nested-typename",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ subject:user { __typename name } }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "duplicates",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ hello hello }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "merge-object",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ user { name } user { age } }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alias-same-field",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{a: hello b: hello}",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "comma-comment",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "query Check { #comment\n hello, n }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whitespace",
+      "group": "execution",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "\n  {\n hello\t n\r\n }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "null-scalar",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ hello }",
+        "data": {}
+      }
+    },
+    {
+      "id": "null-object",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{user{name}}",
+        "data": {}
+      }
+    },
+    {
+      "id": "null-list-item",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{values}",
+        "data": {
+          "values": [
+            null,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "empty-list",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{users{name}}",
+        "data": {
+          "users": []
+        }
+      }
+    },
+    {
+      "id": "null-non-null",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{required}",
+        "data": {}
+      }
+    },
+    {
+      "id": "nested-non-null",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ user { name } }",
+        "data": {
+          "user": {
+            "name": null
+          }
+        }
+      }
+    },
+    {
+      "id": "nonnull-list-item",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ users { name } }",
+        "data": {
+          "users": [
+            null
+          ]
+        }
+      }
+    },
+    {
+      "id": "nonnull-list-nested",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ users { name } }",
+        "data": {
+          "users": [
+            {
+              "name": "a"
+            },
+            {
+              "name": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nullable-missing-nested",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{user{name age}}",
+        "data": {
+          "user": {
+            "name": "a"
+          }
+        }
+      }
+    },
+    {
+      "id": "int-fraction",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ n }",
+        "data": {
+          "n": 2.5
+        }
+      }
+    },
+    {
+      "id": "int-overflow",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ n }",
+        "data": {
+          "n": 2147483648
+        }
+      }
+    },
+    {
+      "id": "int-string",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ n }",
+        "data": {
+          "n": "42"
+        }
+      }
+    },
+    {
+      "id": "string-number",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{hello}",
+        "data": {
+          "hello": 12.5
+        }
+      }
+    },
+    {
+      "id": "boolean-number",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{flag}",
+        "data": {
+          "flag": 0
+        }
+      }
+    },
+    {
+      "id": "id-number",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{id}",
+        "data": {
+          "id": 12345
+        }
+      }
+    },
+    {
+      "id": "float-string",
+      "group": "coercion",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{f}",
+        "data": {
+          "f": "3.5"
+        }
+      }
+    },
+    {
+      "id": "unknown-field",
+      "group": "errors",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ nonsense }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "unknown-nested-field",
+      "group": "errors",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{user{name unrelated}}",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "requires-subfields",
+      "group": "errors",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ user }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "list-requires-subfields",
+      "group": "errors",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ users }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "leaf-subfields",
+      "group": "errors",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ hello { value } }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "typename-subfields",
+      "group": "errors",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ __typename { value } }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alias-conflict",
+      "group": "errors",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{a:hello a:user{name}}",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "missing-closing-brace",
+      "group": "errors",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ user { name }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "empty-selection",
+      "group": "errors",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{ }",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "missing-field-eof",
+      "group": "errors",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "query {",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "multiline-validation",
+      "group": "errors",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "type Query { hello: String user: User users: [User!]! required: String! n: Int f: Float flag: Boolean id: ID values: [Int] matrix: [[Int]] } type User { name: String! age: Int friend: User active: Boolean id: ID }",
+        "query": "{\n nonsense\n}",
+        "data": {
+          "hello": "world",
+          "n": 24,
+          "f": 2.5,
+          "flag": true,
+          "id": 123,
+          "required": "ok",
+          "values": [
+            1,
+            null,
+            3
+          ],
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "user": {
+            "name": "Malcolm",
+            "age": 21,
+            "active": false,
+            "id": 567,
+            "friend": {
+              "name": "Alex",
+              "age": 20
+            }
+          },
+          "users": [
+            {
+              "name": "Malcolm",
+              "age": 21
+            },
+            {
+              "name": "Alex",
+              "age": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "custom-query-root",
+      "group": "schema",
+      "fn": "execute",
+      "upstreamFn": "graphqlSync",
+      "goFn": "Execute",
+      "input": {
+        "schema": "schema { query: Root } type Root { greeting: String }",
+        "query": "{ greeting }",
+        "data": {
+          "greeting": "hello"
+        }
+      }
+    }
+  ]
+}

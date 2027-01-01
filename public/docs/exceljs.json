@@ -1,0 +1,200 @@
+{
+  "module": "github.com/malcolmston/go/exceljs",
+  "generatedAt": "2027-01-01T02:59:56Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/exceljs",
+      "name": "exceljs",
+      "synopsis": "Package exceljs provides a small ExcelJS-inspired workbook/cell API and interoperable XLSX reading and writing using only the Go standard library.",
+      "doc": "Package exceljs provides a small ExcelJS-inspired workbook/cell API and\ninteroperable XLSX reading and writing using only the Go standard library.\n",
+      "consts": [
+        {
+          "names": [
+            "MaxColumns"
+          ],
+          "signature": "const MaxColumns = 16384",
+          "doc": ""
+        },
+        {
+          "names": [
+            "MaxRows"
+          ],
+          "signature": "const MaxRows = 1048576",
+          "doc": ""
+        }
+      ],
+      "vars": [],
+      "types": [
+        {
+          "name": "Cell",
+          "signature": "type Cell struct {\n\tAddress string `json:\"address\"`\n\tValue   any    `json:\"value\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Formula",
+          "signature": "type Formula struct {\n\tFormula string `json:\"formula\"`\n\tResult  any    `json:\"result,omitempty\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "Workbook",
+          "signature": "type Workbook struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "NewWorkbook",
+              "signature": "func NewWorkbook() *Workbook",
+              "doc": ""
+            },
+            {
+              "name": "Read",
+              "signature": "func Read(reader io.Reader) (*Workbook, error)",
+              "doc": "Read loads the workbook and supported cell values from an XLSX stream.\nArchive and XML extraction sizes are bounded.\n"
+            },
+            {
+              "name": "ReadFile",
+              "signature": "func ReadFile(file string) (*Workbook, error)",
+              "doc": ""
+            }
+          ],
+          "methods": [
+            {
+              "name": "AddWorksheet",
+              "recv": "*Workbook",
+              "signature": "func (w *Workbook) AddWorksheet(name string) (*Worksheet, error)",
+              "doc": ""
+            },
+            {
+              "name": "Bytes",
+              "recv": "*Workbook",
+              "signature": "func (w *Workbook) Bytes() ([]byte, error)",
+              "doc": ""
+            },
+            {
+              "name": "GetWorksheet",
+              "recv": "*Workbook",
+              "signature": "func (w *Workbook) GetWorksheet(name string) *Worksheet",
+              "doc": ""
+            },
+            {
+              "name": "Worksheets",
+              "recv": "*Workbook",
+              "signature": "func (w *Workbook) Worksheets() []*Worksheet",
+              "doc": ""
+            },
+            {
+              "name": "Write",
+              "recv": "*Workbook",
+              "signature": "func (w *Workbook) Write(writer io.Writer) error",
+              "doc": "Write writes a valid, non-streaming XLSX package.\n"
+            },
+            {
+              "name": "WriteFile",
+              "recv": "*Workbook",
+              "signature": "func (w *Workbook) WriteFile(file string) error",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Worksheet",
+          "signature": "type Worksheet struct {\n\tName string\n\t// contains filtered or unexported fields\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "AddRow",
+              "recv": "*Worksheet",
+              "signature": "func (s *Worksheet) AddRow(values []any) (int, error)",
+              "doc": ""
+            },
+            {
+              "name": "Cells",
+              "recv": "*Worksheet",
+              "signature": "func (s *Worksheet) Cells() []*Cell",
+              "doc": "Cells returns all nonblank cells, ordered by row then column.\n"
+            },
+            {
+              "name": "GetCell",
+              "recv": "*Worksheet",
+              "signature": "func (s *Worksheet) GetCell(address string) (*Cell, error)",
+              "doc": "GetCell resolves or creates a cell by case-insensitive A1 address.\n"
+            },
+            {
+              "name": "SetCell",
+              "recv": "*Worksheet",
+              "signature": "func (s *Worksheet) SetCell(address string, value any) error",
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "funcs": [
+        {
+          "name": "Address",
+          "signature": "func Address(row, column int) (string, error)",
+          "doc": "Address converts a one-based row and column to an A1 coordinate.\n"
+        }
+      ]
+    },
+    {
+      "importPath": "github.com/malcolmston/go/exceljs/cmd/parity",
+      "name": "main",
+      "synopsis": "Command parity constructs and reads workbooks for cross-runtime comparison.",
+      "doc": "Command parity constructs and reads workbooks for cross-runtime comparison.\n",
+      "isCommand": true,
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Case",
+          "signature": "type Case struct {\n\tFn    string\n\tInput struct {\n\t\tSheets       []SheetInput\n\t\tUpstreamXLSX string\n\t\tRow, Column  int\n\t}\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "CellInput",
+          "signature": "type CellInput struct {\n\tAddress string `json:\"address\"`\n\tValue   any    `json:\"value\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "SheetInput",
+          "signature": "type SheetInput struct {\n\tName  string\n\tCells []CellInput\n\tRows  [][]any\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        },
+        {
+          "name": "SheetModel",
+          "signature": "type SheetModel struct {\n\tName  string          `json:\"name\"`\n\tCells []*exceljs.Cell `json:\"cells\"`\n}",
+          "doc": "",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": []
+        }
+      ],
+      "funcs": []
+    }
+  ]
+}

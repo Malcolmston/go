@@ -1,0 +1,84 @@
+{
+  "module": "github.com/malcolmston/go/jsonata",
+  "generatedAt": "2027-01-01T02:59:56Z",
+  "packages": [
+    {
+      "importPath": "github.com/malcolmston/go/jsonata",
+      "name": "jsonata",
+      "synopsis": "Package jsonata evaluates a bounded JSONata expression subset against JSON-compatible data entirely in Go.",
+      "doc": "Package jsonata evaluates a bounded JSONata expression subset against\nJSON-compatible data entirely in Go.\n",
+      "consts": [],
+      "vars": [],
+      "types": [
+        {
+          "name": "Error",
+          "signature": "type Error struct{ Code, Message string }",
+          "doc": "Error carries a JSONata-style diagnostic code.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [],
+          "methods": [
+            {
+              "name": "Error",
+              "recv": "*Error",
+              "signature": "func (e *Error) Error() string",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Expression",
+          "signature": "type Expression struct {\n\t// contains filtered or unexported fields\n}",
+          "doc": "Expression is an immutable compiled expression. It may be evaluated repeatedly.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Compile",
+              "signature": "func Compile(source string) (*Expression, error)",
+              "doc": "Compile parses a bounded JSONata expression. It rejects unsupported syntax\nrather than silently interpreting it as a different expression.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "Evaluate",
+              "recv": "*Expression",
+              "signature": "func (e *Expression) Evaluate(data any) (Result, error)",
+              "doc": "Evaluate normalizes input with encoding/json, preserving undefined in the returned Result.\n"
+            }
+          ]
+        },
+        {
+          "name": "Result",
+          "signature": "type Result struct {\n\tDefined bool\n\tValue   any\n}",
+          "doc": "Result distinguishes JSON null (Defined=true, Value=nil) from undefined.\n",
+          "consts": [],
+          "vars": [],
+          "funcs": [
+            {
+              "name": "Evaluate",
+              "signature": "func Evaluate(source string, data any) (Result, error)",
+              "doc": "Evaluate compiles source and evaluates it against data.\n"
+            }
+          ],
+          "methods": [
+            {
+              "name": "MarshalJSON",
+              "recv": "Result",
+              "signature": "func (r Result) MarshalJSON() ([]byte, error)",
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "funcs": [],
+      "examples": [
+        {
+          "name": "Evaluate",
+          "code": "result, _ := Evaluate(\"items.name\", map[string]any{\"items\": []map[string]any{{\"name\": \"a\"}, {\"name\": \"b\"}}})\nb, _ := json.Marshal(result.Value)\nfmt.Println(string(b))",
+          "output": "[\"a\",\"b\"]"
+        }
+      ]
+    }
+  ]
+}

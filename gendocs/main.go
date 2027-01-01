@@ -47,7 +47,7 @@ func main() {
 		fatal(err)
 	}
 	// These modules are maintained in the aggregator itself, not as gitlinks.
-	subs = append(subs, "d3", "react", "reactcli")
+	subs = append(subs, "d3", "react", "reactcli", "decimal", "docx", "exceljs", "graphql", "jsonata", "networkx", "scipy", "sklearn", "toml", "turf")
 	if err := os.MkdirAll(*out, 0o755); err != nil {
 		fatal(err)
 	}

@@ -31,5 +31,85 @@ export const IN_REPO_PARITY = {
     "mismatch": 0,
     "deviations": 7,
     "parityPercent": 100
+  },
+  "decimal": {
+    "upstream": "decimal.js@10.6.0",
+    "cases": 232,
+    "match": 231,
+    "mismatch": 0,
+    "deviations": 1,
+    "parityPercent": 100
+  },
+  "exceljs": {
+    "upstream": "exceljs@4.4.0",
+    "cases": 42,
+    "match": 42,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "networkx": {
+    "upstream": "networkx@3.4.2",
+    "cases": 49,
+    "match": 49,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "graphql": {
+    "upstream": "graphql@16.11.0",
+    "cases": 45,
+    "match": 45,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "docx": {
+    "upstream": "docx@9.24.0",
+    "cases": 58,
+    "match": 58,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "scipy": {
+    "upstream": "scipy@1.17.0",
+    "cases": 81,
+    "match": 75,
+    "mismatch": 0,
+    "deviations": 6,
+    "parityPercent": 100
+  },
+  "sklearn": {
+    "upstream": "scikit-learn@1.8.0",
+    "cases": 48,
+    "match": 47,
+    "mismatch": 0,
+    "deviations": 1,
+    "parityPercent": 100
+  },
+  "turf": {
+    "upstream": "@turf/turf@7.5.1",
+    "cases": 78,
+    "match": 77,
+    "mismatch": 0,
+    "deviations": 1,
+    "parityPercent": 100
+  },
+  "jsonata": {
+    "upstream": "jsonata@2.1.0",
+    "cases": 100,
+    "match": 100,
+    "mismatch": 0,
+    "deviations": 0,
+    "parityPercent": 100
+  },
+  "toml": {
+    "upstream": "Python tomllib 3.12.16",
+    "cases": 82,
+    "match": 77,
+    "mismatch": 0,
+    "deviations": 5,
+    "parityPercent": 100
   }
 } as const;

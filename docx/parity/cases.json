@@ -1,0 +1,1676 @@
+[
+  {
+    "id": "empty",
+    "group": "document",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": []
+    }
+  },
+  {
+    "id": "plain-text",
+    "group": "document",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Hello from Go"
+        }
+      ]
+    }
+  },
+  {
+    "id": "empty-paragraph",
+    "group": "document",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "paragraph-list",
+    "group": "document",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "First paragraph"
+        },
+        {
+          "text": "Second paragraph"
+        },
+        {
+          "runs": []
+        },
+        {
+          "text": "Fourth"
+        }
+      ]
+    }
+  },
+  {
+    "id": "title-core-metadata",
+    "group": "metadata",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Title",
+          "heading": "Title"
+        }
+      ],
+      "title": "Example & title",
+      "creator": "Demo Author",
+      "description": "Editable sample <text> 你好"
+    }
+  },
+  {
+    "id": "escaped",
+    "group": "text",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "  A & B <tag> \"quoted\"  "
+            },
+            {
+              "text": "😀 你好 Ελληνικά"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "empty-run",
+    "group": "text",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": ""
+            },
+            {
+              "text": "after"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "text-controls",
+    "group": "text",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "line1\nline2\tend"
+            },
+            {
+              "text": "end"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "run-bold",
+    "group": "format",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "styled",
+              "bold": true
+            },
+            {
+              "text": "plain"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "run-italic",
+    "group": "format",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "styled",
+              "italic": true
+            },
+            {
+              "text": "plain"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "run-underline",
+    "group": "format",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "styled",
+              "underline": true
+            },
+            {
+              "text": "plain"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "font-size-color",
+    "group": "format",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "style",
+              "font": "Arial",
+              "size": 28,
+              "color": "aB09FF"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "combined-style",
+    "group": "format",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "one",
+              "bold": true,
+              "italic": true,
+              "underline": true,
+              "font": "Times New Roman",
+              "size": 24,
+              "color": "FF1100"
+            },
+            {
+              "text": " two ",
+              "italic": true
+            },
+            {
+              "text": "three",
+              "break": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "heading-1",
+    "group": "heading",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Heading 1",
+          "heading": "Heading1"
+        },
+        {
+          "text": "Body"
+        }
+      ]
+    }
+  },
+  {
+    "id": "heading-2",
+    "group": "heading",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Heading 2",
+          "heading": "Heading2"
+        },
+        {
+          "text": "Body"
+        }
+      ]
+    }
+  },
+  {
+    "id": "heading-3",
+    "group": "heading",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Heading 3",
+          "heading": "Heading3"
+        },
+        {
+          "text": "Body"
+        }
+      ]
+    }
+  },
+  {
+    "id": "heading-4",
+    "group": "heading",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Heading 4",
+          "heading": "Heading4"
+        },
+        {
+          "text": "Body"
+        }
+      ]
+    }
+  },
+  {
+    "id": "heading-5",
+    "group": "heading",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Heading 5",
+          "heading": "Heading5"
+        },
+        {
+          "text": "Body"
+        }
+      ]
+    }
+  },
+  {
+    "id": "heading-6",
+    "group": "heading",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Heading 6",
+          "heading": "Heading6"
+        },
+        {
+          "text": "Body"
+        }
+      ]
+    }
+  },
+  {
+    "id": "align-left",
+    "group": "paragraph",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "left",
+          "alignment": "left"
+        }
+      ]
+    }
+  },
+  {
+    "id": "align-center",
+    "group": "paragraph",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "center",
+          "alignment": "center"
+        }
+      ]
+    }
+  },
+  {
+    "id": "align-right",
+    "group": "paragraph",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "right",
+          "alignment": "right"
+        }
+      ]
+    }
+  },
+  {
+    "id": "align-both",
+    "group": "paragraph",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "both",
+          "alignment": "both"
+        }
+      ]
+    }
+  },
+  {
+    "id": "spacing",
+    "group": "paragraph",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "with spacing",
+          "spacingAfter": 240
+        },
+        {
+          "text": "next",
+          "spacingAfter": 120
+        }
+      ]
+    }
+  },
+  {
+    "id": "paragraph-page-break",
+    "group": "paragraph",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "first"
+        },
+        {
+          "text": "new page",
+          "pageBreakBefore": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "run-breaks",
+    "group": "paragraph",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "first"
+            },
+            {
+              "text": "second",
+              "break": 2
+            },
+            {
+              "text": "",
+              "break": 1
+            },
+            {
+              "text": "last",
+              "break": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "invalid-color",
+    "group": "errors",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "bad",
+              "color": "zzzzzz"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "invalid-size",
+    "group": "errors",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "bad",
+              "size": -10
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "generated-document-0",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 0",
+          "heading": "Heading1",
+          "alignment": "left"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 0: ",
+              "bold": true,
+              "size": 18
+            },
+            {
+              "text": "value 世界",
+              "italic": true,
+              "underline": true,
+              "color": "000000",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 0
+            }
+          ],
+          "spacingAfter": 120
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": true
+        }
+      ],
+      "title": "Generated 0",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-1",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 1",
+          "heading": "Heading2",
+          "alignment": "center"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 1: ",
+              "bold": false,
+              "size": 19
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": false,
+              "color": "003039",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 1
+            }
+          ],
+          "spacingAfter": 240
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 1",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-2",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 2",
+          "heading": "Heading3",
+          "alignment": "right"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 2: ",
+              "bold": true,
+              "size": 20
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": false,
+              "color": "006072",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 2
+            }
+          ],
+          "spacingAfter": 360
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 2",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-3",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 3",
+          "heading": "Heading4",
+          "alignment": "both"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 3: ",
+              "bold": false,
+              "size": 21
+            },
+            {
+              "text": "value 世界",
+              "italic": true,
+              "underline": false,
+              "color": "0090ab",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 0
+            }
+          ],
+          "spacingAfter": 480
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 3",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-4",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 4",
+          "heading": "Heading5",
+          "alignment": "left"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 4: ",
+              "bold": true,
+              "size": 22
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": true,
+              "color": "00c0e4",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 1
+            }
+          ],
+          "spacingAfter": 120
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 4",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-5",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 5",
+          "heading": "Heading6",
+          "alignment": "center"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 5: ",
+              "bold": false,
+              "size": 18
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": false,
+              "color": "00f11d",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 2
+            }
+          ],
+          "spacingAfter": 240
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": true
+        }
+      ],
+      "title": "Generated 5",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-6",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 6",
+          "heading": "Heading1",
+          "alignment": "right"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 6: ",
+              "bold": true,
+              "size": 19
+            },
+            {
+              "text": "value 世界",
+              "italic": true,
+              "underline": false,
+              "color": "012156",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 0
+            }
+          ],
+          "spacingAfter": 360
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 6",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-7",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 7",
+          "heading": "Heading2",
+          "alignment": "both"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 7: ",
+              "bold": false,
+              "size": 20
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": false,
+              "color": "01518f",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 1
+            }
+          ],
+          "spacingAfter": 480
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 7",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-8",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 8",
+          "heading": "Heading3",
+          "alignment": "left"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 8: ",
+              "bold": true,
+              "size": 21
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": true,
+              "color": "0181c8",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 2
+            }
+          ],
+          "spacingAfter": 120
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 8",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-9",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 9",
+          "heading": "Heading4",
+          "alignment": "center"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 9: ",
+              "bold": false,
+              "size": 22
+            },
+            {
+              "text": "value 世界",
+              "italic": true,
+              "underline": false,
+              "color": "01b201",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 0
+            }
+          ],
+          "spacingAfter": 240
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 9",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-10",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 10",
+          "heading": "Heading5",
+          "alignment": "right"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 10: ",
+              "bold": true,
+              "size": 18
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": false,
+              "color": "01e23a",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 1
+            }
+          ],
+          "spacingAfter": 360
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": true
+        }
+      ],
+      "title": "Generated 10",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-11",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 11",
+          "heading": "Heading6",
+          "alignment": "both"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 11: ",
+              "bold": false,
+              "size": 19
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": false,
+              "color": "021273",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 2
+            }
+          ],
+          "spacingAfter": 480
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 11",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-12",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 12",
+          "heading": "Heading1",
+          "alignment": "left"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 12: ",
+              "bold": true,
+              "size": 20
+            },
+            {
+              "text": "value 世界",
+              "italic": true,
+              "underline": true,
+              "color": "0242ac",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 0
+            }
+          ],
+          "spacingAfter": 120
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 12",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-13",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 13",
+          "heading": "Heading2",
+          "alignment": "center"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 13: ",
+              "bold": false,
+              "size": 21
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": false,
+              "color": "0272e5",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 1
+            }
+          ],
+          "spacingAfter": 240
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 13",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-14",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 14",
+          "heading": "Heading3",
+          "alignment": "right"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 14: ",
+              "bold": true,
+              "size": 22
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": false,
+              "color": "02a31e",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 2
+            }
+          ],
+          "spacingAfter": 360
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 14",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-15",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 15",
+          "heading": "Heading4",
+          "alignment": "both"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 15: ",
+              "bold": false,
+              "size": 18
+            },
+            {
+              "text": "value 世界",
+              "italic": true,
+              "underline": false,
+              "color": "02d357",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 0
+            }
+          ],
+          "spacingAfter": 480
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": true
+        }
+      ],
+      "title": "Generated 15",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-16",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 16",
+          "heading": "Heading5",
+          "alignment": "left"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 16: ",
+              "bold": true,
+              "size": 19
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": true,
+              "color": "030390",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 1
+            }
+          ],
+          "spacingAfter": 120
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 16",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-17",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 17",
+          "heading": "Heading6",
+          "alignment": "center"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 17: ",
+              "bold": false,
+              "size": 20
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": false,
+              "color": "0333c9",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 2
+            }
+          ],
+          "spacingAfter": 240
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 17",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-18",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 18",
+          "heading": "Heading1",
+          "alignment": "right"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 18: ",
+              "bold": true,
+              "size": 21
+            },
+            {
+              "text": "value 世界",
+              "italic": true,
+              "underline": false,
+              "color": "036402",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 0
+            }
+          ],
+          "spacingAfter": 360
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 18",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-19",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 19",
+          "heading": "Heading2",
+          "alignment": "both"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 19: ",
+              "bold": false,
+              "size": 22
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": false,
+              "color": "03943b",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 1
+            }
+          ],
+          "spacingAfter": 480
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 19",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-20",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 20",
+          "heading": "Heading3",
+          "alignment": "left"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 20: ",
+              "bold": true,
+              "size": 18
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": true,
+              "color": "03c474",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 2
+            }
+          ],
+          "spacingAfter": 120
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": true
+        }
+      ],
+      "title": "Generated 20",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-21",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 21",
+          "heading": "Heading4",
+          "alignment": "center"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 21: ",
+              "bold": false,
+              "size": 19
+            },
+            {
+              "text": "value 世界",
+              "italic": true,
+              "underline": false,
+              "color": "03f4ad",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 0
+            }
+          ],
+          "spacingAfter": 240
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 21",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-22",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 22",
+          "heading": "Heading5",
+          "alignment": "right"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 22: ",
+              "bold": true,
+              "size": 20
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": false,
+              "color": "0424e6",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 1
+            }
+          ],
+          "spacingAfter": 360
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 22",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "generated-document-23",
+    "group": "generated",
+    "fn": "pack",
+    "upstreamFn": "Document/Paragraph/TextRun/Packer.toBuffer",
+    "goFn": "Document/Paragraph/TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "text": "Document 23",
+          "heading": "Heading6",
+          "alignment": "both"
+        },
+        {
+          "runs": [
+            {
+              "text": "Row 23: ",
+              "bold": false,
+              "size": 21
+            },
+            {
+              "text": "value 世界",
+              "italic": false,
+              "underline": false,
+              "color": "04551f",
+              "font": "Calibri"
+            },
+            {
+              "text": "more",
+              "break": 2
+            }
+          ],
+          "spacingAfter": 480
+        },
+        {
+          "text": "Conclusion",
+          "pageBreakBefore": false
+        }
+      ],
+      "title": "Generated 23",
+      "creator": "Parity"
+    }
+  },
+  {
+    "id": "line-break-0",
+    "group": "text",
+    "fn": "pack",
+    "upstreamFn": "TextRun/Packer.toBuffer",
+    "goFn": "TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "\na"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "line-break-1",
+    "group": "text",
+    "fn": "pack",
+    "upstreamFn": "TextRun/Packer.toBuffer",
+    "goFn": "TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "a\n"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "line-break-2",
+    "group": "text",
+    "fn": "pack",
+    "upstreamFn": "TextRun/Packer.toBuffer",
+    "goFn": "TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "\n"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "line-break-3",
+    "group": "text",
+    "fn": "pack",
+    "upstreamFn": "TextRun/Packer.toBuffer",
+    "goFn": "TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "a\r\nb"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "line-break-4",
+    "group": "text",
+    "fn": "pack",
+    "upstreamFn": "TextRun/Packer.toBuffer",
+    "goFn": "TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "a\rb"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "line-break-5",
+    "group": "text",
+    "fn": "pack",
+    "upstreamFn": "TextRun/Packer.toBuffer",
+    "goFn": "TextRun/ToBuffer",
+    "input": {
+      "paragraphs": [
+        {
+          "runs": [
+            {
+              "text": "\n\n"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
