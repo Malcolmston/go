@@ -42,7 +42,7 @@ async function bounded(stream,max) {
   }finally{reader.releaseLock();}
 }
 function environment(language) {
-  const values={HOME:'/root',GOPATH:'/go',GOWORK:'off',GOMAXPROCS:'2',TZ:'UTC',LANG:'C.UTF-8'};
+  const values={HOME:'/root',PATH:'/usr/local/go/bin:/opt/java/openjdk/bin:/usr/local/bundle/bin:/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',GOPATH:'/go',GOWORK:'off',GOMAXPROCS:'2',GIT_TERMINAL_PROMPT:'0',TZ:'UTC',LANG:'C.UTF-8'};
   if(language==='java') values.JAVA_HOME='/opt/java/openjdk';
   if(language==='ruby') Object.assign(values,{GEM_HOME:'/usr/local/bundle',BUNDLE_APP_CONFIG:'/usr/local/bundle'});
   if(language==='rust') Object.assign(values,{CARGO_HOME:'/usr/local/cargo',RUSTUP_HOME:'/usr/local/rustup'});
