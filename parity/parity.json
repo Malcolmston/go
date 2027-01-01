@@ -1,0 +1,562 @@
+{
+  "library": "ini",
+  "upstream": "ini@7.0.0",
+  "upstreamEcosystem": "node",
+  "goModule": "github.com/malcolmston/ini",
+  "mode": "live",
+  "cases": 45,
+  "match": 45,
+  "mismatch": 0,
+  "deviations": 0,
+  "parityPercent": 100,
+  "groups": {
+    "assign": {
+      "cases": 11,
+      "match": 11,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "comments": {
+      "cases": 8,
+      "match": 8,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "sections": {
+      "cases": 7,
+      "match": 7,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "arrays": {
+      "cases": 5,
+      "match": 5,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "line-endings": {
+      "cases": 3,
+      "match": 3,
+      "mismatch": 0,
+      "deviations": 0
+    },
+    "stringify": {
+      "cases": 11,
+      "match": 11,
+      "mismatch": 0,
+      "deviations": 0
+    }
+  },
+  "mismatches": [],
+  "deviationCases": [],
+  "caseResults": [
+    {
+      "id": "assign-001",
+      "status": "match",
+      "go": {
+        "a": "b"
+      },
+      "upstream": {
+        "a": "b"
+      }
+    },
+    {
+      "id": "assign-002",
+      "status": "match",
+      "go": {
+        "a": "hello world"
+      },
+      "upstream": {
+        "a": "hello world"
+      }
+    },
+    {
+      "id": "assign-003",
+      "status": "match",
+      "go": {
+        "a": "b"
+      },
+      "upstream": {
+        "a": "b"
+      }
+    },
+    {
+      "id": "assign-004",
+      "status": "match",
+      "go": {
+        "a": "x",
+        "b": "y"
+      },
+      "upstream": {
+        "a": "x",
+        "b": "y"
+      }
+    },
+    {
+      "id": "assign-005",
+      "status": "match",
+      "go": {
+        "a": "2"
+      },
+      "upstream": {
+        "a": "2"
+      }
+    },
+    {
+      "id": "assign-006",
+      "status": "match",
+      "go": {
+        "a": "10"
+      },
+      "upstream": {
+        "a": "10"
+      }
+    },
+    {
+      "id": "assign-007",
+      "status": "match",
+      "go": {
+        "a": false,
+        "b": true,
+        "c": null
+      },
+      "upstream": {
+        "a": false,
+        "b": true,
+        "c": null
+      }
+    },
+    {
+      "id": "assign-008",
+      "status": "match",
+      "go": {
+        "flag": true,
+        "other": true
+      },
+      "upstream": {
+        "flag": true,
+        "other": true
+      }
+    },
+    {
+      "id": "assign-009",
+      "status": "match",
+      "go": {
+        "empty": ""
+      },
+      "upstream": {
+        "empty": ""
+      }
+    },
+    {
+      "id": "assign-010",
+      "status": "match",
+      "go": {
+        "a": "hello world"
+      },
+      "upstream": {
+        "a": "hello world"
+      }
+    },
+    {
+      "id": "assign-011",
+      "status": "match",
+      "go": {
+        "a": "quoted"
+      },
+      "upstream": {
+        "a": "quoted"
+      }
+    },
+    {
+      "id": "comments-012",
+      "status": "match",
+      "go": {
+        "a": "b"
+      },
+      "upstream": {
+        "a": "b"
+      }
+    },
+    {
+      "id": "comments-013",
+      "status": "match",
+      "go": {
+        "a": "b"
+      },
+      "upstream": {
+        "a": "b"
+      }
+    },
+    {
+      "id": "comments-014",
+      "status": "match",
+      "go": {
+        "a": "x",
+        "b": "y"
+      },
+      "upstream": {
+        "a": "x",
+        "b": "y"
+      }
+    },
+    {
+      "id": "comments-015",
+      "status": "match",
+      "go": {
+        "a": "x"
+      },
+      "upstream": {
+        "a": "x"
+      }
+    },
+    {
+      "id": "comments-016",
+      "status": "match",
+      "go": {
+        "a": "hello#world"
+      },
+      "upstream": {
+        "a": "hello#world"
+      }
+    },
+    {
+      "id": "comments-017",
+      "status": "match",
+      "go": {
+        "a": "hello;world"
+      },
+      "upstream": {
+        "a": "hello;world"
+      }
+    },
+    {
+      "id": "comments-018",
+      "status": "match",
+      "go": {
+        "a": "hello ; world"
+      },
+      "upstream": {
+        "a": "hello ; world"
+      }
+    },
+    {
+      "id": "comments-019",
+      "status": "match",
+      "go": {
+        "a": "escaped\nnewline"
+      },
+      "upstream": {
+        "a": "escaped\nnewline"
+      }
+    },
+    {
+      "id": "sections-020",
+      "status": "match",
+      "go": {
+        "a": {
+          "x": "y"
+        }
+      },
+      "upstream": {
+        "a": {
+          "x": "y"
+        }
+      }
+    },
+    {
+      "id": "sections-021",
+      "status": "match",
+      "go": {
+        "a": {
+          "x": "y"
+        },
+        "b": {
+          "y": "z"
+        }
+      },
+      "upstream": {
+        "a": {
+          "x": "y"
+        },
+        "b": {
+          "y": "z"
+        }
+      }
+    },
+    {
+      "id": "sections-022",
+      "status": "match",
+      "go": {
+        "a": {
+          "b": {
+            "x": "y"
+          }
+        }
+      },
+      "upstream": {
+        "a": {
+          "b": {
+            "x": "y"
+          }
+        }
+      }
+    },
+    {
+      "id": "sections-023",
+      "status": "match",
+      "go": {
+        "a": {
+          "b": {
+            "c": {
+              "x": "y"
+            }
+          }
+        },
+        "root": "hi"
+      },
+      "upstream": {
+        "root": "hi",
+        "a": {
+          "b": {
+            "c": {
+              "x": "y"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "sections-024",
+      "status": "match",
+      "go": {
+        "a": {
+          "x": "y",
+          "z": "w"
+        }
+      },
+      "upstream": {
+        "a": {
+          "x": "y",
+          "z": "w"
+        }
+      }
+    },
+    {
+      "id": "sections-025",
+      "status": "match",
+      "go": {
+        "a.b": {
+          "x": "y"
+        }
+      },
+      "upstream": {
+        "a.b": {
+          "x": "y"
+        }
+      }
+    },
+    {
+      "id": "sections-026",
+      "status": "match",
+      "go": {
+        "a": {
+          "b": {
+            "z": "w"
+          },
+          "x": "y"
+        }
+      },
+      "upstream": {
+        "a": {
+          "x": "y",
+          "b": {
+            "z": "w"
+          }
+        }
+      }
+    },
+    {
+      "id": "arrays-027",
+      "status": "match",
+      "go": {
+        "a": [
+          "x",
+          "y"
+        ]
+      },
+      "upstream": {
+        "a": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    {
+      "id": "arrays-028",
+      "status": "match",
+      "go": {
+        "a": [
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      "upstream": {
+        "a": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "id": "arrays-029",
+      "status": "match",
+      "go": {
+        "a": {
+          "x": [
+            "one",
+            "two"
+          ]
+        }
+      },
+      "upstream": {
+        "a": {
+          "x": [
+            "one",
+            "two"
+          ]
+        }
+      }
+    },
+    {
+      "id": "arrays-030",
+      "status": "match",
+      "go": {
+        "a": [
+          "x",
+          "y"
+        ]
+      },
+      "upstream": {
+        "a": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    {
+      "id": "arrays-031",
+      "status": "match",
+      "go": {
+        "a": [
+          true,
+          null
+        ]
+      },
+      "upstream": {
+        "a": [
+          true,
+          null
+        ]
+      }
+    },
+    {
+      "id": "line-endings-032",
+      "status": "match",
+      "go": {
+        "a": "x",
+        "b": "y"
+      },
+      "upstream": {
+        "a": "x",
+        "b": "y"
+      }
+    },
+    {
+      "id": "line-endings-033",
+      "status": "match",
+      "go": {},
+      "upstream": {}
+    },
+    {
+      "id": "line-endings-034",
+      "status": "match",
+      "go": {
+        "a": "日本語",
+        "emoji": "😀"
+      },
+      "upstream": {
+        "a": "日本語",
+        "emoji": "😀"
+      }
+    },
+    {
+      "id": "stringify-035",
+      "status": "match",
+      "go": "",
+      "upstream": ""
+    },
+    {
+      "id": "stringify-036",
+      "status": "match",
+      "go": "a=b\n",
+      "upstream": "a=b\n"
+    },
+    {
+      "id": "stringify-037",
+      "status": "match",
+      "go": "a=1\nb=2\n",
+      "upstream": "a=1\nb=2\n"
+    },
+    {
+      "id": "stringify-038",
+      "status": "match",
+      "go": "a=true\nb=null\nc=false\n",
+      "upstream": "a=true\nb=null\nc=false\n"
+    },
+    {
+      "id": "stringify-039",
+      "status": "match",
+      "go": "a[]=x\na[]=y\n",
+      "upstream": "a[]=x\na[]=y\n"
+    },
+    {
+      "id": "stringify-040",
+      "status": "match",
+      "go": "root=yes\n\n[section]\na=b\n",
+      "upstream": "root=yes\n\n[section]\na=b\n"
+    },
+    {
+      "id": "stringify-041",
+      "status": "match",
+      "go": "[a.b]\nx=y\n",
+      "upstream": "[a.b]\nx=y\n"
+    },
+    {
+      "id": "stringify-042",
+      "status": "match",
+      "go": "a=x \\# y\n",
+      "upstream": "a=x \\# y\n"
+    },
+    {
+      "id": "stringify-043",
+      "status": "match",
+      "go": "k=\" space \"\n",
+      "upstream": "k=\" space \"\n"
+    },
+    {
+      "id": "stringify-044",
+      "status": "match",
+      "go": "a=true\n",
+      "upstream": "a=true\n"
+    },
+    {
+      "id": "stringify-045",
+      "status": "match",
+      "go": "[section]\nflag=true\nitems[]=one\nitems[]=two\n",
+      "upstream": "[section]\nflag=true\nitems[]=one\nitems[]=two\n"
+    }
+  ]
+}
