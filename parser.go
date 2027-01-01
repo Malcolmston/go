@@ -655,12 +655,21 @@ func (p *parser) parsePredicate() (Expr, error) {
 			}
 			left = ie
 		case p.isKw("LIKE") || p.isKw("GLOB"):
+			glob := p.isKw("GLOB")
 			p.advance()
 			pat, err := p.parseComparison()
 			if err != nil {
 				return nil, err
 			}
-			left = &LikeExpr{Expr: left, Pattern: pat}
+			var escape Expr
+			if !glob && p.isKw("ESCAPE") {
+				p.advance()
+				escape, err = p.parseComparison()
+				if err != nil {
+					return nil, err
+				}
+			}
+			left = &LikeExpr{Expr: left, Pattern: pat, Glob: glob, Escape: escape}
 		case p.isKw("NOT"):
 			// NOT IN / NOT LIKE
 			save := p.pos
@@ -674,12 +683,21 @@ func (p *parser) parsePredicate() (Expr, error) {
 				}
 				left = ie
 			case p.isKw("LIKE") || p.isKw("GLOB"):
+				glob := p.isKw("GLOB")
 				p.advance()
 				pat, err := p.parseComparison()
 				if err != nil {
 					return nil, err
 				}
-				left = &LikeExpr{Expr: left, Pattern: pat, Not: true}
+				var escape Expr
+				if !glob && p.isKw("ESCAPE") {
+					p.advance()
+					escape, err = p.parseComparison()
+					if err != nil {
+						return nil, err
+					}
+				}
+				left = &LikeExpr{Expr: left, Pattern: pat, Not: true, Glob: glob, Escape: escape}
 			default:
 				p.pos = save
 				return left, nil
@@ -827,7 +845,7 @@ func (p *parser) parsePrimary() (Expr, error) {
 		case "FALSE":
 			p.advance()
 			return &Literal{Val: Int(0)}, nil
-		case "COUNT", "SUM", "AVG", "MIN", "MAX":
+		case "COUNT", "SUM", "AVG", "MIN", "MAX", "LIKE", "GLOB":
 			return p.parseFuncCall(t.text)
 		}
 		return nil, fmt.Errorf("sqlite: unexpected keyword %q in expression", t.text)

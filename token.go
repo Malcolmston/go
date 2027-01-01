@@ -34,7 +34,7 @@ var keywords = map[string]bool{
 	"CREATE": true, "TABLE": true, "PRIMARY": true, "KEY": true, "NOT": true,
 	"NULL": true, "INSERT": true, "INTO": true, "VALUES": true, "SELECT": true,
 	"FROM": true, "WHERE": true, "AND": true, "OR": true, "IN": true, "IS": true,
-	"LIKE": true, "ORDER": true, "BY": true, "ASC": true, "DESC": true,
+	"LIKE": true, "ESCAPE": true, "ORDER": true, "BY": true, "ASC": true, "DESC": true,
 	"LIMIT": true, "OFFSET": true, "GROUP": true, "HAVING": true, "AS": true,
 	"COUNT": true, "SUM": true, "AVG": true, "MIN": true, "MAX": true,
 	"UPDATE": true, "SET": true, "DELETE": true, "INNER": true, "JOIN": true,

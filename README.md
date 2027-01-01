@@ -105,10 +105,13 @@ writer at a time).
   `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY` (`ASC`/`DESC`), `LIMIT`/`OFFSET`, and
   a two-table `INNER JOIN … ON …`.
 - **Expressions:** `=  <>  <  >  <=  >=`, `AND`/`OR`/`NOT`, `IN (…)`, `LIKE`
-  (with `%` and `_`), `IS NULL` / `IS NOT NULL`, arithmetic `+ - * / %`, and
+  (with `%`, `_`, and `ESCAPE`), case-sensitive `GLOB` (with `*`, `?` and character classes),
+  `IS NULL` / `IS NOT NULL`, arithmetic `+ - * / %`, and
   string concatenation `||`.
 - **Aggregates:** `COUNT` (incl. `COUNT(*)` and `COUNT(DISTINCT x)`), `SUM`,
-  `AVG`, `MIN`, `MAX`.
+  `AVG`, `MIN`, `MAX`, `TOTAL`, `GROUP_CONCAT` and `STRING_AGG`.
+- **Scalar functions:** includes multi-argument `MIN`/`MAX`, `IIF`,
+  `COALESCE`, `IFNULL`, `LIKELY`, `UNLIKELY`, `LIKE` and `GLOB`.
 - **DML:** `UPDATE t SET … WHERE …`, `DELETE FROM t WHERE …`.
 - **Transactions:** `BEGIN` / `COMMIT` / `ROLLBACK` (via `database/sql`).
 

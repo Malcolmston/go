@@ -95,8 +95,14 @@ func eval(expr Expr, env *evalRow) (Value, error) {
 	case *LikeExpr:
 		return evalLike(e, env)
 	case *FuncExpr:
-		if isAggregateName(e.Name) {
+		if isAggregateFunc(e) {
 			return Null(), fmt.Errorf("sqlite: aggregate %s() not allowed here", e.Name)
+		}
+		if e.Distinct || e.Star {
+			return Null(), funcArity(e.Name)
+		}
+		if isLazyScalar(e.Name) {
+			return evalLazyScalar(e, func(a Expr) (Value, error) { return eval(a, env) })
 		}
 		fn, ok := LookupScalar(e.Name)
 		if !ok {
@@ -306,21 +312,42 @@ func evalLike(e *LikeExpr, env *evalRow) (Value, error) {
 	if err != nil {
 		return Null(), err
 	}
-	if v.IsNull() || pat.IsNull() {
-		return Null(), nil
+	return evalPattern(e, v, pat, func(a Expr) (Value, error) { return eval(a, env) })
+}
+
+func evalPattern(e *LikeExpr, text, pattern Value, evaluate func(Expr) (Value, error)) (Value, error) {
+	var v Value
+	var err error
+	if e.Glob {
+		if text.IsNull() || pattern.IsNull() {
+			return Null(), nil
+		}
+		v = boolVal(Glob(pattern.String(), text.String()))
+	} else {
+		args := []Value{pattern, text}
+		if e.Escape != nil {
+			escape, err := evaluate(e.Escape)
+			if err != nil {
+				return Null(), err
+			}
+			args = append(args, escape)
+		}
+		v, err = scalarLike(args)
+		if err != nil || v.IsNull() {
+			return v, err
+		}
 	}
-	m := likeMatch(pat.String(), v.String())
 	if e.Not {
-		m = !m
+		return boolVal(v.i == 0), nil
 	}
-	return boolVal(m), nil
+	return v, nil
 }
 
 // likeMatch implements SQL LIKE with '%' (any sequence) and '_' (any single
 // character). Matching is case-insensitive for ASCII, matching SQLite's default.
 func likeMatch(pattern, s string) bool {
-	p := []rune(strings.ToLower(pattern))
-	str := []rune(strings.ToLower(s))
+	p := []rune(funcASCIILower(pattern))
+	str := []rune(funcASCIILower(s))
 	return likeHelper(p, str)
 }
 

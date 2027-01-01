@@ -232,7 +232,7 @@ func projectionHasAggregate(proj []projColumn) bool {
 func containsAggregate(expr Expr) bool {
 	switch e := expr.(type) {
 	case *FuncExpr:
-		if isAggregateName(e.Name) {
+		if isAggregateFunc(e) {
 			return true
 		}
 		for _, a := range e.Args {
@@ -257,14 +257,16 @@ func containsAggregate(expr Expr) bool {
 			}
 		}
 	case *LikeExpr:
-		return containsAggregate(e.Expr) || containsAggregate(e.Pattern)
+		return containsAggregate(e.Expr) || containsAggregate(e.Pattern) || containsAggregate(e.Escape)
 	}
 	return false
 }
 
-func isAggregateName(name string) bool {
-	switch name {
-	case "COUNT", "SUM", "AVG", "MIN", "MAX":
+func isAggregateFunc(fn *FuncExpr) bool {
+	switch fn.Name {
+	case "MIN", "MAX":
+		return len(fn.Args) < 2
+	case "COUNT", "SUM", "AVG", "TOTAL", "GROUP_CONCAT", "STRING_AGG":
 		return true
 	default:
 		return false
@@ -399,8 +401,14 @@ func orderKeysFor(terms []OrderTerm, proj []projColumn, out []Value, evalFn func
 func evalAgg(expr Expr, rows []*evalRow, args []Value) (Value, error) {
 	switch e := expr.(type) {
 	case *FuncExpr:
-		if isAggregateName(e.Name) {
+		if isAggregateFunc(e) {
 			return computeAggregate(e, rows)
+		}
+		if e.Distinct || e.Star {
+			return Null(), funcArity(e.Name)
+		}
+		if isLazyScalar(e.Name) {
+			return evalLazyScalar(e, func(a Expr) (Value, error) { return evalAgg(a, rows, args) })
 		}
 		fn, ok := LookupScalar(e.Name)
 		if !ok {
@@ -456,14 +464,7 @@ func evalAgg(expr Expr, rows []*evalRow, args []Value) (Value, error) {
 		if err != nil {
 			return Null(), err
 		}
-		if v.IsNull() || pat.IsNull() {
-			return Null(), nil
-		}
-		m := likeMatch(pat.String(), v.String())
-		if e.Not {
-			m = !m
-		}
-		return boolVal(m), nil
+		return evalPattern(e, v, pat, func(a Expr) (Value, error) { return evalAgg(a, rows, args) })
 	default:
 		return Null(), fmt.Errorf("sqlite: cannot evaluate expression %T", expr)
 	}
@@ -594,7 +595,7 @@ func evalAggIn(e *InExpr, rows []*evalRow, args []Value) (Value, error) {
 	return boolVal(e.Not), nil
 }
 
-// computeAggregate evaluates COUNT/SUM/AVG/MIN/MAX over a group's rows.
+// computeAggregate evaluates aggregate functions over a group's rows.
 func computeAggregate(fn *FuncExpr, rows []*evalRow) (Value, error) {
 	switch fn.Name {
 	case "COUNT":
@@ -667,6 +668,73 @@ func computeAggregate(fn *FuncExpr, rows []*evalRow) (Value, error) {
 			return Int(intSum), nil
 		}
 		return Real(sum), nil
+	case "TOTAL":
+		if len(fn.Args) != 1 {
+			return Null(), funcArity(fn.Name)
+		}
+		var total float64
+		seen := map[string]bool{}
+		for _, env := range rows {
+			v, err := eval(fn.Args[0], env)
+			if err != nil {
+				return Null(), err
+			}
+			if v.IsNull() {
+				continue
+			}
+			if fn.Distinct {
+				k := aggKey(v)
+				if seen[k] {
+					continue
+				}
+				seen[k] = true
+			}
+			total += sqliteNumericPrefix(v)
+		}
+		return Real(total), nil
+	case "GROUP_CONCAT", "STRING_AGG":
+		if len(fn.Args) < 1 || len(fn.Args) > 2 || (fn.Name == "STRING_AGG" && len(fn.Args) != 2) || (fn.Distinct && len(fn.Args) != 1) {
+			return Null(), funcArity(fn.Name)
+		}
+		var b strings.Builder
+		have := false
+		seen := map[string]bool{}
+		for _, env := range rows {
+			v, err := eval(fn.Args[0], env)
+			if err != nil {
+				return Null(), err
+			}
+			sep := ","
+			if len(fn.Args) == 2 {
+				sv, err := eval(fn.Args[1], env)
+				if err != nil {
+					return Null(), err
+				}
+				sep = ""
+				if !sv.IsNull() {
+					sep = sqliteText(sv)
+				}
+			}
+			if v.IsNull() {
+				continue
+			}
+			if fn.Distinct {
+				k := aggKey(v)
+				if seen[k] {
+					continue
+				}
+				seen[k] = true
+			}
+			if have {
+				b.WriteString(sep)
+			}
+			b.WriteString(sqliteText(v))
+			have = true
+		}
+		if !have {
+			return Null(), nil
+		}
+		return Text(b.String()), nil
 	case "MIN", "MAX":
 		if len(fn.Args) != 1 {
 			return Null(), fmt.Errorf("sqlite: %s expects one argument", fn.Name)

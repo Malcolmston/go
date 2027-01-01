@@ -239,6 +239,16 @@ func compare(a, b Value) int {
 	}
 	switch a.Type {
 	case TypeInteger, TypeReal:
+		if a.Type == TypeInteger && b.Type == TypeInteger {
+			switch {
+			case a.i < b.i:
+				return -1
+			case a.i > b.i:
+				return 1
+			default:
+				return 0
+			}
+		}
 		af, bf := a.asFloat(), b.asFloat()
 		switch {
 		case af < bf:

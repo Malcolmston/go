@@ -527,8 +527,7 @@ func Sign(v Value) Value {
 // Glob reports whether text matches the Unix-style glob pattern, using the same
 // case-sensitive semantics as SQLite's GLOB operator: '*' matches any sequence
 // of characters, '?' matches any single character, and '[...]' matches a
-// character class (with ranges such as a-z and negation via a leading '^' or
-// '!').
+// character class (with ranges such as a-z and negation via a leading '^').
 func Glob(pattern, text string) bool {
 	return funcGlobMatch([]rune(pattern), []rune(text))
 }
@@ -579,7 +578,7 @@ func funcGlobMatch(p, s []rune) bool {
 func funcGlobClass(p []rune, c rune) (bool, []rune) {
 	i := 1
 	negate := false
-	if i < len(p) && (p[i] == '^' || p[i] == '!') {
+	if i < len(p) && p[i] == '^' {
 		negate = true
 		i++
 	}
@@ -602,9 +601,10 @@ func funcGlobClass(p []rune, c rune) (bool, []rune) {
 		}
 		i++
 	}
-	if i < len(p) && p[i] == ']' {
-		i++
+	if i >= len(p) || p[i] != ']' {
+		return false, nil
 	}
+	i++
 	if negate {
 		matched = !matched
 	}
@@ -683,7 +683,7 @@ var funcScalarRegistry = map[string]ScalarFunc{
 		return Round(a[0], d), nil
 	},
 	"COALESCE": func(a []Value) (Value, error) {
-		if len(a) < 1 {
+		if len(a) < 2 {
 			return Null(), funcArity("coalesce")
 		}
 		return Coalesce(a...), nil
@@ -739,6 +739,20 @@ var funcScalarRegistry = map[string]ScalarFunc{
 		}
 		return Sign(a[0]), nil
 	},
+	"MIN":      func(a []Value) (Value, error) { return scalarExtremum(a, false) },
+	"MAX":      func(a []Value) (Value, error) { return scalarExtremum(a, true) },
+	"LIKELY":   func(a []Value) (Value, error) { return scalarHint("likely", a) },
+	"UNLIKELY": func(a []Value) (Value, error) { return scalarHint("unlikely", a) },
+	"IIF": func(a []Value) (Value, error) {
+		if len(a) != 3 {
+			return Null(), funcArity("iif")
+		}
+		if sqliteNumericPrefix(a[0]) != 0 {
+			return a[1], nil
+		}
+		return a[2], nil
+	},
+	"LIKE": scalarLike,
 	"GLOB": func(a []Value) (Value, error) {
 		if len(a) != 2 {
 			return Null(), funcArity("glob")

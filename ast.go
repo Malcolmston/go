@@ -145,11 +145,13 @@ type InExpr struct {
 	Not  bool
 }
 
-// LikeExpr represents "expr LIKE pattern" (and NOT LIKE).
+// LikeExpr represents a LIKE or GLOB predicate, including its negated form.
 type LikeExpr struct {
 	Expr    Expr
 	Pattern Expr
 	Not     bool
+	Glob    bool
+	Escape  Expr // optional LIKE ESCAPE expression
 }
 
 // FuncExpr is an aggregate or scalar function call.
