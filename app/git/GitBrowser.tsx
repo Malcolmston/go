@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { LIBS } from '../../src/data';
 import { withBase } from '../../src/basePath';
-import { gitPage, gitSource, GO_GIT, repositoryPage } from '../../src/services';
+import { gitPage, gitSource, repositoryPage } from '../../src/services';
 import { groupByOrigin } from '../../src/libraryOrigins';
 import { EcosystemIcon, ecosystemOf } from '../../src/components/EcosystemIcon';
 import { LibraryMark } from '../../src/components/LibraryMark';
@@ -193,7 +193,8 @@ function Project({ id, page, back, starred, toggle, heading }: {
               <Link href={'/lib/' + id}><i className="fa-solid fa-book-open" aria-hidden="true" />Documentation</Link>
               <Link href={repositoryPage(id)}><i className="fa-solid fa-box-open" aria-hidden="true" />Go Repository</Link>
               <a href={href({ view: 'refs' })}><i className="fa-solid fa-code-branch" aria-hidden="true" />
-                {result ? branchCount + ' branches · ' + tagCount + ' tags' : 'Browse revisions'}</a>
+                {result ? (branchCount === 1 ? '1 branch' : branchCount + ' branches') + ' · ' +
+                  (tagCount === 1 ? '1 tag' : tagCount + ' tags') : 'Browse revisions'}</a>
             </div>
           </section>
           {view !== 'contributors' && <section>{activity ? <>

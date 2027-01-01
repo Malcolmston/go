@@ -38,7 +38,10 @@ export function Star({ active, toggle, name }: { active: boolean; toggle: () => 
   return (
     <button type="button" className="git-btn git-star" onClick={toggle} aria-pressed={active}
       aria-label={name ? 'Star ' + name : 'Star repository'} title="Save this repository on this device">
-      <i className={(active ? 'fa-solid' : 'fa-regular') + ' fa-star'} aria-hidden="true" />
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill={active ? 'currentColor' : 'none'}
+        stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round">
+        <path d="m12 2.8 2.9 6 6.6 1-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5L2.5 9.8l6.6-1Z" />
+      </svg>
       {!name && (active ? 'Starred' : 'Star')}
     </button>
   );
