@@ -1,17 +1,17 @@
-"""Exercise the public PortCI CLI without executing any generated jobs."""
+"""Exercise the public PortCI CLI without running package code."""
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 
-import yaml
+import json
 
 CLI = Path(__file__).resolve().with_name("portci.py")
 CHECKS = """\
 api: goported/v1
 name: Registry release
-triggers: [manual, validated]
+triggers: [tag]
 go: '1.25.2'
 stages:
   - id: validate
@@ -36,12 +36,10 @@ class PortCITest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.source = Path(tmp.name) / "ci.yml"
-        self.output = Path(tmp.name) / "workflow.yml"
 
-    def cli(self, command, *, valid=True):
+    def cli(self, command, *options, valid=True):
         args = [sys.executable, str(CLI), command, "--file", str(self.source)]
-        if command in ("build", "diff"):
-            args.extend(["--output", str(self.output)])
+        args.extend(options)
         result = subprocess.run(args, capture_output=True, text=True, timeout=15)
         message = result.stdout + result.stderr
         if valid:
@@ -52,90 +50,56 @@ class PortCITest(unittest.TestCase):
             self.assertNotIn("Traceback", message)
         return result.stdout
 
-    def compile(self, source):
-        self.source.write_text(source)
-        self.cli("build")
-        # Preserve the literal Actions key "on" under YAML 1.1.
-        return yaml.load(self.output.read_text(), Loader=yaml.BaseLoader)
+    def test_release_plan_is_read_only(self):
+        content = CHECKS + EXTRA + RELEASE
+        self.source.write_text(content)
+        self.assertIn("(release)", self.cli("check", "--release"))
+        plan = self.cli("plan", "--release")
+        self.assertIn("Go 1.25.2  |  tag  |  release", plan)
+        self.assertIn("validate  |  needs verifier  |  25m", plan)
+        self.assertIn("extra-checks  |  needs verifier  |  60m", plan)
+        self.assertIn("stage  |  needs validate, extra-checks  |  25m", plan)
+        self.assertIn("publish  |  needs stage  |  15m", plan)
+        self.assertIn("approval.owner -> r2.publish -> registry.verify", plan)
+        self.assertEqual(self.source.read_text(), content)
+        self.assertEqual(list(self.source.parent.iterdir()), [self.source])
 
-    def test_release_chain_and_credential_boundary(self):
-        workflow = self.compile(CHECKS + EXTRA + RELEASE)
-        jobs = workflow["jobs"]
-        for job in ("validate", "extra-checks"):
-            self.assertEqual(jobs[job]["needs"], "verifier")
-        self.assertEqual(jobs["stage"]["needs"], ["validate", "extra-checks"])
-        self.assertEqual(jobs["publish"]["needs"], "stage")
-        self.assertEqual(jobs["extra-checks"]["timeout-minutes"], "60")
-        self.assertIn("go vet", str(jobs["extra-checks"]))
-        self.assertIn("-race", str(jobs["extra-checks"]))
-        self.assertIn("refs/heads/main", jobs["validate"]["if"])
-        self.assertEqual(jobs["publish"]["environment"], "registry-release")
-        self.assertIn("workflow_dispatch", workflow["on"])
-        self.assertIn("repository_dispatch", workflow["on"])
-        self.assertEqual(workflow["permissions"], {"contents": "read"})
-        writer = jobs.pop("publish")
-        self.assertNotIn("secrets.", str(workflow))
-        write_steps = [s for s in writer["steps"] if "secrets." in str(s)]
-        self.assertEqual(len(write_steps), 1)
-        self.assertIn("publish.py", write_steps[0]["run"])
-        self.assertIn("verify_live.py", str(writer))
+    def test_checks_only_example(self):
+        self.source.write_bytes(CLI.with_name("verify-only.yml").read_bytes())
+        self.assertIn("(checks only)", self.cli("check"))
+        self.assertNotIn("r2.publish", self.cli("plan"))
+        self.cli("check", "--release", valid=False)
+        self.cli("plan", "--release", valid=False)
 
-    def test_checks_only_and_manual_trigger(self):
-        workflow = self.compile(CHECKS.replace("[manual, validated]", "[manual]"))
-        self.assertEqual(set(workflow["jobs"]), {"verifier", "validate"})
-        self.assertIn("workflow_dispatch", workflow["on"])
-        self.assertNotIn("repository_dispatch", workflow["on"])
-        self.assertNotIn("secrets.", str(workflow))
-        self.assertNotIn("registry-release", str(workflow["jobs"]["validate"]))
+    def test_tag_only_schema(self):
+        schema = json.loads(CLI.with_name("ci.schema.json").read_text())
+        self.assertEqual(schema["properties"]["triggers"]["const"], ["tag"])
 
-    def test_dispatch_only_and_pinned_actions(self):
-        workflow = self.compile(CHECKS.replace("[manual, validated]", "[validated]") + RELEASE)
-        self.assertNotIn("workflow_dispatch", workflow["on"])
-        self.assertEqual(workflow["on"]["repository_dispatch"]["types"], ["goported-release-validated"])
-        for name, job in workflow["jobs"].items():
-            if name != "verifier":
-                self.assertIn("refs/heads/main", job["if"])
-                self.assertNotIn("workflow_dispatch", job["if"])
-            for step in job["steps"]:
-                if "uses" in step:
-                    self.assertRegex(step["uses"], r"^actions/[a-z-]+@[0-9a-f]{40}$")
-                if step.get("uses", "").startswith("actions/checkout@"):
-                    self.assertEqual(step["with"]["persist-credentials"], "false")
-        self.assertIn("portci.py diff", str(workflow["jobs"]["verifier"]))
+    def test_invalid_input_and_unsupported_commands(self):
+        self.cli("check", valid=False)
+        self.source.write_bytes(b"\xff")
+        self.cli("check", valid=False)
+        self.source.write_text(CHECKS + "#" * 65536)
+        self.cli("plan", valid=False)
+        self.source.write_text(CHECKS + RELEASE)
+        for command in ("build", "diff"):
+            self.cli(command, valid=False)
+        self.cli("plan", "--output", "ignored", valid=False)
 
-    def test_parallel_checks_cannot_replace_required_validation(self):
+    def test_separate_checks_cannot_replace_required_validation(self):
         partial = CHECKS.replace(", go.test", "")
         separate = EXTRA.replace("go.vet, go.race", "go.test")
         self.source.write_text(partial + separate + RELEASE)
         self.cli("check", valid=False)
 
-    def test_plan_and_drift_detection(self):
-        self.source.write_text(CHECKS + RELEASE)
-        self.cli("check")
-        self.assertIn("publish", self.cli("plan"))
-        self.assertFalse(self.output.exists())
-        self.cli("build")
-        expected = self.output.read_bytes()
-        self.cli("diff")
-        modified = expected + b"# manual edit\n"
-        self.output.write_bytes(modified)
-        self.cli("diff", valid=False)
-        self.assertEqual(self.output.read_bytes(), modified)
-        self.cli("build")
-        self.assertEqual(self.output.read_bytes(), expected)
-
-    def test_invalid_build_preserves_previous_workflow(self):
-        self.output.write_text("keep\n")
-        self.source.write_text(CHECKS + RELEASE.replace("approval.owner, ", ""))
-        self.cli("build", valid=False)
-        self.assertEqual(self.output.read_text(), "keep\n")
-
     def test_invalid_documents_are_rejected(self):
         for label, source in {
             "unsupported API": CHECKS.replace("v1", "v2"),
             "wrong order": CHECKS.replace("go.build, go.test", "go.test, go.build") + RELEASE,
-            "unknown trigger": CHECKS.replace("validated", "push"),
-            "duplicate trigger": CHECKS.replace("validated", "manual"),
+            "unknown trigger": CHECKS.replace("[tag]", "[push]"),
+            "manual trigger": CHECKS.replace("[tag]", "[manual]"),
+            "validated trigger": CHECKS.replace("[tag]", "[validated]"),
+            "duplicate trigger": CHECKS.replace("[tag]", "[tag, tag]"),
             "invalid toolchain": CHECKS.replace("1.25.2", "latest"),
             "tag": CHECKS.replace("timeout: 25", "timeout: !!int 25"),
             "empty pipeline": CHECKS.split("stages:")[0] + "stages: []",
@@ -155,7 +119,7 @@ class PortCITest(unittest.TestCase):
             "boolean timeout": CHECKS.replace("timeout: 25", "timeout: true"),
             "timeout too low": CHECKS.replace("timeout: 25", "timeout: 0"),
             "timeout too high": CHECKS.replace("timeout: 25", "timeout: 61"),
-            "expression": CHECKS.replace("Registry release", "${{ github.actor }}"),
+            "expression": CHECKS.replace("Registry release", "${{ secrets.EXAMPLE }}"),
             "shell": CHECKS.replace("go.test", "'go test ./...'"),
             "no checkout": CHECKS.replace("git.checkout, ", "") + RELEASE,
             "no test": CHECKS.replace(", go.test", "") + RELEASE,

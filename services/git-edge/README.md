@@ -2,7 +2,7 @@
 
 The Cloudflare Worker `goported-git-edge` serves a protected, publicly readable Git repository origin at `git.goported.com` and a standard Go module proxy at `repository.goported.com` (aliases: `registry.goported.com` and `repositry.goported.com`). It uses a **private** R2 bucket (`goported-git-registry`), with no public bucket access and no API for arbitrary uploads.
 
-The initial repository is the original, dependency-free demonstration module `goported.com/registry-demo@v0.1.0`. Existing GoPorted GitHub repositories and import mappings remain untouched. For modules listed by the website's checked-in module-discovery mapping, the registry now streams versions from the fixed public Go module proxy when no first-party R2 publication exists. This is a read-through service, not a claim that those repositories or artifacts are independently stored in R2. The allowlist prevents arbitrary module paths, query strings, destinations and uploads; Go checksum verification remains enabled. Published R2 modules always take precedence and never fall back to an unapproved version.
+The initial snapshot is goported.com/registry-demo@v0.1.0. The frozen legacy-versions.json lists historical versions available via the public Go proxy. New first-party releases appear through [PortCI](../portci/README.md) after validation and explicit approval. Version lists and latest selection merge that history with the approved R2 index. Unapproved versions never fall through to upstream.
 
 Use the standard proxy with the public Go proxy as a fallback for dependencies outside GoPorted:
 
@@ -76,7 +76,7 @@ This does not require changing the user's global Git configuration or Cloudflare
 
 ## Subsequent approved releases
 
-Publication is an operator task, never an API/MCP action: review all history/source to ensure it can be public, produce a native Git snapshot and validated Go module artifacts, stage new keys, check that immutable version keys have never been used, then atomically publish a **reviewed merged catalog** containing old and new approved releases. Do not rerun the initial single-repo demo publication against a nonempty bucket because that would discard existing catalog entries. The R2 administrator has write capability; immutable release operations therefore depend on maintaining restricted operator privileges, backups, and an explicit no-overwrite policy. The Worker itself has no HTTP write path.
+Use the [PortCI dashboard](https://git.goported.com/ci) to review releases from new hosted tags. Only the owner can approve the exact staged digest. PortCI writes immutable blobs and receipts and updates the discovery index. The Git edge remains a read-only consumer. Preserve the demonstration catalog and never rerun the initial single-repository upload against a nonempty bucket.
 
 Tag updates, SSH, pull requests, remote Git pushes, server-side builds, and interactive Git administration are not implemented by this read-only edge. Preserve the native writable Git service for an eventual durable writable origin. The Worker enforces a Cloudflare rate-limit binding of 240 requests per minute per Cloudflare-provided client IP, fails closed if the binding/IP is missing, and explicitly rejects other methods. Use additional edge controls, Git pack size limits, cache rules for immutable artifacts, and protected bucket credentials as the catalog grows.
 

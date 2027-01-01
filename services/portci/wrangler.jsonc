@@ -1,0 +1,22 @@
+{
+  "name": "goported-portci",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {"pattern":"git.goported.com/ci","zone_name":"goported.com"},
+    {"pattern":"git.goported.com/ci/*","zone_name":"goported.com"}
+  ],
+  "observability": {"enabled":true},
+  "triggers": {"crons":["* * * * *"]},
+  "artifacts": [{"binding":"HOSTED_GIT","namespace":"goported"}],
+  "d1_databases": [{"binding":"DB","database_name":"goported-portci","database_id":"f30e0873-8ee1-43aa-b1b2-0ae91985be63"}],
+  "r2_buckets": [{"binding":"ARTIFACTS","bucket_name":"goported-git-registry"}],
+  "durable_objects":{"bindings":[{"name":"RUNNER","class_name":"PortRunner"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["PortRunner"]}],
+  "containers":[{"class_name":"PortRunner","scheduling_policy":"durable_object",
+    "images":{"runner":{"image":"registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-portci@sha256:b4e7d5efa0e9640bcbdf4d57bd6529c02f38a52ca2449f59a34e2ef7542719d9"}}}],
+  "ratelimits":[{"name":"LIMIT","namespace_id":"1093017560","simple":{"limit":90,"period":60}}],
+  "vars":{"OWNER":"malcolm-maintainer"}
+}

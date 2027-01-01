@@ -50,7 +50,7 @@ COMMANDS = {
 STAGING = ("git.checkout", "go.stage")
 PUBLICATION = ("approval.owner", "r2.publish", "registry.verify")
 REQUIRED_CHECKS = ("go.verify", "go.build", "go.test")
-EVENTS = {"manual": "workflow_dispatch", "validated": "repository_dispatch"}
+EVENTS = {"tag": "tag"}
 
 
 @dataclass(frozen=True)
