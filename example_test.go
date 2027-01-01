@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/malcolmston/markdown"
+	"goported.com/markdown"
 )
 
 func ExampleRender() {

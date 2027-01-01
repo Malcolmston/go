@@ -41,7 +41,7 @@ directives.
 ## Install
 
 ```sh
-go get github.com/malcolmston/markdown
+go get goported.com/markdown
 ```
 
 Requires Go 1.24 or newer.
@@ -56,7 +56,7 @@ package main
 import (
     "fmt"
 
-    "github.com/malcolmston/markdown"
+    "goported.com/markdown"
 )
 
 func main() {
