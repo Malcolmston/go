@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 
 	"github.com/malcolmston/chalk"
@@ -169,8 +170,7 @@ var simple = map[string]func(*chalk.Style) *chalk.Style{
 	"bgCyanBright":    (*chalk.Style).BgBrightCyan,
 	"bgWhiteBright":   (*chalk.Style).BgBrightWhite,
 	"bgGray":          (*chalk.Style).BgGray,
-	// NB: upstream also has bgGrey; the port has no BgGrey alias, so it is
-	// deliberately left unmapped and reports "unknown style".
+	"bgGrey":          (*chalk.Style).BgGrey,
 }
 
 func applyStep(s *chalk.Style, st step) (*chalk.Style, error) {
@@ -253,7 +253,7 @@ func renderNode(raw json.RawMessage) (string, error) {
 	}
 
 	if n.hasArgs {
-		return s.Sprint(n.Args...), nil
+		return s.Apply(n.Args...), nil
 	}
 
 	var sb strings.Builder
@@ -334,7 +334,21 @@ func handle(req request) (value any, err error) {
 		if err != nil {
 			return nil, err
 		}
-		return nil, fmt.Errorf("the Go port exports no %s list", which)
+		var names []string
+		switch which {
+		case "colorNames":
+			names = chalk.ColorNames()
+		case "modifierNames":
+			names = chalk.ModifierNames()
+		case "foregroundColorNames":
+			names = chalk.ForegroundColorNames()
+		case "backgroundColorNames":
+			names = chalk.BackgroundColorNames()
+		default:
+			return nil, fmt.Errorf("unknown name list: %s", which)
+		}
+		sort.Strings(names)
+		return names, nil
 
 	case "template":
 		return nil, fmt.Errorf("the port provides no tagged-template equivalent (see API-DEVIATIONS.md)")
