@@ -110,7 +110,7 @@ export function PackageView({ pkg }: PackageViewProps) {
         ) : null}
       </div>
 
-      <DocText text={pkg.doc || pkg.synopsis} />
+      <DocText text={pkg.doc || pkg.synopsis} headingLevel={2} />
 
       {pkgExamples.length > 0 ? (
         <section className="gd-summary">

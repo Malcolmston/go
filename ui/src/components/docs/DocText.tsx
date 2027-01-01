@@ -4,6 +4,9 @@ import { hi } from '../../highlight';
 
 export interface DocTextProps {
   text: string;
+  // Semantic heading rank for titles in the comment; defaults to h4 for
+  // symbol detail cards. Package documentation can use h2 under its h1.
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 type Block =
@@ -70,6 +73,7 @@ export function parseDoc(text: string): Block[] {
 
 function isHeading(line: string): boolean {
   if (line.length === 0 || line.length > 72) return false;
+  if (NOTE_RE.test(line) || DEP_RE.test(line)) return false;
   if (!/^[A-Z]/.test(line)) return false;
   if (/[.,:;!?]$/.test(line)) return false;
   return true;
@@ -124,10 +128,11 @@ function renderPara(text: string, key: number): ReactNode {
 // DocText renders Go doc-comment text to HTML: paragraphs, indented code blocks
 // (highlighted via the shared CodeBlock), simple headings, linkified URLs, and
 // "Note:"/"Deprecated:" callouts. It is intentionally dependency-free.
-export function DocText({ text }: DocTextProps) {
+export function DocText({ text, headingLevel = 4 }: DocTextProps) {
   const trimmed = (text ?? '').trim();
   if (!trimmed) return null;
   const blocks = parseDoc(text);
+  const Heading = `h${headingLevel}` as const;
   return (
     <div className="gd-prose">
       {blocks.map((b, idx) => {
@@ -136,7 +141,7 @@ export function DocText({ text }: DocTextProps) {
         }
         if (b.kind === 'heading') {
           return (
-            <h4 key={idx}>{b.text}</h4>
+            <Heading key={idx}>{b.text}</Heading>
           );
         }
         return renderPara(b.text, idx);
