@@ -1,0 +1,44 @@
+name: Sync React CLI
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "13 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-reactcli
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GOWORK: "off"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: true
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Update and test the nested React CLI
+        run: |
+          git submodule update --init --remote -- reactcli
+          cd reactcli
+          go vet ./...
+          go test -race -count=1 ./...
+      - name: Advance only the tested gitlink
+        run: |
+          if git diff --quiet -- reactcli; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add reactcli
+          git commit -m "chore: bump React CLI submodule"
+          git push origin HEAD:main
