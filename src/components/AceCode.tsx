@@ -7,6 +7,9 @@ import { copyTextAsync } from 'go-ui';
 // Load only the syntax rules the reader needs. The example is selectable HTML,
 // so Ace never owns the page's keyboard navigation, focus or scroll position.
 const modes = {
+  html: () => import('ace-builds/src-noconflict/mode-html'),
+  sql: () => import('ace-builds/src-noconflict/mode-sql'),
+  text: () => Promise.resolve(), // Text mode ships in the Ace core.
   golang: () => import('ace-builds/src-noconflict/mode-golang'),
   javascript: () => import('ace-builds/src-noconflict/mode-javascript'),
   python: () => import('ace-builds/src-noconflict/mode-python'),

@@ -14,6 +14,19 @@ describe('ExampleProject', () => {
     expect(project.querySelector('.lib-section pre')).toHaveTextContent('GOWORK=off go run');
     expect(within(project).getByRole('link',{name:'View source'})).toHaveAttribute('href','https://github.com/Malcolmston/go/tree/main/examples/express');
   });
+  it('keeps nested supporting files accessible and offers the complete project ZIP', async () => {
+    const sql = 'CREATE TABLE tags(id INT);';
+    render(<ExampleProject example={{
+      library: 'migrate', path: 'examples/migrate/main.go', code: 'package main', readme: '',
+      files: [{ name: 'migrations/create.up.sql', content: sql }],
+    }} />);
+    const link = screen.getByRole('link', { name: 'Download project' });
+    expect(link).toHaveAttribute('href', '/example-projects/migrate.zip');
+    expect(link).toHaveAttribute('download', 'migrate.zip');
+    await userEvent.click(screen.getByRole('button', { name: 'migrations/create.up.sql' }));
+    expect(document.querySelector('.portal-example-code pre')).toHaveTextContent(sql);
+  });
+
   it('does not offer a truncated source as a complete download', () => {
     render(<ExampleProject example={{ library:'express',path:'examples/express/main.go',code:'package main',codeTruncated:true,readme:'' }}/>);
     expect(screen.getByRole('button',{name:'Download'})).toBeDisabled();

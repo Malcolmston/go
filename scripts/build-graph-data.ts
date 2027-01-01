@@ -5,11 +5,13 @@
 //   node --experimental-strip-types scripts/build-graph-data.ts
 //
 // Reads:   public/docs/*.json    (DocIndex per library)
+//          examples/<id>/        (runnable projects)
 //          src/parity.ts         (best-effort, for parityAfter)
 //          <library source dirs>  (best-effort, for real import edges)
 //          parity/**/{parity.json,COVERAGE.md,cases/*.json,security.json}
 // Writes:  api/_data/graph.json      + public/graph.json
 //          api/_data/symbols.json    (full-fat, server-side ranking)
+//          public/example-projects/<id>.json and .zip
 //          public/search-index.json  (columnar browser projection of it —
 //                                     name/kind/package/library/anchor only)
 //          api/_data/parity.json     (measured parity corpus — see below)
@@ -27,6 +29,7 @@
 // --experimental-strip-types removes at load time.
 
 import fs from 'node:fs';
+import { zipSync } from 'fflate';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 // The one browser-facing projection of the parity corpus, shared with the live
@@ -154,6 +157,27 @@ interface ExampleOut {
   readmeTruncated: boolean;
   goMod?: string;
   goSum?: string;
+  files?: { name: string; content: string }[];
+}
+
+// Explicit paths keep locally generated reports, keys and editor files out of
+// both the public source viewer and ZIPs. Preserve paths required by go:embed.
+const projectAssets: Record<string, string[]> = {
+  express: ['public/hello.txt', 'views/card.mustache', 'views/index.html'],
+  jest: ['main_test.go', '__snapshots__/snapshots.snap'],
+  migrate: ['migrations/20240104_create_tags.up.sql', 'migrations/20240104_create_tags.down.sql'],
+  nodemailer: ['smtpserver.go'],
+};
+
+function buildProjectZip(id: string, example: ExampleOut) {
+  const entries: Record<string, Uint8Array> = {};
+  const names = ['main.go', 'go.mod', 'go.sum', 'README.md', ...(example.files ?? []).map(f => f.name)];
+  for (const name of names) {
+    const source = path.join(EXAMPLES_DIR, id, name);
+    if (fs.existsSync(source)) entries[id + '/' + name] = fs.readFileSync(source);
+  }
+  // Archive the full files, even if long previews were shortened.
+  return zipSync(entries, { level: 6, mtime: new Date(2000, 0, 1) });
 }
 
 interface PkgState {
@@ -466,6 +490,9 @@ function buildExamples(knownLibraries: Set<string>): {
     };
     const goMod = readProjectFile('go.mod');
     const goSum = readProjectFile('go.sum');
+    const files = (projectAssets[id] ?? []).map(name => ({
+      name, content: fs.readFileSync(path.join(EXAMPLES_DIR, id, name), 'utf8'),
+    }));
     const clippedCode = clipText(code, EXAMPLE_CODE_MAX);
     const clippedReadme = clipText(readme, EXAMPLE_README_MAX);
     examples[id] = {
@@ -477,6 +504,7 @@ function buildExamples(knownLibraries: Set<string>): {
       readmeTruncated: clippedReadme.truncated,
       ...(goMod !== undefined ? { goMod } : {}),
       ...(goSum !== undefined ? { goSum } : {}),
+      ...(files.length ? { files } : {}),
     };
     seen.add(id);
   }
@@ -1752,7 +1780,9 @@ function main(): void {
   const publicExamples = path.join(OUT_DIRS[1], 'example-projects');
   fs.mkdirSync(publicExamples, { recursive: true });
   for (const [id, example] of Object.entries(sortedExamples)) {
-    if (/^[a-z0-9._-]+$/.test(id)) fs.writeFileSync(path.join(publicExamples, id + '.json'), JSON.stringify(example) + '\n');
+    if (!EXAMPLE_ID_RE.test(id)) continue;
+    fs.writeFileSync(path.join(publicExamples, id + '.zip'), buildProjectZip(id, example));
+    fs.writeFileSync(path.join(publicExamples, id + '.json'), JSON.stringify(example) + '\n');
   }
 
   const kindCounts: Record<string, number> = {};
