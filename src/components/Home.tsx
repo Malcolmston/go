@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { LIBS } from '../data';
 import { SecH } from './SecH';
 import { LibCard } from './LibCard';
+import { PreviewPorts } from './PreviewPorts';
 
 export interface HomeProps {
   go: (id: string) => void;
@@ -39,6 +40,8 @@ export function Home({ go }: HomeProps) {
       <div className="grid g3" style={{ marginTop: '1.2rem' }}>
         {LIBS.map((l) => <LibCard lib={l} key={l.id} onOpen={go} />)}
       </div>
+
+      <PreviewPorts />
 
       <SecH style={{ marginTop: '3rem' }}>Why this exists</SecH>
       <div className="grid g3">

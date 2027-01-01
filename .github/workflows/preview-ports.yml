@@ -1,0 +1,84 @@
+name: Preview ports
+
+# In-repository incubating modules are not git submodules. Test each in isolation,
+# then run the pinned npm oracle, so no production or submodule credentials are needed.
+on:
+  push:
+    branches: [main]
+    paths: [zod/**, jsonpatch/**, commander/**, xmlparser/**, .github/workflows/preview-ports.yml]
+  pull_request:
+    paths: [zod/**, jsonpatch/**, commander/**, xmlparser/**, .github/workflows/preview-ports.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.port }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        port: [zod, jsonpatch, commander, xmlparser]
+    defaults:
+      run:
+        working-directory: ${{ matrix.port }}
+    env:
+      GOWORK: "off"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.work
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Build, vet, test and race
+        run: |
+          go build ./...
+          go vet ./...
+          go test -race -count=1 ./...
+      - name: Live upstream parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ matrix.port }}" in
+            zod)
+              npm ci --ignore-scripts
+              RUN_UPSTREAM_PARITY=1 go test -run TestUpstreamParity -count=1
+              ;;
+            jsonpatch)
+              cd parity
+              npm ci --ignore-scripts
+              npm run parity
+              ;;
+            commander)
+              (cd parity && npm ci --ignore-scripts)
+              COMMANDER_PARITY=1 COMMANDER_PARITY_REPORT=1 go test -run TestParityLive -count=1
+              ;;
+            xmlparser)
+              cd parity
+              npm ci --ignore-scripts
+              npm test
+              ;;
+          esac
+      - name: Verify checked-in parity metrics are current
+        shell: bash
+        run: |
+          case "${{ matrix.port }}" in
+            jsonpatch) report=parity/parity.json ;;
+            *) report=parity.json ;;
+          esac
+          node --input-type=module - "$report" <<'JS'
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          import assert from 'node:assert/strict';
+          const file = process.argv[2];
+          const dir = process.cwd().split('/').at(-1);
+          const previous = JSON.parse(execFileSync('git', ['show', 'HEAD:' + dir + '/' + file], {encoding: 'utf8'}));
+          const measured = JSON.parse(fs.readFileSync(file, 'utf8'));
+          const keys = ['library', 'upstream', 'cases', 'match', 'mismatch', 'deviations', 'parityPercent', 'groups'];
+          for (const key of keys) assert.deepEqual(measured[key], previous[key], 'Stale parity report field: ' + key);
+          JS

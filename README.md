@@ -94,6 +94,37 @@ git submodule update --init
 
 ---
 
+## Incubating ports
+
+Four new Node.js-inspired, standard-library-first modules are available for
+review in this repository. Their standalone repositories and releases are not
+published yet; run and test them from a checkout (`GOWORK=off` runs a module
+without needing all existing submodules). These previews are **not** included
+in the established 42-library release metrics above.
+
+| Preview | Pinned upstream | First scope | Live cases |
+| --- | --- | --- | ---: |
+| [Zod](zod) | zod@4.6.7 | JSON validation, schemas, error paths | [report](zod/parity.json) |
+| [JSON Patch](jsonpatch) | fast-json-patch@3.1.1 | RFC 6902 operations, comparison, validation | [report](jsonpatch/parity/parity.json) |
+| [Commander](commander) | commander@14.0.3 | CLI commands, flags, arguments, help | [report](commander/parity.json) |
+| [XML Parser](xmlparser) | fast-xml-parser@5.12.2 | XML parsing, building, validation | [report](xmlparser/parity.json) |
+
+Each module contains its own README, Go tests, pinned upstream parity harness,
+and API-DEVIATIONS.md. A score is a measurement of the checked-in **scope**,
+not a percentage of the entire upstream API.
+
+```sh
+(cd zod && GOWORK=off go test -race ./...)
+(cd jsonpatch && GOWORK=off go test -race ./...)
+(cd commander && GOWORK=off go test -race ./...)
+(cd xmlparser && GOWORK=off go test -race ./...)
+```
+
+The [preview ports CI](.github/workflows/preview-ports.yml) runs tests, vet
+and live upstream comparisons in parallel.
+
+---
+
 ## The libraries
 
 Grouped by the ecosystem they port from. Each row links to the library, names
