@@ -196,3 +196,46 @@ test('registry calls reject foreign hosts and paths before fetching, and malform
  for(const text of malformed){globalThis.fetch=()=>new Response(text);const result=await wire(call('list_registry_versions',{module:'goported.com/alpha'}));assert.equal(result.body.result.isError,true);assert.ok(!JSON.stringify(result.body).includes(text));}
  globalThis.fetch=()=>new Response('private data',{status:404});assert.equal((await wire(call('list_registry_versions',{module:'goported.com/unknown'}))).body.result.isError,true);
 });
+
+
+test('expanded MCP catalog uses fixed API binding paths, no bearer forwarding and bounded inputs',async()=>{
+ const visited=[];
+ const env=api((request,url)=>{
+   assert.equal(url.origin,'https://api.goported.com');assert.equal(request.method,'GET');assert.equal(request.headers.get('Authorization'),null);assert.equal(request.redirect,'manual');
+   visited.push(url.pathname);
+   if(url.pathname.endsWith('/repositories'))assert.equal(url.searchParams.get('q'),'a&b');
+   if(url.pathname.endsWith('/dependencies'))assert.equal(url.searchParams.get('direction'),'importedBy');
+   return Response.json({items:[],total:0});
+ });
+ for(const [name,args] of [
+  ['list_platform_repositories',{query:'a&b',limit:10,offset:5}],
+  ['get_repository_metadata',{name:'alpha'}],
+  ['list_registry_modules',{query:'alpha'}],
+  ['list_package_dependencies',{id:'goported.com/alpha',direction:'importedBy'}]
+ ]) assert.equal((await wire(call(name,args),env,{Authorization:token})).body.result.isError,false);
+ assert.deepEqual(visited,['/v1/catalog/repositories','/v1/catalog/repository','/v1/catalog/modules','/v1/catalog/dependencies']);
+ assert.equal((await wire(call('get_repository_metadata',{name:'../alpha'}),env)).body.error.code,-32602);
+ assert.equal((await wire(call('list_registry_modules',{limit:101}),env)).body.error.code,-32602);
+ assert.equal(visited.length,4);
+});
+test('browser MCP landing and machine-readable tool directory retain root JSON compatibility',async()=>{
+ const root='https://mcp.goported.com/';
+ const html=await handle(new Request(root,{headers:{Accept:'text/html'}}));
+ assert.equal(html.status,200);assert.match(html.headers.get('Content-Type'),/text\/html/);assert.match(html.headers.get('Vary'),/Accept/);assert.match(await html.text(),/list_registry_modules/);
+ const json=await (await handle(new Request(root))).json();assert.equal(json.status,'ok');assert.equal(json.tools,'/tools');
+ const list=await (await handle(new Request(root+'tools'))).json();assert.equal(list.tools.length,json.toolCount);
+ assert.ok(list.tools.some(t=>t.name==='list_package_dependencies'&&t.annotations.readOnlyHint));
+});
+
+test('new MCP tools integrate with the standalone API worker and public registry projection',async()=>{
+ const {default:apiWorker}=await import('../../api/src/index.js');
+ globalThis.fetch=async req=>{
+   assert.equal(req.url,'https://registry.goported.com/v1/modules');
+   assert.equal(req.headers.get('Authorization'),null);
+   return Response.json({modules:[{path:'goported.com/alpha',source:'published-r2',internal:'not public'}]});
+ };
+ const env={API:{fetch:req=>apiWorker.fetch(req,{API_RATE_LIMIT:{limit:async()=>({success:true})}})}};
+ const result=await wire(call('list_registry_modules',{query:'alpha',limit:1}),env,{Authorization:token});
+ assert.equal(result.body.result.isError,false);
+ assert.deepEqual(result.body.result.structuredContent,{source:'goported-registry',items:[{module:'goported.com/alpha',source:'published-r2',historicalSource:null}],total:1,limit:1,offset:0});
+});

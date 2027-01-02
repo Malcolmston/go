@@ -213,6 +213,15 @@ register('get_registry_latest_version','Read the dedicated registry’s publishe
   return {module,version:data.Version,versionTime:data.Time,source:'goported-registry'};
 });
 
+// These catalog tools share the REST API's projections and pagination. Public calls
+// deliberately omit the caller's Authorization header, even over the service binding.
+const platformPage={query:string(128),limit:integer(100),offset:integer(10000,0)};
+const apiCatalog=(ctx,route,params)=>apiJSON(ctx.env,routeSearch('/v1/catalog/'+route,params),{});
+register('list_platform_repositories','Browse public Git repositories, including hosted-only repositories without published modules.',schema(platformPage),async({query,limit,offset},ctx)=>apiCatalog(ctx,'repositories',{q:query,limit,offset}));
+register('get_repository_metadata','Get public metadata for a first-party repository by name. Module association does not prove publication.',schema({name:{...string(63),pattern:'^[a-z0-9][a-z0-9_-]{0,62}$'}},['name']),async({name},ctx)=>apiCatalog(ctx,'repository',{name}));
+register('list_registry_modules','Search the published Go module registry, including module paths and publication sources.',schema(platformPage),async({query,limit,offset},ctx)=>apiCatalog(ctx,'modules',{q:query,limit,offset}));
+register('list_package_dependencies','Read a paginated list of direct imports or reverse import relationships from the public package catalog.',schema({id:{...string(300),pattern:'^[A-Za-z0-9][A-Za-z0-9._~+-]*(/[A-Za-z0-9][A-Za-z0-9._~+-]*)*$'},direction:enumeration(['imports','importedBy']),limit:integer(100),offset:integer(10000,0)},['id']),async({id,direction,limit,offset},ctx)=>apiCatalog(ctx,'dependencies',{id,direction,limit,offset}));
+
 const statusFields=['id','kind','state','ownerId','package','version','createdAt','updatedAt'];
 function ownStatus(record,id) {
   if(!isObject(record) || record.ownerId!==id) return null;
