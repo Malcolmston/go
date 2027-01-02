@@ -75,3 +75,20 @@ test('stack navigation, pinned diff, in-memory sign-in and explicit merge confir
     await idle()
     assert.equal(button('Merge stack'),undefined)
   })
+
+test('embedded PR commit opens in the parent Git workspace without a pop-up',
+  {skip:!JSDOM && 'Install jsdom to exercise the frame'}, async t=>{
+    const dom=new JSDOM(page(),{url:'https://git.goported.com/review/uuid/pulls/1?embed=1',runScripts:'outside-only'})
+    t.after(()=>dom.window.close())
+    const {window}=dom, messages=[]
+    Object.defineProperty(window,'parent',{value:{postMessage:(data,origin)=>messages.push({data,origin})}})
+    window.ResizeObserver=class {observe(){}}
+    window.fetch=async url=>Response.json(url.endsWith('/items/1')?{item:pr(1),events:[]}:{items:[pr(1)],total:1})
+    window.eval(client)
+    await idle()
+    assert.equal(window.document.querySelector('a[target=_blank]'),null)
+    const target=[...window.document.querySelectorAll('button')].find(b=>b.textContent==='111111111')
+    assert.ok(target)
+    target.click()
+    assert.ok(messages.some(m=>m.origin==='https://goported.com' && m.data.type==='goported-review-commit' && m.data.sha===pr(1).sha))
+  })

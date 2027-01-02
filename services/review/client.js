@@ -34,7 +34,11 @@ const div = (cls, ...kids) => el('div', cls, ...kids)
 const text = (value, cls='muted') => el('span', cls, value)
 const btn = (name, onclick, cls='') => el('button', {type:'button',class:cls,onclick},name)
 const submit = name => el('button',{class:'primary',type:'submit'},name)
-const external = (href, label) => el('a',{href,target:'_blank',rel:'noopener noreferrer'}, label)
+function commitLink(sha) {
+  if (!/^[a-f0-9]{40}$/.test(sha)) return text(short(sha))
+  if (embedded) return btn(short(sha),()=>notify('commit',{sha}),'small ghost')
+  return el('a',{href:code+'?ref='+sha},short(sha))
+}
 const field = (title, control) => el('label','field',title,control)
 const input = (name, value='', opts={}) => el('input',{name,value,...opts})
 const area = (value='', rows=4, placeholder='', max=6000) => el('textarea',{name:'body',rows,placeholder,maxlength:max},value)
@@ -136,7 +140,7 @@ function heading() {
   const auth=actor?div('actions',text(actor.id,''),btn('Disconnect',()=>{token=actor=null;load()},'small')):
     btn('Connect account',account,'small')
   $('heading').replaceChildren(
-    embedded ? external(base+section+(number?'/'+number:''),'Open in GoPorted Git ↗') :
+    embedded ? el('strong','',titles[section]) :
       el('h1','',el('a',{href:code},repo),text(' / '),titles[section]),auth)
   if (!embedded) {
     $('tabs').replaceChildren(el('a',{href:code},icon('code'),'Code'))
@@ -424,7 +428,7 @@ function diffPanel(x) {
     try {
       const diff=await api('/items/'+x.number+'/diff')
       view.replaceChildren(el('h3','',diff.commits.length+' commits · '+diff.files.length+' files'),
-        el('ul','commits',diff.commits.map(c=>el('li','',external(code+'?ref='+encodeURIComponent(c.sha),short(c.sha)),text(c.message)))),
+        el('ul','commits',diff.commits.map(c=>el('li','',commitLink(c.sha),text(c.message)))),
         diff.truncated?el('p','warning','This preview is partial. Review the full changes in Git before approval.'):text(''),
         ...diff.files.map(patchFile))
     } catch(e) {
@@ -466,8 +470,8 @@ function renderItem() {
     const chain=parentChain(x)
     const children=items.filter(y=>y.parent===x.number)
     const context=div('panel pad',el('h2','','Branches'),el('code','',x.head),
-      div('line',external(code+'?ref='+x.sha,short(x.sha)),text('→'),x.parent?link('pulls',x.parent,'#'+x.parent):text('main',''),
-        external(code+'?ref='+x.baseSha,short(x.baseSha))))
+      div('line',commitLink(x.sha),text('→'),x.parent?link('pulls',x.parent,'#'+x.parent):text('main',''),
+        commitLink(x.baseSha)))
     if (x.reviewer) context.append(el('p','hint','Reviewed by '+x.reviewer))
     if (x.parent || children.length) {
       context.append(el('h3','','Stack'),el('ol','chain',[...chain,...children].map(y=>
