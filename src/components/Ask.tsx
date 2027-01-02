@@ -248,7 +248,16 @@ export function messageSources(parts: readonly ToolPart[]): ToolHit[] {
       out.push(h);
     }
   }
-  return out;
+  // A model may first search the wrong declaration kind. Once an exact
+  // declaration is found, hide unrelated full-text matches from that query.
+  const queries = parts.flatMap(part => {
+    if (part.type !== 'tool-searchSymbols' || part.state !== 'output-available') return [];
+    const input = part.input as { query?: unknown } | undefined;
+    return typeof input?.query === 'string' ? [input.query.toLowerCase().trim()] : [];
+  });
+  const exact = out.filter(hit => queries.some(q => q &&
+    (hit.name.toLowerCase() === q || hit.name.toLowerCase().endsWith('.' + q))));
+  return exact.length && new Set(queries).size === 1 ? exact : out;
 }
 
 function answerError(message: string) {
