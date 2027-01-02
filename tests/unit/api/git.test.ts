@@ -147,6 +147,19 @@ describe('Public Git browser', () => {
     expect(repo.readFile).not.toHaveBeenCalled();
   });
 
+  it('forwards only valid trace pointers and bounded failures with no inline logs', async () => {
+    repo.log.mockResolvedValue([]);
+    const id = 'aaaaaaaa-0000-1111-2222-bbbbbbbbbbbb';
+    fetchRuns.mockResolvedValueOnce(Response.json({ runs: [
+      { ...run, id, traced: 1, state: 'failed', error: 'x'.repeat(200), trace: [{ log: 'private' }] },
+      { ...run, id: '../other', traced: 1, error: 'private', trace: 'private' },
+    ] }));
+    const result = await (await request({ view: 'activity' })).json();
+    expect(result.runs[0]).toMatchObject({ id, traced: true, error: 'x'.repeat(160) });
+    expect(result.runs[1]).not.toHaveProperty('id');
+    expect(JSON.stringify(result)).not.toContain('private');
+  });
+
   it('uses the CI binding with a fixed public URL and shares only sanitized repository results', async () => {
     repo.log.mockResolvedValue([]);
     const bound = vi.fn(async (_req: Request) => Response.json({ runs: [
