@@ -96,15 +96,35 @@ function clear() {
   $('alerts').replaceChildren()
   $('notice').replaceChildren()
 }
-async function api(path,data,bearer=data ? token : undefined) {
+async function request(url,data,bearer) {
   const headers={Accept:'application/json'}
   if (bearer) headers.Authorization='Bearer '+bearer
   if (data) headers['Content-Type']='application/json'
-  const r=await fetch(endpoint+path,{method:data?'POST':'GET',headers,body:data?JSON.stringify(data):undefined,
-    credentials:'omit',redirect:'error',cache:'no-store'})
+  const r=await fetch(url,{method:data?'POST':'GET',headers,body:data?JSON.stringify(data):undefined,
+    credentials:bearer?'omit':'same-origin',referrerPolicy:'origin',redirect:'error',cache:'no-store'})
   const result=await r.json().catch(()=>null)
   if (!r.ok || !result) throw Error(result?.error || 'Cannot complete this request ('+r.status+').')
   return result
+}
+function api(path,data,bearer=data ? token : undefined) {
+  return request(endpoint+path,data,bearer)
+}
+async function contributor() {
+  if (token) return actor
+  try {
+    const {user}=await request('/review/account/api/me?brief=1')
+    if (user) return {id:'@'+user.handle,scopes:['submissions:read','submissions:write']}
+  } catch {
+    // Public discussions remain readable if the account service is unavailable.
+  }
+  return null
+}
+function accountLink(label,mode) {
+  const href='/review/account'+(mode?'?mode='+mode:'')
+  return el('a',{href,...(embedded?{target:'_blank',rel:'noopener'}:{})},label)
+}
+function signInLinks() {
+  return div('actions',accountLink('Sign in','signin'),accountLink('Create account','signup'))
 }
 async function perform(task) {
   if (busy) return
@@ -124,6 +144,7 @@ function account() {
   const login=form(fd=>perform(async()=>{
     const key=String(fd.get('auth')).trim()
     pwd.value=''
+    if (!key) throw Error('Enter a GoPorted API token.')
     const principal=await api('/me',null,key)
     actor=principal
     token=key
@@ -133,12 +154,18 @@ function account() {
   }),field('GoPorted token',pwd),div('actions',submit('Connect'),btn('Cancel',account)))
   login.setAttribute('autocomplete','off')
   login.setAttribute('method','post')
-  box.replaceChildren(login,el('p','','Use an existing GoPorted contributor token. It stays in memory until you disconnect or leave this page.'))
-  pwd.focus()
+  box.replaceChildren()
+  if (!actor) {
+    box.append(signInLinks(),el('p','','Use a passkey to open issues, comment and propose changes.'))
+  }
+  box.append(login,el('p','','API tokens stay in memory until you disconnect or leave this page.'))
+  if (actor) pwd.focus()
+  else box.querySelector('a').focus()
 }
 function heading() {
-  const auth=actor?div('actions',text(actor.id,''),btn('Disconnect',()=>{token=actor=null;load()},'small')):
-    btn('Connect account',account,'small')
+  const auth=token ? div('actions',text(actor.id,''),btn('Disconnect',()=>{token=actor=null;load()},'small')) :
+    actor ? div('actions',accountLink(actor.id),btn('Use API token',account,'small')) :
+    div('actions',embedded?null:signInLinks(),btn('Connect account',account,'small'))
   $('heading').replaceChildren(
     embedded ? el('strong','',titles[section]) :
       div('project-heading',
@@ -177,7 +204,7 @@ async function load() {
   document.title=(number?'#'+number+' · ':'')+titles[section]+' · '+repo+' · GoPorted Git'
   content.replaceChildren(el('p','','Loading '+titles[section].toLowerCase()+'…'))
   try {
-    const [first,selected]=await Promise.all([api('/items'),number?api('/items/'+number):null])
+    const [first,selected,principal]=await Promise.all([api('/items'),number?api('/items/'+number):null,contributor()])
     const records=[...first.items]
     for (let page=2;page<=loadedPages && records.length<first.total;page++) {
       const result=await api('/items?page='+page)
@@ -185,6 +212,12 @@ async function load() {
       if (!result.items.length || id!==generation) break
     }
     if (id!==generation) return
+    if (!token && actor?.id!==principal?.id) {
+      actor=principal
+      $('account').hidden=true
+      $('account').replaceChildren()
+      heading()
+    }
     items=records
     total=first.total
     detail=selected
@@ -274,7 +307,7 @@ function renderList() {
     can('publish')&&pr?btn('New branch',branchForm):null,!actor||can('write')?add:null)
   content.replaceChildren(toolbar,tabs,list)
   if (items.length<total) content.append(btn('Load more ('+items.length+' of '+total+')',()=>{loadedPages++;load()},'more'))
-  if (!actor) content.append(el('p','help','Connect a GoPorted account to contribute. Discussions and code reviews are public.'))
+  if (!actor) content.append(el('p','help','Sign in to contribute. Discussions and code reviews are public.'))
   redraw()
 }
 async function branches() {
@@ -515,6 +548,13 @@ if (embedded) {
   })
   new ResizeObserver(()=>notify('height',{height:Math.ceil(document.body.getBoundingClientRect().height)})).observe(document.body)
 }
+// Embedded sign-in opens the first-party account page in a separate tab.
+document.addEventListener('visibilitychange',async()=>{
+  if (document.hidden || token || busy) return
+  const current=generation
+  const principal=await contributor()
+  if (!token && current===generation && actor?.id!==principal?.id) load()
+})
 window.addEventListener('popstate',navigate)
 navigate()
 })()

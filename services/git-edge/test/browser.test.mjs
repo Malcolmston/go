@@ -130,3 +130,13 @@ test('repository documentation, Markdown source and Go file lines have real cont
  assert.match(code,/class="source"/)
  assert.equal((await req('/repo/express?format=invalid')).status,400)
 })
+
+test('account navigation is present without exposing private repositories or handles',async()=>{
+ const signedOut=await (await req('/browse')).text()
+ assert.match(signedOut,/mode=signup/)
+ assert.match(signedOut,/mode=signin/)
+ const signedIn=await (await req('/repo/express',{headers:{cookie:'__Host-gp_git='+'a'.repeat(43)}})).text()
+ assert.match(signedIn,/My repositories/)
+ assert.doesNotMatch(signedIn,/mode=signup|__Host-gp_git/)
+ assert.match(await (await req('/contribute')).text(),/Request verification/)
+})

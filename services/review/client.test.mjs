@@ -32,8 +32,11 @@ test('stack navigation, pinned diff, in-memory sign-in and explicit merge confir
     const items=[pr(2,1),pr(1)]
     const writes=[]
     window.fetch=async (url,opts)=>{
+      if (url==='/review/account/api/me?brief=1') return Response.json({user:null,repos:[]})
       const path=url.replace('/review/api/uuid','')
       if (opts.method==='POST') {
+        assert.equal(opts.credentials,'omit')
+        assert.equal(opts.headers.Authorization,'Bearer fixture-only')
         writes.push(JSON.parse(opts.body))
         return Response.json({item:items[0]})
       }
@@ -93,6 +96,51 @@ test('embedded PR commit opens in the parent Git workspace without a pop-up',
     assert.ok(messages.some(m=>m.origin==='https://goported.com' && m.data.type==='goported-review-commit' && m.data.sha===pr(1).sha))
   })
 
+test('embedded account links open first-party passkey sign-in and return to a contributor session',
+  {skip:!JSDOM && 'Install jsdom to exercise account navigation'},async t=>{
+    const dom=new JSDOM(page(),{url:'https://git.goported.com/review/uuid/pulls/1?embed=1',runScripts:'outside-only'})
+    t.after(()=>dom.window.close())
+    const {window}=dom,{document}=window
+    window.ResizeObserver=class {observe(){}}
+    const item=pr(1),requests=[]
+    let user=null
+    window.fetch=async (url,opts)=>{
+      requests.push({url,opts})
+      if (url==='/review/account/api/me?brief=1') return Response.json({user,repos:[]})
+      if (url==='/review/api/uuid/items/1') return Response.json({item,events:[]})
+      return Response.json({items:[item],total:1})
+    }
+    window.eval(client)
+    await idle()
+    const button=label=>[...document.querySelectorAll('button')].find(b=>b.textContent===label)
+    button('Connect account').click()
+    for (const mode of ['signup','signin']) {
+      const a=document.querySelector('#account a[href="/review/account?mode='+mode+'"]')
+      assert.equal(a.target,'_blank')
+      assert.equal(a.rel,'noopener')
+      assert.equal(a.origin,'https://git.goported.com')
+    }
+    user={id:'test-id',handle:'alice'}
+    Object.defineProperty(document,'hidden',{value:false})
+    document.dispatchEvent(new window.Event('visibilitychange'))
+    await idle()
+    assert.equal(document.querySelector('#heading a[href="/review/account"]').textContent,'@alice')
+    assert.equal(document.querySelector('#account').hidden,true)
+    for (const label of ['Approve 111111111','Edit','Merge pull request']) assert.equal(button(label),undefined)
+    document.querySelector('textarea').value='Thanks for fixing this!'
+    button('Comment').click()
+    await idle()
+    const [{url,opts}]=requests.filter(r=>r.opts.method==='POST')
+    assert.equal(url,'/review/api/uuid/items/1')
+    assert.deepEqual(JSON.parse(opts.body),{action:'comment',revision:4,body:'Thanks for fixing this!'})
+    assert.ok(requests.every(r=>r.opts.credentials==='same-origin' && !r.opts.headers.Authorization))
+    user=null
+    button('Refresh').click()
+    await idle()
+    assert.equal(button('Comment'),undefined)
+    assert.ok(button('Connect account'))
+  })
+
 test('standalone review navigation stays in Git and retains the selected branch',
   {skip:!JSDOM && 'Install jsdom to exercise standalone navigation'},async t=>{
     const dom=new JSDOM(page(),{url:'https://git.goported.com/review/uuid/stacks?ref=review%2Fone',runScripts:'outside-only'})
@@ -101,6 +149,10 @@ test('standalone review navigation stays in Git and retains the selected branch'
     window.fetch=async()=>Response.json({items:[],total:0})
     window.eval(client)
     await idle()
+    for (const mode of ['signup','signin']) {
+      const a=document.querySelector('#heading a[href="/review/account?mode='+mode+'"]')
+      assert.equal(a.target,'')
+    }
     const tabs=[...document.querySelectorAll('#tabs a')]
     assert.deepEqual(tabs.map(a=>a.textContent),['Code','Issues','Pull requests','Stacked merges','CI/CD','Commits','Branches & tags'])
     assert.equal(tabs[0].origin,'https://git.goported.com')

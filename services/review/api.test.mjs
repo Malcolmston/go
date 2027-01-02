@@ -2,7 +2,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
-import {api} from './api.mjs'
+import {api,authenticate} from './api.mjs'
+import {createHash,randomBytes} from 'node:crypto'
 
 const [a,b,c,d,e]=['a','b','c','d','e'].map(v=>v.repeat(40))
 function setup(t) {
@@ -44,7 +45,7 @@ function setup(t) {
   const act=async (row,action,id='writer',extra={},code=200)=>(await call('items/'+row.number,
     {revision:row.revision,sha:row.sha,action,...extra},id,code)).item
   const approve=row=>act(row,'approve','reviewer')
-  return {database,item,add,act,approve,tips,updates,call,git}
+  return {database,item,add,act,approve,tips,updates,call,git,DB}
 }
 
 test('per-repo numbers, comments, labels, edit, reopen and stale writes',async t=>{
@@ -130,6 +131,51 @@ test('failed ref update leaves issues open, failed stack open and no stale lock'
   assert.equal((await item(1)).state,'open')
   assert.equal(database.prepare('SELECT COUNT(*) n FROM merge_locks').get().n,0)
 })
+test('Git sessions contribute as @handle with no review, merge or publishing grants',async t=>{
+  const {database,DB,git,add,call}=setup(t)
+  database.exec(readFileSync(new URL('account-auth.sql',import.meta.url),'utf8'))
+  const token=randomBytes(32).toString('base64url')
+  const digest=createHash('sha256').update(token).digest('base64url')
+  database.prepare('INSERT INTO git_accounts(id,handle,credential_id,public_key,counter,created) VALUES(?,?,?,?,?,?)')
+    .run('user-id','alice','credential','public-key',0,Date.now())
+  database.prepare('INSERT INTO git_sessions(digest,account_id,expires) VALUES(?,?,?)')
+    .run(digest,'user-id',Date.now()+60000)
+  const site='https://git.goported.com'
+  const makeRequest=(path,data,headers={})=>new Request(site+'/review/api/uuid/'+path,{
+    method:data?'POST':'GET',
+    body:data?JSON.stringify(data):undefined,
+    headers:{cookie:'__Host-gp_git='+token,'content-type':'application/json',...headers}
+  })
+  async function session(path,data,status=200,headers={origin:site}) {
+    const response=await api(makeRequest(path,data,headers),{DB},git)
+    const result=await response.json()
+    assert.equal(response.status,status,JSON.stringify(result).slice(0,200))
+    return result
+  }
+  const actor={id:'@alice',scopes:['submissions:read','submissions:write']}
+  assert.deepEqual(await session('me',null,200,{}),actor)
+  await assert.rejects(authenticate(makeRequest('me')),{status:401})
+  await session('me',null,401,{authorization:'Basic invalid'})
+  const data={kind:'issue',title:'Index',author:'other'}
+  await session('items',data,403,{})
+  await session('items',data,403,{origin:'https://goported.com'})
+  const {item}=await session('items',data,201)
+  assert.equal(item.author,actor.id)
+  await session('items/1',{action:'edit',revision:item.revision,title:'Update the index'})
+  const other=await add({head:'one'})
+  const rev={revision:other.revision,sha:other.sha}
+  for (const action of ['edit','close','approve','changes','merge','merge-stack']) {
+    await session('items/2',{...rev,action,title:'Edit'},403)
+  }
+  await session('items/2',{...rev,action:'comment',body:'Thanks!'})
+  assert.equal((await call('items/2')).events[0].actor,actor.id)
+  const pull=await session('items',{kind:'pull',title:'Next change',head:'two'},201)
+  assert.equal(pull.item.author,actor.id)
+  await session('branches',{name:'review/change',from:'main'},403)
+  database.exec('UPDATE git_sessions SET expires=0')
+  await session('items',data,401)
+})
+
 test('permissions and branch boundaries fail closed',async t=>{
   const {call,add,act}=setup(t)
   await call('items',{kind:'issue',title:'Example'},null,401)

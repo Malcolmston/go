@@ -40,6 +40,8 @@ jobs:
         working-directory: services/git
         env:
           GOWORK: 'off'
+      - run: npm ci --ignore-scripts && npm test
+        working-directory: services/review
       - run: npm test
         working-directory: services/git-edge
       - run: go test ./...
