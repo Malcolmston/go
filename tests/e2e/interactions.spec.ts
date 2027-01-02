@@ -374,19 +374,44 @@ test('in-page jump links scroll to an existing target', async ({ page }) => {
   }
 });
 
-test('documentation search navigates to the API tab and exact symbol', async ({ page }) => {
+async function openConversation(page: Page) {
   await gotoTab(page, 'ask');
-  // AI-enabled deployments start in chat. Both builds have the same docs tool.
-  const docs = page.getByRole('button', { name: 'Search docs', exact: true });
-  await expect(docs).toBeVisible();
-  await page.waitForFunction(() => Object.keys(document.querySelector('.ask-modes button') ?? {})
+  const ask = page.locator('#view-ask');
+  await page.waitForFunction(() => Object.keys(document.querySelector('#view-ask textarea') ?? {})
     .some(key => key.startsWith('__reactProps$')));
-  await docs.click();
-  // The search form hydrates separately from the persistent navigation.
-  await page.waitForFunction(() => Object.keys(document.querySelector('#ask-doc-query') ?? {})
-    .some(key => key.startsWith('__reactProps$')));
-  await page.getByRole('searchbox', { name: 'Search documentation' }).fill('Listen');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(ask.locator('[role=tab],[role=tablist],.ask-modes')).toHaveCount(0);
+  await expect(ask.getByRole('textbox')).toHaveCount(1);
+  return ask;
+}
+
+test('Ask keeps examples and navigation in a single conversation', async ({ page }) => {
+  const ask = await openConversation(page);
+  const composer = ask.getByRole('textbox');
+  const first = ask.locator('.ask-suggestion').first();
+  const question = (await first.innerText()).trim();
+  await first.click();
+  await expect(composer).toHaveValue(question);
+  await expect(ask.getByRole('log')).toBeEmpty();
+  await composer.fill('Show Express examples');
+  await composer.press('Enter');
+  const example = ask.getByRole('link', { name: 'Edit and run' });
+  await expect(example).toHaveAttribute('href', '/lib/express#examples');
+  await composer.fill('Go to releases');
+  await composer.press('Enter');
+  await expect(ask.getByRole('link', { name: 'Releases' })).toHaveAttribute('href', '/releases');
+  await expect(example).toBeVisible();
+  await expect(composer).toHaveCount(1);
+  await ask.getByRole('button', { name: 'New chat' }).click();
+  await expect(ask.getByRole('log')).toBeEmpty();
+  await expect(first).toBeVisible();
+  await expect(composer).toHaveValue('');
+});
+
+test('documentation search navigates to the API tab and exact symbol', async ({ page }) => {
+  const ask = await openConversation(page);
+  const composer = ask.getByRole('textbox');
+  await composer.fill('Find docs for Listen');
+  await composer.press('Enter');
   const hit = page.locator('.doc-hit-title a[href*="/sym-"]').first();
   await expect(hit).toBeVisible({ timeout: 20000 });
   const anchor = decodeURIComponent((await hit.getAttribute('href'))!.split('/').pop()!);
