@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/nextjs';
 
-const toolNames = new Set(['findLibraries', 'getConnections', 'searchSymbols', 'getExample', 'getSecurityNotes', 'runCode']);
+const toolNames = new Set(['findLibraries', 'getConnections', 'searchSymbols', 'getExample', 'getSecurityNotes', 'getRepository', 'getCatalogStats', 'getParity', 'runCode']);
 const agentName = 'GoPorted Ask';
 type Outcome = 'ok' | 'error' | 'cancelled';
 type Usage = { inputTokens?: number; outputTokens?: number; totalTokens?: number };

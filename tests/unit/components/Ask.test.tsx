@@ -286,6 +286,69 @@ describe('Ask', () => {
     expect(links[1]).toHaveAttribute('href', '/lib/express#doc/goported.com%2Fexpress%2Frouter/sym-New');
   });
 
+  it('inserts an editable tool prompt and closes on Escape without sending anything', async () => {
+    const user = userEvent.setup();
+    render(<Ask />);
+    const button = screen.getByRole('button', { name: 'Tools' });
+    await user.click(button);
+    expect(screen.getByRole('button', { name: 'Catalog chart' })).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    await user.click(button);
+    await user.click(screen.getByRole('button', { name: 'Repository' }));
+    expect(screen.getByRole('textbox')).toHaveValue('Show the Express repository');
+    expect(screen.getByRole('textbox')).toHaveFocus();
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('shows streamed results in order, deduplicates repeated calls and preserves the written answer', async () => {
+    const tool = (name: string, output: unknown) => ({ type: 'tool-' + name, state: 'output-available', output });
+    const lib = { library: 'express', found: true };
+    const repo = tool('getRepository', { ...lib, latest: 'v0.6.0', gitUrl: 'https://other.example' });
+    const stats = tool('getCatalogStats', {
+      source: 'GoPorted package index', metric: 'packages', groupBy: 'library', total: 4, groupCount: 1,
+      rows: [{ value: 4, label: 'Express', id: 'express' }], missingCounts: 0, unmatched: 0, libraryCount: 1,
+    });
+    const parts: unknown[] = [repo, repo, stats];
+    chat.messages = [{ id: 'a', role: 'assistant', parts }];
+    chat.status = 'streaming';
+    const view = render(<Ask />);
+    expect(screen.getAllByRole('article', { name: 'Express repository' })).toHaveLength(1);
+    expect(screen.getByRole('table', { name: 'Packages by library' })).toHaveTextContent('Express4');
+    expect(screen.getByRole('link', { name: 'Browse Git' })).toHaveAttribute('href', '/git#repo-express');
+    parts.push(
+      tool('getConnections', { ...lib, package: 'goported.com/express', counts: { neighbors: 0 }, neighbors: [] }),
+      tool('getExample', { ...lib, code: 'package main' }),
+      tool('getParity', { ...lib, match: 182, mismatch: 2, total: 184, deviations: 1, upstream: 'express@4.21.2' }),
+      tool('searchSymbols', [{ ...lib, kind: 'func', name: 'New', signature: 'func New()', url: '/lib/express' }]),
+      { type: 'text', text: 'Use the published example. ![external](https://other.example/pixel)' },
+    );
+    chat.status = 'ready';
+    view.rerender(<Ask />);
+    expect(screen.getByRole('log')).toHaveTextContent(/Package graph.*published Express program.*98.9%.*Use the published example/);
+    expect(screen.queryByText(/without a written answer/)).toBeNull();
+    expect(view.container.querySelector('img[src*="other.example"]')).toBeNull();
+    await userEvent.click(screen.getByText('Declaration'));
+    expect(screen.getByLabelText('Go signature')).toHaveTextContent('func New()');
+    await userEvent.click(screen.getByText(/published Express program/));
+    expect(screen.getByLabelText('Go')).toHaveTextContent('package main');
+  });
+
+  it('keeps malformed, unfinished or untrusted tool parts out of the conversation', () => {
+    const parts = [
+      { type: 'tool-getRepository', state: 'input-available', output: { found: true, library: 'express' } },
+      { type: 'tool-getExample', state: 'output-available', output: { found: true, library: 'express', code: {} } },
+      { type: 'tool-getParity', state: 'output-available', output: { found: true, library: 'express', match: -1 } },
+      { type: 'tool-findLibraries', state: 'output-available', output: [{ library: '../bad' }, null] },
+      { type: 'tool-other', state: 'output-available', output: { html: '<iframe src="https://other.example">' } },
+    ];
+    chat.messages = [{ id: 'a', role: 'assistant', parts }];
+    const view = render(<Ask />);
+    expect(view.container.querySelector('iframe, meter, article')).toBeNull();
+    expect(screen.getByText(/without a written answer/)).toBeVisible();
+  });
+
   it('offers a Stop control only while a response is streaming', () => {
     const { rerender } = render(<Ask />);
     expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();

@@ -432,6 +432,46 @@ test('Ask keeps examples and navigation in a single conversation', async ({ page
   await expect(composer).toHaveValue('');
 });
 
+test('Ask shows charts, package paths and repositories together without a model call', async ({ page }) => {
+  let modelCalls = 0;
+  await page.route('**/api/chat*', route => {
+    modelCalls++;
+    return route.abort();
+  });
+  await page.route('**/api/repository?module=express', route => route.fulfill({
+    json: { latest: 'v0.6.0', versions: ['v0.6.0'] },
+  }));
+  const ask = await openConversation(page);
+  const thread = ask.getByRole('log');
+  const composer = ask.getByRole('textbox');
+
+  await composer.fill('/chart libraries by ecosystem');
+  await composer.press('Enter');
+  const chart = thread.getByRole('table', { name: 'Libraries by ecosystem' });
+  await expect(chart.getByRole('rowheader', { name: 'Node.js' })).toBeVisible({ timeout: 20000 });
+  await expect(thread.getByRole('link', { name: 'GoPorted package index' })).toHaveAttribute('href', '/explore');
+
+  await composer.fill('/graph express -> morgan');
+  await composer.press('Enter');
+  const target = thread.getByRole('link', { name: /shared upstream owner.*morgan/i });
+  await expect(target).toHaveAttribute('href', '/lib/morgan#doc/goported.com%2Fmorgan');
+  await expect(thread.getByRole('link', { name: 'Open in Explore' }))
+    .toHaveAttribute('href', '/explore?package=goported.com%2Fexpress');
+
+  await composer.fill('/repo express');
+  await composer.press('Enter');
+  const repo = thread.getByRole('article', { name: 'Express repository' });
+  await expect(repo).toContainText('go get goported.com/express@v0.6.0');
+  await expect(repo.getByRole('link', { name: 'Browse Git' })).toHaveAttribute('href', '/git#repo-express');
+  await expect(repo.getByRole('link', { name: 'Versions' })).toHaveAttribute('href', '/repository#module-express');
+  await repo.getByRole('button', { name: 'Clone' }).click();
+  await expect(repo).toContainText('git clone https://git.goported.com/express.git');
+  await expect(chart).toBeVisible();
+  await expect(target).toBeVisible();
+  await expect(composer).toHaveCount(1);
+  expect(modelCalls).toBe(0);
+});
+
 test('documentation search navigates to the API tab and exact symbol', async ({ page }) => {
   const ask = await openConversation(page);
   const composer = ask.getByRole('textbox');

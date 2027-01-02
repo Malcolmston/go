@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { docsLink, matchesFor, namedLibrary, packageLinks, rootPackage, shortcut } from '../../src/askIndex';
+import { docsLink, matchesFor, namedLibrary, rootPackage, shortcut } from '../../src/askIndex';
+import { traceConnections } from '../../src/askConnections';
 import type { GraphData } from '../../src/api/graph';
 import { LIBS } from '../../src/data';
 
 const graph: GraphData = {
   generatedAt: '', libraries: [],
   packages: ['a/sub', 'a', 'b', 'c', 'd', 'e'].map(name => ({
-    name, id: name, library: name.split('/')[0], importPath: 'goported.com/' + name, symbolCount: 1, synopsis: '',
+    name, id: 'goported.com/' + name, library: name.split('/')[0], importPath: 'goported.com/' + name, symbolCount: 1, synopsis: '',
   })),
   edges: [
     { source: 'a', target: 'a/sub', kind: 'same-library', weight: 1 },
@@ -15,7 +16,7 @@ const graph: GraphData = {
     { source: 'a', target: 'c', kind: 'import', weight: 1 },
     { source: 'd', target: 'a', kind: 'reference', weight: 1 },
     { source: 'a', target: 'e', kind: 'shared-upstream', weight: 1 },
-  ],
+  ].map(edge => ({ ...edge, source: 'goported.com/' + edge.source, target: 'goported.com/' + edge.target })) as GraphData['edges'],
 };
 
 describe('Ask catalog and graph navigation', () => {
@@ -35,15 +36,24 @@ describe('Ask catalog and graph navigation', () => {
 
   it('deduplicates graph neighbors, keeping the strongest relation and its direction', () => {
     const root = rootPackage(graph, 'a')!;
-    expect(root.id).toEqual('a');
-    expect(packageLinks(graph, root).map(link => [link.pkg.id, link.label])).toEqual([
-      ['c', 'Imports'], ['b', 'Imported by'], ['d', 'Referenced by'], ['e', 'Shared upstream'], ['a/sub', 'Same library'],
+    expect(root.id).toBe('goported.com/a');
+    const result = traceConnections(graph, root.importPath);
+    expect(result.found && result.neighbors.map(link => [link.name, link.kind, link.direction])).toEqual([
+      ['c', 'import', 'out'], ['b', 'import', 'in'], ['d', 'reference', 'in'],
+      ['e', 'shared-upstream', 'out'], ['a/sub', 'same-library', 'out'],
     ]);
     expect(rootPackage(graph, 'missing')).toBeUndefined();
   });
 
   it('routes simple requests locally while leaving comparisons and coding in chat', () => {
     const express = namedLibrary('Express');
+    expect(shortcut('/repo express')).toMatchObject({ mode: 'repository', lib: express });
+    expect(shortcut('Show the Express repository')).toMatchObject({ mode: 'repository', lib: express });
+    expect(shortcut('/graph express -> morgan')).toMatchObject({ mode: 'connections', query: 'express -> morgan' });
+    expect(shortcut('Chart libraries by ecosystem')).toMatchObject({ mode: 'chart' });
+    expect(shortcut('Chart the top 5 libraries by API symbols and explain them')).toBeNull();
+    expect(shortcut('Show the Express repository and explain the API')).toBeNull();
+    expect(shortcut('Show the Express graph and explain each hop')).toBeNull();
     expect(shortcut('What does Express import?')).toMatchObject({ mode: 'connections', lib: express });
     expect(shortcut('Show me security issues for Express')).toMatchObject({ mode: 'security', lib: express });
     expect(shortcut('Open the releases page')).toMatchObject({ mode: 'navigate' });

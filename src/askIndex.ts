@@ -1,8 +1,8 @@
 import { LIBS, type Lib } from './data';
 import { ecosystemOf } from './libraryOrigins';
-import type { GraphData, GraphPackage } from './api/graph';
+import type { GraphData } from './api/graph';
 
-export type AskMode = 'chat' | 'docs' | 'find' | 'connections' | 'security' | 'examples' | 'navigate';
+export type AskMode = 'chat' | 'docs' | 'find' | 'connections' | 'security' | 'examples' | 'navigate' | 'repository' | 'chart';
 export type RecordSummary = {
   id: string; library: string; port: string; severity: string; summary: string;
   affectedVersions: string; status: string; fixedIn: string | null; hasScopeNote: boolean;
@@ -77,41 +77,33 @@ export function rootPackage(graph: GraphData, id: string) {
     .sort((a, b) => a.importPath.length - b.importPath.length)[0];
 }
 
-export function packageLinks(graph: GraphData, root: GraphPackage) {
-  const packages = new Map(graph.packages.map(p => [p.id, p]));
-  const result = new Map<string, { pkg: GraphPackage; label: string; rank: number }>();
-  for (const edge of graph.edges) {
-    const from = edge.source === root.id;
-    if (!from && edge.target !== root.id) continue;
-    const pkg = packages.get(from ? edge.target : edge.source);
-    if (!pkg || pkg.id === root.id) continue;
-    const link = {
-      import: { label: from ? 'Imports' : 'Imported by', rank: from ? 0 : 1 },
-      reference: { label: from ? 'References' : 'Referenced by', rank: from ? 2 : 3 },
-      'shared-upstream': { label: 'Shared upstream', rank: 4 },
-      'same-library': { label: 'Same library', rank: 5 },
-    }[edge.kind];
-    if (!link) continue;
-    const rank = link.rank + (pkg.library === root.library ? 10 : 0);
-    if ((result.get(pkg.id)?.rank ?? Infinity) > rank) result.set(pkg.id, { pkg, label: link.label, rank });
-  }
-  return [...result.values()].sort((a, b) => a.rank - b.rank || a.pkg.importPath.localeCompare(b.pkg.importPath, 'en'));
-}
-
 // Direct lookups use the same website data as the linked page. Leave questions
 // asking for reasoning or a custom implementation to the conversation.
 export function shortcut(question: string, focus?: Lib): { mode: AskMode; query: string; lib?: Lib } | null {
   if (question.includes('\n')) return null;
   const text = question.trim().replace(/[?!]+$/, '');
-  const explicit = text.match(/^\/(find|security|connections|docs|examples|go)\b\s*(.*)$/i);
+  const explicit = text.match(/^\/(find|security|connections|graph|chart|repo|docs|examples|go)\b\s*(.*)$/i);
   const lib = namedLibrary(text) || focus;
   if (explicit) {
     const command = explicit[1].toLowerCase();
     const query = explicit[2].trim();
+    if (command === 'repo') return { mode: 'repository', query, lib: query ? namedLibrary(query) : focus };
+    if (command === 'chart') return { mode: 'chart', query };
+    if (command === 'graph') return { mode: 'connections', query, lib };
     if (command === 'find') return { mode: 'find', query };
     if (command === 'docs') return { mode: 'docs', query, lib: focus };
     return { mode: command === 'go' ? 'navigate' : command as AskMode, query, lib };
   }
+  // Only intercept simple lookups. Free-form analysis, filters and comparisons
+  // should reach the model so it can compose multiple tools and explain them.
+  const chart = text.match(/^(?:(?:show|make|draw)(?: me)? (?:a )?)?(?:chart|graph|plot) (?:of )?(?:the )?(libraries|packages|(?:api )?symbols)(?: by (ecosystem|library))?$/i);
+  if (chart && !(chart[1].toLowerCase() === 'libraries' && chart[2]?.toLowerCase() === 'library')) {
+    return { mode: 'chart', query: [chart[1], chart[2]].filter(Boolean).join(' by ') };
+  }
+  const repo = text.match(/^(?:show|view|find)(?: me)? (?:the )?(?:(.+?) (?:git )?repo(?:sitory)?|(?:git )?repo(?:sitory)? for (.+))$/i);
+  const name = (repo?.[1] ?? repo?.[2])?.toLowerCase();
+  const entry = name && LIBS.find(item => [item.id, item.pkg, item.name.toLowerCase()].includes(slug(name)));
+  if (entry) return { mode: 'repository', query: '', lib: entry };
   if (/^(?:show|open|find|view)\b.*\b(?:quick start|examples?)$/i.test(text) && lib) return { mode: 'examples', query: '', lib };
   if (/^(?:open|go to|take me to|navigate to|where (?:can i find|is))\b/i.test(text)) {
     const page = destinations.find(([, , , terms]) => new RegExp('\\b(' + terms + ')\\b', 'i').test(text));
@@ -120,11 +112,12 @@ export function shortcut(question: string, focus?: Lib): { mode: AskMode; query:
   if (/\b(?:security (?:issues?|reports?|findings?|notes?)|cves?|vulnerabilit(?:y|ies)|advisories|security)\b/i.test(text)) {
     return { mode: 'security', query: '', lib };
   }
+  if (/\b(?:and (?:explain|show|compare|chart|list|graph|tell|plot|include)|by ecosystem|by symbol count)\b/i.test(text)) return null;
   const lookup = text.match(/^(?:find|search(?: for)?|show me|list|look up)\s+(?:the\s+)?(?:go\s+)?(?:libraries|library|packages?|modules?|a (?:library|package))\s*(?:for |to |about |that )?(.*)$/i);
   if (lookup && !/^(?:connected|related|imported|used)\b/i.test(lookup[1])) return { mode: 'find', query: lookup[1], lib: undefined };
   const docs = text.match(/^(?:(?:search|find|show|look up)(?: me)? (?:the )?)?(?:docs?|documentation|api reference)(?: for| on| about)?\s+(.+)$/i);
   if (docs) return { mode: 'docs', query: docs[1], lib: focus };
-  if (lib && !/\b(?:between|and)\b/i.test(text) && /^(?:show|list|view|what|which|explore)\b.*\b(?:neighbors?|connected|connections?|dependencies|imports?)\b/i.test(text)) {
+  if (lib && !/\b(?:between|and|explain|why|compare)\b/i.test(text) && /^(?:show|list|view|what|which|explore)\b.*\b(?:neighbors?|connected|connections?|dependencies|imports?|(?:package |dependency )?graph)\b/i.test(text)) {
     return { mode: 'connections', query: text.match(/goported\.com\/[\w./-]+/)?.[0] ?? '', lib };
   }
   return null;

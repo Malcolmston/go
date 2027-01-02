@@ -5,9 +5,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { LIBS, type Lib } from '../data';
 import { ecosystemOf } from '../libraryOrigins';
 import { gitPage, repositoryPage } from '../services';
-import { destinations, docsLink, matchesFor, packageLinks, rootPackage, slug, type AskMode, type RecordSummary } from '../askIndex';
+import { destinations, docsLink, matchesFor, rootPackage, slug, type AskMode, type RecordSummary } from '../askIndex';
 import { loadFallbackGraph, type GraphData, type GraphPackage } from '../api/graph';
 import { LibraryMark } from './LibraryMark';
+import { traceConnections } from '../askConnections';
+import { summarizeCatalog } from '../askStats';
+import { AskChart } from './AskChart';
+import { AskGraph } from './AskGraph';
+import { RepositoryLookup } from './AskRepository';
 import { AceCode } from './AceCode';
 
 export type OpenTool = (mode: AskMode, lib?: Lib, query?: string) => void;
@@ -33,47 +38,29 @@ export function useGraph(enabled = true) {
 
 const libraryOf = (pkg: GraphPackage) => LIBS.find(lib => lib.id === slug(pkg.library));
 const shortPath = (path: string) => path.replace(/^goported\.com\//, '');
-const graphUrl = (pkg: GraphPackage) => '/explore?package=' + encodeURIComponent(pkg.importPath);
 
 function PackageState({ graph }: Pick<Props, 'graph'>) {
   return <p role="status">{graph === undefined ? 'Loading the package graph…' :
     <>Package data is unavailable. <Link href="/explore">Open Explore</Link> to try again.</>}</p>;
 }
 
-function LinkMap({ pkg, graph, open }: {
-  pkg: GraphPackage; graph: GraphData; open: OpenTool;
+function LinkMap({ pkg, graph, open, target }: {
+  pkg: GraphPackage; graph: GraphData; open: OpenTool; target?: string;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const links = useMemo(() => packageLinks(graph, pkg), [graph, pkg]);
-  const lib = libraryOf(pkg);
-  const limit = 5;
-  const entries = expanded ? links : links.slice(0, limit);
-  return (
-    <div className="ask-tool-body ask-network">
-      <div className="ask-node">
-        <LibraryMark id={slug(pkg.library)} origin={lib ? ecosystemOf(lib) : ''} />
-        <div>
-          <strong>{pkg.importPath}</strong>{' '}
-          <small>{pkg.symbolCount.toLocaleString('en-US')} {pkg.symbolCount === 1 ? 'symbol' : 'symbols'} · {links.length} connected {links.length === 1 ? 'package' : 'packages'}</small>
-        </div>
-        <Link href={docsLink(pkg.library, pkg.importPath)}>API docs</Link>
-      </div>
-      {pkg.synopsis && <p>{pkg.synopsis}</p>}
-      {!links.length && <p>No direct connections in this snapshot.</p>}
-      {entries.map(({ pkg: item, label }) => (
-        <button className="ask-edge" key={item.id} type="button" aria-label={label + ' ' + shortPath(item.importPath)}
-          onClick={() => open('connections', libraryOf(item), item.importPath)}>
-          <span>{shortPath(item.importPath)}</span>
-          <small>{label}</small><i aria-hidden="true" className="fa-solid fa-angle-right" />
-        </button>
-      ))}
-      <div className="ask-route-actions">
-        <Link href={graphUrl(pkg)}><i className="fa-solid fa-diagram-project" aria-hidden="true" /> Open in Explore</Link>
-        {links.length > limit && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-          {expanded ? 'Show fewer' : 'See all ' + links.length}</button>}
-      </div>
-    </div>
-  );
+  const output = useMemo(() => traceConnections(graph, pkg.importPath, target), [graph, pkg, target]);
+  return <AskGraph output={output} onExplore={path => open('connections',
+    LIBS.find(lib => lib.id === slug(path.split('/')[1])), path)} />;
+}
+
+function Chart({ graph, initial }: { graph?: GraphData | null; initial: string }) {
+  if (!graph) return <PackageState graph={graph} />;
+  const q = initial.trim().toLowerCase();
+  const match = q.match(/^(libraries|packages|(?:api )?symbols)(?: by (ecosystem|library))?$/);
+  if (q && !match) return <p>Try <code>/chart libraries by ecosystem</code>, <code>/chart packages</code> or <code>/chart symbols</code>.</p>;
+  const metric = match?.[1].endsWith('symbols') ? 'symbols' : match?.[1] === 'packages' ? 'packages' : 'libraries';
+  return <AskChart output={summarizeCatalog({
+    metric, groupBy: match?.[2] === 'ecosystem' || metric === 'libraries' ? 'ecosystem' : 'library',
+  }, graph.libraries)} />;
 }
 
 function Packages({ items, open }: { items: GraphPackage[]; open: OpenTool }) {
@@ -117,6 +104,7 @@ function LibrarySearch({ graph, library, open, initial }: Props & { initial: str
                 <strong><Link href={'/lib/' + lib.id}>{lib.name}</Link></strong> <small>{ecosystemOf(lib)}</small>
                 <p>{lib.tagline}</p>
                 <div className="ask-route-actions">
+                  <button type="button" onClick={() => open('repository', lib)}>Repository</button>
                   <button type="button" onClick={() => open('connections', lib)}>Connections</button>
                   <button type="button" onClick={() => open('examples', lib)}>Example</button>
                   <button type="button" onClick={() => open('security', lib)}>Security</button>
@@ -138,7 +126,7 @@ function LibrarySearch({ graph, library, open, initial }: Props & { initial: str
 }
 
 function ChooseLibrary({ mode, open, initial }: {
-  mode: 'examples' | 'connections'; open: OpenTool; initial: string;
+  mode: 'examples' | 'connections' | 'repository'; open: OpenTool; initial: string;
 }) {
   const matches = matchesFor(initial).slice(0, 4);
   return <div className="ask-tool-body">
@@ -153,12 +141,12 @@ function ChooseLibrary({ mode, open, initial }: {
 function Connections({ graph, library, initial, open }: Props & { initial: string }) {
   if (!library && !initial.trim()) return <ChooseLibrary mode="connections" initial="" open={open} />;
   if (!graph) return <PackageState graph={graph} />;
-  const q = initial.trim().toLowerCase();
+  const [q, target] = initial.trim().toLowerCase().split(/\s*(?:->|→|\s+to\s+)\s*/, 2);
   const exact = graph.packages.find(p => p.importPath.toLowerCase() === q || shortPath(p.importPath).toLowerCase() === q);
   const root = library && (!q || [library.name, library.id, library.pkg].some(value => value.toLowerCase() === q))
     ? rootPackage(graph, library.id) : undefined;
   const pkg = exact || root;
-  if (pkg) return <LinkMap key={pkg.id} graph={graph} pkg={pkg} open={open} />;
+  if (pkg) return <LinkMap key={pkg.id} graph={graph} pkg={pkg} open={open} target={target} />;
   const found = graph.packages.filter(p => (!library || slug(p.library) === library.id) &&
     (p.importPath + ' ' + p.name).toLowerCase().includes(q));
   return <div className="ask-tool-body">
@@ -247,6 +235,9 @@ function SiteLinks({ query, library }: { query: string; library?: Lib }) {
 
 export function AskTools(props: Props & { mode: AskMode; initial: string; chat: boolean; records: RecordSummary[] }) {
   switch (props.mode) {
+    case 'repository': return props.library ? <RepositoryLookup library={props.library} graph={props.graph} /> :
+      <ChooseLibrary mode="repository" initial={props.initial} open={props.open} />;
+    case 'chart': return <Chart graph={props.graph} initial={props.initial} />;
     case 'find': return <LibrarySearch {...props} />;
     case 'connections': return <Connections {...props} />;
     case 'security': return <Records {...props} />;
