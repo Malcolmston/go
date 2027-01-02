@@ -7,11 +7,20 @@ import { GO_GIT } from '../../src/services';
 import { PortCIFlow } from './PortCIFlow';
 import './project-history.css';
 
-type Run = { sha: string; version: string; label: string; dry: boolean; updated: number };
+export type PipelineRun = {
+  id?: string;
+  traced?: boolean;
+  error?: string;
+  sha: string;
+  version: string;
+  label: string;
+  dry: boolean;
+  updated: number;
+};
 type PipelineProps = {
   id: string;
   hash: string;
-  runs?: Run[];
+  runs?: PipelineRun[];
   config?: { path: string; href: string };
   openRef: (ref: string) => string;
 };
@@ -57,14 +66,14 @@ function usePlan(id: string, hash: string, path?: string) {
 export default function Pipelines({ id, runs, hash, config, openRef }: PipelineProps) {
   const recent = useMemo(() => runs?.slice().sort((a, b) => b.updated - a.updated), [runs]);
   const current = recent?.find(run => run.sha === hash);
-  const [selected, setSelected] = useState<Run>();
+  const [selected, setSelected] = useState<PipelineRun>();
   const heading = useRef<HTMLHeadingElement>(null);
   const run = selected ?? current;
   const { plan, retry } = usePlan(id, hash, current ? undefined : config?.path);
   const model = useMemo(() => run ? runModel({ ...run, repo: id }) :
     typeof plan === 'object' ? plan : undefined, [run, id, plan]);
 
-  function inspect(entry?: Run) {
+  function inspect(entry?: PipelineRun) {
     setSelected(entry);
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView?.({ block: 'start' });

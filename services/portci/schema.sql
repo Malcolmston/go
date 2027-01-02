@@ -19,3 +19,11 @@ CREATE TABLE IF NOT EXISTS approvals (
  id TEXT PRIMARY KEY REFERENCES runs(id), sha TEXT NOT NULL, digest TEXT NOT NULL,
  principal TEXT NOT NULL, at INTEGER NOT NULL
 );
+
+-- Public, bounded diagnostics only. Keep output out of the runs feed.
+CREATE TABLE IF NOT EXISTS run_traces (
+ run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+ phase TEXT NOT NULL CHECK(phase IN ('validate','publish')),
+ entries TEXT NOT NULL,
+ PRIMARY KEY(run_id,phase)
+);

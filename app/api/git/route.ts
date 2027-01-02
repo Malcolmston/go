@@ -150,7 +150,7 @@ const ciLabels = new Map([
 ]);
 
 type PortCI = { fetch(request: Request): Promise<Response> };
-type PublicRun = { repo: string; sha: string; version: string; label: string; dry: boolean; updated: number };
+type PublicRun = { id?: string; traced?: boolean; error?: string; repo: string; sha: string; version: string; label: string; dry: boolean; updated: number };
 let feed: { expires: number; rows: PublicRun[] } | undefined;
 
 // A same-zone HTTP subrequest can miss the /ci/* route on the Git host.
@@ -175,7 +175,13 @@ async function publicRuns(service?: PortCI) {
         typeof row.sha !== 'string' || !/^[a-f0-9]{40}$/.test(row.sha) ||
         (row.dry !== 0 && row.dry !== 1) || !Number.isFinite(row.updated) ||
         !Number.isFinite(new Date(row.updated).getTime())) continue;
-    rows.push({ repo: row.repo, sha: row.sha, version: row.version, label, dry: row.dry === 1, updated: row.updated });
+    const result: PublicRun = { repo: row.repo, sha: row.sha, version: row.version, label, dry: row.dry === 1, updated: row.updated };
+    if (row.traced === 1 && typeof row.id === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(row.id)) {
+      result.id = row.id;
+      result.traced = true;
+    }
+    if (label.endsWith('failed') && typeof row.error === 'string') result.error = row.error.slice(0, 160);
+    rows.push(result);
   }
   rows.sort((a, b) => b.updated - a.updated);
   if (service) feed = { expires: Date.now() + 60000, rows };
@@ -186,8 +192,8 @@ async function portRuns(name: string, hash: string, service?: PortCI) {
   try {
     const rows = await publicRuns(service);
     if (!rows) return;
-    const runs = rows.filter(row => row.repo === name).map(({ sha, version, label, dry, updated }) =>
-      ({ sha, version, label, dry, updated }));
+    const runs = rows.filter(row => row.repo === name).map(({ sha, version, label, dry, updated, id, traced, error }) =>
+      ({ sha, version, label, dry, updated, id, traced, error }));
     const match = runs.find(row => row.sha === hash) ?? runs[0];
     const run = match && { sha: match.sha, version: match.version, label: match.label, dry: match.dry };
     return { runs, run };

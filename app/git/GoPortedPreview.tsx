@@ -6,7 +6,7 @@ import { AceCode } from '../../src/components/AceCode';
 import { ComparisonBar, ParityScore } from '../../src/components/ParityScore';
 import { withBase } from '../../src/basePath';
 import { gitPage, GO_GIT } from '../../src/services';
-import { planModel } from '../../services/shared/portci-model.mjs';
+import { planModel, goChecks as commands } from '../../services/shared/portci-model.mjs';
 import { PortCIFlow } from './PortCIFlow';
 import './goported-preview.css';
 
@@ -33,13 +33,6 @@ const steps = new Map<string, string>([
   ['r2.publish', 'Publish the approved artifacts to R2.'],
   ['registry.verify', 'Check the published files through the Go repository.'],
 ]);
-// Commands shown here are the fixed Go checks in the PortCI runner. The
-// preview never evaluates a command, resolves a tag or requests a release.
-const commands = new Map([
-  ['go.verify', 'go mod verify'], ['go.build', 'go build -o /dev/null ./...'],
-  ['go.test', 'go test -count=1 ./...'], ['go.race', 'go test -count=1 -race ./...'], ['go.vet', 'go vet ./...'],
-]);
-
 function pipeline(value: unknown): Preview | null {
   if (!isRow(value) || value.api !== 'goported/v1' || !/^[A-Za-z][A-Za-z0-9 ._-]{0,79}$/.test(str(value.name)) ||
       !/^1\.[1-9]\d{1,2}\.(0|[1-9]\d{0,3})$/.test(str(value.go)) ||

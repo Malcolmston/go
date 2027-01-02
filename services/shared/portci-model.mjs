@@ -1,4 +1,4 @@
-// Public summaries expose controller states, not runner step logs. The site
+// Keep command logs out of the summary feed. Detailed runs are read individually. The site
 // sometimes retains only the display label, so handle either representation.
 // Columns after the label are validation, receipt, approval and publication.
 const phases = new Map([
@@ -35,7 +35,7 @@ function graph(mode, title, summary, inputs, stages) {
   return { mode, title, summary, nodes, edges }
 }
 
-export function runModel(run) {
+export function runModel(run, entries = []) {
   const state = run.state ?? byLabel.get(run.label)
   const dry = run.dry === 1 || run.dry === true || state === 'verified'
   const [label, validation, receipt, approval, publication] = phases.get(state) ??
@@ -49,7 +49,7 @@ export function runModel(run) {
   const approved = timestamp(run.approved)
   const stopped = validation === 'failed' ? 'Validation failed before the release could reach this stage.' : ''
 
-  return graph('run', title, summary, [
+  const model = graph('run', title, summary, [
     {
       id: 'tag', code: 'TG', label: 'Git tag', sub: run.version,
       detail: `PortCI recorded tag ${run.version} for ${run.module || run.repo}.`
@@ -91,7 +91,44 @@ export function runModel(run) {
         'PortCI writes the approved files to R2 and verifies their checksums through repository.goported.com.')
     }
   ])
+  if (run.traced && typeof run.id === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(run.id)) {
+    model.traceId = run.id
+  }
+  // A historical summary combines checks and staging. A trace can identify
+  // the exact operation that failed, including a failed receipt or input.
+  const failed = entries.find(entry => entry.status === 'failed')
+  const failureAt = failed ? model.nodes.findIndex(node => node.id === failed.node) : -1
+  model.nodes.forEach((node, index) => {
+    const records = entries.filter(entry => entry.node === node.id)
+    if (state === 'failed' && failureAt >= 0) {
+      if (index > failureAt) {
+        node.status = 'skipped'
+        node.detail = 'The pipeline stopped before this stage.'
+      } else if (index === failureAt) {
+        node.status = 'failed'
+        node.detail = failed.error || run.error || 'This stage failed.'
+      } else if (node.id === 'validate') {
+        node.status = 'done'
+        node.detail = 'Source and Go checks completed before staging.'
+      }
+    }
+    if (node.status === 'failed' && (failed?.error || run.error)) node.error = failed?.error || run.error
+    if (node.id === 'approval' && approved && node.status === 'done') {
+      records.push({node:'approval',label:'Owner approval',status:'done',log:node.detail})
+    }
+    if (!records.length || node.status === 'skipped') return
+    node.trace = records.map(({node: _node, ...record}) => record)
+    if (records.every(record => Number.isSafeInteger(record.durationMs))) {
+      node.durationMs = records.reduce((sum, item) => sum + item.durationMs, 0)
+    }
+  })
+  return model
 }
+
+export const goChecks = new Map([
+  ['go.verify', 'go mod verify'], ['go.build', 'go build -o /dev/null ./...'],
+  ['go.test', 'go test -count=1 ./...'], ['go.race', 'go test -count=1 -race ./...'], ['go.vet', 'go vet ./...']
+])
 
 // Accept the validated goported/v1 preview. Preserve repeated checkouts,
 // optional checks and custom stage IDs. A check-only plan ends at its last check.
@@ -104,7 +141,7 @@ export function planModel(config, repo) {
     const staging = stage.steps.includes('go.stage')
     if (publish) {
       stages.push({
-        id: 'approval', kind: 'compare', status: 'planned', code: 'OK', label: 'Owner approval', sub: 'approval.owner',
+        id: 'approval', kind: 'compare', status: 'planned', code: 'OK', label: 'Owner approval', sub: 'approval.owner', commands: ['approval.owner'],
         detail: `The first step of ${stage.id}, approval.owner, requires the owner to approve the commit and receipt digest.`
       })
     }
@@ -112,6 +149,7 @@ export function planModel(config, repo) {
     stages.push({
       id: 'stage-' + stage.id, kind: publish ? 'publish' : staging ? 'compare' : 'runner', status: 'planned',
       code: publish ? 'R2' : staging ? 'ID' : 'GO', label: stage.id,
+      commands: actions.map(step => goChecks.get(step) || step),
       sub: `${actions.length} steps · ${stage.timeout} min`,
       detail: `Stage ${stage.id} has a ${stage.timeout} min timeout. ${publish ? 'After approval, run' : 'Run'} ${actions.join(' → ')}.`
     })
