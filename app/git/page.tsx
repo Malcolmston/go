@@ -3,7 +3,7 @@ import GitBrowser from './GitBrowser';
 
 export const metadata = pageMetadata({
   title: 'Git',
-  description: 'Browse the source code, branches, release tags and commit history of each GoPorted library.',
+  description: 'Browse code, track issues, review pull requests and manage stacked merges across GoPorted libraries.',
   path: '/git',
 });
 

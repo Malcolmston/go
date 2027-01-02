@@ -24,7 +24,7 @@
 .git-badge span { color: var(--fg); background: var(--glass-hi); }
 .git-badge b { color: var(--portal-primary-text); background: var(--link); font-weight: 600; }
 .git-browser .git-tabs { gap: .15rem; justify-content: space-between; margin-bottom: 1.35rem; }
-.git-browser .git-tabs .libtab span { margin-left: -.25rem; }
+.git-browser .git-tabs .libtab .git-tag-suffix { margin-left: -.25rem; }
 .git-work .git-find {
   display: flex; gap: .5rem; margin-left: auto; padding: .3rem .65rem; align-items: center;
   background: var(--bg); color: var(--fg-muted); border-radius: 7px; border: 1px solid var(--edge-2);
@@ -42,6 +42,36 @@
 .git-wide .git-info > section + section { padding-top: 0; border-top: none; }
 .git-browser .git-tabs .libtab { gap: .48rem; padding: .6rem .7rem; }
 .git-tabs i { font-size: .8rem; }
+.git-review-count {
+  min-width: 1.5em; padding: .06em .42em; font: 600 .75rem/1.4 system-ui, sans-serif;
+  border-radius: 1em; background: var(--glass-hi); color: var(--fg-muted); text-align: center;
+}
+.git-tabs .active .git-review-count { background: var(--portal-selected); color: var(--link); }
+.git-reviews { min-width: 0; }
+.git-reviews iframe { display: block; width: 100%; border: 0; background: transparent; }
+.git-tabs .git-tab-short { display: none; }
+@container status (max-width: 1400px) {
+  .git-browser .git-tabs { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: .15rem; }
+  .git-browser .git-tabs .libtab { grid-column: span 5; padding-inline: 0; justify-content: center; font-size: .84rem; gap: .32rem; }
+  .git-browser .git-tabs .libtab:nth-child(n+7) { grid-column: span 6; }
+}
+@container status (max-width: 1030px) {
+  .git-browser .git-tabs { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .git-browser .git-tabs .libtab:nth-child(n) { grid-column: span 3; }
+  .git-browser .git-tabs .libtab:nth-child(n+9) { grid-column: span 4; }
+}
+@container status (max-width: 800px) {
+  .git-browser .git-tabs .libtab { font-size: .82rem; }
+  .git-tabs i { display: none; }
+}
+@container status (max-width: 590px) {
+  .git-browser .git-tabs .libtab:nth-child(n) { grid-column: span 4; }
+  .git-browser .git-tabs .libtab:nth-child(n+10) { grid-column: span 6; }
+}
+@container status (max-width: 480px) {
+  .git-tabs .git-tab-short { display: inline; }
+  .git-tabs .git-tab-full { display: none; }
+}
 .git-project-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(215px, 23%); gap: clamp(1.25rem, 3cqi, 2.5rem); }
 .git-work, .git-info { min-width: 0; }
 .git-work > .git-toolbar { gap: .6rem; }
@@ -89,11 +119,9 @@
 }
 @container status (max-width: 660px) {
   .git-browser .git-tabs { margin-bottom: 1rem; }
-  .git-browser .git-tabs .libtab span { display: none; }
+  .git-browser .git-tabs .libtab .git-tag-suffix { display: none; }
   .git-work .git-find { width: 100%; }
   .git-work .git-find input { font-size: 16px; }
-  .git-tabs i { display: none; }
-  .git-browser .git-tabs .libtab { padding-inline: .25rem; font-size: .82rem; }
   .git-actions { margin-left: 0; width: 100%; }
   .git-actions button { flex: auto; }
   .git-project-head .git-back { margin-bottom: .85rem; }
@@ -108,19 +136,13 @@
   .git-branch-form label { flex-basis: 100%; }
   .git-browser .git-index-line { gap: .15rem; }
 }
-@container status (max-width: 1040px) {
-  .git-browser .git-tabs .libtab { font-size: .83rem; padding-inline: .36rem; }
+@container status (max-width: 350px) {
+  .git-browser .git-tabs .libtab { font-size: .74rem; gap: .28rem; padding-inline: 0; }
+  .git-review-count { font-size: .67rem; }
 }
-@container status (max-width: 900px) {
-  .git-browser .git-tabs { display: grid; grid-template-columns: .9fr .95fr 1.15fr 1.2fr; }
-  .git-browser .git-tabs .libtab { justify-content: center; padding-inline: 0; }
-}
-@container status (max-width: 430px) {
-  .git-browser .git-tabs .libtab { font-size: clamp(.7rem, 3.4cqi, .83rem); letter-spacing: -.02em; }
-}
-@container status (max-width: 312px) {
-  .git-browser .git-tabs { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .git-browser .git-tabs .libtab { font-size: .78rem; }
+@container status (max-width: 290px) {
+  .git-browser .git-tabs .libtab:nth-child(n) { grid-column: span 6; }
+  .git-browser .git-tabs .libtab:last-child { grid-column: span 12; }
 }
 @container status (max-width: 410px) {
   .git-browser .git-index-line .repo-action { font-size: 0; gap: 0; }

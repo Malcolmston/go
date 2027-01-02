@@ -20,6 +20,10 @@ function start(hash = '', unavailable = false, ciSha = '') {
   const fetcher = vi.fn(async (input: string) => {
     const url = new URL(input, window.location.href);
     const params = url.searchParams;
+    if (url.href === 'https://git.goported.com/review/api/express/summary') {
+      return unavailable ? new Response(null, { status: 503 }) :
+        Response.json({ issues: 3, pulls: 1, stacks: 0 });
+    }
     if (url.pathname !== '/api/git' || params.get('repo') !== 'express') return new Response(null, { status: 404 });
     const ref = params.get('ref') || 'HEAD';
     const selected = ref === 'HEAD' ? main.name : ref;
@@ -227,5 +231,114 @@ describe('Git browser', () => {
     expect(requests.map(params => params.get('repo'))).toEqual(['express', 'express']);
     expect(activities).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  });
+
+  it('opens hosted issues, pull requests and stacks with the selected branch and no extra source fetches', async () => {
+    const user = userEvent.setup();
+    const { requests, activities, fetcher } = start('#repo-express?ref=refs%2Fheads%2Ffeature%2Fdemo');
+    expect(await screen.findByRole('link', { name: 'go.mod' })).toBeVisible();
+    for (const [label, section, count] of [
+      ['Issues', 'issues', 3], ['Pull requests', 'pulls', 1], ['Stacked merges', 'stacks', 0],
+    ] as const) {
+      const tab = await screen.findByRole('link', { name: label + ', ' + count + ' open' });
+      await user.click(tab);
+      const frame = await screen.findByTitle(label + ' for express');
+      const src = new URL(frame.getAttribute('src')!);
+      expect(src.origin).toBe('https://git.goported.com');
+      expect(src.pathname).toBe('/review/express/' + section);
+      expect(src.searchParams.get('ref')).toBe('feature/demo');
+      expect(src.searchParams.get('embed')).toBe('1');
+      expect(frame.getAttribute('sandbox')).not.toContain('allow-top-navigation');
+      expect(frame).toHaveAttribute('referrerpolicy', 'no-referrer');
+      expect(tab).toHaveAttribute('aria-current', 'page');
+    }
+    expect(fetcher).toHaveBeenCalledWith('https://git.goported.com/review/api/express/summary',
+      expect.objectContaining({ credentials: 'omit', redirect: 'error' }));
+    expect(requests).toHaveLength(1);
+    expect(activities).toHaveLength(1);
+    await user.click(screen.getByRole('link', { name: 'Files' }));
+    expect(await screen.findByRole('link', { name: 'go.mod' })).toBeVisible();
+    expect(requests.at(-1)?.get('ref')).toBe('refs/heads/feature/demo');
+  });
+
+  it('keeps issue and PR links shareable, accepting updates only from the mounted Git frame', async () => {
+    const { fetcher } = start('#repo-express?view=issues&number=27');
+    const frame = await screen.findByTitle('Issues for express') as HTMLIFrameElement;
+    expect(frame).toHaveAttribute('src', 'https://git.goported.com/review/express/issues/27?embed=1');
+    const send = (data: object, origin = 'https://git.goported.com', source = frame.contentWindow) =>
+      fireEvent(window, new MessageEvent('message', { data, origin, source }));
+    const location = { type: 'goported-review-location', section: 'pulls', number: 12 };
+    send(location, 'https://unrelated.example');
+    send(location, undefined, window);
+    send({ ...location, number: '../1' });
+    send({ ...location, section: 'https://unrelated.example' });
+    expect(window.location.hash).toBe('#repo-express?view=issues&number=27');
+    send({ type: 'goported-review-height', height: 320 }, 'https://unrelated.example');
+    expect(frame).toHaveAttribute('height', '540');
+    send({ type: 'goported-review-height', height: 619.8 });
+    expect(frame).toHaveAttribute('height', '620');
+    send({ type: 'goported-review-height', height: 100000 });
+    expect(frame).toHaveAttribute('height', '8000');
+    send(location);
+    expect(window.location.hash).toContain('view=pulls');
+    expect(window.location.hash).toContain('number=12');
+    expect(screen.getByTitle('Pull requests for express')).toBe(frame);
+    expect(frame).toHaveAttribute('src', 'https://git.goported.com/review/express/issues/27?embed=1');
+    const before = fetcher.mock.calls.length;
+    send({ type: 'goported-review-updated' });
+    await waitFor(() => expect(fetcher.mock.calls.length).toBe(before + 1));
+  });
+
+  it('opens reviewed commits inside the source browser and rejects arbitrary navigation', async () => {
+    start('#repo-express?view=pulls&number=12');
+    const frame = await screen.findByTitle('Pull requests for express') as HTMLIFrameElement;
+    const send = (sha: string, origin = 'https://git.goported.com') =>
+      fireEvent(window, new MessageEvent('message', {
+        data: { type: 'goported-review-commit', sha }, origin, source: frame.contentWindow,
+      }));
+    expect(frame.getAttribute('sandbox')).not.toContain('allow-popups');
+    send('https://example.org');
+    send(main.hash, 'https://example.org');
+    expect(window.location.hash).toBe('#repo-express?view=pulls&number=12');
+    send(main.hash);
+    await waitFor(() => expect(window.location.hash).toBe('#repo-express?ref=' + main.hash));
+    expect(await screen.findByRole('link', { name: 'go.mod' })).toBeVisible();
+  });
+
+  it('changes review tabs and returns to an item through history without reloading the account frame', async () => {
+    const user = userEvent.setup();
+    start('#repo-express?view=issues&number=27');
+    const frame = await screen.findByTitle('Issues for express') as HTMLIFrameElement;
+    const target = frame.contentWindow!;
+    const outgoing = vi.spyOn(target, 'postMessage').mockImplementation(() => {});
+    const report = (section: string, number?: number) => fireEvent(window, new MessageEvent('message', {
+      origin: 'https://git.goported.com', source: target, data: { type: 'goported-review-location', section, number },
+    }));
+    report('issues', 27);
+    await user.click(await screen.findByRole('link', { name: 'Stacked merges, 0 open' }));
+    await waitFor(() => expect(outgoing).toHaveBeenCalledWith({
+      type: 'goported-review-open', section: 'stacks',
+    }, 'https://git.goported.com'));
+    report('pulls', 44);
+    expect(window.location.hash).toContain('view=stacks');
+    report('stacks');
+    window.history.replaceState(null, '', '/git#repo-express?view=issues&number=27');
+    fireEvent(window, new PopStateEvent('popstate'));
+    await waitFor(() => expect(outgoing).toHaveBeenLastCalledWith({
+      type: 'goported-review-open', section: 'issues', number: 27,
+    }, 'https://git.goported.com'));
+    report('issues', 27);
+    expect(screen.getByTitle('Issues for express')).toBe(frame);
+    expect(frame.contentWindow).toBe(target);
+    expect(outgoing).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the review tabs available without counts and ignores untrusted item paths and local fork state', async () => {
+    const { requests } = start('#repo-express?view=pulls&number=..%2Fx&fork=1', true);
+    const frame = await screen.findByTitle('Pull requests for express');
+    expect(frame).toHaveAttribute('src', 'https://git.goported.com/review/express/pulls?embed=1');
+    expect(screen.getByRole('link', { name: 'Pull requests' })).toHaveAttribute('aria-current', 'page');
+    expect(requests).toHaveLength(0);
+    expect(screen.queryByText('Browser fork')).toBeNull();
   });
 });
