@@ -1,3 +1,5 @@
+// Wrangler binds the shared browser module as static source for /ci/view.js.
+import viewSource from '../shared/portci-view.mjs'
 import { DurableObject } from 'cloudflare:workers'
 import { handle, tick } from './controller.mjs'
 
@@ -37,7 +39,7 @@ export class PortRunner extends DurableObject {
 
 export default {
   async fetch(req, env) {
-    try { return await handle(req, env) }
+    try { return await handle(req, env, viewSource) }
     catch (e) {
       console.error('PortCI request failed', e.name)
       return Response.json({error:'PortCI temporarily unavailable'}, {status:503})

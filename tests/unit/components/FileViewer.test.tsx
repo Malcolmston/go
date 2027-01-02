@@ -42,6 +42,25 @@ describe('Git file viewer', () => {
     expect(await screen.findByText('No differences in this file.')).toBeVisible();
   });
 
+  it('previews the module pipeline and keeps its revision and unmodified YAML available', async () => {
+    const user = userEvent.setup();
+    const load = vi.fn();
+    vi.stubGlobal('fetch', load);
+    const text = [
+      'api: goported/v1', 'name: Express release checks', 'triggers: [tag]', "go: '1.25.2'",
+      'stages:', '  - id: validate', '    steps: [git.checkout, go.test]',
+    ].join('\n');
+    render(<FileViewer {...props} path=".goported/ci.yml" text={text} />);
+    expect(screen.getByRole('link', { name: /View runs/ })).toHaveAttribute('href',
+      '/git#repo-express?view=pipelines&ref=' + main.hash);
+    expect(screen.getByLabelText('Go checks')).toHaveTextContent('go test -count=1 ./...');
+    await user.click(screen.getByRole('button', { name: 'Plain' }));
+    expect(screen.getByLabelText('Plain text').textContent).toBe(text);
+    await user.click(screen.getByRole('button', { name: 'Source' }));
+    expect(screen.getByLabelText('ci.yml')).toHaveTextContent('git.checkout, go.test');
+    expect(load).not.toHaveBeenCalled();
+  });
+
   it('opens saved parity reports as previews and preserves the exact source', async () => {
     const user = userEvent.setup();
     const text = JSON.stringify({ library: 'decimal', match: 1, cases: 2, mismatch: 0, deviations: 1,

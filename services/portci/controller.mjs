@@ -2,7 +2,7 @@ import repos from '../git-edge/hosted-repos.json' with {type:'json'}
 import historical from '../git-edge/legacy-versions.json' with {type:'json'}
 import tags from './legacy-tags.json' with {type:'json'}
 import {publish,stageReceipt} from './publish.mjs'
-import {dashboard} from './dashboard.mjs'
+import {dashboard,dashboardClient} from './dashboard.mjs'
 
 const enc = new TextEncoder()
 const sql = (env, query, ...args) => args.length ? env.DB.prepare(query).bind(...args) : env.DB.prepare(query)
@@ -214,7 +214,7 @@ async function mutation(request,env,id,action) {
   return changed.meta.changes===1 ? json({id,state:'approved'},202) : json({error:'Run changed'},409)
 }
 
-export async function handle(request,env) {
+export async function handle(request,env,viewSource) {
   const url=new URL(request.url)
   if (url.hostname!=='git.goported.com' || url.protocol!=='https:') return json({error:'Invalid origin'},400)
   if (env.LIMIT && !(await env.LIMIT.limit({key:request.headers.get('cf-connecting-ip')||'local'})).success)
@@ -222,6 +222,12 @@ export async function handle(request,env) {
   const path=url.pathname, match=path.match(/^\/ci\/runs\/([a-f0-9-]{36})\/(approve|retry)$/)
   if (match && request.method==='POST') return mutation(request,env,match[1],match[2])
   if (!['GET','HEAD'].includes(request.method)) return json({error:'Method not allowed'},405)
+  if (path==='/ci/view.js' || path==='/ci/dashboard.js') {
+    const body=path==='/ci/view.js' ? viewSource : dashboardClient
+    return new Response(request.method==='HEAD' ? null : body,{headers:{
+      'content-type':'text/javascript; charset=utf-8','cache-control':'no-cache','x-content-type-options':'nosniff'
+    }})
+  }
   if (!['/ci','/ci/','/ci/runs','/ci/health','/ci/repos'].includes(path)) return json({error:'Not found'},404)
   const coverage=await sql(env,`SELECT COUNT(*) scanned, COALESCE(SUM(configured),0) configured, MAX(checked) latest, MIN(checked) oldest FROM repos`).first()
   coverage.total=repos.length
@@ -233,6 +239,6 @@ export async function handle(request,env) {
   const issues=(await sql(env,'SELECT repo,problem FROM repos WHERE problem IS NOT NULL ORDER BY problem,repo').all()).results
   return new Response(dashboard(runs,coverage,issues),{headers:{
     'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff',
-    'content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    'content-security-policy':"default-src 'none'; script-src https://git.goported.com/ci/view.js https://git.goported.com/ci/dashboard.js; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   }})
 }

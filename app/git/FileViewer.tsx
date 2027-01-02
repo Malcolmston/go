@@ -72,7 +72,7 @@ export default function FileViewer({ id, path, text, currentHash, refName, refs,
     {display === 'Plain' && <pre className="git-plain" aria-label="Plain text" tabIndex={0}>{value}</pre>}
     <Suspense fallback={<p role="status">Loading file view…</p>}>
       {display === 'Preview' && (markdown ? <GitMarkdown text={value} path={path} linkFor={linkFor} /> :
-        preview ? <GoPortedPreview preview={preview} /> :
+        preview ? <GoPortedPreview preview={preview} repo={id} revision={currentHash} /> :
           <p role="status">This draft can’t be previewed. Check its format in Source.</p>)}
       {display === 'Compare' && <FileCompare id={id} path={path} options={options} current={current}
         value={value} original={fork ? text : undefined} />}

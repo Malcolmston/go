@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { LIBS } from '../../src/data';
 import { withBase } from '../../src/basePath';
-import { gitPage, gitSource, GO_GIT, repositoryPage } from '../../src/services';
+import { gitPage, gitSource, repositoryPage } from '../../src/services';
 import { groupByOrigin } from '../../src/libraryOrigins';
 import { EcosystemIcon, ecosystemOf } from '../../src/components/EcosystemIcon';
 import { LibraryMark } from '../../src/components/LibraryMark';
 import { ReleaseMenu } from '../../src/components/ReleaseMenu';
-import { Releases, Pipelines } from './ProjectHistory';
+import { Releases } from './ProjectHistory';
 import { ActionPanel, Contribute, Star, useStars, type Panel } from './ProjectActions';
 import { isReview, Reviews, useReviewCounts } from './Reviews';
 import { Contributors, type Activity } from './Contributors';
@@ -24,6 +24,7 @@ const ecosystems = [
   ...groupByOrigin(LIBS, ecosystemOf).map(([name, group]) => ({ value: name, label: name, count: group.length })),
 ];
 const FileViewer = lazy(() => import('./FileViewer'));
+const Pipelines = lazy(() => import('./Pipelines'));
 const tabs = [
   ['tree', 'Files', 'folder-open'], ['readme', 'README', 'book-open'],
   ['issues', 'Issues', 'circle-dot'], ['pulls', 'Pull requests', 'code-pull-request'],
@@ -128,6 +129,7 @@ function Project({ id, page, back, starred, toggle, heading, replaceHash }: {
     window.location.href = href({ fork: '1', ref: base, path: page.path, view: view === 'file' || view === 'readme' ? view : 'tree' });
   };
   const openRef = (ref: string) => href({ ref }, true);
+  const pipelinesLink = href({ view: 'pipelines', ref }, true);
   const sourcePage: Page = view === 'readme' ? { view: 'file', ref, path: 'README.md' } : { ...page, ref };
   const close = () => setPanel(null);
   const notice = failed ? <p role="status">Activity unavailable. <button type="button" onClick={retry}>Reload activity</button></p> :
@@ -158,7 +160,7 @@ function Project({ id, page, back, starred, toggle, heading, replaceHash }: {
         </div>
         <div className="git-summary">
           <span>goported.com/{id}</span>
-          {matchingRun ? <a className="git-badge" href={GO_GIT + '/ci'} target="_blank" rel="noopener noreferrer"
+          {matchingRun ? <a className="git-badge" href={pipelinesLink}
             aria-label={'CI/CD ' + matchingRun.label + (matchingRun.dry ? ' · Dry run' : '') + ' · ' + matchingRun.version}>
             <span><i className="fa-solid fa-diagram-project" aria-hidden="true" /> CI/CD</span>
             <b>{matchingRun.label}{matchingRun.dry ? ' · Dry run' : ''}</b>
@@ -193,13 +195,16 @@ function Project({ id, page, back, starred, toggle, heading, replaceHash }: {
           const url = href({ view: next, number });
           window.history.replaceState(window.history.state, '', url);
           replaceHash(window.location.hash);
-        }} /> : <div className={'git-project-body' + (sourcePage.view === 'file' ? ' git-wide' : '')}>
+        }} /> : <div className={'git-project-body' + (sourcePage.view === 'file' || view === 'pipelines' ? ' git-wide' : '')}>
         <div className="git-work">
           {page.fork && !workspace.fork && view !== 'changes' &&
             <p role="status">This local fork isn’t available here. Showing the original source.</p>}
           {view === 'releases' ? (result || failed ? <Releases id={id} refs={result?.refs ?? []} openRef={openRef} /> : notice) :
-            view === 'pipelines' ? (result ? <Pipelines hash={result.hash} runs={result.runs} openRef={openRef}
-              ciLink={activity?.ciPath ? href({ view: 'file', path: activity.ciPath, ref }, true) : undefined} /> : notice) :
+            view === 'pipelines' ? (result ? <Suspense fallback={<p role="status">Loading PortCI…</p>}>
+              <Pipelines key={result.hash} id={id} hash={result.hash} runs={result.runs} openRef={openRef}
+                config={activity?.ciPath ? { path: activity.ciPath,
+                  href: href({ view: 'file', path: activity.ciPath, ref: result.hash }, true) } : undefined} />
+            </Suspense> : notice) :
             view === 'contributors' ? (activity ? <Contributors activity={activity} /> : notice) :
             view === 'contribute' ? <Contribute id={id} openBranch={openBranch} /> :
             view === 'changes' ? (fork ?
@@ -231,7 +236,7 @@ function Project({ id, page, back, starred, toggle, heading, replaceHash }: {
               <a href={href({ ref: run.sha }, true)}>{run.sha.slice(0, 8)}</a> · {run.label}{run.dry ? ' · Dry run' : ''}</p>}
             <div className="git-info-links">
               {activity?.ciPath && <a href={href({ view: 'file', path: activity.ciPath, ref }, true)}>Pipeline configuration</a>}
-              <a href={GO_GIT + '/ci'} target="_blank" rel="noopener noreferrer">PortCI runs ↗</a>
+              <a href={pipelinesLink}>PortCI runs →</a>
             </div>
           </section>}
           <section>

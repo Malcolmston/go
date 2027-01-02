@@ -1,10 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { parseDocument } from 'yaml';
 import { AceCode } from '../../src/components/AceCode';
 import { ComparisonBar, ParityScore } from '../../src/components/ParityScore';
-import { GO_GIT } from '../../src/services';
+import { withBase } from '../../src/basePath';
+import { gitPage, GO_GIT } from '../../src/services';
+import { planModel } from '../../services/shared/portci-model.mjs';
+import { PortCIFlow } from './PortCIFlow';
 import './goported-preview.css';
 
 type Row = Record<string, unknown>;
@@ -144,23 +147,28 @@ export function parsePreview(path: string, text: string): Preview | null {
   } catch { return null; }
 }
 
-function Pipeline({ preview }: { preview: Extract<Preview, { kind: 'ci' }> }) {
+function Pipeline({ preview, repo, revision }: {
+  preview: Extract<Preview, { kind: 'ci' }>; repo?: string; revision?: string;
+}) {
+  const model = useMemo(() => planModel(preview, repo), [preview, repo]);
+  const checks = preview.stages.flatMap(stage => {
+    const lines = stage.steps.flatMap(step => commands.get(step) ?? []);
+    return lines.length ? ['# ' + stage.id, ...lines] : [];
+  });
+  const runsLink = repo ? withBase(gitPage(repo) + '?view=pipelines' + (revision ? '&ref=' + encodeURIComponent(revision) : '')) : GO_GIT + '/ci';
+  const used = new Set(preview.stages.flatMap(stage => stage.steps));
   return <>
     <header><div><small>PortCI · goported/v1</small><h2>{preview.name}</h2></div>
-      <a href={GO_GIT + '/ci'} target="_blank" rel="noopener noreferrer">View runs ↗</a></header>
+      <a href={runsLink}>View runs →</a></header>
     <p>Triggered by a Git tag · Go {preview.go} · {preview.stages.length} {preview.stages.length === 1 ? 'stage' : 'stages'}</p>
-    <ol className="gp-stages">
-      {preview.stages.map(stage => {
-        const checks = stage.steps.map(step => commands.get(step)).filter(Boolean);
-        return <li key={stage.id}>
-          <h3>{stage.id} <small>{stage.timeout} min limit</small></h3>
-          <dl>{stage.steps.map(step => <div key={step}>
-            <dt><code>{step}</code></dt><dd>{steps.get(step)}</dd>
-          </div>)}</dl>
-          {!!checks.length && <AceCode language="sh" label="Go checks" text={checks.join('\n')} />}
-        </li>;
-      })}
-    </ol>
+    <PortCIFlow model={model} />
+    {!!checks.length && <AceCode language="sh" label="Go checks" text={checks.join('\n')} />}
+    <details>
+      <summary>Step reference</summary>
+      <dl className="gp-step-reference">{Array.from(used, step => <div key={step}>
+        <dt><code>{step}</code></dt><dd>{steps.get(step)}</dd>
+      </div>)}</dl>
+    </details>
   </>;
 }
 
@@ -260,9 +268,9 @@ function Report({ preview }: { preview: Extract<Preview, { kind: 'report' }> }) 
   </>;
 }
 
-export function GoPortedPreview({ preview }: { preview: NonNullable<ReturnType<typeof parsePreview>> }) {
+export function GoPortedPreview({ preview, repo, revision }: { preview: Preview; repo?: string; revision?: string }) {
   return <section className="gp-file-preview sentry-block" aria-label="File preview">
-    {preview.kind === 'ci' ? <Pipeline preview={preview} /> :
+    {preview.kind === 'ci' ? <Pipeline preview={preview} repo={repo} revision={revision} /> :
       preview.kind === 'snapshot' ? <Snapshot preview={preview} /> :
       preview.kind === 'report' ? <Report preview={preview} /> :
       preview.kind === 'cases' ? <><h2>{preview.title}</h2>{preview.note && <p>{preview.note}</p>}<Cases rows={preview.rows} /></> :

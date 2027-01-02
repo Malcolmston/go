@@ -277,3 +277,26 @@ test('transient container outage retries identical job and cannot grant approval
   assert.equal(f.approval(),undefined)
   assert.ok(!f.bucket.has(index))
 })
+
+test('only the two read-only dashboard assets are authorized by the page policy', async t => {
+  const f = fixture(t)
+  const dashboard = await f.status('')
+  const policy = dashboard.headers.get('content-security-policy')
+  const base = 'https://git.goported.com/ci/'
+  assert.ok(policy.includes("default-src 'none'"))
+  assert.ok(policy.includes('script-src ' + base + 'view.js ' + base + 'dashboard.js;'))
+  const source = read('../shared/portci-view.mjs')
+  for (const path of ['view.js', 'dashboard.js']) {
+    // Static requests need neither a database nor a runner.
+    const request = method => handle(new Request(base + path, {method}), {}, source)
+    const asset = await request('GET')
+    assert.equal(asset.status, 200)
+    assert.match(asset.headers.get('content-type'), /^text\/javascript/)
+    assert.equal(asset.headers.get('x-content-type-options'), 'nosniff')
+    if (path === 'view.js') assert.equal(await asset.text(), source)
+    else assert.match(await asset.text(), /from '\/ci\/view.js'/)
+    assert.equal((await request('HEAD')).body, null)
+    assert.equal((await request('POST')).status, 405)
+  }
+  assert.equal((await f.status('unknown.js')).status, 404)
+})

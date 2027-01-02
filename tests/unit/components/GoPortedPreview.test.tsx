@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { GoPortedPreview, parsePreview } from '../../../app/git/GoPortedPreview';
+import { mountPortCI } from '../../../services/shared/portci-view.mjs';
+
+vi.mock('../../../services/shared/portci-view.mjs', () => ({ mountPortCI: vi.fn() }));
 
 const path = '.goported/ci.yml';
 const workflow = [
@@ -22,12 +25,15 @@ describe('GoPorted file previews', () => {
     show(path, workflow);
     expect(screen.getByRole('heading', { name: 'GoPorted verified release publishing' })).toBeVisible();
     expect(screen.getByText(/Git tag · Go 1.25.2 · 3 stages/)).toBeVisible();
-    const jobs = screen.getAllByRole('listitem');
-    expect(jobs).toHaveLength(3);
-    expect(within(jobs[0]).getByLabelText('Go checks')).toHaveTextContent('go mod verify go build -o /dev/null ./... go test -count=1 ./...');
-    expect(jobs[1]).toHaveTextContent('go.stage');
-    expect(jobs[2]).toHaveTextContent('15 min limit');
-    expect(jobs[2]).toHaveTextContent('approval.owner');
+    const model = vi.mocked(mountPortCI).mock.calls[0][1];
+    expect(model.mode).toBe('plan');
+    expect(model.nodes.every(node => node.status === 'planned')).toBe(true);
+    expect(model.nodes.find(node => node.id === 'stage-stage')?.detail).toContain('go.stage');
+    expect(model.nodes.find(node => node.id === 'stage-publish')?.sub).toContain('15 min');
+    expect(model.nodes.find(node => node.id === 'approval')?.sub).toBe('approval.owner');
+    expect(screen.getByLabelText('Go checks')).toHaveTextContent('go mod verify go build -o /dev/null ./... go test -count=1 ./...');
+    fireEvent.click(screen.getByText('Step reference'));
+    expect(screen.getAllByText('git.checkout')).toHaveLength(1);
     expect(screen.getByRole('link', { name: /View runs/ })).toHaveAttribute('href', 'https://git.goported.com/ci');
   });
 

@@ -20,26 +20,13 @@
 .gp-file-preview .lib-code { margin-block: 12px; }
 .gp-file-preview details { border-bottom: 1px solid var(--edge); margin-bottom: .7rem; }
 .gp-file-preview summary { cursor: pointer; padding-block: 10px; font-weight: 600; }
-.gp-file-preview :is(.gp-config,.gp-stages dl,.gp-groups) > div {
+.gp-file-preview :is(.gp-config,.gp-step-reference,.gp-groups) > div {
   display: grid;
   grid-template-columns: minmax(9rem, 28%) minmax(0, 1fr);
   gap: .25rem 1rem;
   padding-block: .5rem;
 }
 .gp-file-preview .gp-config pre { margin: 0; font-size: .83rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.gp-file-preview .gp-stages { counter-reset: stage; list-style: none; padding: 0; margin: 18px 0 0; }
-.gp-file-preview .gp-stages li {
-  counter-increment: stage; padding: .08rem 0 1rem 1.7rem; margin: 0 0 0 .9rem;
-  position: relative; border-left: 1px solid var(--edge-2);
-}
-.gp-file-preview .gp-stages li:last-child { border-color: transparent; padding-bottom: 0; }
-.gp-file-preview .gp-stages li::before {
-  content: counter(stage); position: absolute; top: 0; left: -.89rem; width: 1.7rem; height: 1.7rem;
-  display: grid; place-items: center; border: 1px solid var(--edge-2); border-radius: 50%;
-  background: var(--glass-2); color: var(--link); font-size: .85rem; font-weight: 650;
-}
-.gp-file-preview .gp-stages code { color: var(--link); }
-.gp-file-preview .gp-stages .lib-code code { color: inherit; }
 .gp-file-preview .gp-summary {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 12px;
   border-block: 1px solid var(--edge); margin: 1rem 0; padding-block: .9rem;
@@ -64,9 +51,8 @@
 .gp-case-pages { margin-top: 12px; font-size: .85rem; font-variant-numeric: tabular-nums; }
 .gp-case-pages button:disabled { opacity: .55; cursor: default; }
 @container gp-preview (max-width: 460px) {
-  .gp-file-preview :is(.gp-config,.gp-stages dl,.gp-groups) > div { grid-template-columns: minmax(0, 1fr); }
+  .gp-file-preview :is(.gp-config,.gp-step-reference,.gp-groups) > div { grid-template-columns: minmax(0, 1fr); }
   .gp-file-preview .comparison-ring { width: 5rem; }
   .gp-file-preview .comparison-ring strong { font-size: 1.02rem; }
   .gp-file-preview .parity-overall { flex-wrap: wrap; }
-  .gp-file-preview .gp-stages li { padding-left: 1.25rem; }
 }
