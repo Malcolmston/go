@@ -36,16 +36,16 @@ function reviewUrl(id: string, view: ReviewView, number: string | undefined, ref
   return url;
 }
 
-export function Reviews({ id, view, number, refName, navigate, refresh }: {
+export function Reviews({ id, view, number, refName, navigate, refresh, inspect }: {
   id: string; view: ReviewView; number?: string; refName: string;
-  navigate: (view: ReviewView, number?: string) => void; refresh: () => void;
+  navigate: (view: ReviewView, number?: string) => void; refresh: () => void; inspect: (sha: string) => void;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(540);
   const [ready, setReady] = useState(false);
   const [late, setLate] = useState(false);
   const url = reviewUrl(id, view, number, refName);
-  const href = url.href;
+  const [attempt, setAttempt] = useState(0);
   url.searchParams.set('embed', '1');
   const embed = url.href;
   const [src, setSrc] = useState(embed);
@@ -72,7 +72,7 @@ export function Reviews({ id, view, number, refName, navigate, refresh }: {
     if (ready) return;
     const timer = window.setTimeout(() => setLate(true), 12000);
     return () => window.clearTimeout(timer);
-  }, [ready]);
+  }, [ready, attempt]);
 
   useEffect(() => {
     const receive = (event: MessageEvent) => {
@@ -82,6 +82,8 @@ export function Reviews({ id, view, number, refName, navigate, refresh }: {
       if (data?.type === 'goported-review-height' && Number.isFinite(data.height) && data.height > 0) {
         setHeight(Math.max(240, Math.min(8000, Math.ceil(data.height))));
         setReady(true);
+      } else if (data?.type === 'goported-review-commit') {
+        if (typeof data.sha === 'string' && /^[a-f0-9]{40}$/.test(data.sha)) inspect(data.sha);
       } else if (data?.type === 'goported-review-updated') {
         refresh();
       } else if (data?.type === 'goported-review-location' && isReview(data.section)) {
@@ -97,14 +99,20 @@ export function Reviews({ id, view, number, refName, navigate, refresh }: {
     };
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);
-  }, [navigate, refresh, view, number]);
+  }, [navigate, refresh, inspect, view, number]);
 
   return (
     <section className="git-reviews" aria-label={labels[view]}>
       {!ready && <p role="status">{late ? 'The Git server is taking longer than expected. ' : 'Loading ' + labels[view].toLowerCase() + '… '}
-        {late && <a href={href} target="_blank" rel="noopener noreferrer">Open directly ↗</a>}</p>}
-      <iframe ref={frame} title={labels[view] + ' for ' + id} src={src} height={height}
-        referrerPolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox" />
+        {late && <button type="button" onClick={() => {
+          reported.current = '';
+          requested.current = '';
+          setLate(false);
+          setSrc(embed);
+          setAttempt(current => current + 1);
+        }}>Retry</button>}</p>}
+      <iframe key={attempt} ref={frame} title={labels[view] + ' for ' + id} src={src} height={height}
+        referrerPolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin" />
     </section>
   );
 }

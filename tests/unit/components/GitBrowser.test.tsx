@@ -289,6 +289,22 @@ describe('Git browser', () => {
     await waitFor(() => expect(fetcher.mock.calls.length).toBe(before + 1));
   });
 
+  it('opens reviewed commits inside the source browser and rejects arbitrary navigation', async () => {
+    start('#repo-express?view=pulls&number=12');
+    const frame = await screen.findByTitle('Pull requests for express') as HTMLIFrameElement;
+    const send = (sha: string, origin = 'https://git.goported.com') =>
+      fireEvent(window, new MessageEvent('message', {
+        data: { type: 'goported-review-commit', sha }, origin, source: frame.contentWindow,
+      }));
+    expect(frame.getAttribute('sandbox')).not.toContain('allow-popups');
+    send('https://example.org');
+    send(main.hash, 'https://example.org');
+    expect(window.location.hash).toBe('#repo-express?view=pulls&number=12');
+    send(main.hash);
+    await waitFor(() => expect(window.location.hash).toBe('#repo-express?ref=' + main.hash));
+    expect(await screen.findByRole('link', { name: 'go.mod' })).toBeVisible();
+  });
+
   it('changes review tabs and returns to an item through history without reloading the account frame', async () => {
     const user = userEvent.setup();
     start('#repo-express?view=issues&number=27');

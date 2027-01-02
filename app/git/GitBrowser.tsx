@@ -190,7 +190,7 @@ function Project({ id, page, back, starred, toggle, heading, replaceHash }: {
       </nav>
       {workspace.error && !panel && <p role="alert">{workspace.error}</p>}
       {isReview(view) ? <Reviews id={id} view={view} number={page.number}
-        refName={ref} refresh={refresh} navigate={(next, number) => {
+        refName={ref} refresh={refresh} inspect={sha => { window.location.href = openRef(sha); }} navigate={(next, number) => {
           const url = href({ view: next, number });
           window.history.replaceState(window.history.state, '', url);
           replaceHash(window.location.hash);
