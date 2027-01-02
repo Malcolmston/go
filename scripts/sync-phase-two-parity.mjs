@@ -45,11 +45,20 @@ for(const port of requested.length?requested:ports){
   assert.equal(Object.values(groups).reduce((n,g)=>n+g.cases,0),totals.cases,port+' sum of grouped cases');
   const measured=totals.match+totals.mismatch;
   assert(Math.abs(doc.parityPercent-(measured?totals.match/measured*100:0))<.011,port+' score');
-  const {library,upstream,upstreamEcosystem,goModule,parityPercent}=doc;
+  const {library,upstream,upstreamEcosystem,goModule:reportedModule,parityPercent}=doc;
   assert.equal(library,port);
-  // Library modules now use the goported.com vanity paths. Preserve the
-  // measured module path and accept historical reports under the former path.
-  assert(['github.com/malcolmston/'+port,'goported.com/'+port].includes(goModule),port+' module path');
+  // Older oracle harnesses report the former GitHub vanity identifier even
+  // though the pinned module declares goported.com. Verify the identifier
+  // and use the actual go.mod identity for live reports. Every verdict and
+  // case remains independently checked; canonical-only works without submodules.
+  const allowedModules=['github.com/malcolmston/'+port,'goported.com/'+port];
+  assert(allowedModules.includes(reportedModule),port+' reported module path');
+  let goModule=reportedModule;
+  if(!canonicalOnly){
+    const declared=fs.readFileSync(path.join(root,port,'go.mod'),'utf8').match(/^module\s+(\S+)/m)?.[1];
+    assert(allowedModules.includes(declared),port+' declared module path');
+    goModule=declared;
+  }
   const caseResults=cases.map(c=>({id:c.id,status:resultByID.get(c.id)}));
   const report={library,upstream,upstreamEcosystem,goModule,...totals,parityPercent,groups,
     mismatches:caseResults.filter(x=>x.status==='mismatch').map(x=>x.id),

@@ -9,6 +9,9 @@ import handler from '../src/index.js';
 function fixture() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../migrations/0001_contributions.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0002_dashboard.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0003_publication_guards.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0004_guard_nulls.sql',import.meta.url),'utf8'));
   let readBarrier=null;
   function synchronizeNextTwoLoads(){
     let count=0, release;
@@ -156,4 +159,44 @@ test('concurrent pending updates: only one conditional RETURNING mutation succee
   assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
   assert.equal((await json(await call('GET',path,owner))).revision,2);
   assert.equal(db.prepare('SELECT count(*) AS n FROM submission_audit').get().n,2);
+});
+test('dashboard authenticates, protects sessions, reviews immutable exact changes and independently queues publication',async()=>{
+ const {db,D1,owner,reviewer,other,token}=fixture();
+ const publisher=token('publisher',['submissions:read','submissions:publish']);
+ const runner=token('runner',['submissions:run']);
+ const base='a'.repeat(40),commit='b'.repeat(40);let current=base;
+ const old='package example\n',next='package example\n// reviewed change\n';
+ const repo={listRefs:async()=>({refs:[{name:'refs/heads/main',hash:current}]}),readTree:async({ref})=>({entries:[{name:'example.go',mode:'100644',hash:ref===base?'c'.repeat(40):'d'.repeat(40),size:Buffer.byteLength(ref===base?old:next)}]}),readFile:async({ref})=>new Blob([ref===base?old:next]),readCommit:async()=>({parents:[base]})};
+ const env={DB:D1,HOSTED_GIT:{get:async()=>repo},API_RATE_LIMIT:{limit:async()=>({success:true})},API_MUTATION_LIMIT:{limit:async()=>({success:true})}};
+ async function request(path,{method='GET',cookie,form,origin='https://api.goported.com',bearer,json}={}){
+  return handler.fetch(new Request('https://api.goported.com'+path,{method,headers:{...(cookie?{Cookie:cookie}:{}),...(bearer?{Authorization:'Bearer '+bearer}:{}),...(method==='POST'?{Origin:origin}:{}),...(form?{'Content-Type':'application/x-www-form-urlencoded'}:{}),...(json?{'Content-Type':'application/json'}:{})},...(form?{body:new URLSearchParams(form).toString()}:json?{body:JSON.stringify(json)}:{})}),env)
+ }
+ async function login(credential){
+  const res=await request('/dashboard/login',{method:'POST',form:{credential}});assert.equal(res.status,303);const c=res.headers.get('Set-Cookie');assert.match(c,/Secure; HttpOnly; SameSite=Strict/);assert.ok(!c.includes(credential));return c.split(';')[0]
+ }
+ assert.match(await (await request('/dashboard')).text(),/Sign in/);
+ const own=await login(owner),rev=await login(reviewer),pub=await login(publisher),outsider=await login(other);
+ assert.equal((await request('/dashboard/create',{method:'POST',cookie:own,origin:'https://other.test',form:{}})).status,403);
+ assert.equal((await request('/dashboard/prepare',{method:'POST',cookie:own,form:{repository:'express',path:'example.go',operation:'edit'}})).status,200);
+ const created=await request('/dashboard/create',{method:'POST',cookie:own,form:{repository:'express',path:'example.go',operation:'edit',base,title:'Test change',content:next}});
+ assert.equal(created.status,303);const path=created.headers.get('Location'),id=path.split('/').at(-1);
+ assert.equal((await request(path,{cookie:outsider})).status,404);
+ assert.match(await (await request(path,{cookie:rev})).text(),/reviewed change/);
+ assert.equal((await request(path+'/review',{method:'POST',cookie:own,form:{revision:'1',decision:'approved',note:''}})).status,403);
+ assert.equal((await request('/v1/publication/'+id+'/claim',{method:'POST',bearer:runner,json:{}})).status,409);
+ assert.equal((await request(path+'/review',{method:'POST',cookie:rev,form:{revision:'1',decision:'approved',note:'Reviewed'}})).status,303);
+ assert.throws(()=>db.prepare('UPDATE code_proposals SET new_text=? WHERE id=?').run('tampered',id));
+ assert.throws(()=>db.prepare("UPDATE code_proposals SET state='published',revision=revision+1 WHERE id=?").run(id));
+ assert.throws(()=>db.prepare("UPDATE code_proposals SET state='queued',publisher_id='publisher',last_actor='publisher',revision=revision+1 WHERE id=?").run(id));
+ assert.equal((await request(path+'/queue',{method:'POST',cookie:rev,form:{revision:'2',note:'tests'}})).status,403);
+ current=commit;assert.equal((await request(path+'/queue',{method:'POST',cookie:pub,form:{revision:'2',note:'reviewed validation'}})).status,409);
+ current=base;assert.equal((await request(path+'/queue',{method:'POST',cookie:pub,form:{revision:'2',note:'reviewed validation'}})).status,303);
+ const claim=await request('/v1/publication/'+id+'/claim',{method:'POST',bearer:runner,json:{}});assert.equal(claim.status,200);assert.equal((await claim.json()).newText,next);
+ assert.equal((await request('/v1/publication/'+id+'/claim',{method:'POST',bearer:runner,json:{}})).status,409);
+ assert.equal((await request('/v1/publication/'+id+'/complete',{method:'POST',bearer:runner,json:{commit}})).status,409);
+ current=commit;assert.equal((await request('/v1/publication/'+id+'/complete',{method:'POST',bearer:runner,json:{commit}})).status,200);
+ assert.equal(db.prepare('SELECT state FROM code_proposals WHERE id=?').get(id).state,'published');
+ assert.equal(db.prepare('SELECT count(*) AS count FROM code_proposal_audit WHERE proposal_id=?').get(id).count,5);
+ assert.equal((await request('/dashboard/logout',{method:'POST',cookie:own,form:{}})).status,303);
+ assert.match(await (await request('/dashboard',{cookie:own})).text(),/Sign in/);
 });

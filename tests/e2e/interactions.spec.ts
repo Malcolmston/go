@@ -529,9 +529,19 @@ test('edits an Ace example, runs the draft, displays output and resets it', asyn
   });
   await gotoTab(page, 'express');
   for (const section of ['.gp-quick', '.portal-example-code']) {
-    if (section === '.portal-example-code') await page.getByRole('tab', { name: 'Examples' }).click();
+    if (section === '.portal-example-code') {
+      const tab = page.getByRole('tab', { name: 'Examples' });
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+    }
     const editor = page.locator(section);
-    await editor.locator('.gp-editor[data-state=ready] textarea.ace_text-input').focus();
+    // Click the visible editor as a user would. Programmatic focus on Ace's
+    // tiny hidden textarea can be lost as a newly selected tab scrolls into view.
+    const surface = editor.locator('.gp-editor[data-state=ready] .ace_content');
+    const input = editor.locator('.gp-editor[data-state=ready] textarea.ace_text-input');
+    await expect(surface).toBeVisible();
+    await surface.click({ position: { x: 10, y: 10 } });
+    await expect(input).toBeFocused();
     await page.keyboard.insertText('// browser edit\n');
     await expect(editor.locator('.gp-status')).toHaveText('Edited');
     if (section === '.gp-quick') await page.keyboard.press('Control+Enter');

@@ -1,9 +1,10 @@
+import { dashboard, runnerRoute } from './dashboard.js';
 import { renderOpenAPI } from './openapi.js';
 import { readCatalog, CatalogError } from './catalog.js';
 
 const KINDS = new Set(['packages','versions','patches','fixes']);
 const STATES = new Set(['pending','approved','rejected','withdrawn']);
-const SCOPES = new Set(['submissions:read','submissions:write','submissions:review']);
+const SCOPES = new Set(['submissions:read','submissions:write','submissions:review','submissions:publish','submissions:run']);
 const FIELDS = ['title','package','summary','version','sourceURL','issueURL','cveTags','patchURL','mode'];
 const MAX_BODY = 16 * 1024;
 
@@ -255,6 +256,12 @@ async function handle(req, env) {
       if (path === '/v1/auth/me') {
         if (req.method !== 'GET') return notAllowed('GET');
         return response(await auth(req,db));
+      }
+      if (path === '/dashboard' || path.startsWith('/dashboard/')) return await dashboard(req,env,{rate:enforceRate,create,review});
+      if (path.startsWith('/v1/publication/')) {
+        const actor=await auth(req,db);
+        await enforceRate(env.API_MUTATION_LIMIT,actor.id);
+        return await runnerRoute(req,env,actor,jsonBody);
       }
       const match = path.match(/^\/v1\/([a-z]+)(?:\/([a-z0-9-]+))?(?:\/(review))?\/?$/);
       if (!match || !KINDS.has(match[1])) fail(404,'not_found','Route not found');

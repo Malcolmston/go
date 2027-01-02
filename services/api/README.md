@@ -75,3 +75,25 @@ curl -sS https://api.goported.com/v1/packages \
 ```
 
 The result remains pending; it does not publish a Go module. Use /openapi.json for the complete API contract.
+
+## Signed-in contribution dashboard
+
+Visit https://api.goported.com/dashboard from the Git portal. Use a maintainer-issued API credential to sign in; the browser receives a random, hashed, one-hour HttpOnly session linked to the revocable API token. All POST forms require the exact API origin. No API token is stored in browser-readable storage. Existing package, version, patch, and fix requests are available alongside code proposals.
+
+Code proposals are restricted to one regular UTF-8 .go, .md, or .txt file (up to 32 KiB) in an existing directory of an allowlisted hosted repository. No hidden paths, Git configuration, generated dependency directories, deletes, symlinks, or arbitrary external patch fetching. A proposal pins main's exact base commit and original file; D1 prevents later content edits. Submit new proposals for revisions or stale bases.
+
+Roles:
+- submissions:read and submissions:write: create private proposals and withdraw pending proposals.
+- submissions:review: independently approve/reject the exact immutable proposal.
+- submissions:publish: a separate principal authorizes publication after providing recorded validation evidence.
+- submissions:run: a separate trusted operator claims a queued job and executes the approved Git change. This scope alone cannot review or authorize.
+
+After authorization, a trusted operator runs:
+
+```sh
+node scripts/publish-reviewed.mjs --proposal PROPOSAL_UUID --token-file /private/path/runner.token --wrangler-bin /absolute/path/to/wrangler
+```
+
+The runner uses a bare temporary Git repository, never checks out or executes contributed code, validates the exact base and single-file change, obtains a short-lived repository write token, and publishes with an exact-base lease. The server verifies HEAD, the sole parent, the exact approved content and that no other path or mode changed before recording publication. If publication succeeded but verification did not, use the same runner with `--recover-commit SHA` to retry verification. Do not blindly requeue an interrupted publishing job; investigate the actual branch state first.
+
+Validation evidence is an administrator attestation, not an automated parity CI result. Native Cloudflare Artifacts write tokens are repository-scoped, not branch-scoped; anyone with direct provider-level write privileges can bypass the application gate. Keep provider credentials private, issue no write tokens to contributors, and use the reviewed runner as the supported publication path. No public Git writes are enabled.

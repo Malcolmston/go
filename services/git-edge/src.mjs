@@ -1,5 +1,12 @@
+import { browseGit } from './browser.mjs'
+import hostedRepos from './hosted-repos.json' with { type: 'json' }
+import publishedRepositories from '../../app/api/module-discovery/modules.json' with { type: 'json' }
+
 const GIT_HOST = 'git.goported.com'
 const REGISTRY_HOST = 'registry.goported.com'
+const REPOSITORY_HOSTS = new Set([REGISTRY_HOST, 'repository.goported.com', 'repositry.goported.com'])
+const PUBLIC_GO_PROXY = 'https://proxy.golang.org'
+const PUBLIC_MODULES = new Map(Object.entries(publishedRepositories).map(([name, repository]) => [`goported.com/${name}`, repository]))
 const CATALOG_KEY = 'catalog/v1.json'
 const REPO_RE = /^[a-z0-9][a-z0-9_-]{0,62}$/
 const SNAPSHOT_RE = /^[0-9a-f]{64}$/
@@ -136,6 +143,43 @@ function gitType(file) {
 function publicRepos(c) {
   return [...c.repositories.values()].map(r=>r.metadata).sort((a,b)=>a.name.localeCompare(b.name))
 }
+function publicModules(c) {
+  const modules = new Map([...PUBLIC_MODULES].map(([path, repository]) =>
+    [path, {path, source: 'public-go-proxy', repository}]))
+  for (const path of c.modules.keys()) modules.set(path, {path, source: 'published-r2'})
+  return [...modules.values()].sort((a,b)=>a.path.localeCompare(b.path))
+}
+
+function approvedPublicModule(module) {
+  if (PUBLIC_MODULES.has(module)) return true
+  const parts = module.split('/')
+  return parts.length === 3 && MAJOR_RE.test(parts[2]) && PUBLIC_MODULES.has(parts.slice(0,2).join('/'))
+}
+
+// Only forward a fixed, known GoPorted module and an exact GOPROXY request.
+// No request headers, credentials, arbitrary destinations or writes are forwarded.
+async function publicProxy(request, path, file) {
+  const upstream = await fetch(PUBLIC_GO_PROXY + path, {
+    method: 'GET', redirect: 'follow', headers: {'accept-encoding':'identity'}
+  })
+  if(upstream.status !== 200) {
+    if(upstream.body) await upstream.body.cancel()
+    if(upstream.status === 404 || upstream.status === 410) return notFound()
+    if(upstream.status === 429) return response('Upstream temporarily rate limited\n',429,{'retry-after':upstream.headers.get('retry-after')||'60','content-type':'text/plain; charset=utf-8'})
+    return response('Upstream module registry unavailable\n',502,{'content-type':'text/plain; charset=utf-8'})
+  }
+  const types={info:'application/json',mod:'text/plain; charset=utf-8',zip:'application/zip',list:'text/plain; charset=utf-8',latest:'application/json'}
+  const type=types[file]
+  const headers={'content-type':type, 'cache-control':file==='list'||file==='latest'?'public, max-age=60, no-transform':'public, max-age=31536000, immutable, no-transform', 'x-goported-source':'public-go-proxy'}
+  // Use a streaming response. The Go client independently verifies mod and zip
+  // hashes with its normal checksum database; this service does not rewrite bytes.
+  if(request.method==='HEAD') {
+    if(upstream.body) await upstream.body.cancel()
+    return response(null,200,headers)
+  }
+  return response(upstream.body,200,headers)
+}
+
 function stripHead(request,res) {
   if(request.method!=='HEAD') return res
   return new Response(null,{status:res.status,headers:res.headers})
@@ -144,12 +188,74 @@ function escapeHTML(s) {
   return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 }
 
+// Only repositories explicitly reviewed for public publication can be served.
+const HOSTED = new Set(hostedRepos)
+const BACKEND = 'https://6a99ccf4cf0cc09dd8a1a91b34bf50ae.artifacts.cloudflare.net/git/goported/'
+export function hostedRoute(request, url) {
+  if (url.hostname !== GIT_HOST) return null
+  const m = url.pathname.match(/^\/([a-z0-9][a-z0-9_-]{0,62})\.git\/(info\/refs|git-upload-pack|git-receive-pack)$/)
+  if (!m || !HOSTED.has(m[1])) return null
+  const service = m[2] === 'info/refs' ? url.searchParams.get('service') : m[2]
+  if (!['git-upload-pack','git-receive-pack'].includes(service)) return null
+  if (m[2] === 'info/refs' ? request.method !== 'GET' || [...url.searchParams].length !== 1 : request.method !== 'POST' || url.search) return null
+  return { name:m[1], path:m[2], service }
+}
+export async function proxyHosted(request, env, route, fetcher=fetch) {
+  const headers = new Headers({'accept-encoding':'identity'})
+  // The public origin is read-only for every caller, regardless of headers.
+  // Maintainers publish through the private Cloudflare control plane only.
+  if (route.service === 'git-receive-pack')
+    return response('Protected repository: direct pushes are disabled. See https://git.goported.com/contribute.\n',403)
+  for (const name of ['content-type','content-encoding','git-protocol','accept']) {
+    const value=request.headers.get(name)
+    if(value) headers.set(name,value)
+  }
+  const repo=await env.HOSTED_GIT.get(route.name)
+  try {
+    const token=await repo.createToken('read',60)
+    headers.set('authorization','Bearer '+token.plaintext)
+  } finally { try {repo?.[Symbol.dispose]?.()} catch{} }
+  const query=route.path==='info/refs'?'?service='+route.service:''
+  const options={method:request.method, headers, redirect:'manual'}
+  if(request.method==='POST') {
+    // Upload-pack negotiation needs fixed-length bytes for the Git backend.
+    // Bound the read request; receive-pack is always rejected above.
+    if(route.service==='git-upload-pack') {
+      const reader=request.body?.getReader()
+      const chunks=[]; let length=0
+      if(reader) {
+        for(;;) {
+          const {done,value}=await reader.read()
+          if(done) break
+          length+=value.byteLength
+          if(length>4*1024*1024) { await reader.cancel(); return response('Git request too large\n',413) }
+          chunks.push(value)
+        }
+      }
+      const bytes=new Uint8Array(length); let offset=0
+      for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
+      options.body=bytes
+    }
+  }
+  const upstream=await fetcher(BACKEND+route.name+'.git/'+route.path+query,options)
+  if(upstream.status>=500) return response('Git backend unavailable ('+upstream.status+')\n',502)
+  if(upstream.status>=300 && upstream.status<400) return response('Git backend unavailable\n',502)
+  const out={}
+  for(const name of ['content-type','www-authenticate','retry-after']) {
+    const value=upstream.headers.get(name)
+    if(value) out[name]=value
+  }
+  return response(upstream.body,upstream.status,out)
+}
+
 export default {
   async fetch(request,env) {
     const url = new URL(request.url)
     const {hostname} = url
-    if(hostname!==GIT_HOST&&hostname!==REGISTRY_HOST) return notFound()
-    if(request.method!=='GET'&&request.method!=='HEAD') {
+    const registryHost = REPOSITORY_HOSTS.has(hostname)
+    if(hostname!==GIT_HOST&&!registryHost) return notFound()
+    const hosted=hostedRoute(request,url)
+    if(!hosted&&request.method!=='GET'&&request.method!=='HEAD') {
       return response('Method not allowed\n',405,{'allow':'GET, HEAD'})
     }
     // Go's HTTP client percent-encodes the literal '!' in escaped version
@@ -160,21 +266,29 @@ export default {
     try {
       // Cloudflare supplies CF-Connecting-IP. Never accept a caller-selected X-Forwarded-For key.
       const ip=request.headers.get('cf-connecting-ip')
-      if(!ip||ip.length>45||!(/^[0-9a-fA-F:.]+$/.test(ip))||!env.RATE_LIMITER?.limit)
+      const limiter=hosted?env.HOSTED_RATE_LIMITER:env.RATE_LIMITER
+      if(!ip||ip.length>45||!(/^[0-9a-fA-F:.]+$/.test(ip))||!limiter?.limit)
         return response('Registry temporarily unavailable\n',503)
-      const limit=await env.RATE_LIMITER.limit({key:ip})
+      const limit=await limiter.limit({key:ip})
       if(limit?.success!==true) return limit?.success===false
         ?response('Too many requests\n',429,{'retry-after':'60'})
         :response('Registry temporarily unavailable\n',503)
+      if(hosted) return await proxyHosted(request,env,hosted)
+      const browser=await browseGit(request,url,env,HOSTED)
+      if(browser) return stripHead(request,browser)
       const c=await catalog(env)
-      if(path==='/health') return stripHead(request,json({status:'ok',service:hostname===GIT_HOST?'goported-git':'goported-registry',readOnly:true,catalog:c.catalogState,repositories:c.repositories.size}))
-      if(path==='/') return stripHead(request,json(hostname===REGISTRY_HOST
-        ?{service:'GoPorted Go module registry',proxy:`https://${REGISTRY_HOST}`,readOnly:true,repositories:'/v1/repositories'}
-        :{service:'GoPorted Git',readOnly:true,protocol:'Git dumb HTTP',repositories:'/v1/repositories',registry:`https://${REGISTRY_HOST}`}))
-      if(path==='/v1/repositories')return stripHead(request,json({repositories:publicRepos(c)}))
+      const hostedMetadata=env.HOSTED_GIT&&hostname===GIT_HOST ? hostedRepos.map(name=>({name,gitUrl:'https://'+GIT_HOST+'/'+name+'.git',source:'hosted-git'})) : []
+      const gitRepos=[...publicRepos(c),...hostedMetadata.filter(r=>!c.repositories.has(r.name))].sort((a,b)=>a.name.localeCompare(b.name))
+      if(path==='/health') return stripHead(request,json({status:'ok',service:hostname===GIT_HOST?'goported-git':'goported-registry',readOnly:true,catalog:c.catalogState,repositories:gitRepos.length,...(registryHost?{modules:publicModules(c).length}:{})}))
+      if(path==='/') return stripHead(request,json(registryHost
+        ?{service:'GoPorted Go module registry',proxy:`https://${hostname}`,readOnly:true,repositories:'/v1/repositories',modules:'/v1/modules'}
+        :{service:'GoPorted Git',readOnly:true,protocol:hostedMetadata.length?'Git smart HTTP + snapshot fallback':'Git dumb HTTP',repositories:'/v1/repositories',registry:`https://${REGISTRY_HOST}`}))
+      if(registryHost&&path==='/v1/modules')return stripHead(request,json({modules:publicModules(c)}))
+      if(path==='/v1/repositories')return stripHead(request,json({repositories:gitRepos}))
       if(path.startsWith('/v1/repositories/')) {
         const r=c.repositories.get(path.slice('/v1/repositories/'.length))
-        return r?stripHead(request,json(r.metadata)):notFound()
+        const hostedRepo=hostedMetadata.find(x=>x.name===path.slice('/v1/repositories/'.length))
+        return r?stripHead(request,json(r.metadata)):hostedRepo?stripHead(request,json(hostedRepo)):notFound()
       }
       if(hostname===GIT_HOST) {
         const match=path.match(/^\/([a-z0-9][a-z0-9_-]{0,62})\.git\/(.+)$/)
@@ -197,12 +311,20 @@ export default {
         }
       }
       // Standard GOPROXY endpoints. Also expose /go on Git host for the native-service contract.
-      const proxyPath=hostname===GIT_HOST&&path.startsWith('/go/')?path.slice(3):hostname===REGISTRY_HOST?path:null
+      const proxyPath=hostname===GIT_HOST&&path.startsWith('/go/')?path.slice(3):registryHost?path:null
       if(proxyPath!==null && !url.search){
         const match=proxyPath.match(/^\/(goported\.com\/[a-z0-9][a-z0-9_-]{0,62}(?:\/v[0-9]+)?)\/(?:@v\/(.+)|(@latest))$/)
         if(!match) return notFound()
         const module=match[1], versions=c.modules.get(module)
-        if(!versions)return notFound()
+        if(!versions) {
+          if(!approvedPublicModule(module)) return notFound()
+          if(match[3]) return await publicProxy(request,proxyPath,'latest')
+          if(match[2]==='list') return await publicProxy(request,proxyPath,'list')
+          const forwardedFile=match[2].match(MODULE_FILE_RE)
+          const requestedVersion=forwardedFile?parseEscapedVersion(forwardedFile[1]):null
+          if(!requestedVersion||!majorMatches(module,requestedVersion)) return notFound()
+          return await publicProxy(request,proxyPath,forwardedFile[2])
+        }
         if(match[3]) {
           const latest=[...versions].reverse().find(v=>!v.pre.length)??versions.at(-1)
           return latest?await serveObject(request,env,`modules/${module}/${latest.text}/release.info`,'application/json',false):notFound()
