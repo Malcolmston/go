@@ -142,9 +142,8 @@ function heading() {
   $('heading').replaceChildren(
     embedded ? el('strong','',titles[section]) :
       div('project-heading',
-        div('project-path',el('a',{href:'/'},'Repositories'),' / GoPorted'),
         div('project-title',el('span',{class:'project-symbol','aria-hidden':true},repo.slice(0,2).toUpperCase()),
-          el('h1','',el('a',{href:code},repo)),el('span','project-public','Public')),
+          el('h1','',el('a',{href:'/browse'},'GoPorted'),text(' / ','project-slash'),el('a',{href:code},repo)),el('span','project-public','Public')),
         text('goported.com/'+repo,'project-module')),auth)
   if (!embedded) {
     const repositoryView=(view,label)=>{
@@ -152,13 +151,13 @@ function heading() {
       if(ref) params.set('ref','refs/heads/'+ref)
       return el('a',{href:code+'?'+params},label)
     }
-    $('tabs').replaceChildren(repositoryView('tree','Files'),repositoryView('commits','Commits'),repositoryView('refs','Branches & tags'))
+    $('tabs').replaceChildren(repositoryView('tree','Code'))
     for (const [tab,name] of Object.entries(titles)) {
       const a=link(tab,null,tab==='stacks'?'Stacked merges':name)
       if (section===tab) a.setAttribute('aria-current','page')
       $('tabs').append(a)
     }
-    $('tabs').append(el('a',{href:'/ci'},'CI/CD ↗'))
+    $('tabs').append(el('a',{href:'/ci'},'CI/CD'),repositoryView('commits','Commits'),repositoryView('refs','Branches & tags'))
   }
 }
 function navigate() {

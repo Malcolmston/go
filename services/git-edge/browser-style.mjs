@@ -96,4 +96,97 @@ footer{color:var(--muted);border-top:1px solid var(--edge);margin-top:36px;paddi
 @media(max-width:1100px) and (min-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:750px){.layout{display:block}.side{margin-top:16px}.heading{gap:10px}.tabs{margin:16px 0}.tabs a{padding:9px 11px}.repo-row{padding:13px 11px;flex-wrap:wrap;gap:10px}.repo-name{flex:1 1 48%}.repo-row .repo-links{order:4;flex:1 1 100%;padding-left:46px}.row .meta{font-size:11px}.row{padding:11px}.toolbar .ref-links{margin-left:0}.commit-strip{padding:10px 12px}.commit-strip .symbol{display:none}.project-title h1,h1{font-size:23px}input,select{font-size:16px}}
 
+
+/* Code-focused workspace, with native controls and the shared GoPorted palette. */
+.repository-content{min-width:0}
+.project-owner{color:var(--link);font-weight:550}
+.project-slash{color:var(--fg-dim);font-weight:450}
+.project-title h1{font-size:25px!important;letter-spacing:-.55px;font-weight:700;overflow-wrap:anywhere}
+.project-title .symbol{width:34px;height:34px;border:1px solid var(--edge);background:var(--glass-2);font-size:13px}
+.repo-description{font-size:13px;font-weight:400;line-height:1.4;margin:4px 0 0;color:var(--muted);overflow-wrap:anywhere}
+.repo-row{min-height:74px}
+.tabs{gap:4px;margin-top:18px;margin-bottom:18px}
+.tabs a{padding-inline:12px}
+.code-toolbar{gap:10px;position:relative;z-index:2;align-items:center}
+.code-toolbar form{flex-wrap:nowrap;gap:6px}
+.code-toolbar select{width:auto;max-width:180px;min-width:75px;font-family:var(--mono);font-size:12px;padding-block:8px;font-weight:650}
+.code-toolbar form button{font-size:12px;padding:8px 10px}
+.code-toolbar .ref-links{margin-left:0;gap:11px;flex:1;min-width:0;flex-wrap:wrap}
+.code-menu{margin-left:auto;position:relative;flex:none}
+.code-summary{list-style:none;cursor:pointer;gap:10px;min-width:94px}
+.code-summary::-webkit-details-marker{display:none}
+.code-summary span{font-size:15px}
+.clone-popover{position:absolute;right:0;top:calc(100% + 7px);width:min(340px,78vw);z-index:5;background:var(--panel);border:1px solid var(--edge-2);border-radius:9px;padding:16px;box-shadow:var(--shadow)}
+.clone-popover h2{margin-bottom:12px;font-size:15px}
+.clone-popover .clone{font-size:12px;margin-bottom:8px}
+.clone-command{background:var(--code-bg)}
+.commit-strip{background:var(--glass-2);padding:10px 14px}
+.commit-strip .repo-name strong{font-size:13px}
+.commit-controls{display:flex;gap:11px;flex-wrap:wrap;justify-content:flex-end;flex:none;align-items:center;font-size:12px}
+.commit-controls a:last-child{font-weight:650;color:var(--fg)}
+.file-row{padding:9px 14px;min-height:39px;gap:11px}
+.file-row a{color:var(--fg);font-size:13px;font-weight:550;min-width:0}
+.file-row a:hover{color:var(--link)}
+.file-icon{display:inline-block;flex:none;position:relative;width:15px;height:17px;color:var(--fg-dim)}
+.file-icon.folder{width:17px;height:12px;background:var(--link);border-radius:2px;opacity:.85;margin-top:2px}
+.file-icon.folder:before{content:"";position:absolute;left:0;top:-3px;width:8px;height:5px;border-radius:2px 3px 0 0;background:currentColor;color:var(--link)}
+.file-icon.document,.file-icon.submodule{width:13px;height:16px;border:1.5px solid currentColor;border-radius:2px}
+.file-icon.document:after{content:"";position:absolute;right:-1px;top:-1px;width:5px;height:5px;border-left:1px solid currentColor;border-bottom:1px solid currentColor;background:var(--panel)}
+.file-icon.submodule:after{content:"↪";position:absolute;inset:0;font-size:10px;text-align:center;line-height:14px}
+.file-heading,.tree-heading{background:var(--glass-2)}
+.file-formats{display:flex;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+.file-formats a{padding:4px 8px;color:var(--muted);border-radius:4px}
+.file-formats a[aria-current]{color:var(--link);background:var(--tint);font-weight:700}
+.repo-sidebar{gap:0;min-width:0;padding:4px 0}
+.about-section{padding:15px 3px;border-bottom:1px solid var(--edge)}
+.about-section:first-child{padding-top:3px}
+.about-section:last-child{border:0}
+.about-section h2{font-size:16px!important;margin:0 0 12px}
+.about-summary{font-weight:550;font-size:14px;line-height:1.5;color:var(--fg);margin-bottom:9px}
+.about-module{color:var(--link);font-weight:550;margin:0 0 7px;overflow-wrap:anywhere}
+.about-section .caption{font-size:12px;line-height:1.5}
+.topics{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 14px}
+.topic{color:var(--link);background:var(--tint);border-radius:30px;font-size:11px;font-weight:570;padding:4px 9px;max-width:100%;overflow-wrap:anywhere}
+.about-links{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
+.about-links a{font-size:13px;color:var(--fg-muted);font-weight:550}
+.about-links a:hover{color:var(--link)}
+.about-facts{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.readme-panel{margin-top:18px}
+.readme-heading{background:var(--glass-2)}
+.readme-heading h2{font-size:14px!important;letter-spacing:0!important;margin:0}
+.readme-heading>div{display:flex;gap:15px}
+.readme-body{padding:clamp(16px,3vw,30px);max-width:100%;font-size:14px;line-height:1.72;overflow-wrap:anywhere;color:var(--fg)}
+.readme-body :is(h2,h3,h4,h5,h6){font-weight:680!important;color:var(--fg);line-height:1.3;margin:1.2em 0 .6em}
+.readme-body h2{font-size:25px!important;border-bottom:1px solid var(--edge);padding-bottom:10px}
+.readme-body h3{font-size:19px!important;border-bottom:1px solid var(--edge);padding-bottom:7px}
+.readme-body h4{font-size:16px!important}
+.readme-body>:first-child{margin-top:0}
+.readme-body p{color:var(--fg);margin:0 0 14px}
+.readme-body a{color:var(--link);overflow-wrap:anywhere}
+.readme-body code{border-radius:4px;color:var(--fg);background:var(--glass-2);padding:2px 5px;font-size:12px}
+.readme-body pre{overflow:auto;background:var(--code-bg);border:1px solid var(--edge);border-radius:7px;padding:13px 15px;margin:14px 0;white-space:pre;line-height:1.6;max-width:100%}
+.readme-body pre code{padding:0;background:transparent;overflow-wrap:normal;word-break:normal;font:12px/1.65 var(--mono)}
+.readme-body ul,.readme-body ol{padding-left:22px;margin:0 0 14px}
+.readme-body li{margin:5px 0}
+.readme-body blockquote{margin:12px 0;padding:0 12px;border-left:3px solid var(--edge-2);color:var(--muted)}
+.readme-body blockquote p{color:var(--muted)}
+.readme-body hr{border:0;border-top:1px solid var(--edge);margin:20px 0}
+.readme-table{overflow-x:auto;margin:12px 0}
+.readme-table table{border-collapse:collapse;min-width:100%;font-size:13px}
+.readme-table th,.readme-table td{padding:7px 11px;border:1px solid var(--edge);text-align:left}
+.readme-table th{background:var(--glass-2)}
+.readme-badge{display:inline-block;background:var(--glass-2);border:1px solid var(--edge);border-radius:4px;color:var(--muted)!important;padding:2px 7px;margin:2px 3px 2px 0;font-size:11px;font-weight:550;line-height:1.4;text-decoration:none}
+.readme-image-alt{display:inline-block;color:var(--muted);font-size:12px}
+.source .num{color:var(--fg-dim);text-decoration:none}
+.source .num:hover{color:var(--link)}
+.source .line:has(.num:target){background:var(--portal-selected)}
+.source .syn-keyword{color:var(--portal-purple);font-weight:600}
+.source .syn-type{color:var(--link)}
+.source .syn-comment{color:var(--fg-dim);font-style:italic}
+.source .syn-string{color:var(--portal-positive)}
+.source .syn-number{color:var(--portal-info)}
+.source-limit{margin:0;padding:12px;color:var(--muted);border-top:1px solid var(--edge);font-size:12px}
+@media(max-width:1200px){.project-title h1{font-size:22px!important}.code-toolbar .ref-links{flex:1 1 100%;order:3}.about-section .topics{gap:4px}}
+@media(max-width:1100px) and (min-width:900px){.repo-sidebar{grid-template-columns:minmax(0,1fr);padding:0}.about-section{padding:15px 0}.about-section:first-child{padding-top:15px}}
+@media(max-width:750px){.project-title h1{font-size:20px!important}.code-toolbar{gap:8px}.code-toolbar select{max-width:165px}.code-toolbar .ref-links{margin-left:0}.code-menu{margin-left:auto}.commit-controls{gap:8px}.file-row{min-height:40px;padding:8px 12px}.readme-body{padding:16px}.readme-body h2{font-size:21px!important}.clone-popover{width:min(310px,82vw)}}
 `
