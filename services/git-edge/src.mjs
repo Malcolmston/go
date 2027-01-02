@@ -1,5 +1,6 @@
 import legacyVersions from './legacy-versions.json' with { type: 'json' }
-import { browseGit, browseRepository } from './browser.mjs'
+import { browseGit } from './browser.mjs'
+import { browseRepository } from './repository-browser.mjs'
 import { wantsHTML } from '../shared/portal-theme.mjs'
 import hostedRepos from './hosted-repos.json' with { type: 'json' }
 import publishedRepositories from '../../app/api/module-discovery/modules.json' with { type: 'json' }
@@ -198,6 +199,20 @@ function publicModules(c, promoted = new Map()) {
   return [...modules.values()].sort((a,b)=>a.path.localeCompare(b.path))
 }
 
+// Browser metadata is derived from the same exact publication indexes as GOPROXY.
+function repositoryBrowserModules(c,promoted) {
+  return publicModules(c,promoted).map(m=>{
+    const snapshot=c.modules.get(m.path)??[], releases=promoted.get(m.path)??[], history=HISTORY.get(m.path)??[]
+    const versions=new Map()
+    for(const [entries,source] of [[history,'public-go-proxy'],[snapshot,'published-r2'],[releases,'published-r2']])
+      for(const v of entries) versions.set(v.text,{...v,source})
+    const sorted=[...versions.values()].sort(compareVersions)
+    const latest=(sorted.findLast(v=>!v.pre.length)??sorted.at(-1))?.text??null
+    const name=m.path.split('/')[1]
+    return {...m,latest,hosted:HOSTED.has(name),snapshot:c.repositories.has(name),description:c.repositories.get(name)?.metadata.description,versions:sorted.reverse().map(v=>({version:v.text,source:v.source}))}
+  })
+}
+
 function approvedPublicModule(module) {
   if (PUBLIC_MODULES.has(module)) return true
   const parts = module.split('/')
@@ -336,8 +351,8 @@ export default {
       if(browser) return stripHead(request,browser)
       const c=await catalog(env)
       const promoted=registryHost||path.startsWith('/go/')?await promotedModules(env):new Map()
-      if(hostname==='repository.goported.com' && (path==='/browse'||(path==='/'&&wantsHTML(request))))
-        return stripHead(request,browseRepository(publicModules(c,promoted),url.searchParams.get('q')||''))
+      if(hostname==='repository.goported.com' && (path==='/browse'||path==='/setup'||path.startsWith('/module/')||(path==='/'&&wantsHTML(request))))
+        return stripHead(request,browseRepository(repositoryBrowserModules(c,promoted),url))
       const hostedMetadata=env.HOSTED_GIT&&hostname===GIT_HOST ? hostedRepos.map(name=>({name,gitUrl:'https://'+GIT_HOST+'/'+name+'.git',source:'hosted-git'})) : []
       const gitRepos=[...publicRepos(c),...hostedMetadata.filter(r=>!c.repositories.has(r.name))].sort((a,b)=>a.name.localeCompare(b.name))
       if(path==='/health') return stripHead(request,json({status:'ok',service:hostname===GIT_HOST?'goported-git':'goported-registry',readOnly:true,catalog:c.catalogState,repositories:gitRepos.length,...(registryHost?{modules:publicModules(c,promoted).length,releaseIndexVersion:1}:{})}))

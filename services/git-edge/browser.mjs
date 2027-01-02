@@ -105,14 +105,3 @@ export async function browseGit(request,url,env,names){
  if(!env.HOSTED_GIT||!names.has(m[1]))return error('Repository not found')
  return repoPage(m[1],url,env)
 }
-
-export function browseRepository(modules,q='') {
- const query=String(q).slice(0,80), filter=query.trim().toLowerCase()
- const list=modules.filter(x=>typeof x.path==='string'&&/^goported\.com\/[a-z0-9][a-z0-9_-]{0,62}(?:\/v[0-9]+)?$/.test(x.path))
- const visible=list.filter(x=>x.path.toLowerCase().includes(filter))
- const rows=visible.map(x=>{
-  const path=x.path, name=path.split('/')[1]
-  return '<li class="row"><span class="symbol" aria-hidden="true">go</span><div><a href="https://goported.com/repository#module-'+e(name)+'">'+e(path)+'</a><div class="caption">'+(x.source==='published-r2'?'Published module':'Public module')+'</div></div><div class="meta"><a href="/'+e(path)+'/@v/list">Versions</a> · <a href="https://git.goported.com/repo/'+e(name)+'">Source</a></div></li>'
- }).join('')
- return html('Go Repository','<div class="heading"><div><h1>Go Repository</h1><p>Discover and install GoPorted packages using the standard Go module toolchain.</p></div><a class="button primary" href="https://goported.com/repository">Module and symbol search</a></div><div class="layout"><section><form class="search" action="/browse" method="get"><label class="visually-hidden" for="q">Find modules</label><input id="q" type="search" name="q" value="'+e(query)+'" placeholder="Find a Go module…" maxlength="80"><button class="primary">Search</button></form><div class="panel"><div class="count">'+visible.length+' of '+list.length+' modules</div><ul class="list">'+(rows||'<li class="row muted">No matching modules.</li>')+'</ul></div></section><aside class="side"><section class="panel pad"><h2>Install a package</h2><p>Use the Go module proxy with the standard Go tooling.</p><div class="note mono">GOPROXY=https://repository.goported.com,https://proxy.golang.org,direct</div><p class="mono">go get goported.com/'+e(list[0]?.path.split('/')[1]||'example')+'@latest</p><a href="https://goported.com/repository">Browse package documentation</a></section><section class="panel pad"><h2>Registry resources</h2><p><a href="/v1/modules">Module index (JSON)</a></p><p><a href="/health">Registry health</a></p><a href="https://git.goported.com/">Source repositories</a></section></aside></div>',200,'repository')
-}
