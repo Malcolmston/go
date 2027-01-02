@@ -1,7 +1,11 @@
 'use client';
 
+import { DefaultChatTransport } from 'ai/ui';
+import { askHistory } from '../askHistory';
+import { inlineResults, type ToolPart } from './AskResults';
+import { AskMenu } from './AskMenu';
 import { useChat } from '@ai-sdk/react';
-import { isValidElement, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, isValidElement, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { AskTools, useGraph, type OpenTool } from './AskTools';
 import { docsLink, namedLibrary, slug, shortcut, type AskMode, type RecordSummary } from '../askIndex';
@@ -25,19 +29,26 @@ interface ToolHit {
   library: string;
   package: string;
   url: string;
+  signature?: string;
+  doc?: string;
 }
 
 // Suggestions fill the single composer so a reader can tailor the question first.
 const suggestions = [
   [
     ['fa-code', 'How do I add middleware to an Express route?'],
-    ['fa-magnifying-glass', 'Find a library for parsing CSV'],
+    ['fa-chart-bar', 'Chart libraries by ecosystem'],
     ['fa-diagram-project', 'Show the package connections for Express'],
   ],
   [
     ['fa-code', 'How do I extract links from HTML with cheerio?'],
-    ['fa-book-open', 'Find docs for ReadFile'],
+    ['fa-code-branch', 'Show the Axios repository'],
     ['fa-code-compare', 'What changes when I port an Axios request to Go?'],
+  ],
+  [
+    ['fa-scale-balanced', 'How does Express compare with the original in parity tests?'],
+    ['fa-chart-bar', 'Chart the top five libraries by API symbol count and explain the ranking.'],
+    ['fa-diagram-project', 'Graph the path between Express and Morgan and explain each hop.'],
   ],
 ];
 const focusedSuggestions = [
@@ -166,6 +177,8 @@ function AnswerMarkdown({ text }: { text: string }) {
         remarkPlugins={[remarkGfm, localCitations]}
         components={{
           pre: CodeFence,
+          // Only first-party, typed tool results can load embedded content.
+          img: ({ alt }) => alt ? <span>{alt}</span> : null,
           a: ({ href, children }) => {
             const url = citationHref(href ?? '');
             const external = /^https?:\/\//.test(url);
@@ -185,15 +198,6 @@ function AnswerMarkdown({ text }: { text: string }) {
       </ReactMarkdown>
     </div>
   );
-}
-
-// A message part, narrowed to just the fields this view reads. The AI SDK types
-// message parts as a wide union keyed by the tool name, so this describes the
-// shape we actually consume instead of casting the union away.
-interface ToolPart {
-  type: string;
-  state?: string;
-  output?: unknown;
 }
 
 // isToolHit validates a single tool-output record before it is rendered: the
@@ -218,12 +222,14 @@ function sourceLink(hit: ToolHit) {
 }
 
 const toolLabels: Record<string, [string, string]> = {
+  'tool-getRepository': ['fa-code-branch', 'Looking up the Go repository…'],
+  'tool-getCatalogStats': ['fa-chart-bar', 'Counting entries in the package index…'],
+  'tool-getParity': ['fa-scale-balanced', 'Reading parity results…'],
   'tool-findLibraries': ['fa-cubes', 'Looking through the catalog…'],
   'tool-getConnections': ['fa-diagram-project', 'Tracing package connections…'],
   'tool-searchSymbols': ['fa-magnifying-glass', 'Searching the API…'],
   'tool-getExample': ['fa-code', 'Retrieving an example…'],
   'tool-getSecurityNotes': ['fa-shield-halved', 'Checking recorded security findings…'],
-  'tool-searchPastAnswers': ['fa-clock-rotate-left', 'Checking past answers…'],
   'tool-runCode': ['fa-play', 'Running code in a sandbox…'],
 };
 
@@ -255,44 +261,6 @@ function answerError(message: string) {
   return 'Try again or look up a package in the documentation.';
 }
 
-function LookupResult({ parts, retry }: { parts: readonly ToolPart[]; retry?: () => void }) {
-  const example = parts.findLast(p => p.type === 'tool-getExample' && p.state === 'output-available');
-  const result = example?.output as { found?: boolean; library?: string; code?: string; truncated?: boolean } | undefined;
-  const lib = result?.found && LIBS.find(l => l.id === result.library);
-  const code = lib && !result?.truncated && typeof result?.code === 'string' && result.code.trim();
-  return <div className="ask-md">
-    <p>{lib && code ? 'The assistant stopped after looking up the example. Here is the published ' + lib.name + ' program.'
-      : 'The assistant finished without a written answer.'}</p>
-    {lib && code && <AceCode language={lib.tool ? 'sh' : 'golang'} text={code} label={lib.tool ? 'Shell' : 'Go'} />}
-    {retry && <button type="button" className="answer-action" onClick={retry}>Try again</button>}
-  </div>;
-}
-
-function ToolLinks({ parts, open }: { parts: readonly ToolPart[]; open: OpenTool }) {
-  const links = new Map<string, string>();
-  for (const part of parts) {
-    if (part.state !== 'output-available' ||
-        !['tool-getConnections', 'tool-findLibraries', 'tool-getSecurityNotes', 'tool-getExample'].includes(part.type)) continue;
-    const values = Array.isArray(part.output) ? part.output : [part.output];
-    for (const value of values) {
-      if (!value || typeof value !== 'object') continue;
-      const result = value as Record<string, unknown>;
-      const label = String(result.name || result.library || 'Library');
-      if (typeof result.url === 'string' && /^\/(?:lib\/|security(?:\?|$))/.test(result.url)) {
-        links.set(result.url, part.type === 'tool-getSecurityNotes' ? 'Report · ' + result.id :
-          part.type === 'tool-getExample' ? 'Open example' : label);
-      }
-      if (part.type === 'tool-getConnections' && result.found && typeof result.package === 'string') {
-        links.set('map:' + result.package, 'Inspect ' + result.package.replace('goported.com/', ''));
-      }
-    }
-  }
-  if (!links.size) return null;
-  return <div className="ask-route-actions">{Array.from(links, ([url, label]) =>
-    url.startsWith('map:') ? <button key={url} onClick={() => open('connections', undefined, url.slice(4))}>{label}</button> :
-      <Link key={url} href={url}>{label} ↗</Link>)}</div>;
-}
-
 type Lookup = {
   role: 'lookup';
   id: string;
@@ -304,6 +272,7 @@ type Lookup = {
 };
 
 const actions = {
+  chart: 'Chart the catalog', repository: 'Show repository',
   find: 'Find libraries', docs: 'Look up documentation', connections: 'Show connections',
   security: 'Show published reports', examples: 'Show an example', navigate: 'Find a page', chat: 'Ask GoPorted',
 };
@@ -316,12 +285,15 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
   const field = useRef<HTMLTextAreaElement>(null);
   const latestQuestion = useRef<HTMLDivElement>(null);
   const previous = useRef<{ question: string; library?: Lib } | undefined>(undefined);
-  const { messages, sendMessage, setMessages, status, error, regenerate, stop, clearError } = useChat();
+  const [transport] = useState(() => new DefaultChatTransport({
+    prepareSendMessagesRequest: ({ messages }) => ({ body: { messages: askHistory(messages) } }),
+  }));
+  const { messages, sendMessage, setMessages, status, error, regenerate, stop, clearError } = useChat({ transport });
   const busy = status === 'submitted' || status === 'streaming';
   const chatting = Boolean(messages.length || lookups.length || error || busy);
   const library = LIBS.find(lib => lib.id === libraryId);
   const ideas = !aiEnabled ? indexSuggestions : library ? focusedSuggestions : suggestions;
-  const graph = useGraph(lookups.some(item => item.mode === 'find' || item.mode === 'connections'));
+  const graph = useGraph(lookups.some(item => ['find', 'connections', 'chart', 'repository'].includes(item.mode)));
 
   // Keep direct lookups in reading order. Their results stay local and are
   // never appended to the model's request body or sent to another model.
@@ -370,7 +342,10 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
       lookup('docs', question, scope, question);
     } else {
       previous.current = { question, library: scope };
-      const context = scope ? "I'm using " + scope.name + ' (' + scope.pkg + ').\n\n' : '';
+      const chartFollowUp = last?.role === 'lookup' && last.mode === 'chart' &&
+        /\b(it|this|that|these|those|same|chart|breakdown|instead)\b/i.test(question);
+      const context = scope ? "I'm using " + scope.name + ' (' + scope.pkg + ').\n\n' :
+        chartFollowUp ? 'Previous catalog query: ' + (last.query || 'libraries by ecosystem') + '\n\n' : '';
       sendMessage({ text: context + question });
     }
     setInput('');
@@ -422,10 +397,11 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
             </div>;
           }
           const isUser = message.role === 'user';
-          const sources = !isUser ? messageSources(message.parts as readonly ToolPart[]) : [];
+          const sources = !isUser ? messageSources(message.parts) : [];
           const complete = !busy || message !== messages.at(-1);
           const answer = !isUser && complete
             ? message.parts.flatMap(part => part.type === 'text' ? [part.text] : []).join('\n\n') : '';
+          const cards = isUser ? null : inlineResults(message.parts, open, complete && !answer.trim());
           return (
             <div key={message.id} ref={message.id === questionId ? latestQuestion : null}
               className={`ask-msg ask-msg-${isUser ? 'user' : 'ai'}`}>
@@ -440,6 +416,7 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
                       ? <div key={i} className="ask-user-text">{part.text}</div>
                       : <AnswerMarkdown key={i} text={part.text} />;
                   }
+                  if (cards?.has(i)) return <Fragment key={i}>{cards.get(i)}</Fragment>;
                   if (complete ||
                       !('state' in part) || !['input-streaming', 'input-available'].includes(part.state ?? '') ||
                       !Object.hasOwn(toolLabels, part.type)) return null;
@@ -451,13 +428,11 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
                   );
                 })}
 
-                {!isUser && complete && !answer.trim() && !error &&
-                  <LookupResult parts={message.parts as readonly ToolPart[]}
-                    retry={!busy && message === timeline.at(-1) ? () => regenerate() : undefined} />}
+                {!isUser && complete && !answer.trim() && !error && !cards?.size && !sources.length &&
+                  <p>The assistant finished without a written answer.</p>}
                 {!isUser && !complete && !message.parts.some(part => (part.type === 'text' && part.text) ||
                   (part.type.startsWith('tool-') && 'state' in part && String(part.state).startsWith('input-'))) &&
                   <div className="ask-tool muted" role="status">Preparing an answer…</div>}
-                {!isUser && complete && <ToolLinks parts={message.parts} open={open} />}
                 {sources.length > 0 && (
                   <div className="ask-sources">
                     <div className="ask-sources-h muted">API references</div>
@@ -470,12 +445,17 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
                           <span className="muted">
                             {h.kind} · {typeof h.package === 'string' && h.package || h.library}
                           </span>
+                          {typeof h.signature === 'string' && h.signature && <details>
+                            <summary>Declaration</summary>
+                            <AceCode language="golang" text={h.signature} label="Go signature" />
+                            {typeof h.doc === 'string' && h.doc && <p>{h.doc}</p>}
+                          </details>}
                         </li>
                       ))}
                     </ul>
                   </div>
                 )}
-                {answer && !busy && !error && message === timeline.at(-1) &&
+                {!isUser && !busy && !error && message === timeline.at(-1) &&
                   <button type="button" className="ask-message-action ask-retry" onClick={() => regenerate()}>
                     <i className="fa-solid fa-rotate-right" aria-hidden="true" /> Try again
                   </button>}
@@ -525,6 +505,7 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
             aria-describedby="ask-instructions"
           />
           <div className="ask-actions">
+            <AskMenu onChoose={draft} library={library} aiEnabled={aiEnabled} />
             <div className="ask-focus">
               {!library && <i className="fa-solid fa-layer-group" aria-hidden="true" />}
               <ReleaseMenu label="Library focus" hideLabel value={libraryId} options={libraryOptions}

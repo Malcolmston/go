@@ -1,0 +1,42 @@
+.chart {
+  container: chart / inline-size;
+  margin: 14px 0;
+  padding: 16px clamp(12px, 3%, 20px);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--glass);
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.chart figcaption { display: grid; gap: 3px; margin-bottom: 14px; }
+.chart figcaption strong { font-size: 16px; letter-spacing: -.018em; }
+.chart figcaption span, .chart thead, .caption { color: var(--fg-muted); font-size: 13px; }
+.chart table { width: 100%; border-collapse: collapse; text-align: left; }
+.chart th { font-weight: 550; }
+.chart :is(td, th) { padding: 7px 0; vertical-align: middle; }
+.chart tr { border-bottom: 1px solid var(--edge); }
+.chart tr > :last-child { text-align: right; }
+.chart tbody th { width: 30%; }
+.value { display: grid; grid-template-columns: minmax(0, 1fr) 7ch; align-items: center; }
+.chart tbody th > :is(a,span) { display: flex; align-items: center; gap: 9px; }
+.chart tbody tr:is(:hover,:focus-within) { background: var(--glass-2); }
+
+.track {
+  height: 9px;
+  margin: 0 12px;
+  border-radius: 3px;
+  background: var(--glass-hi);
+}
+.track > div { height: 100%; border-radius: inherit; }
+.caption { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 14px; margin-top: 13px; }
+.caption i { margin-right: 4px; font-size: 11px; }
+@container chart (max-width: 420px) {
+  .chart tbody th { width: 40%; }
+  .chart tbody th > :is(a,span) { gap: 5px; font-size: 13px; }
+  .value { grid-template-columns: minmax(0, 1fr) 5.5ch; }
+  .track { margin-inline: 8px; }
+}

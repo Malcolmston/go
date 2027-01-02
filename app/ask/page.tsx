@@ -9,7 +9,7 @@ import '../answers.css';
 export const metadata: Metadata = pageMetadata({
   title: 'Ask GoPorted',
   description:
-    'Ask a Go question, find an example or search the documentation for a package, type or function.',
+    'Explore package graphs, compare Go libraries, find repositories and search API documentation and code examples in one conversation.',
   path: '/ask',
 });
 

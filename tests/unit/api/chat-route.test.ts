@@ -16,7 +16,7 @@ const {
   mockCreateUIMessageStreamResponse,
   mockToUIMessageStream,
   mockBm25Search,
-  mockGetSymbols, mockGetGraph, mockGetExample, mockGetPublicStatus, mockGetCloudflareContext, mockCreateAI,
+  mockGetSymbols, mockGetGraph, mockGetExample, mockGetParityFor, mockGetPublicStatus, mockGetCloudflareContext, mockCreateAI,
 } = vi.hoisted(() => ({
   mockStreamText: vi.fn(),
   mockConvertToModelMessages: vi.fn(),
@@ -26,6 +26,7 @@ const {
   mockGetSymbols: vi.fn(),
   mockGetGraph: vi.fn(),
   mockGetExample: vi.fn(),
+  mockGetParityFor: vi.fn(),
   mockGetPublicStatus: vi.fn(),
   mockGetCloudflareContext: vi.fn(),
   mockCreateAI: vi.fn(),
@@ -42,7 +43,7 @@ vi.mock('ai', () => ({
 }));
 vi.mock('../../../api/_lib/bm25', () => ({ search: mockBm25Search }));
 vi.mock('../../../api/_lib/data', () => ({
-  getSymbols: mockGetSymbols, getGraph: mockGetGraph, getExample: mockGetExample,
+  getSymbols: mockGetSymbols, getGraph: mockGetGraph, getExample: mockGetExample, getParityFor: mockGetParityFor,
 }));
 vi.mock('../../../api/_lib/security', () => ({ getSecurityFindings: mockGetPublicStatus }));
 vi.mock('@opennextjs/cloudflare', () => ({ getCloudflareContext: mockGetCloudflareContext }));
@@ -98,13 +99,18 @@ beforeEach(() => {
     edges: [],
   });
   mockGetExample.mockReset().mockReturnValue(null);
+  mockGetParityFor.mockReset().mockReturnValue(null);
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network disabled during route tests')));
   mockGetPublicStatus.mockReset().mockReturnValue([]);
   mockGetCloudflareContext.mockReset();
   mockCreateAI.mockReset();
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 
 describe('OPTIONS', () => {
   it('returns 204 with CORS headers', async () => {
@@ -211,8 +217,11 @@ describe('model configuration', () => {
     const cfg = await configFor();
     expect(Object.keys(cfg.tools).sort()).toEqual([
       'findLibraries',
+      'getCatalogStats',
       'getConnections',
       'getExample',
+      'getParity',
+      'getRepository',
       'getSecurityNotes',
       'searchSymbols',
     ]);
@@ -269,6 +278,16 @@ describe('searchSymbols tool', () => {
     expect(mockBm25Search).toHaveBeenCalledWith([], 'listen', 8, { library: 'express' });
   });
 
+  it('passes the optional symbol kind with the library filter and rejects unknown kinds', async () => {
+    const { searchSymbols } = (await configFor()).tools;
+    const input = { query: 'listen', library: 'Express', kind: 'method' };
+    mockBm25Search.mockReturnValue([symbol({ kind: 'method', name: 'Application.Listen' })]);
+    const hits = await searchSymbols.execute(searchSymbols.inputSchema.parse(input));
+    expect(mockBm25Search).toHaveBeenCalledWith([], 'listen', 8, { library: 'express', kinds: ['method'] });
+    expect(hits[0]).toMatchObject({ kind: 'method', name: 'Application.Listen' });
+    expect(searchSymbols.inputSchema.safeParse({ ...input, kind: 'unknown' }).success).toBe(false);
+  });
+
   it('ignores a malformed library id rather than filtering on it', async () => {
     mockBm25Search.mockReturnValue([symbol(), symbol({ id: 's2', library: 'axios' })]);
     const hits = await runTool({ query: 'listen', library: '../../etc/passwd' });
@@ -315,6 +334,23 @@ describe('published catalog tools', () => {
     });
   });
 
+  it('completes a one-sided graph lookup for two clearly named libraries and respects an explicit target', async () => {
+    const pkg = (name: string) => ({
+      library: name, name, id: 'goported.com/' + name, importPath: 'goported.com/' + name,
+    });
+    mockGetGraph.mockReturnValue({
+      libraries: [], packages: ['express', 'morgan', 'axios'].map(pkg),
+      edges: [{ source: 'goported.com/express', target: 'goported.com/morgan', kind: 'shared-upstream' }],
+    });
+    const { getConnections } = (await configFor([userMsg('Graph the path between Express and Morgan')])).tools;
+    expect(await getConnections.execute({ package: 'express' })).toMatchObject({
+      hops: 1, target: { library: 'morgan' }, path: [{ kind: 'shared-upstream' }],
+    });
+    expect(await getConnections.execute({ package: 'express', target: 'axios' })).toMatchObject({
+      hops: null, target: { library: 'axios' },
+    });
+  });
+
   it('uses the graph repository name for Socket.IO and the website slug for all citations', async () => {
     mockGetExample.mockReturnValue({ code: 'package main', readme: 'Example', path: 'examples/socket.io/main.go' });
     mockBm25Search.mockReturnValue([symbol({ library: 'socket.io', packageImportPath: 'goported.com/socketio' })]);
@@ -325,6 +361,58 @@ describe('published catalog tools', () => {
     const example = await cfg.tools.getExample.execute({ library: 'goported.com/socketio' });
     expect(mockGetExample).toHaveBeenCalledWith('socket.io');
     expect(example).toMatchObject({ found: true, library: 'socketio', url: '/lib/socketio#examples', code: 'package main' });
+  });
+
+  it('aggregates the embedded index within the requested scope and never issues an external query', async () => {
+    const { getCatalogStats } = (await configFor()).tools;
+    const input = { metric: 'symbols', groupBy: 'library', libraries: ['express', 'axios'] };
+    const stats = await getCatalogStats.execute(getCatalogStats.inputSchema.parse(input));
+    expect(stats).toMatchObject({
+      metric: 'symbols', groupBy: 'library', total: 18, libraryCount: 1, missingCounts: 1,
+      rows: [{ id: 'express', label: 'Express', value: 18 }],
+    });
+    expect(getCatalogStats.inputSchema.safeParse({ ...input, limit: 10000 }).success).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('returns the hosted repository, registry version and pinned command with a local fallback', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ Version: 'v1.2.3' }));
+    const { getRepository } = (await configFor()).tools;
+    const input = getRepository.inputSchema.parse({ library: 'goported.com/express' });
+    expect(await getRepository.execute(input)).toMatchObject({
+      found: true, library: 'express', gitUrl: '/git#repo-express', moduleUrl: '/repository#module-express',
+      latest: 'v1.2.3', install: 'go get goported.com/express@v1.2.3', symbolCount: 18,
+    });
+    expect(fetch).toHaveBeenCalledWith('https://repository.goported.com/goported.com/express/@latest',
+      expect.objectContaining({ redirect: 'error' }));
+    expect(await getRepository.execute(input)).toMatchObject({
+      found: true, gitUrl: '/git#repo-express', latest: null, install: null,
+    });
+  });
+
+  it('computes parity from explicit verdicts and keeps deviations separate', async () => {
+    // Historical summary fields can count unscored cases in the denominator.
+    mockGetParityFor.mockReturnValue({
+      upstream: { raw: 'socket.io@4.8.1' }, total: 10, match: 2, mismatch: 1,
+      deviations: 3, comparedTotal: 10, parityPercent: 20,
+    });
+    const { getParity } = (await configFor()).tools;
+    const result = await getParity.execute({ library: 'goported.com/socketio' });
+    expect(mockGetParityFor).toHaveBeenCalledWith('socket.io');
+    expect(result).toMatchObject({
+      found: true, library: 'socketio', url: '/lib/socketio#parity', upstream: 'socket.io@4.8.1',
+      total: 10, match: 2, mismatch: 1, deviations: 3, comparedTotal: 3, parityPercent: 66.67,
+    });
+  });
+
+  it('keeps an unscored report distinct from zero percent and from missing data', async () => {
+    const report = { upstream: { raw: 'express@4' }, total: 5, match: 0, mismatch: 0, deviations: 0 };
+    mockGetParityFor.mockReturnValueOnce(report).mockReturnValueOnce({ ...report, mismatch: 1 });
+    const { getParity } = (await configFor()).tools;
+    const input = { library: 'express' };
+    expect(await getParity.execute(input)).toMatchObject({ found: true, comparedTotal: 0, parityPercent: null });
+    expect(await getParity.execute(input)).toMatchObject({ found: true, comparedTotal: 1, parityPercent: 0 });
+    expect(await getParity.execute(input)).toEqual({ found: false });
   });
 
   it('keeps a missing graph from interrupting an answer', async () => {

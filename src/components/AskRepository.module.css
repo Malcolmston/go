@@ -1,0 +1,57 @@
+.card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+  padding: clamp(12px, 2.5cqi, 18px);
+  color: var(--fg);
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.heading, .version, .meta, .actions, .actions :is(a, button) {
+  display: flex;
+  align-items: center;
+}
+.heading { flex-wrap: wrap; gap: 8px 12px; }
+.heading .icon[data-origin] { width: 40px; height: 40px; border-radius: 10px; font-size: 18px; }
+.identity { min-width: 0; flex: 1 1 9rem; }
+.identity strong { display: block; font-size: 17px; line-height: 1.3; letter-spacing: -.02em; }
+.identity span, .version { font: 12px/1.5 ui-monospace, monospace; }
+.identity span, .meta, .notice { color: var(--fg-muted); }
+.version {
+  min-width: 0;
+  max-width: 100%;
+  gap: 6px;
+  color: var(--link);
+  background: var(--portal-selected);
+  padding: 3px 9px;
+  border-radius: 7px;
+}
+.summary { text-wrap: pretty; }
+
+.meta { margin-top: -4px; flex-wrap: wrap; gap: 4px 15px; font-variant-numeric: tabular-nums; }
+.meta, .notice, .actions { font-size: 13px; }
+.actions { gap: 0 17px; flex-wrap: wrap; margin: -4px 0; }
+.actions :is(a, button) { min-height: 34px; gap: 6px; }
+.actions button {
+  margin-left: auto;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--link);
+}
+.actions button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.actions button i { font-size: 10px; }
+@container answers (max-width: 420px) {
+  .actions { gap: 0 13px; }
+  .actions button { margin-left: 0; }
+  .actions :is(a, button) { min-height: 40px; }
+}
