@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 // The chat transport is not what these tests are about: stub @ai-sdk/react so
@@ -25,6 +25,24 @@ vi.mock('../../../src/api/graph', () => ({
   }] })),
 }));
 
+const { loadFallbackGraph } = await import('../../../src/api/graph');
+const importGraph = () => {
+  const prefix = 'goported.com/express';
+  const paths = ['encodeurl', 'etag', 'httperrors', 'statuses'].map(id => prefix + '/' + id);
+  const caller = prefix + '/middleware/abtest';
+  return {
+    generatedAt: '', libraries: [],
+    packages: [prefix, ...paths, 'goported.com/morgan', caller].map(path => ({
+      id: path, importPath: path, name: path.split('/').at(-1)!, library: path.split('/')[1],
+      synopsis: 'Package summary', symbolCount: 1,
+    })),
+    edges: [
+      { source: prefix, target: 'goported.com/morgan', kind: 'shared-upstream' as const, weight: 1 },
+      ...paths.map(target => ({ source: prefix, target, kind: 'import' as const, weight: 1 })),
+      { source: caller, target: prefix, kind: 'import' as const, weight: 1 },
+    ],
+  };
+};
 const { Ask, messageSources } = await import('../../../src/components/Ask');
 
 describe('Ask', () => {
@@ -37,6 +55,61 @@ describe('Ask', () => {
     chat.regenerate.mockClear();
     chat.stop.mockClear();
     chat.clearError.mockClear();
+  });
+
+  it('answers the Express typo and embeds the subsequent graph without a model call', async () => {
+    vi.mocked(loadFallbackGraph).mockResolvedValueOnce(importGraph());
+    const user = userEvent.setup();
+    render(<Ask />);
+    const field = screen.getByRole('textbox');
+    await user.type(field, 'what librarys dose express use{Enter}');
+    const table = await screen.findByRole('table', { name: 'Imported packages' });
+    expect(within(table).getAllByRole('row')).toHaveLength(5);
+    expect(table).not.toHaveTextContent(/morgan|abtest/);
+    await user.type(field, 'so me a graph{Enter}');
+    const graph = await screen.findByRole('figure');
+    for (const name of ['encodeurl', 'etag', 'httperrors', 'statuses'])
+      expect(within(graph).getByRole('button', { name: 'Imports express/' + name })).toBeVisible();
+    expect(graph).not.toHaveTextContent(/morgan|abtest/);
+    await user.type(field, 'who imports it?{Enter}');
+    expect(await screen.findByRole('table', { name: 'Importing packages' })).toHaveTextContent('abtest');
+    await user.type(field, 'show me a graph{Enter}');
+    expect(within(screen.getAllByRole('figure').at(-1)!).getByRole('button', { name: 'Imported by 1' })).toHaveAttribute('aria-pressed', 'true');
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'New chat' }));
+    await user.type(field, 'show a graph{Enter}');
+    expect(screen.getByText('Which library should I use?')).toBeVisible();
+    expect(screen.queryByRole('figure')).toBeNull();
+  });
+  it('resolves a graph request after a previous streamed answer mentioning multiple libraries', async () => {
+    vi.mocked(loadFallbackGraph).mockResolvedValueOnce(importGraph());
+    chat.messages = [
+      { id: 'q', role: 'user', parts: [{ type: 'text', text: 'what librarys dose express use' }] },
+      { id: 'a', role: 'assistant', parts: [{ type: 'text', text: 'Express is related to Morgan.' }] },
+    ];
+    const user = userEvent.setup();
+    render(<Ask />);
+    expect(screen.getByRole('button', { name: 'Graph Express' })).toBeVisible();
+    await user.type(screen.getByRole('textbox'), 'so me a graph{Enter}');
+    expect(await screen.findByRole('button', { name: 'Imports 4' })).toHaveAttribute('aria-pressed', 'true');
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+    await user.type(screen.getByRole('textbox'), 'Explain those packages{Enter}');
+    expect(chat.sendMessage).toHaveBeenCalledWith({ text: 'Previous package lookup: goported.com/express (imports).\n\nExplain those packages' });
+  });
+
+  it('embeds a graph when a compound request only received a prose link, without duplicating a tool card', async () => {
+    vi.mocked(loadFallbackGraph).mockResolvedValueOnce(importGraph());
+    const parts: unknown[] = [{ type: 'text', text: 'See the [package graph](/explore).' }];
+    chat.messages = [
+      { id: 'q', role: 'user', parts: [{ type: 'text', text: 'Show an Express dependency graph and explain the imports.' }] },
+      { id: 'a', role: 'assistant', parts },
+    ];
+    const view = render(<Ask />);
+    expect(await screen.findByRole('button', { name: 'Imports 4' })).toBeVisible();
+    parts.push({ type: 'tool-getConnections', state: 'output-available', output: { found: true, package: 'goported.com/express', library: 'express' } });
+    view.rerender(<Ask />);
+    expect(screen.getAllByRole('figure')).toHaveLength(1);
+    expect(chat.sendMessage).not.toHaveBeenCalled();
   });
 
   it('keeps local answers and later messages in one thread, without mode tabs', async () => {

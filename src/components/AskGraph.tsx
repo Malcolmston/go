@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { ownerNote } from '../askConnections';
+import { useMemo, useState } from 'react';
+import { ownerNote, packageNeighborhood, type ConnectionView } from '../askConnections';
+import type { GraphData } from '../api/graph';
 import { docsLink, slug } from '../askIndex';
 import { LIBS } from '../data';
 import styles from './AskGraph.module.css';
@@ -106,6 +107,82 @@ function Neighborhood({ root, onExplore }: { root: Package; onExplore?: Explore 
   </>;
 }
 
+const views: [ConnectionView, string][] = [
+  ['imports', 'Imports'], ['importers', 'Imported by'], ['related', 'Related'], ['all', 'All'],
+];
+const emptyView = {
+  imports: 'No direct imports of other indexed packages.',
+  importers: 'No indexed packages directly import this package.',
+  related: 'No other relationships in the package index.',
+  all: 'No direct connections in this snapshot.',
+};
+const pageSize = 6;
+const safeEdges = (edges: unknown[]) => edges.filter(isEdge);
+
+function IndexedNeighborhood({ graph, root, onExplore, initialView }: {
+  graph: GraphData; root: Package; onExplore?: Explore; initialView?: ConnectionView;
+}) {
+  const groups = useMemo(() => {
+    const data = packageNeighborhood(graph, root.package);
+    if (!data) return null;
+    return {
+      imports: safeEdges(data.imports), importers: safeEdges(data.importers),
+      related: safeEdges(data.related), all: safeEdges(data.all),
+    };
+  }, [graph, root.package]);
+  const [selected, setSelected] = useState(initialView);
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
+  // A stale tool answer and a newer browser index may describe different packages.
+  if (!groups) return <Neighborhood root={root} onExplore={onExplore} />;
+  const view = selected ?? (groups.imports.length ? 'imports' : groups.importers.length ? 'importers'
+    : groups.related.length ? 'related' : 'all');
+  const edges = groups[view];
+  const term = query.trim().toLowerCase();
+  const matches = term ? edges.filter(edge => edge.package.toLowerCase().includes(term)) : edges;
+  const lastPage = Math.max(0, Math.ceil(matches.length / pageSize) - 1);
+  const current = Math.min(page, lastPage);
+  const offset = current * pageSize;
+  const shown = matches.slice(offset, offset + pageSize);
+  const internal = groups.imports.filter(edge => slug(edge.library) === slug(root.library)).length;
+  const ownerNotes = new Set(shown.filter(edge => edge.kind === 'shared-upstream')
+    .map(edge => ownerNote(root.library, edge.library)).filter(Boolean));
+  return <>
+    <div className={styles.filters} role="group" aria-label="Package relationships">
+      {views.map(([id, label]) => <button key={id} type="button" aria-pressed={view === id}
+        onClick={() => { setSelected(id); setQuery(''); setPage(0); }}>
+        {label} <span>{groups[id].length}</span>
+      </button>)}
+    </div>
+    {edges.length > pageSize && <div className={styles.search}>
+      <input type="search" aria-label="Filter connected packages" placeholder="Filter by package path"
+        value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} />
+    </div>}
+    <div className={styles.map}>
+      <Node pkg={root} />
+      {shown.length > 0 ? <>
+        <Branches edges={shown} />
+        <div className={styles.leaves}>
+          {shown.map(edge => <Node key={edge.package} pkg={edge} edge={edge} onExplore={onExplore} />)}
+        </div>
+      </> : <span role="status">{term ? 'No packages match this filter.' : emptyView[view]}</span>}
+    </div>
+    <div className={styles.stats}>
+      {view === 'imports' && edges.length > 0 && <span>{internal} within this library · {edges.length - internal} in other libraries</span>}
+      {edges.length > pageSize && <div className={styles.pager}>
+        <span role="status">{matches.length > 0 ? (offset + 1) + '–' + (offset + shown.length) + ' of ' : ''}{matches.length} packages</span>
+        {lastPage > 0 && <>
+          <button type="button" disabled={!current} onClick={() => setPage(current - 1)}>Previous</button>
+          <button type="button" disabled={current === lastPage} onClick={() => setPage(current + 1)}>Next</button>
+        </>}
+      </div>}
+      {view === 'related' && <span>These links indicate type references, library membership or shared ownership.</span>}
+      {[...ownerNotes].map(note => <span key={note}>{note}</span>)}
+      <div className={styles.scope}>Indexed GoPorted packages only. Go standard library and unindexed imports are excluded.</div>
+    </div>
+  </>;
+}
+
 function Route({ root, target }: { root: Package; target: Package }) {
   const path = Array.isArray(root.path) ? root.path.slice(0, 10) : [];
   // A malformed hop ends the visible route. Skipping it could falsely join
@@ -144,7 +221,9 @@ function Route({ root, target }: { root: Package; target: Package }) {
   </>;
 }
 
-export function AskGraph({ output, onExplore }: { output: unknown; onExplore?: Explore }) {
+export function AskGraph({ output, onExplore, graph, initialView }: {
+  output: unknown; onExplore?: Explore; graph?: GraphData | null; initialView?: ConnectionView;
+}) {
   if (!record(output)) return null;
   if (output.found === false) {
     const options = Array.isArray(output.candidates) ? output.candidates.slice(0, 6).filter(isPackage) : [];
@@ -162,7 +241,9 @@ export function AskGraph({ output, onExplore }: { output: unknown; onExplore?: E
       <strong><i className="fa-solid fa-diagram-project" aria-hidden="true" /> {target ? 'Package path' : 'Package graph'}</strong>
       <Link href={'/explore?package=' + encodeURIComponent(output.package)}>Open in Explore</Link>
     </figcaption>
-    {target ? <Route root={output} target={target} /> :
+    {target ? <Route root={output} target={target} /> : graph ?
+      <IndexedNeighborhood key={output.package + ':' + initialView} root={output} graph={graph}
+        initialView={initialView} onExplore={onExplore} /> :
       <Neighborhood key={output.package} root={output} onExplore={onExplore} />}
   </figure>;
 }
