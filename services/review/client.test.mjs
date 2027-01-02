@@ -1,0 +1,77 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { page } from './page.mjs'
+
+const require=createRequire(import.meta.url)
+const client=readFileSync(new URL('./client.js',import.meta.url),'utf8')
+let JSDOM
+{
+  try { ({JSDOM}=require('jsdom')) }
+  catch (e) { if (e.code!=='MODULE_NOT_FOUND') throw e }
+}
+
+test('public review shell uses self-hosted scripts and no persistent credentials',()=>{
+  assert.match(page(),/<script src="\/review\/client.js" defer><\/script>/)
+  assert.doesNotMatch(client,/innerHTML|insertAdjacentHTML|localStorage|sessionStorage|document\.cookie/)
+})
+
+const pr=(number,parent=null)=>({
+  number,parent,kind:'pull',title:'Change '+number,body:'<img src=x onerror=alert(1)>',
+  state:'open',author:'alex',assignee:null,comments:0,labels:['ui'],review:'approved',reviewer:'reviewer',
+  revision:4,created:1,updated:1,head:'fix-'+number,baseSha:'a'.repeat(40),sha:String(number).repeat(40)
+})
+const idle=()=>new Promise(resolve=>setTimeout(resolve,10))
+
+test('stack navigation, pinned diff, in-memory sign-in and explicit merge confirmation',
+  {skip:!JSDOM && 'Install the site jsdom dev dependency to run the DOM test'}, async t=>{
+    const dom=new JSDOM(page(),{url:'https://git.goported.com/review/uuid/stacks',runScripts:'outside-only'})
+    t.after(()=>dom.window.close())
+    const {window}=dom, {document}=window
+    const items=[pr(2,1),pr(1)]
+    const writes=[]
+    window.fetch=async (url,opts)=>{
+      const path=url.replace('/review/api/uuid','')
+      if (opts.method==='POST') {
+        writes.push(JSON.parse(opts.body))
+        return Response.json({item:items[0]})
+      }
+      if (path==='/me') {
+        assert.equal(opts.headers.Authorization,'Bearer fixture-only')
+        return Response.json({id:'publisher',scopes:['submissions:write','submissions:publish']})
+      }
+      assert.equal(opts.headers.Authorization,undefined)
+      if (path==='/items') return Response.json({items,total:2})
+      if (path==='/items/2') return Response.json({item:items[0],events:[]})
+      if (path==='/items/2/diff') return Response.json({files:[{path:'a.go',status:'modified',patch:'-old\n+new',additions:1,deletions:1}],commits:[]})
+      throw Error('Unexpected path '+path)
+    }
+    window.eval(client)
+    await idle()
+    const button=label=>[...document.querySelectorAll('button')].find(b=>b.textContent===label)
+    const link=[...document.querySelectorAll('.item-title')].find(a=>a.textContent.includes('Change 2'))
+    link.click()
+    await idle()
+    assert.equal(window.location.pathname,'/review/uuid/pulls/2')
+    assert.equal(document.querySelector('img'),null)
+    assert.match(document.body.textContent,/onerror=alert/)
+    document.querySelector('.compare').open=true
+    await idle()
+    document.querySelector('.file').open=true
+    await idle()
+    assert.equal(document.querySelector('.added').textContent,'+new\n')
+    button('Connect account').click()
+    document.querySelector('input[type=password]').value='fixture-only'
+    button('Connect').click()
+    await idle()
+    assert.doesNotMatch(document.documentElement.outerHTML,/fixture-only/)
+    button('Merge stack').click()
+    assert.equal(writes.length,0)
+    button('Confirm stack · #2').click()
+    await idle()
+    assert.deepEqual(writes,[{action:'merge-stack',revision:4,sha:'2'.repeat(40)}])
+    button('Disconnect').click()
+    await idle()
+    assert.equal(button('Merge stack'),undefined)
+  })
