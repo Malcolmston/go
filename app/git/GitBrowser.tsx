@@ -15,7 +15,6 @@ import { isReview, Reviews, useReviewCounts } from './Reviews';
 import { Contributors, type Activity } from './Contributors';
 import { ForkChanges, useLocalFork } from './LocalFork';
 import '../status-pages.css';
-import '../repository/repository.css';
 import './git.css';
 import './project.css';
 
@@ -396,7 +395,7 @@ export default function GitBrowser() {
   }, [hash]);
 
   return (
-    <section className="view active status-page repo-browser git-browser" id="view-git">
+    <section className="view active status-page git-browser" id="view-git">
       {warning && <p role="status">{warning}</p>}
       {lib ? <Project key={id + ':' + page.ref} id={id} page={page} heading={heading} replaceHash={setHash}
         starred={stars.includes(id)} toggle={() => toggle(id)} back={() => {
@@ -415,7 +414,7 @@ export default function GitBrowser() {
         </header>
         {id && <p role="alert">Repository not found. Choose a library below.</p>}
         <div className="status-filters">
-          <label className="repo-search">Find a repository
+          <label className="git-index-search">Find a repository
             <input type="search" ref={input} value={query} placeholder="Name or module path"
               onChange={event => setQuery(event.target.value)} onKeyDown={event => {
                 if (!first || event.nativeEvent.isComposing) return;
@@ -446,12 +445,12 @@ export default function GitBrowser() {
           {groups.map(([name, group]) => <section key={name} aria-label={name + ' repositories'}>
             <h2 className="origin-title"><EcosystemIcon name={name} />{name}<span>{group.length}</span></h2>
             {group.map(item => <article className="rel-lib" key={item.id}>
-              <h3 className="git-index-line"><a id={'browse-' + item.id} className="repo-toggle" href={withBase(gitPage(item.id))}
+              <h3 className="git-index-line"><a id={'browse-' + item.id} className="git-index-link" href={withBase(gitPage(item.id))}
                 aria-label={'Browse ' + item.name}>
                 <LibraryMark id={item.id} origin={name} />
                 <span>{item.name}</span>
                 <code>goported.com/{item.id}</code>
-                <span className="repo-action">Browse <span aria-hidden="true">→</span></span>
+                <span className="git-index-action">Browse <span aria-hidden="true">→</span></span>
               </a>
                 <Star active={stars.includes(item.id)} name={item.name} toggle={() => toggle(item.id)} />
               </h3>
