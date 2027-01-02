@@ -166,6 +166,20 @@ test('the Git tab opens in place and keeps the developer guide anchor separate',
   await expect(page.locator('nav.tabs.open')).toHaveCount(0);
 });
 
+test('Repository search opens an exact Go symbol from Setup', async ({ page }) => {
+  await gotoTab(page, 'repository');
+  const search = page.getByRole('searchbox', { name: 'Find a module' });
+  await page.waitForFunction(() => Object.keys(document.querySelector('.repo-search input') ?? {})
+    .some(key => key.startsWith('__reactProps$')));
+  await page.getByRole('button', { name: 'express #Listen', exact: true }).click();
+  await expect(search).toHaveValue('express #Listen');
+  await expect(page).toHaveURL(/\/repository#modules$/);
+  const result = page.locator('.repo-symbols').getByRole('link', { name: 'Application.Listen', exact: true });
+  await expect(result).toHaveAttribute('href', '/lib/express#doc/goported.com%2Fexpress/sym-Application.Listen', { timeout: 20000 });
+  await result.click();
+  await expect(page.locator('[id="sym-Application.Listen"]')).toBeVisible({ timeout: 20000 });
+});
+
 test('Enter opens a module once and Setup preserves its pinned version', async ({ page }) => {
   await page.route('**/api/repository*', route => route.fulfill({
     json: new URL(route.request().url()).searchParams.has('module')
