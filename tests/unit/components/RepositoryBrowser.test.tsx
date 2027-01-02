@@ -26,6 +26,11 @@ describe('Go Repository browser', () => {
     expect(screen.getByRole('tabpanel', { name: 'Setup' })).toBeVisible();
     expect(screen.getByRole('searchbox', { name: 'Find a module' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Try a download' })).toHaveAttribute('href', '#proxy-download');
+    for (const name of ['Go gopher', 'CC BY 4.0']) {
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
     await screen.findByText('3 of 3 modules');
   });
 
