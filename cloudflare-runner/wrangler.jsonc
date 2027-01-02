@@ -16,6 +16,10 @@
       {
         "name": "PLAYGROUND",
         "class_name": "PlaygroundSandbox"
+      },
+      {
+        "name": "PARITY",
+        "class_name": "LiveParitySandbox"
       }
     ]
   },
@@ -30,6 +34,12 @@
       "tag": "v2",
       "new_sqlite_classes": [
         "PlaygroundSandbox"
+      ]
+    },
+    {
+      "tag": "v3",
+      "new_sqlite_classes": [
+        "LiveParitySandbox"
       ]
     }
   ],
@@ -49,6 +59,33 @@
       "images": {
         "playground": {
           "image": "registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-cloudflare-playground@sha256:40e4aee329c39067b81cf246c204a80719969fe44532c235bfe791ff807b1734"
+        }
+      }
+    },
+    {
+      "class_name": "LiveParitySandbox",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "node": {
+          "image": "registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-parity-node@sha256:048a360bfd5cf2ff148eb000ff2cb9c40559de21e793c347dd044a7227153673"
+        },
+        "c": {
+          "image": "registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-parity-c@sha256:a95ca4ccbc65a9759418535ac67dbc23bf0efb1f8553a8c15ed136e77382a2dd"
+        },
+        "java": {
+          "image": "registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-parity-java@sha256:fab313e36653b4a78814edb00be495adad5e2fba9908264c5a2b9ac3b0208127"
+        },
+        "ruby": {
+          "image": "registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-parity-ruby@sha256:022638a0d93ede58fa0180fc0f97e2638aaefc170d2354ed757dcc7fa4e18a01"
+        },
+        "rust": {
+          "image": "registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-parity-rust@sha256:03ea34bea33a4fb4451adbb59d339b5efda075fb2e2048e49db694a770889700"
+        },
+        "elixir": {
+          "image": "registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-parity-elixir@sha256:d764cf85d28d435442d055b2fdebf17bea6bd4edac0ac2bade5e0d60f7c32ca2"
+        },
+        "python": {
+          "image": "registry.cloudflare.com/6a99ccf4cf0cc09dd8a1a91b34bf50ae/goported-parity-python@sha256:2538f3123dd861457c11e448389b16db8382fca17f1ef75d2963eba41dced0c9"
         }
       }
     }
