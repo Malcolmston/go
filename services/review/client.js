@@ -157,7 +157,7 @@ function heading() {
       if (section===tab) a.setAttribute('aria-current','page')
       $('tabs').append(a)
     }
-    $('tabs').append(el('a',{href:'/ci'},'CI/CD'),repositoryView('commits','Commits'),repositoryView('refs','Branches & tags'))
+    $('tabs').append(el('a',{href:'/ci'},'CI/CD'),repositoryView('commits','Commits'),repositoryView('refs','Branches & tags'),repositoryView('releases','Releases'),repositoryView('insights','Insights'))
   }
 }
 function navigate() {

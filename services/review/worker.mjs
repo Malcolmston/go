@@ -2,6 +2,7 @@ import {api} from './api.mjs'
 import {page} from './page.mjs'
 import names from '../git-edge/hosted-repos.json' with {type:'json'}
 import client from './client.js'
+import social from './social.js'
 import style from './style.css'
 import { portalServiceCss } from '../shared/portal-theme.mjs'
 
@@ -34,6 +35,7 @@ export default {
     }
     if(!read)return reply('Method not allowed','text/plain',405)
     if(pathname==='/review/client.js')return reply(client,'text/javascript')
+    if(pathname==='/review/social.js')return reply(social,'text/javascript')
     if(pathname==='/review/style.css')return reply(style+'\n'+portalServiceCss,'text/css')
     const path=pathname.match(/^\/review\/([a-z0-9_-]+)\/(?:issues|pulls|stacks)(?:\/[1-9]\d{0,8})?\/?$/)
     return path && names.includes(path[1]) ? reply(page(),'text/html') : reply('Not found','text/plain',404)

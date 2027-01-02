@@ -1,5 +1,6 @@
 import names from '../git-edge/hosted-repos.json' with {type:'json'}
 import * as nativeGit from './git.mjs'
+import {social} from './social.mjs'
 
 const allowed = new Set(names)
 const ok = (obj, status=200) => Response.json(obj,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}})
@@ -265,9 +266,10 @@ async function act(env,git,db,name,actor,n,data) {
 
 async function route(request,env,git,auth) {
   const url=new URL(request.url)
-  const match=url.pathname.match(/^\/review\/api\/([a-z0-9_-]+)\/(me|items|summary|branches)(?:\/([1-9]\d{0,8})(\/diff)?)?\/?$/)
+  const match=url.pathname.match(/^\/review\/api\/([a-z0-9_-]+)\/(me|items|summary|branches|social)(?:\/([1-9]\d{0,8})(\/diff)?)?\/?$/)
   requireThat(match && allowed.has(match[1]),404,'Repository or route not found.')
   const [,name,path,num,diff]=match
+  if(path==='social'&&!num)return social(request,env,name,auth,readBody)
   const db=store(env,name)
   const id=Number(num)
   requireThat(!num || path==='items',404,'Unknown route.')

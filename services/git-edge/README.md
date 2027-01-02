@@ -85,3 +85,17 @@ Tag updates, SSH, pull requests, remote Git pushes, server-side builds, and inte
 Visit https://git.goported.com/ in a browser to search and browse the hosted library repositories. Each page supports branch/tag selection, directory and text-file views, paginated references and first-parent commit history. The JSON root remains available to non-browser clients. Source is escaped, file previews are limited to 256 KiB, and repository reads are limited to the published allowlist. No client-side credentials or scripts are required.
 
 Public users can clone and fetch, but cannot create, edit, push, force-push, or delete repositories or references through the public gateway. The separate contributor API at https://api.goported.com accepts authenticated, scoped, owner-specific pending submissions and independent review decisions. Approval never publishes a commit. Only trusted maintainers with administrative access to the private Artifacts backend should issue write credentials or publish reviewed code. Backend write tokens are repository-scoped, not branch-scoped: do not distribute them to contributors. Branch review and publication enforcement for private operator workflows remain an administrative responsibility.
+
+### Repository insights and releases
+
+Each hosted repository now includes Releases and Insights tabs. Contributions
+are aggregated from up to 1,000 real first-parent commits on the selected
+reference, by UTC author date, for the last 365 days. The UI explicitly labels
+the history cap and does not attribute names to verified account identities.
+Releases use the same immutable registry indexes as the Go proxy, distinguishing
+historical public versions from approved R2 publications and linking exact
+version artifacts. The public tree, Git smart HTTP, and registry remain read-only.
+
+Account stars and private hosted forks are handled by the separate review
+worker. See [review service](../review/README.md) for the authorization,
+storage and credential restrictions.

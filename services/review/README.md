@@ -44,3 +44,33 @@ node --test services/review/*.test.mjs services/git-edge/test/*.test.mjs
 
 For a new environment, bind the reviewed Artifacts namespace and a dedicated
 D1 database in wrangler.jsonc and apply schema.sql before deploying the Worker.
+
+## Repository stars and hosted forks
+
+On a Git repository's Code page, connect with a GoPorted account token. Stars are
+idempotent per account and repository; the public API exposes only aggregate
+counts. The token is kept in page memory and never stored by the client.
+
+Contributors with `submissions:write` or `submissions:publish` may create one
+private fork per original repository, up to five per account. Forks are actual
+Artifacts repositories containing the default branch history. The service
+reserves an owner-specific name in D1 before requesting the fork. Unconfirmed
+creation remains reserved for operator reconciliation rather than blindly
+retrying. A fork owner can request a short-lived (15 minute) write credential
+for that exact fork; it cannot be used against the original. Forks are not
+added to the public repository list or PortCI publication allowlist.
+
+The additive D1 schema is in `social-schema.sql` (also included in
+`schema.sql` for new instances). Apply it to the review database before
+deploying this revision. Existing review tables, branch protections, and
+publication approvals are unchanged.
+
+- `GET /review/api/<repo>/social`: public aggregate verified counts; with
+  a valid Authorization bearer token, includes the caller's star and fork.
+- `POST /review/api/<repo>/social`: authenticated JSON action `star`,
+  `unstar`, `fork`, or `fork-token`. The server determines the owner and
+  repository. A fork token is never persisted or returned to another owner.
+
+Hosted fork deletion, public fork discovery, and automatic cross-fork PR
+import are not enabled; changes to protected source continue through the
+existing contributor review process.
