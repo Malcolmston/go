@@ -2,12 +2,79 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AskGraph } from '../../../src/components/AskGraph';
+import { traceConnections } from '../../../src/askConnections';
+import type { GraphData } from '../../../src/api/graph';
 
 const root = { found: true, library: 'express', package: 'goported.com/express' };
 const child = { library: 'morgan', package: 'goported.com/morgan', kind: 'import', direction: 'out' };
 const target = { library: 'axios', package: 'goported.com/axios', kind: 'reference', direction: 'in' };
 
+function expressGraph(): GraphData {
+  const direct = ['encodeurl', 'etag', 'httperrors', 'statuses'].map(name => root.package + '/' + name);
+  const reverse = Array.from({ length: 13 }, (_, i) => root.package + '/middleware/m' + String(i).padStart(2, '0'));
+  const packages = [root.package, child.package, ...direct, ...reverse].map(path => ({
+    id: path, importPath: path, name: path.split('/').at(-1)!, symbolCount: 1,
+    library: path === child.package ? 'morgan' : 'express', synopsis: '',
+  }));
+  const edge = (source: string, target: string, kind: GraphData['edges'][number]['kind']) =>
+    ({ source, target, kind, weight: 1 });
+  return {
+    packages, libraries: [], generatedAt: '',
+    edges: [
+      edge(root.package, child.package, 'shared-upstream'),
+      edge(child.package, root.package, 'shared-upstream'),
+      ...reverse.flatMap(path => [edge(path, root.package, 'import'), edge(path, root.package, 'same-library')]),
+      ...direct.map(path => edge(root.package, path, 'import')),
+      edge(root.package, direct[1], 'import'),
+    ],
+  };
+}
+
 describe('Inline package graph', () => {
+  it('prioritizes direct imports over the streamed sample and labels shared ownership separately', async () => {
+    const graph = expressGraph();
+    const data = traceConnections(graph, root.package);
+    if (!data.found) throw Error('Missing Express fixture');
+    expect(data.neighbors).toHaveLength(10);
+    expect(data.neighbors.slice(0, 4).every(edge => edge.kind === 'import' && edge.direction === 'out')).toBe(true);
+    const onExplore = vi.fn();
+    render(<AskGraph output={{ ...data, neighbors: [] }} graph={graph} onExplore={onExplore} />);
+    expect(screen.getByRole('button', { name: 'Imports 4' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'All 18' })).toBeVisible();
+    expect(screen.getByText(/4 within this library/)).toBeVisible();
+    expect(screen.getByText(/standard library and unindexed imports are excluded/)).toBeVisible();
+    expect(screen.queryByText('morgan')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Imports express/etag' }));
+    expect(onExplore).toHaveBeenCalledWith('goported.com/express/etag');
+    await userEvent.click(screen.getByRole('button', { name: 'Related 14' }));
+    expect(screen.getByRole('button', { name: 'Shared upstream owner morgan' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Imports morgan' })).toBeNull();
+    expect(screen.getByText(/ownership only/)).toBeVisible();
+  });
+
+  it('supports paging and filtering importers beyond the server sample and resets the filter on view change', async () => {
+    const graph = expressGraph();
+    render(<AskGraph graph={graph} output={root} initialView="importers" />);
+    expect(screen.getByRole('button', { name: 'Imported by 13' })).toHaveAttribute('aria-pressed', 'true');
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('link', { name: 'Imported by express/middleware/m12' })).toHaveAttribute(
+      'href', '/lib/express#doc/goported.com%2Fexpress%2Fmiddleware%2Fm12');
+    await user.type(screen.getByRole('searchbox'), 'm01');
+    expect(screen.getByRole('link', { name: 'Imported by express/middleware/m01' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Imports 4' }));
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Imports express/encodeurl' })).toBeVisible();
+  });
+
+  it('keeps an explicitly requested zero-dependency view empty even when related packages exist', () => {
+    const graph = expressGraph();
+    render(<AskGraph graph={graph} output={{ found: true, ...child }} initialView="imports" />);
+    expect(screen.getByText('No direct imports of other indexed packages.')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Related 1' })).toBeVisible();
+  });
+
   it('renders an expandable sample and links to local docs regardless of tool URLs', async () => {
     const more = ['first', 'second', 'third'].map(name => ({
       ...root, package: root.package + '/' + name, kind: 'same-library', direction: 'in',

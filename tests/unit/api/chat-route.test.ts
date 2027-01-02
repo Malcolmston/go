@@ -463,3 +463,12 @@ describe('Workers AI controls', () => {
     expect(mockStreamText).not.toHaveBeenCalled();
   });
 });
+
+it('grounds a graph follow-up in the preceding user subject without copying generated prose', async () => {
+  const opts = await configFor([userMsg('what librarys dose express use'),
+    { role: 'assistant', parts: [{ type: 'text', text: 'Other projects include Morgan. private-sample.' }] },
+    userMsg('so me a graph')]);
+  expect(opts.system).toContain('"from":"goported.com/express"');
+  expect(opts.system).toContain('"directImports":[]');
+  expect(opts.system).not.toContain('private-sample');
+});

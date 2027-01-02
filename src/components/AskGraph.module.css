@@ -31,6 +31,53 @@
   padding: 4px 0;
 }
 .stats button:hover { text-decoration: underline; }
+.filters, .pager {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.filters { padding: 0 14px 12px; }
+.filters button, .pager button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--edge-2);
+  border-radius: 7px;
+  background: var(--glass);
+  font: 500 12px/1.4 system-ui, sans-serif;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.filters button[aria-pressed=true] {
+  background: var(--portal-selected);
+  border-color: var(--link);
+  color: var(--link);
+}
+.filters span { font-weight: 650; }
+.filters button:hover, .pager button:enabled:hover { color: var(--link); border-color: var(--link); }
+.filters button:focus-visible, .pager button:focus-visible, .search input:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.search { padding: 0 14px 12px; }
+.search input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--edge-2);
+  border-radius: 8px;
+  background: var(--bg-2);
+  color: var(--fg);
+  padding: 8px 10px;
+  font: inherit;
+}
+.pager { width: 100%; }
+.pager span { margin-right: auto; }
+.pager button:disabled { opacity: .55; cursor: default; text-decoration: none; }
+.scope { font-size: 12px; width: 100%; color: var(--fg-muted); }
 .options { padding-inline: 0; font-size: 13px; }
 .map, .route {
   display: grid;

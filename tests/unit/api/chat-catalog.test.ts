@@ -144,3 +144,13 @@ it.skipIf(!existsSync('api/_data/graph.json'))('agrees with every package in the
     vi.mocked(getGraph).mockReturnValue(graph);
   }
 });
+
+it('grounds a single package lookup in directed import edges without including unrelated owners', () => {
+  const data = JSON.parse(catalogContext('What dependencies does goported.com/express have?'));
+  expect(data.connection).toMatchObject({
+    from: 'goported.com/express', imports: 0, importedBy: 1,
+    directImports: [], importerSample: ['goported.com/express/router'],
+  });
+  expect(JSON.parse(catalogContext('Previous package lookup: goported.com/express/router (imports). Explain them')).connection)
+    .toMatchObject({ imports: 1, directImports: ['goported.com/express'] });
+});

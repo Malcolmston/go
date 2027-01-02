@@ -619,3 +619,29 @@ test('edits an Ace example, runs the draft, displays output and resets it', asyn
   }
   expect(submissions).toHaveLength(2);
 });
+
+test('Ask renders dependency answers and their graph follow-ups inside the same conversation', async ({ page }) => {
+  let modelCalls = 0;
+  await page.route('**/api/chat*', route => { modelCalls++; return route.abort(); });
+  const ask = await openConversation(page);
+  const log = ask.getByRole('log');
+  const composer = ask.getByRole('textbox', { name: /Ask the go assistant/i });
+  await composer.fill('what librarys dose express use');
+  await composer.press('Enter');
+  await expect(log.locator('table[aria-label="Imported packages"] tbody tr')).toHaveCount(4, { timeout: 20000 });
+  await composer.fill('so me a graph');
+  await composer.press('Enter');
+  const figure = log.locator('figure').last();
+  await expect(figure.getByRole('button', { name: 'Imports 4' })).toHaveAttribute('aria-pressed', 'true');
+  for (const name of ['encodeurl', 'etag', 'httperrors', 'statuses']) {
+    await expect(figure.getByRole('button', { name: 'Imports express/' + name })).toBeVisible();
+  }
+  await expect(figure).not.toContainText('morgan');
+  await figure.getByRole('button', { name: /^Imported by [0-9]+$/ }).click();
+  await figure.getByRole('searchbox').fill('accesslog');
+  await expect(figure.getByRole('button', { name: 'Imported by express/middleware/accesslog' })).toBeVisible();
+  await figure.getByRole('button', { name: /^Related [0-9]+$/ }).click();
+  await expect(figure.getByRole('button', { name: /Shared upstream owner morgan/i })).toBeVisible();
+  await expect(figure).toContainText('ownership only');
+  expect(modelCalls).toBe(0);
+});

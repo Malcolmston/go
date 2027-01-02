@@ -5,6 +5,8 @@ import { LIBS, type Lib } from '../data';
 import { ecosystemOf } from '../libraryOrigins';
 import { slug } from '../askIndex';
 import { AskGraph } from './AskGraph';
+import type { GraphData } from '../api/graph';
+import type { ConnectionView } from '../askConnections';
 import { AskChart } from './AskChart';
 import { AskRepository } from './AskRepository';
 import { AceCode } from './AceCode';
@@ -80,7 +82,8 @@ function Matches({ libraries, open }: { libraries: Lib[]; open: OpenTool }) {
 
 // Stream results as they arrive. Deduplicate identical calls within a turn,
 // without collapsing two paths from the same starting package.
-export function inlineResults(parts: readonly ToolPart[], open: OpenTool, standalone: boolean) {
+export function inlineResults(parts: readonly ToolPart[], open: OpenTool, standalone: boolean,
+  graph?: GraphData | null, initialView?: ConnectionView) {
   const seen = new Set<string>();
   const first = (key: string) => {
     if (seen.has(key)) return false;
@@ -115,7 +118,7 @@ export function inlineResults(parts: readonly ToolPart[], open: OpenTool, standa
     if (type === 'tool-getConnections' && output.found === true && lib) {
       const target = object(output.target) ? output.target.package : null;
       if (first(JSON.stringify(['graph', output.package, target]))) {
-        results.set(i, <AskGraph output={output} onExplore={path =>
+        results.set(i, <AskGraph output={output} graph={graph} initialView={initialView} onExplore={path =>
           open('connections', known(path.split('/')[1]), path)} />);
       }
     }

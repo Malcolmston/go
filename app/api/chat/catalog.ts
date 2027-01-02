@@ -2,10 +2,11 @@
 // used here. The chat tools and quick answers can share the same links and counts.
 import { getGraph } from '../../../api/_lib/data';
 import { LIBS } from '../../../src/data';
+import { namedLibrary } from '../../../src/askIndex';
 import { libraryGuides } from '../../../src/libraryGuides';
 import { ecosystemOf } from '../../../src/libraryOrigins';
 
-import { encodePathPart, repositoryId, traceConnections } from '../../../src/askConnections';
+import { encodePathPart, repositoryId, traceConnections, packageNeighborhood } from '../../../src/askConnections';
 export { encodePathPart, librarySlug, repositoryId, symbolLink } from '../../../src/askConnections';
 
 function terms(value: string) {
@@ -76,6 +77,24 @@ export function catalogContext(question: string, pair?: string[]) {
     if (details.found) {
       const { package: from, target, counts, hops, path, pathTruncated } = details;
       connection = { from, target, counts, hops, path, pathTruncated };
+    }
+  }
+  if (!pair && /\b(?:imports?|dependencies|depends?|uses?|importers?|dependents?|graph|package lookup)\b/i.test(question)) {
+    // Read actual records for dependency follow-ups. The prompt never includes
+    // raw path fragments or arbitrary descriptions from conversation history.
+    const requested = question.match(/\bgoported\.com\/[\w./-]+/i)?.[0].replace(/\.+$/, '');
+    const path = requested || namedLibrary(question)?.pkg;
+    const pkg = path && graph.packages.find(p => p.importPath === path);
+    if (pkg) {
+      const groups = packageNeighborhood(graph, pkg.importPath);
+      if (groups) {
+        connection = {
+          from: pkg.importPath, imports: groups.imports.length, importedBy: groups.importers.length,
+          directImports: groups.imports.slice(0, 12).map(edge => edge.package),
+          importerSample: groups.importers.slice(0, 4).map(edge => edge.package),
+          scope: 'Direct imports between indexed GoPorted packages only. Other imports are not indexed.',
+        };
+      }
     }
   }
   return JSON.stringify({ libraries: LIBS.length, origins, ...totals, matches, connection });

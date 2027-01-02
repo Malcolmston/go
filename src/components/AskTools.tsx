@@ -12,15 +12,18 @@ import { traceConnections } from '../askConnections';
 import { summarizeCatalog } from '../askStats';
 import { AskChart } from './AskChart';
 import { AskGraph } from './AskGraph';
+import { AskImports } from './AskImports';
+import type { GraphOptions } from '../askConversation';
 import { RepositoryLookup } from './AskRepository';
 import { AceCode } from './AceCode';
 
-export type OpenTool = (mode: AskMode, lib?: Lib, query?: string) => void;
+export type OpenTool = (mode: AskMode, lib?: Lib, query?: string, graphOptions?: GraphOptions) => void;
 
 type Props = {
   library?: Lib;
   open: OpenTool;
   graph?: GraphData | null;
+  graphOptions?: GraphOptions;
 };
 
 export function useGraph(enabled = true) {
@@ -44,12 +47,30 @@ function PackageState({ graph }: Pick<Props, 'graph'>) {
     <>Package data is unavailable. <Link href="/explore">Open Explore</Link> to try again.</>}</p>;
 }
 
-function LinkMap({ pkg, graph, open, target }: {
-  pkg: GraphPackage; graph: GraphData; open: OpenTool; target?: string;
+function LinkMap({ pkg, graph, open, target, graphOptions }: {
+  pkg: GraphPackage; graph: GraphData; open: OpenTool; target?: string; graphOptions?: GraphOptions;
 }) {
   const output = useMemo(() => traceConnections(graph, pkg.importPath, target), [graph, pkg, target]);
-  return <AskGraph output={output} onExplore={path => open('connections',
-    LIBS.find(lib => lib.id === slug(path.split('/')[1])), path)} />;
+  const explore = (path: string) => open('connections', LIBS.find(lib => lib.id === slug(path.split('/')[1])), path);
+  const lib = libraryOf(pkg);
+  const direction = graphOptions?.view === 'importers' ? 'importers' : 'imports';
+  if (!target && graphOptions?.format === 'table') {
+    return <AskImports graph={graph} pkg={pkg} view={direction} onExplore={explore}
+      onGraph={() => open('connections', lib, pkg.importPath, { view: direction, format: 'graph' })} />;
+  }
+  return <>
+    <AskGraph output={output} onExplore={explore} graph={graph} initialView={graphOptions?.view} />
+    {lib && !target && <div className="ask-route-actions">
+      <button type="button" onClick={() => open('connections', lib, pkg.importPath, { view: 'imports', format: 'table' })}>
+        List imports
+      </button>
+      <button type="button" onClick={() => open('connections', lib, pkg.importPath, { view: 'importers', format: 'table' })}>
+        Who imports this?
+      </button>
+      <button type="button" onClick={() => open('repository', lib)}>Repository</button>
+      <button type="button" onClick={() => open('examples', lib)}>Example</button>
+    </div>}
+  </>;
 }
 
 function Chart({ graph, initial }: { graph?: GraphData | null; initial: string }) {
@@ -138,19 +159,24 @@ function ChooseLibrary({ mode, open, initial }: {
   </div>;
 }
 
-function Connections({ graph, library, initial, open }: Props & { initial: string }) {
+function Connections({ graph, library, initial, open, graphOptions }: Props & { initial: string }) {
   if (!library && !initial.trim()) return <ChooseLibrary mode="connections" initial="" open={open} />;
   if (!graph) return <PackageState graph={graph} />;
   const [q, target] = initial.trim().toLowerCase().split(/\s*(?:->|→|\s+to\s+)\s*/, 2);
   const exact = graph.packages.find(p => p.importPath.toLowerCase() === q || shortPath(p.importPath).toLowerCase() === q);
   const root = library && (!q || [library.name, library.id, library.pkg].some(value => value.toLowerCase() === q))
     ? rootPackage(graph, library.id) : undefined;
-  const pkg = exact || root;
-  if (pkg) return <LinkMap key={pkg.id} graph={graph} pkg={pkg} open={open} target={target} />;
+  // Some modules (for example D3) expose several packages but no root
+  // import. Let the reader choose the package instead of guessing one.
+  const pkg = exact || (root && graph.packages.filter(p => slug(p.library) === library?.id).length === 1 ? root : undefined);
+  if (pkg) return <LinkMap key={pkg.id} graph={graph} pkg={pkg} open={open} target={target} graphOptions={graphOptions} />;
   const found = graph.packages.filter(p => (!library || slug(p.library) === library.id) &&
     (p.importPath + ' ' + p.name).toLowerCase().includes(q));
   return <div className="ask-tool-body">
-    {found.length ? <Packages key={q} items={found} open={open} /> :
+    {found.length ? <>
+      {root && !exact && <p>Choose a package to inspect its connections.</p>}
+      <Packages key={q} items={found} open={open} />
+    </> :
       <p>No matching package in the graph. <Link href="/explore">Browse Explore</Link></p>}
   </div>;
 }

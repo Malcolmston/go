@@ -2,6 +2,7 @@
 
 import { DefaultChatTransport } from 'ai/ui';
 import { askHistory } from '../askHistory';
+import { conversationSubject, followUp, relationship, requestedGraph, type GraphOptions } from '../askConversation';
 import { inlineResults, type ToolPart } from './AskResults';
 import { AskMenu } from './AskMenu';
 import { useChat } from '@ai-sdk/react';
@@ -276,6 +277,7 @@ type Lookup = {
   position: number;
   question: string;
   mode: AskMode;
+  graphOptions?: GraphOptions;
   query: string;
   library?: Lib;
 };
@@ -302,21 +304,27 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
   const chatting = Boolean(messages.length || lookups.length || error || busy);
   const library = LIBS.find(lib => lib.id === libraryId);
   const ideas = !aiEnabled ? indexSuggestions : library ? focusedSuggestions : suggestions;
-  const graph = useGraph(lookups.some(item => ['find', 'connections', 'chart', 'repository'].includes(item.mode)));
+  const graph = useGraph(lookups.some(item => ['find', 'connections', 'chart', 'repository'].includes(item.mode)) ||
+    messages.some(m => m.parts.some(p => p.type === 'tool-getConnections' ||
+      (m.role === 'user' && p.type === 'text' && /\b(graph|diagram|visuali[sz]e)\b/i.test(p.text)))));
 
   // Keep direct lookups in reading order. Their results stay local and are
   // never appended to the model's request body or sent to another model.
   const timeline: (typeof messages[number] | Lookup)[] = [...messages];
   lookups.forEach((lookup, i) => timeline.splice(lookup.position + i, 0, lookup));
+  const subject = conversationSubject(timeline);
   const questionId = timeline.findLast(item => item.role === 'user' || item.role === 'lookup')?.id;
   useEffect(() => {
     if (questionId) latestQuestion.current?.scrollIntoView?.({ block: 'start' });
   }, [questionId]);
 
-  function lookup(mode: AskMode, query: string, scope?: Lib, question?: string) {
-    const label = question || [actions[mode], query || scope?.name].filter(Boolean).join(' · ');
+  function lookup(mode: AskMode, query: string, scope?: Lib, question?: string, graphOptions?: GraphOptions) {
+    const action = graphOptions?.format === 'table'
+      ? graphOptions.view === 'importers' ? 'Show importers' : 'List direct imports'
+      : graphOptions?.format === 'graph' ? 'Show graph' : actions[mode];
+    const label = question || [action, query || scope?.name].filter(Boolean).join(' · ');
     setLookups(items => [...items, { role: 'lookup', id: 'lookup-' + items.length,
-      position: messages.length, mode, query, library: scope, question: label }]);
+      position: messages.length, mode, query, graphOptions, library: scope, question: label }]);
   }
 
   function draft(question: string) {
@@ -324,36 +332,39 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
     field.current?.focus();
   }
 
-  const open: OpenTool = (mode, scope, query = '') => {
+  const open: OpenTool = (mode, scope, query = '', graphOptions) => {
     if (mode === 'chat') {
       if (scope) setLibraryId(scope.id);
       draft(query);
       return;
     }
-    lookup(mode, query, scope);
+    lookup(mode, query, scope, undefined, graphOptions);
   };
 
   function send() {
     const question = input.trim();
     if (!question || busy) return;
     clearError();
-    // Keep a reference like “that example” tied to its library without
-    // copying local results into the chat transport. Explicit choices win.
     const last = timeline.at(-1);
-    const followUp = last?.role === 'lookup' && last.library &&
-      /\b(it|its|this|that|these|those|the example|the library|the package)\b/i.test(question) &&
-      !namedLibrary(question) ? last.library : undefined;
-    const scope = library ?? followUp;
-    const direct = shortcut(question, scope);
+    const refersBack = /\b(it|its|this|that|these|those|them|each|the example|the library|the package)\b/i.test(question);
+    const scope = library ?? (refersBack && !namedLibrary(question) ? subject?.lib : undefined);
+    const contextual = followUp(question, subject, library);
+    const direct = contextual ?? shortcut(question, scope);
     if (direct) {
-      lookup(direct.mode, direct.query, direct.lib, question);
+      lookup(direct.mode, direct.query, direct.lib, question, contextual?.graphOptions);
     } else if (!aiEnabled) {
       lookup('docs', question, scope, question);
     } else {
       previous.current = { question, library: scope };
       const chartFollowUp = last?.role === 'lookup' && last.mode === 'chart' &&
         /\b(it|this|that|these|those|same|chart|breakdown|instead)\b/i.test(question);
-      const context = scope ? "I'm using " + scope.name + ' (' + scope.pkg + ').\n\n' :
+      const graphFollowUp = last?.role === 'lookup' && last.mode === 'connections' && subject &&
+        !namedLibrary(question) && (!library || library.id === subject.lib.id) &&
+        (refersBack || /^(?:explain|why|what about|how about|tell me more)\b/i.test(question));
+      const context = graphFollowUp
+        ? 'Previous package lookup: ' + subject.path + (subject.target ? ' -> ' + subject.target : '') +
+          (subject.view ? ' (' + subject.view + ')' : '') + '.\n\n'
+        : scope ? "I'm using " + scope.name + ' (' + scope.pkg + ').\n\n' :
         chartFollowUp ? 'Previous catalog query: ' + (last.query || 'libraries by ecosystem') + '\n\n' : '';
       sendMessage({ text: context + question });
     }
@@ -388,7 +399,7 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
         </button>}
       </header>
       <div className="answer-log" role="log" aria-live="polite" aria-label="Conversation">
-        {timeline.map(message => {
+        {timeline.map((message, index) => {
           if (message.role === 'lookup') {
             return <div key={message.id} className="ask-lookup">
               <div ref={message.id === questionId ? latestQuestion : null} className="ask-msg ask-msg-user">
@@ -400,7 +411,7 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
                 <div className="ask-body">
                   {message.mode === 'docs' ? <InlineDocs query={message.query} library={message.library && repoKey(message.library)} />
                     : <AskTools mode={message.mode} initial={message.query} graph={graph} library={message.library}
-                        open={open} chat={aiEnabled} records={records} />}
+                        open={open} chat={aiEnabled} records={records} graphOptions={message.graphOptions} />}
                 </div>
               </div>
             </div>;
@@ -410,7 +421,13 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
           const complete = !busy || message !== messages.at(-1);
           const answer = !isUser && complete
             ? message.parts.flatMap(part => part.type === 'text' ? [part.text] : []).join('\n\n') : '';
-          const cards = isUser ? null : inlineResults(message.parts, open, complete && !answer.trim());
+          const before = timeline[index - 1];
+          const question = before?.role === 'user'
+            ? before.parts.flatMap(p => p.type === 'text' ? [p.text] : []).join(' ') : '';
+          const cards = isUser ? null : inlineResults(message.parts, open, complete && !answer.trim(), graph, relationship(question));
+          const hasGraph = message.parts.some((part, i) => part.type === 'tool-getConnections' && cards?.has(i));
+          const fallback = !isUser && complete && !hasGraph && answer && /\b(graph|diagram|visuali[sz]e)\b/i.test(question)
+            ? requestedGraph(question, conversationSubject(timeline.slice(0, index + 1))) : undefined;
           return (
             <div key={message.id} ref={message.id === questionId ? latestQuestion : null}
               className={`ask-msg ask-msg-${isUser ? 'user' : 'ai'}`}>
@@ -437,6 +454,9 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
                   );
                 })}
 
+                {fallback && <AskTools mode="connections" library={fallback.lib} graph={graph}
+                  initial={fallback.path + (fallback.target ? ' -> ' + fallback.target : '')}
+                  graphOptions={{ view: fallback.view ?? relationship(question) }} open={open} chat={aiEnabled} records={records} />}
                 {!isUser && complete && !answer.trim() && !error && !cards?.size && !sources.length &&
                   <p>The assistant finished without a written answer.</p>}
                 {!isUser && !complete && !message.parts.some(part => (part.type === 'text' && part.text) ||
@@ -464,6 +484,16 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
                     </ul>
                   </div>
                 )}
+                {!isUser && !busy && !error && message === timeline.at(-1) && subject &&
+                  !hasGraph && !fallback &&
+                  <div className="ask-route-actions">
+                    <button type="button" onClick={() => open('connections', subject.lib,
+                      subject.path + (subject.target ? ' -> ' + subject.target : ''), { view: subject.view, format: 'graph' })}>
+                      <i aria-hidden="true" className="fa-solid fa-diagram-project" /> Graph {subject.lib.name}
+                    </button>
+                    <button type="button" onClick={() => open('repository', subject.lib)}>View repository</button>
+                    <button type="button" onClick={() => open('examples', subject.lib)}>Show example</button>
+                  </div>}
                 {!isUser && !busy && !error && message === timeline.at(-1) &&
                   <button type="button" className="ask-message-action ask-retry" onClick={() => regenerate()}>
                     <i className="fa-solid fa-rotate-right" aria-hidden="true" /> Try again
@@ -514,7 +544,7 @@ export function Ask({ aiEnabled = true, records = [] }: { aiEnabled?: boolean; r
             aria-describedby="ask-instructions"
           />
           <div className="ask-actions">
-            <AskMenu onChoose={draft} library={library} aiEnabled={aiEnabled} />
+            <AskMenu onChoose={draft} library={library ?? subject?.lib} aiEnabled={aiEnabled} />
             <div className="ask-focus">
               {!library && <i className="fa-solid fa-layer-group" aria-hidden="true" />}
               <ReleaseMenu label="Library focus" hideLabel value={libraryId} options={libraryOptions}

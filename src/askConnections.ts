@@ -56,7 +56,7 @@ export function ownerNote(from: string, to: string) {
     '. This edge records ownership only. It establishes no shared code, ancestry or dependency.';
 }
 
-type Link = { from: GraphPackage; node: GraphPackage; kind: string; direction: 'in' | 'out' };
+type Link = { from: GraphPackage; node: GraphPackage; kind: Graph['edges'][number]['kind']; direction: 'in' | 'out' };
 const kinds = ['import', 'reference', 'shared-upstream', 'same-library'];
 
 function indexGraph(graph: Graph) {
@@ -80,6 +80,15 @@ function indexGraph(graph: Graph) {
 
 const cache = new WeakMap<Graph, ReturnType<typeof indexGraph>>();
 
+function graphIndex(graph: Graph) {
+  let index = cache.get(graph);
+  if (!index) {
+    index = indexGraph(graph);
+    cache.set(graph, index);
+  }
+  return index;
+}
+
 function resolvePackage(graph: Graph, packages: Map<string, GraphPackage>, value: string) {
   const key = value.trim().slice(0, 200).replace(/^goported\.com\//i, '').replace(/^socket\.io(?=\/|$)/i, 'socketio');
   if (!key) return { candidates: [] };
@@ -93,6 +102,43 @@ function resolvePackage(graph: Graph, packages: Map<string, GraphPackage>, value
 function linkedPackage({ from, node, kind, direction }: Link) {
   const evidence = kind === 'shared-upstream' ? ownerNote(from.library, node.library) : undefined;
   return { ...packageHit(node), kind, direction, ...(evidence && { evidence }) };
+}
+
+// Keep complete neighborhoods local. A reverse import or an ownership relation
+// must never consume one of the limited direct-import slots in the chat tool.
+function groupsFor(links: Link[]) {
+  const imports = new Map<string, Link>();
+  const importers = new Map<string, Link>();
+  const related = new Map<string, Link>();
+  for (const edge of links) {
+    const group = edge.kind !== 'import' ? related : edge.direction === 'out' ? imports : importers;
+    const id = edge.node.id;
+    // Reciprocal ownership edges are symmetric. A type reference and membership
+    // to the same package also need only one node in this view.
+    if (!group.has(id) || edge.kind === 'shared-upstream') group.set(id, edge);
+  }
+  const rank = (edge: Link) => edge.kind === 'shared-upstream' ? 0 : edge.kind === 'reference' ? 1 : 2;
+  const others = [...related.values()].sort((a, b) => rank(a) - rank(b));
+  const all = new Map<string, Link>();
+  for (const edge of [...imports.values(), ...importers.values(), ...others]) {
+    if (!all.has(edge.node.id)) all.set(edge.node.id, edge);
+  }
+  return {
+    imports: [...imports.values()], importers: [...importers.values()],
+    related: others, all: [...all.values()],
+  };
+}
+
+export type ConnectionView = 'imports' | 'importers' | 'related' | 'all';
+
+export function packageNeighborhood(graph: Graph, packagePath: string) {
+  const links = graphIndex(graph).adjacent.get(packagePath);
+  if (!links) return null;
+  const groups = groupsFor(links);
+  return {
+    imports: groups.imports.map(linkedPackage), importers: groups.importers.map(linkedPackage),
+    related: groups.related.map(linkedPackage), all: groups.all.map(linkedPackage),
+  };
 }
 
 // Like Explore, shortest paths walk in either direction. Preserve each edge's
@@ -121,11 +167,7 @@ function traverse(adjacent: Map<string, Link[]>, start: GraphPackage, target?: G
 }
 
 export function traceConnections(graph: Graph, packagePath: string, target?: string) {
-  let index = cache.get(graph);
-  if (!index) {
-    index = indexGraph(graph);
-    cache.set(graph, index);
-  }
+  const index = graphIndex(graph);
   const start = resolvePackage(graph, index.packages, packagePath);
   const end = target?.trim() ? resolvePackage(graph, index.packages, target) : undefined;
   if (!start.node || (end && !end.node)) {
@@ -138,17 +180,16 @@ export function traceConnections(graph: Graph, packagePath: string, target?: str
   const links = index.adjacent.get(start.node.id) ?? [];
   const count = (kind: string, direction?: Link['direction']) =>
     new Set(links.filter(l => l.kind === kind && (!direction || l.direction === direction)).map(l => l.node.id)).size;
-  const unique = new Map<string, Link>();
-  for (const link of links) if (!unique.has(link.node.id)) unique.set(link.node.id, link);
-  // Surface connections across ports even when a library has hundreds of
-  // internal packages. Preserve the edge priority within each group.
-  const sample = [...unique.values()].sort((a, b) =>
-    Number(a.node.library === start.node.library) - Number(b.node.library === start.node.library));
+  const { all } = groupsFor(links);
+  // Prioritize direct imports before cross-port context and inbound examples.
+  const rank = (link: Link) => link.kind === 'import' && link.direction === 'out' ? 0
+    : link.node.library !== start.node!.library ? 1 : 2;
+  const sample = all.sort((a, b) => rank(a) - rank(b) || kinds.indexOf(a.kind) - kinds.indexOf(b.kind));
   const { reachable, ...route } = traverse(index.adjacent, start.node, end?.node);
   return {
     found: true as const, ...packageHit(start.node),
     counts: {
-      neighbors: unique.size, imports: count('import', 'out'), importedBy: count('import', 'in'),
+      neighbors: all.length, imports: count('import', 'out'), importedBy: count('import', 'in'),
       references: count('reference', 'out'), referencedBy: count('reference', 'in'),
       sameLibrary: count('same-library'), sharedUpstream: count('shared-upstream'), reachable,
     },
