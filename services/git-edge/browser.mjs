@@ -1,4 +1,7 @@
 import gitWorkspaceCss from './browser-style.mjs';
+import metadata from './repository-catalog.json' with {type:'json'};
+import {renderMarkdown,previewLimit} from './markdown.mjs';
+import {sourceLines} from './source-preview.mjs';
 import { portalServiceCss, portalHeader, portalCrumb, wantsHTML } from '../shared/portal-theme.mjs';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const e = esc
@@ -18,8 +21,9 @@ const reviewPath = (name,section,query='') => '/review/'+encodeURIComponent(name
 const reviewNav = (name,section,label,query='') => '<a href="'+e(reviewPath(name,section,query))+'">'+e(label)+'</a>'
 function indexPage(names,q) {
  const filter=q.trim().toLowerCase().replace(/^goported\.com\//,'')
- const visible=names.filter(n=>n.includes(filter))
- const rows=visible.map(n=>'<li class="row repo-row"><span class="symbol" aria-hidden="true">'+e(n.slice(0,2).toUpperCase())+'</span><div class="repo-name">'+link(n,{},n)+'<div class="caption mono">goported.com/'+e(n)+'</div></div><span class="language"><span class="language-dot"></span>Go</span>'+publicBadge+'<div class="repo-links" aria-label="'+e(n)+' review links">'+reviewNav(n,'issues','Issues')+reviewNav(n,'pulls','Pull requests')+reviewNav(n,'stacks','Stacks')+'</div></li>').join('')
+ const byName=names.filter(n=>n.includes(filter))
+ const visible=byName.length||!filter?byName:names.filter(n=>[metadata[n]?.summary,metadata[n]?.ecosystem,...(metadata[n]?.keywords||[])].join(' ').toLowerCase().includes(filter))
+ const rows=visible.map(n=>'<li class="row repo-row"><span class="symbol" aria-hidden="true">'+e(n.slice(0,2).toUpperCase())+'</span><div class="repo-name">'+link(n,{},n)+'<div class="caption mono">goported.com/'+e(n)+'</div>'+(metadata[n]?.summary?'<p class="repo-description">'+e(metadata[n].summary)+'</p>':'')+'</div><span class="language"><span class="language-dot"></span>Go</span>'+publicBadge+'<div class="repo-links" aria-label="'+e(n)+' review links">'+reviewNav(n,'issues','Issues')+reviewNav(n,'pulls','Pull requests')+reviewNav(n,'stacks','Stacks')+'</div></li>').join('')
  return html('Repositories','<section class="dashboard-body" aria-labelledby="repositories-title"><div class="heading"><div><h1 id="repositories-title">Repositories</h1><p>Explore and contribute to GoPorted’s Go libraries.</p></div><a class="button" href="https://goported.com/git">Open in GoPorted ↗</a></div><form class="search" action="/browse" method="get"><label class="visually-hidden" for="q">Find repositories</label><input id="q" type="search" name="q" value="'+e(q)+'" placeholder="Find a repository…" maxlength="80"><button class="primary">Search</button>'+(q?'<a class="button" href="/browse">Clear</a>':'')+'</form><div class="panel"><div class="count"><span>'+visible.length+' of '+names.length+' repositories</span><span aria-label="Sorted alphabetically">Name · A–Z</span></div><ul class="list">'+(rows||'<li class="row muted">No matching repositories.</li>')+'</ul></div></section>')
 }
 function policyPage() {
@@ -36,10 +40,30 @@ function refOptions(refs,ref){
 }
 function date(ts){const d=new Date(Number(ts)*1000);return Number.isFinite(d.valueOf())?d.toISOString().slice(0,10):''}
 function crumb(name,ref,path){let current='';return '<div class="crumb">'+link(name,{ref},name)+path.split('/').filter(Boolean).map(v=>{current+=(current?'/':'')+v;return '<span>/</span>'+link(name,{ref,path:current},v)}).join('')+'</div>'}
-function sourceLines(s){return '<pre class="source"><code>'+s.split('\n').map((line,i)=>'<span class="line"><span class="num" aria-hidden="true">'+(i+1)+'</span>'+e(line)+'</span>').join('')+'</code></pre>'}
+const isRegular = entry=>entry?.mode==='100644'||entry?.mode==='100755'
+const isDirectory = entry=>entry?.type==='tree'||entry?.mode==='40000'
+const isMarkdown = path=>/\.(?:md|markdown)$/i.test(path)
+async function readText(repo,ref,path,entry,limit){
+ if(!isRegular(entry)||!Number.isSafeInteger(entry.size)||entry.size<0||entry.size>limit)return null
+ const blob=await repo.readFile({ref,path})
+ if(!blob||!Number.isSafeInteger(blob.size)||blob.size>limit)return null
+ const bytes=await blob.arrayBuffer()
+ if(bytes.byteLength>limit)return null
+ try{
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)
+  return text.includes('\0')?null:text
+ }catch{return null}
+}
+function cloneMenu(name){
+ const clone='https://git.goported.com/'+name+'.git'
+ return '<details class="code-menu" id="clone-panel"><summary class="button primary code-summary">Code <span aria-hidden="true">⌄</span></summary><div class="clone-popover"><h2>Clone repository</h2><label class="caption" for="clone">HTTPS</label><input id="clone" class="clone" readonly value="'+e(clone)+'"><code class="clone-command">git clone '+e(clone)+'</code></div></details>'
+}
+function fileIcon(kind){
+ return '<span class="file-icon '+kind+'" aria-hidden="true"></span>'
+}
 async function repoPage(name,url,env) {
- const requested=url.searchParams.get('ref')||'HEAD', path=url.searchParams.get('path')||'', view=url.searchParams.get('view')||'tree', cursor=url.searchParams.get('cursor')||'', rawOffset=url.searchParams.get('offset')||'0'
- if(!refOK(requested)||!pathOK(path)||!['tree','file','commits','refs'].includes(view)||cursor.length>2048||!/^\d{1,4}$/.test(rawOffset))return error('Invalid repository location',400)
+ const requested=url.searchParams.get('ref')||'HEAD', path=url.searchParams.get('path')||'', view=url.searchParams.get('view')||'tree', cursor=url.searchParams.get('cursor')||'', rawOffset=url.searchParams.get('offset')||'0', format=url.searchParams.get('format')||'preview'
+ if(!refOK(requested)||!pathOK(path)||!['tree','file','commits','refs'].includes(view)||!['preview','source'].includes(format)||cursor.length>2048||!/^\d{1,4}$/.test(rawOffset))return error('Invalid repository location',400)
  let repo
  try {
   repo=await env.HOSTED_GIT.get(name)
@@ -60,14 +84,15 @@ async function repoPage(name,url,env) {
   const reviewRef=ref.startsWith('refs/heads/')?'?ref='+encodeURIComponent(ref.slice(11)):''
   const reviewTabs=[['issues','Issues'],['pulls','Pull requests'],['stacks','Stacked merges']]
     .map(([section,label])=>reviewNav(name,section,label,reviewRef)).join('')
-  const codeTabs=[['tree','Files'],['commits','Commits'],['refs','Branches & tags']]
-    .map(([v,label])=>{const active=view===v||(v==='tree'&&view==='file');return '<a href="'+e(urlFor(name,{ref,view:v}))+'"'+(active?' class="active" aria-current="page"':'')+'>'+e(label)+'</a>'}).join('')
-  const tabs='<nav class="tabs" aria-label="Repository views">'+codeTabs+reviewTabs+'<a href="/ci">CI/CD ↗</a></nav>'
+  const tab=(v,label)=>{const active=view===v||(v==='tree'&&view==='file');return '<a href="'+e(urlFor(name,{ref,view:v}))+'"'+(active?' class="active" aria-current="page"':'')+'>'+e(label)+'</a>'}
+  const tabs='<nav class="tabs" aria-label="Repository views">'+tab('tree','Code')+reviewTabs+'<a href="/ci">CI/CD</a>'+tab('commits','Commits')+tab('refs','Branches & tags')+'</nav>'
   const branches=refPage.refs.filter(x=>x.kind==='branch').length,tags=refPage.refs.filter(x=>x.kind==='tag').length
   const suffix=refPage.cursor?'+':''
-  const toolbar='<div class="toolbar"><form method="get" action="'+e(urlFor(name))+'"><label for="ref" class="ref-label"><span class="caption">Reference</span></label><select id="ref" name="ref">'+refOptions(refPage.refs,ref)+'</select><button>View</button></form><div class="ref-links">'+link(name,{ref,view:'refs'},branches+suffix+' '+(branches===1&&!suffix?'branch':'branches'))+link(name,{ref,view:'refs'},tags+suffix+' '+(tags===1&&!suffix?'tag':'tags'))+'</div></div>'
+  const context={name,ref,path}
+  const hidden=(view==='commits'||view==='refs')?'<input type="hidden" name="view" value="'+e(view)+'">':''
+  const toolbar='<div class="toolbar code-toolbar"><form method="get" action="'+e(urlFor(name))+'">'+hidden+'<label for="ref" class="visually-hidden">Reference</label><select id="ref" name="ref" aria-label="Reference">'+refOptions(refPage.refs,ref)+'</select><button>View</button></form><div class="ref-links">'+link(name,{ref,view:'refs'},branches+suffix+' '+(branches===1&&!suffix?'branch':'branches'))+link(name,{ref,view:'refs'},tags+suffix+' '+(tags===1&&!suffix?'tag':'tags'))+'</div>'+cloneMenu(name)+'</div>'
 
-  let content=''
+  let content='', readme='', license=''
   if(view==='commits'){
    const offset=Number(rawOffset); const commits=await repo.log({ref:resolved,limit:25,offset})
    content='<div class="count">Commit history · '+e(branch)+'</div><ul class="list">'+commits.map(c=>'<li class="row"><span class="symbol">↳</span><div class="commit"><strong>'+e(String(c.message).split('\n')[0])+'</strong><div class="caption">'+e(c.author?.name)+' · '+e(date(c.authoredAt))+'</div></div><span class="meta mono">'+link(name,{ref:c.hash},String(c.hash).slice(0,8))+'</span></li>').join('')+'</ul><div class="pagination">'+(offset?link(name,{ref,view,offset:Math.max(0,offset-25)},'Previous'):'')+(commits.length===25&&offset<9975?link(name,{ref,view,offset:offset+25},'Next'):'')+'</div>'
@@ -80,13 +105,20 @@ async function repoPage(name,url,env) {
    // Use metadata to avoid buffering oversized or unknown-size blobs.
    const tree=await repo.readTree({ref:resolved,path:parent,limit:1000})
    const entry=tree?.entries.find(x=>x.name===file)
-   if(!entry||!(entry.mode==='100644'||entry.mode==='100755'))return error('File not found')
+   if(!isRegular(entry))return error('File not found')
    let preview='<div class="error"><p>This file is not available for text preview. Clone the repository to inspect it.</p></div>'
-   if(Number.isSafeInteger(entry.size)&&entry.size<=262144){
-    const blob=await repo.readFile({ref:resolved,path})
-    if(blob&&blob.size<=262144){const bytes=await blob.arrayBuffer();try{const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(!text.includes('\0'))preview=sourceLines(text)}catch{}}
+   const markdown=isMarkdown(path)
+   const markdownPreview=markdown&&format==='preview'
+   if(markdownPreview&&entry.size>previewLimit)preview='<div class="error"><p>Markdown preview is limited to 64 KiB. Select Source to inspect the file or clone the repository.</p></div>'
+   const text=await readText(repo,resolved,path,entry,markdownPreview?previewLimit:262144)
+   if(text!==null){
+    if(markdownPreview){
+     const directories=new Set(tree.entries.filter(isDirectory).map(x=>parent?parent+'/'+x.name:x.name))
+     preview='<article class="readme-body">'+renderMarkdown(text,{...context,directories})+'</article>'
+    }else preview=sourceLines(text,path)
    }
-   content='<div class="count">'+e(path)+' · '+(Number.isSafeInteger(entry.size)?e(entry.size)+' bytes':'file')+'</div>'+preview
+   const formats=markdown?'<div class="file-formats">'+['preview','source'].map(f=>'<a href="'+e(urlFor(name,{ref,path,view:'file',format:f}))+'"'+(format===f?' aria-current="page"':'')+'>'+ (f==='preview'?'Preview':'Source')+'</a>').join('')+'</div>':''
+   content='<div class="count file-heading"><span>'+e(path)+' · '+(Number.isSafeInteger(entry.size)?e(entry.size)+' bytes':'file')+'</span>'+formats+'</div>'+preview
   } else {
    const tree=await repo.readTree({ref:resolved,path,limit:200,...(cursor?{cursor}:{})})
    if(!tree)return error('Directory not found')
@@ -95,21 +127,37 @@ async function repoPage(name,url,env) {
    if(!path&&!cursor){
     try{
      const [commit]=await repo.log({ref:resolved,limit:1,offset:0})
-     if(commit&&/^[a-f0-9]{40}$/.test(commit.hash))latest='<div class="commit-strip"><span class="symbol" aria-hidden="true">↳</span><div class="repo-name"><strong>'+e(String(commit.message||'').split('\n')[0])+'</strong><div class="caption">'+e(commit.author?.name)+' · '+e(date(commit.authoredAt))+'</div></div>'+link(name,{ref:commit.hash},commit.hash.slice(0,8),'mono')+'</div>'
+     if(commit&&/^[a-f0-9]{40}$/.test(commit.hash))latest='<div class="commit-strip"><span class="symbol" aria-hidden="true">↳</span><div class="repo-name"><strong>'+e(String(commit.message||'').split('\n')[0])+'</strong><div class="caption">'+e(commit.author?.name)+' · '+e(date(commit.authoredAt))+'</div></div>'+'<div class="commit-controls">'+link(name,{ref:commit.hash},commit.hash.slice(0,8),'mono')+link(name,{ref,view:'commits'},'History')+'</div></div>'
     }catch{/* Show the file list even when commit metadata is unavailable. */}
    }
-   content=latest+'<div class="count">'+e(path||'Root directory')+' · '+entries.length+' entries</div><ul class="list">'+(path?'<li class="row"><span class="symbol">↑</span>'+link(name,{ref,path:path.split('/').slice(0,-1).join('/')},'Parent directory')+'</li>':'')+entries.map(x=>{
+   if(!path&&!cursor){
+    const entry=entries.find(x=>isRegular(x)&&/^readme\.(?:md|markdown)$/i.test(x.name))
+    const licenseEntry=entries.find(x=>isRegular(x)&&/^licen[cs]e(?:\.[a-z0-9]+)?$/i.test(x.name))
+    if(licenseEntry)license=link(name,{ref,path:licenseEntry.name,view:'file'},'License')
+    if(entry){
+     try{
+      const text=await readText(repo,resolved,entry.name,entry,previewLimit)
+      if(text!==null){
+       const directories=new Set(entries.filter(isDirectory).map(x=>x.name))
+       readme='<section class="panel readme-panel" id="readme"><div class="count readme-heading"><h2>'+e(entry.name)+'</h2><div>'+link(name,{ref,path:entry.name,view:'file'},'View file')+link(name,{ref,path:entry.name,view:'file',format:'source'},'Source')+'</div></div><article class="readme-body">'+renderMarkdown(text,{name,ref,path:entry.name,directories})+'</article></section>'
+      }
+     }catch{/* The source tree stays available if documentation cannot be loaded. */}
+    }
+   }
+   content=latest+'<div class="count tree-heading"><span>'+e(path||'Root directory')+' · '+entries.length+' entries</span>'+(readme?'<a href="#readme">README</a>':'')+'</div><ul class="list">'+(path?'<li class="row"><span class="symbol">↑</span>'+link(name,{ref,path:path.split('/').slice(0,-1).join('/')},'Parent directory')+'</li>':'')+entries.map(x=>{
     const sub=path?path+'/'+x.name:x.name
-    const directory=x.type==='tree'||x.mode==='40000', gitlink=x.mode==='160000'
-    const regular=x.mode==='100644'||x.mode==='100755'
-    return '<li class="row file-row"><span class="symbol'+(directory?' folder':'')+'" aria-hidden="true">'+(directory?'dir':gitlink?'git':'file')+'</span>'+(directory?link(name,{ref,path:sub},x.name):regular?link(name,{ref,path:sub,view:'file'},x.name):'<span>'+e(x.name)+'</span>')+'<span class="meta">'+(gitlink?'submodule · '+e(String(x.hash).slice(0,8)):directory?'directory':Number.isSafeInteger(x.size)?e(x.size)+' B':'file')+'</span></li>'
+    const directory=isDirectory(x), gitlink=x.mode==='160000'
+    const regular=isRegular(x)
+    return '<li class="row file-row">'+fileIcon(directory?'folder':gitlink?'submodule':'document')+(directory?link(name,{ref,path:sub},x.name):regular?link(name,{ref,path:sub,view:'file'},x.name):'<span>'+e(x.name)+'</span>')+'<span class="meta">'+(gitlink?'submodule · '+e(String(x.hash).slice(0,8)):directory?'directory':Number.isSafeInteger(x.size)?e(x.size)+' B':'file')+'</span></li>'
    }).join('')+'</ul><div class="pagination">'+(tree.cursor?link(name,{ref:resolved,path,cursor:tree.cursor},'Next page'):'')+'</div>'
   }
-  const clone='https://git.goported.com/'+name+'.git'
   const portal='https://goported.com/git#repo-'+encodeURIComponent(name)
-  const project='<div class="heading project-heading"><div><div class="caption"><a href="/browse">Repositories</a> / GoPorted</div><div class="project-title"><span class="symbol" aria-hidden="true">'+e(name.slice(0,2).toUpperCase())+'</span><h1>'+e(name)+'</h1>'+publicBadge+'</div><span class="project-path mono">goported.com/'+e(name)+'</span></div><div class="project-links"><a class="button" href="'+e(portal)+'">Open in GoPorted ↗</a><a class="button primary" href="#clone-panel">Clone</a></div></div>'
-  const about='<aside class="side"><section class="panel pad" id="clone-panel"><h2>Clone repository</h2><label class="caption" for="clone">HTTPS</label><input id="clone" class="clone" readonly value="'+e(clone)+'"><code class="clone-command">git clone '+e(clone)+'</code></section><section class="panel pad"><h2>About this repository</h2><p><span class="language"><span class="language-dot"></span>Go</span> · Public source</p><p class="mono">goported.com/'+e(name)+'</p><p>Default and protected branches require reviewed changes.</p><a href="https://repository.goported.com/">Go package registry ↗</a></section><section class="panel pad"><h2>Work together</h2><p>Open an issue or propose a pull request from a hosted branch. Review related changes as a stack.</p><div class="project-links">'+reviewNav(name,'issues','Issues',reviewRef)+reviewNav(name,'pulls','Pull requests',reviewRef)+reviewNav(name,'stacks','Stacks',reviewRef)+'</div></section><section class="panel pad"><h2>Reference</h2><p class="mono">'+e(branch)+'</p><a href="/contribute">Contribution policy</a></section></aside>'
-  return html(name,project+tabs+'<div class="layout"><section aria-label="Repository content">'+toolbar+crumb(name,ref,path)+'<div class="panel">'+content+'</div></section>'+about+'</div>')
+  const pkg='https://repository.goported.com/module/goported.com/'+encodeURIComponent(name)
+  const info=metadata[name]||{}
+  const project='<div class="heading project-heading"><div><div class="project-title"><span class="symbol" aria-hidden="true">'+e(name.slice(0,2).toUpperCase())+'</span><h1><a class="project-owner" href="/browse">GoPorted</a><span class="project-slash" aria-hidden="true"> / </span>'+e(name)+'</h1>'+publicBadge+'</div><span class="project-path mono">goported.com/'+e(name)+'</span></div><div class="project-links"><a class="button" href="'+e(portal)+'">Open in GoPorted ↗</a></div></div>'
+  const topics=Array.isArray(info.keywords)?info.keywords.slice(0,8).map(k=>'<span class="topic">'+e(k)+'</span>').join(''):''
+  const about='<aside class="side repo-sidebar"><section class="about-section"><h2>About</h2>'+(info.summary?'<p class="about-summary">'+e(info.summary)+'</p>':'')+'<div class="about-module mono">goported.com/'+e(name)+'</div>'+(info.ecosystem?'<p class="caption">Original ecosystem · '+e(info.ecosystem)+'</p>':'')+(topics?'<div class="topics" aria-label="Topics">'+topics+'</div>':'')+'<ul class="about-links"><li><a href="'+e(pkg)+'">Package versions</a></li><li><a href="https://goported.com/lib/'+e(name)+'">Documentation</a></li>'+(readme?'<li><a href="#readme">README</a></li>':'')+(license?'<li>'+license+'</li>':'')+'<li><a href="/contribute">Contribution policy</a></li></ul></section><section class="about-section"><h2>Repository information</h2><div class="about-facts"><span class="language"><span class="language-dot"></span>Go</span><span class="caption">Public source</span></div><p class="caption">Default branch changes require review.</p><p class="caption">Current reference <span class="mono">'+e(branch)+'</span></p></section><section class="about-section"><h2>Review changes</h2><ul class="about-links"><li>'+reviewNav(name,'issues','Issues',reviewRef)+'</li><li>'+reviewNav(name,'pulls','Pull requests',reviewRef)+'</li><li>'+reviewNav(name,'stacks','Stacked merges',reviewRef)+'</li><li><a href="/ci">PortCI runs</a></li></ul></section></aside>'
+  return html(name,project+tabs+'<div class="layout"><section class="repository-content" aria-label="Repository content">'+toolbar+crumb(name,ref,path)+'<div class="panel">'+content+'</div>'+readme+'</section>'+about+'</div>')
 
  } catch(err){return error(err?.code==='NOT_FOUND'?'Repository not found':'Repository temporarily unavailable',err?.code==='NOT_FOUND'?404:503)}
  finally {try{repo?.[Symbol.dispose]?.()}catch{}}

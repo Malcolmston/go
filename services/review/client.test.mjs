@@ -102,7 +102,7 @@ test('standalone review navigation stays in Git and retains the selected branch'
     window.eval(client)
     await idle()
     const tabs=[...document.querySelectorAll('#tabs a')]
-    assert.deepEqual(tabs.map(a=>a.textContent),['Files','Commits','Branches & tags','Issues','Pull requests','Stacked merges','CI/CD ↗'])
+    assert.deepEqual(tabs.map(a=>a.textContent),['Code','Issues','Pull requests','Stacked merges','CI/CD','Commits','Branches & tags'])
     assert.equal(tabs[0].origin,'https://git.goported.com')
     assert.equal(new URL(tabs[0].href).searchParams.get('ref'),'refs/heads/review/one')
     assert.equal(document.querySelector('#tabs [aria-current=page]').textContent,'Stacked merges')
