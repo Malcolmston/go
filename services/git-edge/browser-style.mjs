@@ -208,10 +208,11 @@ footer{color:var(--muted);border-top:1px solid var(--edge);margin-top:36px;paddi
 .activity-stats>div{padding:12px;background:var(--hover);border:1px solid var(--edge);border-radius:7px;display:grid;gap:5px}
 .activity-stats strong{color:var(--ink);font-size:24px;line-height:1}
 .activity-stats span{font-size:12px;color:var(--muted)}
-.activity-scroll{overflow-x:auto;padding:3px 0 10px}
+.activity-scroll{position:relative;max-width:100%;overflow-x:auto;padding:3px 0 10px}
 .activity-calendar{display:grid;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;grid-auto-flow:column;gap:3px;width:max-content}
 .activity-cell,.activity-empty{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle}
-.activity-cell{border:1px solid color-mix(in srgb,var(--edge),transparent 30%)}
+.activity-cell{position:relative;border:1px solid color-mix(in srgb,var(--edge),transparent 30%)}
+.activity-cell .visually-hidden{inset:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .activity-cell.level-0{background:var(--hover)}
 .activity-cell.level-1{background:color-mix(in srgb,var(--portal-positive) 22%,var(--panel))}
 .activity-cell.level-2{background:color-mix(in srgb,var(--portal-positive) 46%,var(--panel))}
