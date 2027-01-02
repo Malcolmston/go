@@ -40,3 +40,21 @@ test('browser routes fail closed and leave registry APIs intact',async()=>{
  assert.match((await req('/')).headers.get('content-type'),/application\/json/)
  const head=await req('/repo/express',{method:'HEAD'});assert.equal(await head.text(),'')
 })
+
+
+test('repository landing is scoped to its hostname and keeps machine clients intact',async()=>{
+ const host='repository.goported.com'
+ const nav=await req('/',{headers:{accept:'text/html,application/xhtml+xml'}},host)
+ assert.equal(nav.status,200);assert.match(nav.headers.get('content-type'),/text\/html/)
+ assert.equal(nav.headers.get('vary'),'Accept')
+ assert.match(await nav.text(),/Go Repository/)
+ const search=await (await req('/browse?q=express',{},host)).text()
+ assert.match(search,/goported.com\/express/);assert.match(search,/of \d+ modules/)
+ const api=await req('/',{headers:{accept:'application/json'}},host)
+ assert.equal(api.status,200);assert.equal((await api.json()).readOnly,true)
+ assert.match((await req('/',{headers:{accept:'text/html;q=0'}},host)).headers.get('content-type'),/application\/json/)
+ for(const alias of ['registry.goported.com','repositry.goported.com']){
+   assert.match((await req('/',{headers:{accept:'text/html'}},alias)).headers.get('content-type'),/application\/json/)
+ }
+ assert.match(await (await req('/browse?q=express')).text(),/1 of 106 repositories/)
+})

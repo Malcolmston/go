@@ -200,3 +200,17 @@ test('dashboard authenticates, protects sessions, reviews immutable exact change
  assert.equal((await request('/dashboard/logout',{method:'POST',cookie:own,form:{}})).status,303);
  assert.match(await (await request('/dashboard',{cookie:own})).text(),/Sign in/);
 });
+
+test('API landing only serves HTML to explicit browser requests',async()=>{
+ const {call}=fixture();
+ const browser=await call('GET','/',null,undefined,{Accept:'text/html'});
+ assert.equal(browser.status,200);assert.match(browser.headers.get('content-type'),/text\/html/);
+ assert.equal(browser.headers.get('vary'),'Accept');
+ assert.match(await browser.text(),/GoPorted API/);
+ const standard=await call('GET','/',null,undefined,{Accept:'application/json'});
+ assert.equal((await standard.json()).service,'goported-api');
+ const health=await call('GET','/health',null,undefined,{Accept:'text/html'});
+ assert.equal((await health.json()).status,'ok');
+ const rejected=await call('GET','/',null,undefined,{Accept:'text/html;q=0'});
+ assert.equal((await rejected.json()).service,'goported-api');
+});

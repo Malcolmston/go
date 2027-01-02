@@ -1,3 +1,4 @@
+import { portalHeader, portalCrumb } from '../shared/portal-theme.mjs';
 // All repository and user-provided text is inserted into the DOM by client.js.
 export function page() {
   return `<!doctype html>
@@ -10,14 +11,10 @@ export function page() {
   <link rel="stylesheet" href="/review/style.css">
   <script src="/review/client.js" defer></script>
 </head>
-<body>
-  <header hidden>
-    <div class="frame bar">
-      <a class="brand" href="/"><b>g.</b>GoPorted Git</a>
-      <nav aria-label="Primary"><a href="/">Repositories</a><a href="/ci">PortCI</a><a href="https://api.goported.com/dashboard">Contributions</a></nav>
-    </div>
-  </header>
-  <main class="frame">
+<body class="portal-service">
+  ${portalHeader('git','',true)}
+  <main class="frame portal-service-main" id="service-main">
+    ${portalCrumb('git','Code review')}
     <div id="heading" class="bar"></div>
     <section id="account" hidden aria-label="Connect account"></section>
     <nav id="tabs" aria-label="Repository" hidden></nav>

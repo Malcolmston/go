@@ -1,5 +1,6 @@
 import legacyVersions from './legacy-versions.json' with { type: 'json' }
-import { browseGit } from './browser.mjs'
+import { browseGit, browseRepository } from './browser.mjs'
+import { wantsHTML } from '../shared/portal-theme.mjs'
 import hostedRepos from './hosted-repos.json' with { type: 'json' }
 import publishedRepositories from '../../app/api/module-discovery/modules.json' with { type: 'json' }
 
@@ -335,6 +336,8 @@ export default {
       if(browser) return stripHead(request,browser)
       const c=await catalog(env)
       const promoted=registryHost||path.startsWith('/go/')?await promotedModules(env):new Map()
+      if(hostname==='repository.goported.com' && (path==='/browse'||(path==='/'&&wantsHTML(request))))
+        return stripHead(request,browseRepository(publicModules(c,promoted),url.searchParams.get('q')||''))
       const hostedMetadata=env.HOSTED_GIT&&hostname===GIT_HOST ? hostedRepos.map(name=>({name,gitUrl:'https://'+GIT_HOST+'/'+name+'.git',source:'hosted-git'})) : []
       const gitRepos=[...publicRepos(c),...hostedMetadata.filter(r=>!c.repositories.has(r.name))].sort((a,b)=>a.name.localeCompare(b.name))
       if(path==='/health') return stripHead(request,json({status:'ok',service:hostname===GIT_HOST?'goported-git':'goported-registry',readOnly:true,catalog:c.catalogState,repositories:gitRepos.length,...(registryHost?{modules:publicModules(c,promoted).length,releaseIndexVersion:1}:{})}))
