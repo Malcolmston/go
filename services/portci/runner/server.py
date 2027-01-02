@@ -2,6 +2,9 @@
 import base64
 import json
 import os
+import re
+import selectors
+import shlex
 import signal
 import stat
 import subprocess
@@ -96,37 +99,130 @@ def home_for(root, uid, mode=0o700):
     return home
 
 
-def run(label, args, uid, env, cwd, deadline):
+# Child output is untrusted and this trace is public. Capture only a rolling
+# diagnostic tail, never the job, process environment, or release files.
+CAPTURE_BYTES = 16 << 10
+LOG_CHARS = 2048
+TRACE_BYTES = 56 << 10
+ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+SENSITIVE = re.compile(
+    r"""(?ix)
+    (?:authorization|cookie|token|password|passwd|secret|api[_-]?key|private[_-]?key|
+       access[_-]?key(?:[_-]?id)?|credential|signature)["']?\s*[:=]
+    |(?:bearer|basic)\s+\S{6,}
+    |(?:github_pat_|gh[pousr]_|sk-|AKIA)[a-z0-9_-]{12,}
+    |://[^\s/]*@|https?://\S*\?
+    |[a-z0-9+/_=-]{64,}
+    """
+)
+
+
+def public_log(buffer, work, truncated):
+    text = bytes(buffer).decode("utf-8", "replace")
+    if truncated:
+        # A capture may begin halfway through a sensitive value.
+        text = text.partition("\n")[2]
+    text = ANSI.sub("", text).replace(str(work), "$WORK")
+    text = "".join(c for c in text if c.isprintable() or c in "\n\t")
+    if "PRIVATE KEY-----" in text:
+        return "[private key output redacted]", True
+    lines = ["[redacted]" if SENSITIVE.search(line) else line for line in text.splitlines()]
+    log = "\n".join(lines).strip()
+    if len(log) > LOG_CHARS:
+        log = log[:900] + "\n…\n" + log[-1100:]
+        truncated = True
+    return log, truncated
+
+
+def fit_trace(trace):
+    # Retain every invocation and prioritize diagnostics from the failed check.
+    remaining = TRACE_BYTES - len(json.dumps(trace))
+    if remaining < 0:
+        for row in trace:
+            if remaining >= 0:
+                break
+            if row["log"] and row["status"] == "done":
+                remaining += len(json.dumps(row["log"])) - 24
+                row.update(log="", truncated=True)
+    return trace
+
+
+def read_output(proc, deadline, buffer):
+    """Drain continuously without communicate() buffering arbitrary child output."""
+    truncated = False
+    with selectors.DefaultSelector() as selector:
+        selector.register(proc.stdout, selectors.EVENT_READ)
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(proc.args, 0)
+            if not selector.select(min(remaining, 0.1)):
+                # An inherited write end must not keep an exited command alive.
+                if proc.poll() is not None:
+                    break
+                continue
+            chunk = os.read(proc.stdout.fileno(), CAPTURE_BYTES)
+            if not chunk:
+                break
+            buffer.extend(chunk)
+            if len(buffer) > CAPTURE_BYTES:
+                del buffer[:-CAPTURE_BYTES]
+                truncated = True
+    return proc.wait(timeout=max(0, deadline - time.monotonic())), truncated
+
+
+def run(label, args, uid, env, cwd, deadline, trace=None):
     if uid <= 0:
         raise Reject("invalid child identity")
-    remaining = deadline - time.monotonic()
-    if remaining <= 0:
+    start = time.monotonic()
+    if start >= deadline:
         raise Reject(label + " timeout")
-    # No shell, credentials, file descriptors or package-generated output cross
-    # the process boundary. The supervisor remains the only privileged process.
+    work = Path(env["HOME"]).parent
+    buffer = bytearray()
+    code, error, truncated = None, None, False
+    # No shell. Only stdout and stderr reach the supervisor, via a bounded pipe.
     with subprocess.Popen(
         args, user=uid, group=uid, extra_groups=[], cwd=cwd, env=env, umask=0o022,
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         close_fds=True, start_new_session=True,
     ) as proc:
         try:
-            ret = proc.wait(timeout=remaining)
-        except subprocess.TimeoutExpired as exc:
-            raise Reject(label + " timeout") from exc
+            code, truncated = read_output(proc, deadline, buffer)
+            if code:
+                error = label + " failed"
+        except subprocess.TimeoutExpired:
+            error = label + " timeout"
+            truncated = len(buffer) == CAPTURE_BYTES
         finally:
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
-    if ret:
-        raise Reject(label + " failed")
+    if trace is not None:
+        duration = round((time.monotonic() - start) * 1000)
+        command = shlex.join(args).replace(str(work), "$WORK")
+        if args[:3] == [PY, "-I", str(HERE / "offline.py")]:
+            command += "\n" + shlex.join(["go", *args[3:]])
+        log, truncated = public_log(buffer, work, truncated)
+        row = {
+            "node": "receipt" if label.startswith("go.stage") else "validate",
+            "label": label, "command": command, "durationMs": duration,
+            "exitCode": code, "status": "failed" if error else "done", "log": log,
+        }
+        if truncated:
+            row["truncated"] = True
+        if error:
+            row["error"] = error if code is None else f"{error} (exit {code})"
+        trace.append(row)
+    if error:
+        raise Reject(error)
 
 
-def check_job(root, repo, job, uid, deadline):
+def check_job(root, repo, job, uid, deadline, trace=None):
     home = home_for(root, uid)
     env = clean_env(home)
     run("cache setup", ["/bin/cp", "-R", "--reflink=auto", "/seed", str(home / "cache")],
-        uid, env, home, deadline)
+        uid, env, home, deadline, trace)
     # Download dependencies using only metadata. Go cannot invoke VCS, load a
     # workspace, fetch alternate toolchains or execute repository commands here.
     # Go deliberately ignores go.mod at the root of TMPDIR.
@@ -143,13 +239,13 @@ def check_job(root, repo, job, uid, deadline):
             dest = metadata / name
             dest.write_bytes(path.read_bytes())
             os.chown(dest, uid, uid)
-    run("dependency download", [GO_BIN, "mod", "download", "all"], uid, env, metadata, deadline)
+    run("dependency download", [GO_BIN, "mod", "download", "all"], uid, env, metadata, deadline, trace)
     # Packages read the fetcher's pristine tree. Each check job has its own
     # writable module/build cache and UID, with a kernel-enforced socket ban.
     env.update(GOPROXY="off", GOFLAGS="-p=2 -buildvcs=false -mod=readonly")
     for op in job.steps[1:]:
         run(op, [PY, "-I", str(HERE / "offline.py"), *COMPILE[op]],
-            uid, env, repo, deadline)
+            uid, env, repo, deadline, trace)
 
 
 def result_from(out, data):
@@ -181,7 +277,7 @@ def result_from(out, data):
     return {"ok": True, "dryRun": data.get("dryRun", False), "source": summary, "files": files}
 
 
-def execute(data):
+def execute(data, trace=None):
     plan = request_plan(data)
     deadline = time.monotonic() + MAX_JOB_SECONDS
     with tempfile.TemporaryDirectory(prefix="portci-") as folder:
@@ -193,16 +289,16 @@ def execute(data):
         values = [data["module"], data["version"], data["commit"]]
         run("git.checkout (repository, license, tag, main ancestry)",
             [PY, "-I", str(HERE / "release-publisher/source.py"), *values, str(repo)],
-            SOURCE_UID, env, origin, min(deadline, time.monotonic() + 90))
+            SOURCE_UID, env, origin, min(deadline, time.monotonic() + 90), trace)
         validate_tree(repo, data)
         for i, job in enumerate(plan.stages[:-1]):
             until = min(deadline, time.monotonic() + 60 * job.timeout)
             if job.steps == language.STAGING:
                 run("go.stage (source and public Go checksum)",
                     ["/usr/local/bin/portci-stage", str(repo), *values, str(out)],
-                    SOURCE_UID, env, origin, until)
+                    SOURCE_UID, env, origin, until, trace)
             else:
-                check_job(root, repo, job, 12100 + i, until)
+                check_job(root, repo, job, 12100 + i, until, trace)
         return result_from(out, data)
 
 
@@ -243,14 +339,15 @@ class Handler(BaseHTTPRequestHandler):
         except (Reject, ValueError, RecursionError):
             return self.reply(400, {"ok": False, "error": "invalid job request"})
         self.server.consumed = True
+        trace = []
         try:
-            result = execute(data)
+            result = execute(data, trace)
         except Reject as exc:
-            return self.reply(422, {"ok": False, "error": str(exc)})
+            return self.reply(422, {"ok": False, "error": str(exc), "trace": fit_trace(trace)})
         except Exception as exc:
             print("PortCI runner error:", type(exc).__name__, file=sys.stderr)
-            return self.reply(500, {"ok": False, "error": "runner unavailable"})
-        self.reply(200, result)
+            return self.reply(500, {"ok": False, "error": "runner unavailable", "trace": fit_trace(trace)})
+        self.reply(200, {**result, "trace": fit_trace(trace)})
 
 
 if __name__ == "__main__":
