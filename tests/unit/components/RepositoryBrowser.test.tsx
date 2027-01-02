@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import RepositoryBrowser from '../../../app/repository/RepositoryBrowser';
 
@@ -24,7 +24,8 @@ describe('Go Repository browser', () => {
     expect(tabs.map(tab => tab.textContent)).toEqual(['Setup', 'Modules']);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel', { name: 'Setup' })).toBeVisible();
-    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.getByRole('searchbox', { name: 'Find a module' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Try a download' })).toHaveAttribute('href', '#proxy-download');
     await screen.findByText('3 of 3 modules');
   });
 
@@ -37,8 +38,9 @@ describe('Go Repository browser', () => {
     await user.click(screen.getByRole('button', { name: 'Show versions for Express' }));
     expect(await screen.findByLabelText('Terminal')).toHaveTextContent(
       /^go get goported\.com\/express@v0\.6\.0$/);
-    expect(screen.getByRole('link', { name: 'View Git source' })).toHaveAttribute('href', '/git#repo-express');
-    expect(screen.getByRole('link', { name: 'Documentation' })).toHaveAttribute('href', '/lib/express');
+    const entry = within(screen.getByRole('article', { name: 'Express' }));
+    expect(entry.getByRole('link', { name: 'View Git source' })).toHaveAttribute('href', '/git#repo-express');
+    expect(entry.getByRole('link', { name: 'Documentation' })).toHaveAttribute('href', '/lib/express');
     expect(screen.queryByRole('link', { name: /Module index/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole('combobox', { name: 'Version' }));
     await user.keyboard('{ArrowDown}{Enter}');
@@ -71,7 +73,8 @@ describe('Go Repository browser', () => {
     window.history.replaceState(null, '', '/repository#module-registry-demo');
     fireEvent.popState(window);
     expect(await screen.findByLabelText('Terminal')).toHaveTextContent('go get goported.com/registry-demo@v0.6.0');
-    expect(screen.queryByRole('link', { name: 'Documentation' })).not.toBeInTheDocument();
+    const entry = within(screen.getByRole('article', { name: 'registry-demo' }));
+    expect(entry.queryByRole('link', { name: 'Documentation' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Git metadata/ })).toHaveAttribute('href',
       'https://git.goported.com/v1/repositories/registry-demo');
     window.history.replaceState(null, '', '/repository');
@@ -97,7 +100,7 @@ describe('Go Repository browser', () => {
     const user = userEvent.setup();
     const fetcher = start('#setup');
     const setup = await screen.findByRole('tab', { name: 'Setup', selected: true });
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toBeVisible();
     expect(screen.getByRole('link', { name: /Module index/ })).toHaveAttribute('href',
       'https://repository.goported.com/v1/modules');
     expect(screen.getByLabelText('One command')).toHaveTextContent('GOPROXY=https://repository.goported.com go mod download');
@@ -144,6 +147,50 @@ describe('Go Repository browser', () => {
     expect(window.location.hash).toBe('#module-reactcli');
     expect(screen.getByRole('searchbox')).toHaveValue('react');
     expect(fetcher.mock.calls.map(call => call[0])).toEqual(['/api/repository', '/api/repository?module=reactcli']);
+  });
+
+  it('opens import paths from Setup and copies them without a version suffix', async () => {
+    const user = userEvent.setup();
+    const fetcher = start('');
+    await user.keyboard('/');
+    const input = screen.getByRole('searchbox');
+    expect(input).toHaveFocus();
+    await user.type(input, 'goported.com/express');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    expect(await screen.findByLabelText('Terminal')).toHaveTextContent('go get goported.com/express@v0.6.0');
+    expect(window.location.hash).toBe('#module-express');
+    await user.click(screen.getByRole('button', { name: 'Copy module path goported.com/express' }));
+    expect(await navigator.clipboard.readText()).toBe('goported.com/express');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('finds descriptions without fetching versions, and clears a stale selection and URL', async () => {
+    const user = userEvent.setup();
+    const fetcher = start('');
+    const input = screen.getByRole('searchbox');
+    await user.type(input, 'web framework{Enter}');
+    expect(await screen.findByText('1 of 3 modules')).toBeVisible();
+    expect(fetcher).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole('button', { name: 'Show versions for Express' }));
+    expect(await screen.findByLabelText('Terminal')).toBeVisible();
+    await user.clear(input);
+    await user.type(input, 'registry-demo');
+    expect(window.location.hash).toBe('#modules');
+    expect(screen.queryByLabelText('Terminal')).toBeNull();
+    window.history.replaceState(null, '', '/repository#module-express');
+    fireEvent.popState(window);
+    expect(await screen.findByLabelText('Terminal')).toHaveTextContent('go get goported.com/express');
+    expect(input).toHaveValue('');
+  });
+
+  it('rejects an unknown symbol scope and makes clearing it easy', async () => {
+    const user = userEvent.setup();
+    start('');
+    await user.type(screen.getByRole('searchbox'), 'missing #Listen{Enter}');
+    expect(await screen.findByText(/No module matches/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByRole('searchbox')).toHaveFocus();
+    expect(screen.getByText('3 of 3 modules')).toBeVisible();
   });
 
   it('keeps the local catalog usable offline, offers retry, and avoids inventing versions', async () => {

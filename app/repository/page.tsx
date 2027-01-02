@@ -3,7 +3,7 @@ import RepositoryBrowser from './RepositoryBrowser';
 
 export const metadata = pageMetadata({
   title: 'Go Repository',
-  description: 'Search GoPorted modules, choose a published version and copy a Go install command.',
+  description: 'Search GoPorted modules and Go symbols, choose a published version, and configure your Go module proxy.',
   path: '/repository',
 });
 
