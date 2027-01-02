@@ -10,8 +10,8 @@ const run = {
 
 test('public index shows counts, last scan in UTC, empty state and navigation', () => {
   const page = dashboard([], coverage)
-  for (const s of ['104 / 106', '105 / 106', '2027-01-01 12:00 UTC', 'href="/"',
-    'href="/ci/runs"', 'No tag runs recorded yet.']) assert.ok(page.includes(s), s)
+  for (const s of ['104 / 106', '105 / 106', '2027-01-01 12:00 UTC', 'href="https://git.goported.com/"',
+    'href="/ci/runs"', 'aria-current="page"', 'No tag runs recorded yet.']) assert.ok(page.includes(s), s)
   assert.match(dashboard([], {...coverage, latest: null}), /Waiting for the first scan/)
   assert.doesNotMatch(page, /<(form|input|script|iframe|link)\b|GOPORTED_TOKEN/i)
 })

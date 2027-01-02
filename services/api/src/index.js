@@ -1,4 +1,5 @@
-import { dashboard, runnerRoute } from './dashboard.js';
+import { dashboard, runnerRoute, apiLanding } from './dashboard.js';
+import { wantsHTML } from '../../shared/portal-theme.mjs';
 import { renderOpenAPI } from './openapi.js';
 import { readCatalog, CatalogError } from './catalog.js';
 
@@ -241,7 +242,8 @@ async function handle(req, env) {
           await env.DB.prepare('SELECT 1 FROM submissions LIMIT 1').bind().first();
           await env.DB.prepare('SELECT 1 FROM api_tokens LIMIT 1').bind().first();
         } catch { fail(503,'unavailable','Submission database is not ready'); }
-        return response({service:'goported-api',version:'v1',status:'ok',database:'ready',openapi:'/openapi.json'});
+        if(path==='/'&&wantsHTML(req)) return apiLanding();
+        return response({service:'goported-api',version:'v1',status:'ok',database:'ready',openapi:'/openapi.json'},200,path==='/'?{'Vary':'Accept'}:{});
       }
       if (path === '/openapi.json') {
         if (req.method !== 'GET') return notAllowed('GET');

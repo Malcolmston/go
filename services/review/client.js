@@ -141,15 +141,24 @@ function heading() {
     btn('Connect account',account,'small')
   $('heading').replaceChildren(
     embedded ? el('strong','',titles[section]) :
-      el('h1','',el('a',{href:code},repo),text(' / '),titles[section]),auth)
+      div('project-heading',
+        div('project-path',el('a',{href:'/'},'Repositories'),' / GoPorted'),
+        div('project-title',el('span',{class:'project-symbol','aria-hidden':true},repo.slice(0,2).toUpperCase()),
+          el('h1','',el('a',{href:code},repo)),el('span','project-public','Public')),
+        text('goported.com/'+repo,'project-module')),auth)
   if (!embedded) {
-    $('tabs').replaceChildren(el('a',{href:code},icon('code'),'Code'))
+    const repositoryView=(view,label)=>{
+      const params=new URLSearchParams({view})
+      if(ref) params.set('ref','refs/heads/'+ref)
+      return el('a',{href:code+'?'+params},label)
+    }
+    $('tabs').replaceChildren(repositoryView('tree','Files'),repositoryView('commits','Commits'),repositoryView('refs','Branches & tags'))
     for (const [tab,name] of Object.entries(titles)) {
-      const a=link(tab,null,name)
-      a.prepend(icon(tab))
+      const a=link(tab,null,tab==='stacks'?'Stacked merges':name)
       if (section===tab) a.setAttribute('aria-current','page')
       $('tabs').append(a)
     }
+    $('tabs').append(el('a',{href:'/ci'},'CI/CD ↗'))
   }
 }
 function navigate() {
