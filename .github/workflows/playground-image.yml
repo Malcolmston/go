@@ -29,7 +29,7 @@ jobs:
           printf 'package main\nimport "fmt"\nfunc main() { fmt.Println("PLAYGROUND_GO_OK") }\n' > "${RUNNER_TEMP}/hello.go"
           output=$(docker run --rm --network none -v "${RUNNER_TEMP}/hello.go:/workspace/hello.go:ro" go-playground:1.25.2 go run /workspace/hello.go)
           test "$output" = PLAYGROUND_GO_OK
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - name: Log in to Vercel Container Registry using GitHub OIDC
         uses: vercel/vcr-action/login@v1
         with:
