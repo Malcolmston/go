@@ -1,4 +1,4 @@
-import metadata from './repository-catalog.json' with {type:'json'}
+import metadata from './catalog.mjs'
 import {portalServiceCss, portalHeader, portalCrumb} from '../shared/portal-theme.mjs'
 
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))

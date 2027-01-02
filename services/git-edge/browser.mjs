@@ -1,5 +1,5 @@
 import gitWorkspaceCss from './browser-style.mjs';
-import metadata from './repository-catalog.json' with {type:'json'};
+import metadata from './catalog.mjs'
 import {renderMarkdown,previewLimit} from './markdown.mjs';
 import {sourceLines} from './source-preview.mjs';
 import { portalServiceCss, portalHeader, portalCrumb, wantsHTML } from '../shared/portal-theme.mjs';

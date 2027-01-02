@@ -14,9 +14,9 @@ const req=(path,init={},host='git.goported.com')=>worker.fetch(new Request('http
 test('public repository browser, search, references, tree, and source are server-rendered and escaped',async()=>{
  const root=await req('/',{headers:{accept:'text/html'}})
  assert.equal(root.status,200);assert.match(root.headers.get('content-security-policy'),/default-src 'none'/)
- assert.match(await root.text(),/106 of 106 repositories/)
+ assert.match(await root.text(),/156 of 156 repositories/)
  const search=await (await req('/?q=express')).text()
- assert.match(search,/1 of 106 repositories/);assert.match(search,/\/repo\/express/)
+ assert.match(search,/1 of 156 repositories/);assert.match(search,/\/repo\/express/)
  const detail=await (await req('/repo/express')).text()
  assert.match(detail,/README.md/);assert.match(detail,/submodule/);assert.match(detail,/&lt;script&gt;/);assert.doesNotMatch(detail,/<script>/)
  assert.match(detail,/https:\/\/git.goported.com\/express.git/)
@@ -56,7 +56,7 @@ test('repository landing is scoped to its hostname and keeps machine clients int
  for(const alias of ['registry.goported.com','repositry.goported.com']){
    assert.match((await req('/',{headers:{accept:'text/html'}},alias)).headers.get('content-type'),/application\/json/)
  }
- assert.match(await (await req('/browse?q=express')).text(),/1 of 106 repositories/)
+ assert.match(await (await req('/browse?q=express')).text(),/1 of 156 repositories/)
 })
 
 test('standalone module detail exposes real version, documentation and installation links',async()=>{
@@ -91,7 +91,7 @@ test('standalone module detail exposes real version, documentation and installat
 
 test('dashboard and project chrome expose real repository navigation',async()=>{
  const catalog=await (await req('/?q=goported.com%2Fexpress',{headers:{accept:'text/html'}})).text()
- assert.match(catalog,/1 of 106 repositories/)
+ assert.match(catalog,/1 of 156 repositories/)
  assert.match(catalog,/aria-label="Primary"/)
  assert.match(catalog,/class="repo-row|class="row repo-row"/)
  assert.match(catalog,/\/browse" method="get"/)
