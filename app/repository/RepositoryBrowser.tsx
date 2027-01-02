@@ -46,14 +46,6 @@ function RepositorySetup() {
   const proxies = GO_PROXY + ',https://proxy.golang.org,direct';
   return (
     <div className="repo-setup">
-      <nav aria-label="Setup guide">
-        <strong>On this page</strong>
-        {setupSteps.map(([key, label]) => <a key={key} href={'#proxy-' + key}>{label}</a>)}
-        <strong>Resources</strong>
-        <Link href="/howto#howto-install">Installation guide</Link>
-        <Link href="/git">Browse Git</Link>
-        <a href={GO_PROXY + '/v1/modules'} target="_blank" rel="noopener noreferrer">Module index (JSON) ↗</a>
-      </nav>
       <div className="repo-guide">
         <h2><i aria-hidden="true" className="fa-solid fa-book-open" /> Go module proxy</h2>
         <p>Use <code>repository.goported.com</code> to download modules with the Go toolchain.
@@ -73,6 +65,14 @@ function RepositorySetup() {
         <p>Remove the saved override to use Go’s defaults. If you had a custom proxy, restore the value you recorded above instead.</p>
         <AceCode language="sh" label="Remove the saved override" text="go env -u GOPROXY" />
       </div>
+      <nav aria-label="Setup guide">
+        <strong>On this page</strong>
+        {setupSteps.map(([key, label]) => <a key={key} href={'#proxy-' + key}>{label}</a>)}
+        <strong>Resources</strong>
+        <Link href="/howto#howto-install">Installation guide</Link>
+        <Link href="/git">Browse Git</Link>
+        <a href={GO_PROXY + '/v1/modules'} target="_blank" rel="noopener noreferrer">Module index (JSON) ↗</a>
+      </nav>
     </div>
   );
 }
@@ -278,6 +278,7 @@ export default function RepositoryBrowser() {
                 filter(example, '');
                 const target = modules.find(item => exact(item, example))?.id;
                 showModules(target || '');
+                if (!target) input.current?.focus();
               }}>{example}</button>
             </span>)}</> : <>Search by name, module path or description. Use <code>#</code> before a symbol.</>}
         </div>

@@ -159,6 +159,16 @@ test('the Git tab opens in place and keeps the developer guide anchor separate',
   await expect(page).toHaveURL(urlForTab('git'));
   await expect(page.locator('.view.active#view-git')).toBeVisible();
   await expect(git).toHaveAttribute('aria-current', 'page');
+  const express = page.locator('#browse-express');
+  await expect(express.getByText('Express', { exact: true })).toBeVisible();
+  await expect(express.locator('code')).toBeVisible();
+  // The path can sit below the name or beside it with a visible gap.
+  await expect.poll(() => express.evaluate(link => {
+    const path = link.querySelector('code')!;
+    const nameBox = path.previousElementSibling!.getBoundingClientRect();
+    const pathBox = path.getBoundingClientRect();
+    return pathBox.top >= nameBox.bottom || pathBox.left >= nameBox.right + 4;
+  })).toBe(true);
   await expect.poll(() => page.evaluate(() => {
     const heading = document.querySelector('#view-git h1')!.getBoundingClientRect();
     return heading.top >= document.querySelector('.portal-topbar')!.getBoundingClientRect().bottom;
@@ -173,6 +183,7 @@ test('Repository search opens an exact Go symbol from Setup', async ({ page }) =
     .some(key => key.startsWith('__reactProps$')));
   await page.getByRole('button', { name: 'express #Listen', exact: true }).click();
   await expect(search).toHaveValue('express #Listen');
+  await expect(search).toBeFocused();
   await expect(page).toHaveURL(/\/repository#modules$/);
   const result = page.locator('.repo-symbols').getByRole('link', { name: 'Application.Listen', exact: true });
   await expect(result).toHaveAttribute('href', '/lib/express#doc/goported.com%2Fexpress/sym-Application.Listen', { timeout: 20000 });
