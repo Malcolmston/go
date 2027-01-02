@@ -305,8 +305,8 @@ export default function RepositoryBrowser() {
         {setup && <>
           <RepositorySetup />
           <p className="repo-credit">
-            <a href="https://pkg.go.dev/static/shared/gopher/package-search-700x300.jpeg">Go gopher</a> by Renee French
-            {' · '}<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Colors adjusted for dark mode
+            <a href="https://pkg.go.dev/static/shared/gopher/package-search-700x300.jpeg" target="_blank" rel="noopener noreferrer">Go gopher</a> by Renee French
+            {' · '}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Colors adjusted for dark mode
           </p>
         </>}
       </div>
