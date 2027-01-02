@@ -242,7 +242,7 @@ export async function pushCommit(env,name,prepared) {
     try {
       check(token?.plaintext,502,'Git write access unavailable.')
       const result=await fetch(ORIGIN+name+'.git/git-receive-pack',{
-        method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),
+        method:'POST',redirect:'manual',signal:AbortSignal.timeout(20000),
         headers:{authorization:'Bearer '+token.plaintext,
           'content-type':'application/x-git-receive-pack-request',
           accept:'application/x-git-receive-pack-result','accept-encoding':'identity'},

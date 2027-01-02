@@ -58,7 +58,7 @@ function fixture(t) {
   t.mock.method(globalThis,'fetch',async (url,opts)=>{
     state.writes++
     assert.equal(url,'https://6a99ccf4cf0cc09dd8a1a91b34bf50ae.artifacts.cloudflare.net/git/goported/'+name+'.git/git-receive-pack')
-    assert.equal(opts.redirect,'error')
+    assert.equal(opts.redirect,'manual')
     assert.equal(opts.method,'POST')
     assert.equal(opts.headers.authorization,'Bearer fixture-only')
     if (state.beforePush) state.beforePush()

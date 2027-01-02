@@ -58,7 +58,9 @@ export async function readBody(req) {
 export async function authenticate(request) {
   const authorization=request.headers.get('authorization')
   requireThat(authorization?.startsWith('Bearer ') && authorization.length<512,401,'Sign in with a GoPorted token.')
-  const res=await fetch('https://api.goported.com/v1/auth/me',{headers:{authorization},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)})
+  // Workers support manual redirect handling across compatibility dates.
+  // Do not forward the bearer on redirects. Only a successful response is usable.
+  const res=await fetch('https://api.goported.com/v1/auth/me',{headers:{authorization},cache:'no-store',redirect:'manual',signal:AbortSignal.timeout(8000)})
   requireThat(res.status!==401 && res.status!==403,401,'Invalid or expired GoPorted credential.')
   requireThat(res.ok,503,'Account service unavailable.')
   const {id,scopes}=await res.json()
