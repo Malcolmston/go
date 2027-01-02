@@ -347,7 +347,7 @@ export default {
         ?response('Too many requests\n',429,{'retry-after':'60'})
         :response('Registry temporarily unavailable\n',503)
       if(hosted) return await proxyHosted(request,env,hosted)
-      const browser=await browseGit(request,url,env,HOSTED)
+      const browser=await browseGit(request,url,env,HOSTED,async()=>repositoryBrowserModules(await catalog(env),await promotedModules(env)))
       if(browser) return stripHead(request,browser)
       const c=await catalog(env)
       const promoted=registryHost||path.startsWith('/go/')?await promotedModules(env):new Map()
