@@ -395,6 +395,18 @@ describe('messageSources', () => {
     ).toEqual([]);
   });
 
+  it('prioritizes exact declaration results across repeated searches with the same query', () => {
+    const input = { query: 'Listen' };
+    const result = { type: 'tool-searchSymbols', state: 'output-available', input };
+    const listen = { ...hit, name: 'Application.Listen', url: '/lib/express' };
+    expect(messageSources([
+      { ...result, output: [hit] }, { ...result, output: [listen] },
+    ])).toEqual([listen]);
+    expect(messageSources([
+      { ...result, input: { query: 'Sign' }, output: [hit] }, { ...result, output: [listen] },
+    ])).toEqual([hit, listen]);
+  });
+
   it('dedupes by url', () => {
     expect(
       messageSources([

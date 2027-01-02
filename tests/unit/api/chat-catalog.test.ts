@@ -66,6 +66,7 @@ describe('catalog help', () => {
     expect(data.matches.map((m: { upstream: string }) => m.upstream)).toEqual(
       expect.arrayContaining(['expressjs/express', 'expressjs/morgan']),
     );
+    expect(data.connection.path[0].evidence).toContain('expressjs/express and expressjs/morgan are separate repositories owned by expressjs');
     expect(data.connection).toMatchObject({
       from: root + 'express', hops: 1, path: [{ package: root + 'morgan', kind: 'shared-upstream' }],
     });

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { ownerNote } from '../askConnections';
 import { docsLink, slug } from '../askIndex';
 import { LIBS } from '../data';
 import styles from './AskGraph.module.css';
@@ -126,6 +127,8 @@ function Route({ root, target }: { root: Package; target: Package }) {
           <span aria-hidden="true">{edge.kind === 'import' || edge.kind === 'reference'
             ? edge.direction === 'in' ? '↑' : '↓' : '│'}</span>
           <Node pkg={edge} edge={edge} />
+          {edge.kind === 'shared-upstream' &&
+            <p>{ownerNote((edges[i - 1] ?? root).library, edge.library)}</p>}
         </div>)}
       {same && <span>Both names resolve to the same package.</span>}
       {!same && (disconnected || partial) && <>

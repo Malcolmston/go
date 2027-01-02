@@ -1,6 +1,7 @@
 // One graph traversal for the streamed tool and local, model-free lookups.
 // Use the common fields of the browser and server indexes. No filesystem
 // modules or server data are imported into the client bundle.
+import { LIBS } from './data';
 import type { Graph as Index, GraphPackage as Package } from '../api/_lib/data';
 
 type GraphPackage = Pick<Package, 'id' | 'name' | 'library' | 'importPath' | 'symbolCount'>;
@@ -40,7 +41,22 @@ function packageHit(node: GraphPackage) {
   };
 }
 
-type Link = { node: GraphPackage; kind: string; direction: 'in' | 'out' };
+const upstream = new Map(LIBS.map(lib => [lib.id, lib.node]));
+
+// The index joins distinct projects by the organization that owns them.
+// Carry the concrete evidence with the edge so readers and the model see
+// the same explanation, even when a path is traversed in reverse.
+export function ownerNote(from: string, to: string) {
+  const a = upstream.get(librarySlug(from));
+  const b = upstream.get(librarySlug(to));
+  if (!a || !b || a === b || !a.includes('/') || !b.includes('/')) return;
+  const owner = a.split('/')[0];
+  if (!owner || owner !== b.split('/')[0]) return;
+  return a + ' and ' + b + ' are separate repositories owned by ' + owner +
+    '. This edge records ownership only. It establishes no shared code, ancestry or dependency.';
+}
+
+type Link = { from: GraphPackage; node: GraphPackage; kind: string; direction: 'in' | 'out' };
 const kinds = ['import', 'reference', 'shared-upstream', 'same-library'];
 
 function indexGraph(graph: Graph) {
@@ -51,8 +67,8 @@ function indexGraph(graph: Graph) {
     const source = packages.get(edge.source);
     const target = packages.get(edge.target);
     if (!source || !target || source === target || !kinds.includes(edge.kind)) continue;
-    adjacent.get(source.id)!.push({ node: target, kind: edge.kind, direction: 'out' });
-    adjacent.get(target.id)!.push({ node: source, kind: edge.kind, direction: 'in' });
+    adjacent.get(source.id)!.push({ from: source, node: target, kind: edge.kind, direction: 'out' });
+    adjacent.get(target.id)!.push({ from: target, node: source, kind: edge.kind, direction: 'in' });
   }
   // Where multiple relationships join the same packages, show imports first.
   for (const links of adjacent.values()) {
@@ -74,8 +90,9 @@ function resolvePackage(graph: Graph, packages: Map<string, GraphPackage>, value
   return matches.length === 1 ? { node: matches[0] } : { candidates: matches.slice(0, 6).map(packageHit) };
 }
 
-function linkedPackage({ node, kind, direction }: Link) {
-  return { ...packageHit(node), kind, direction };
+function linkedPackage({ from, node, kind, direction }: Link) {
+  const evidence = kind === 'shared-upstream' ? ownerNote(from.library, node.library) : undefined;
+  return { ...packageHit(node), kind, direction, ...(evidence && { evidence }) };
 }
 
 // Like Explore, shortest paths walk in either direction. Preserve each edge's

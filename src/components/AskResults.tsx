@@ -12,7 +12,7 @@ import { LibraryMark } from './LibraryMark';
 import type { OpenTool } from './AskTools';
 import { caseScore } from './ParityData';
 
-export type ToolPart = { type: string; state?: string; output?: unknown };
+export type ToolPart = { type: string; state?: string; input?: unknown; output?: unknown };
 
 function object(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
