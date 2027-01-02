@@ -92,3 +92,23 @@ test('embedded PR commit opens in the parent Git workspace without a pop-up',
     target.click()
     assert.ok(messages.some(m=>m.origin==='https://goported.com' && m.data.type==='goported-review-commit' && m.data.sha===pr(1).sha))
   })
+
+test('standalone review navigation stays in Git and retains the selected branch',
+  {skip:!JSDOM && 'Install jsdom to exercise standalone navigation'},async t=>{
+    const dom=new JSDOM(page(),{url:'https://git.goported.com/review/uuid/stacks?ref=review%2Fone',runScripts:'outside-only'})
+    t.after(()=>dom.window.close())
+    const {window}=dom, {document}=window
+    window.fetch=async()=>Response.json({items:[],total:0})
+    window.eval(client)
+    await idle()
+    const tabs=[...document.querySelectorAll('#tabs a')]
+    assert.deepEqual(tabs.map(a=>a.textContent),['Files','Commits','Branches & tags','Issues','Pull requests','Stacked merges','CI/CD ↗'])
+    assert.equal(tabs[0].origin,'https://git.goported.com')
+    assert.equal(new URL(tabs[0].href).searchParams.get('ref'),'refs/heads/review/one')
+    assert.equal(document.querySelector('#tabs [aria-current=page]').textContent,'Stacked merges')
+    tabs.find(a=>a.textContent==='Issues').click()
+    await idle()
+    assert.equal(window.location.pathname,'/review/uuid/issues')
+    assert.equal(new URL(window.location.href).searchParams.get('ref'),'review/one')
+    assert.equal(document.querySelector('#tabs [aria-current=page]').textContent,'Issues')
+  })
