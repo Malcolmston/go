@@ -1,6 +1,6 @@
 # PortCI on GoPorted Git
 
-[PortCI](https://git.goported.com/ci) watches the 106 hosted repositories
+[PortCI](https://git.goported.com/ci) watches the 156 hosted repositories
 in Cloudflare Artifacts. The scheduler, approval API and publisher run in
 the goported-portci Worker. There are no GitHub Actions or GitHub webhooks
 in this path. Public Git pushes remain disabled.

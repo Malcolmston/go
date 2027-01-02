@@ -208,10 +208,10 @@ def main():
     mode.add_argument('--verify', action='store_true', help='Fail if any file is missing')
     args = parser.parse_args()
     names = json.loads(args.allowlist.read_text())
-    if (type(names) is not list or len(names) != 106 or
+    if (type(names) is not list or len(names) != 156 or
         not all(isinstance(n, str) and re.fullmatch('[a-z0-9][a-z0-9_-]{0,62}', n) for n in names)
-        or len(set(names)) != 106):
-        parser.error('Expected the reviewed list of 106 distinct hosted repositories')
+        or len(set(names)) != 156):
+        parser.error('Expected the reviewed list of 156 distinct hosted repositories')
     if args.apply and not args.repo:
         parser.error('--apply requires --repo NAME')
     if args.apply_all and args.repo:

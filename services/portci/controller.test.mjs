@@ -226,12 +226,12 @@ test('a staged object changed after approval cannot enter the release index', as
   assert.equal(f.downloads.length, 0)
 })
 
-test('overlapping scans claim one job and cover all 106 configured repositories', async t => {
+test('overlapping scans claim one job and cover all 156 configured repositories', async t => {
   const f = fixture(t)
   await Promise.all([f.tick(), f.tick()])
   for (let i = 1; i < 5; i++) await f.tick(i * 60000)
   const {coverage, runs} = await (await f.status('runs')).json()
-  assert.equal(coverage.total, 106)
+  assert.equal(coverage.total, 156)
   assert.equal(coverage.scanned, coverage.total)
   assert.equal(coverage.configured, coverage.total)
   const {repos}=await (await f.status('repos')).json()
