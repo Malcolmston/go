@@ -1,5 +1,6 @@
 import names from '../git-edge/hosted-repos.json' with {type:'json'}
 import * as nativeGit from './git.mjs'
+import {account} from './account-auth.mjs'
 
 const allowed = new Set(names)
 const ok = (obj, status=200) => Response.json(obj,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}})
@@ -36,7 +37,7 @@ function metadata(data) {
   valid(assignee===null || (typeof assignee==='string' && /^[a-zA-Z0-9][a-zA-Z0-9_.@-]{0,99}$/.test(assignee)),'Invalid assignee.')
   return {title,body,labels:JSON.stringify([...unique.values()]),assignee}
 }
-async function readBody(req) {
+export async function readBody(req) {
   valid(/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||''),'Submit JSON.')
   const reader=req.body?.getReader()
   valid(reader,'Missing request body.')
@@ -54,15 +55,28 @@ async function readBody(req) {
   valid(data && typeof data==='object' && !Array.isArray(data),'Expected a JSON object.')
   return data
 }
-async function authenticate(request) {
+export async function authenticate(request) {
   const authorization=request.headers.get('authorization')
   requireThat(authorization?.startsWith('Bearer ') && authorization.length<512,401,'Sign in with a GoPorted token.')
-  const res=await fetch('https://api.goported.com/v1/auth/me',{headers:{authorization},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)})
+  // Workers support manual redirect handling across compatibility dates.
+  // Do not forward the bearer on redirects. Only a successful response is usable.
+  const res=await fetch('https://api.goported.com/v1/auth/me',{headers:{authorization},cache:'no-store',redirect:'manual',signal:AbortSignal.timeout(8000)})
   requireThat(res.status!==401 && res.status!==403,401,'Invalid or expired GoPorted credential.')
   requireThat(res.ok,503,'Account service unavailable.')
   const {id,scopes}=await res.json()
   requireThat(typeof id==='string' && id && Array.isArray(scopes),401,'Account unavailable.')
   return {id,scopes}
+}
+async function reviewActor(request,env) {
+  // Explicit API credentials always take precedence. An invalid token cannot
+  // silently fall back to whichever contributor is signed in on this device.
+  if (request.headers.has('authorization')) return authenticate(request)
+  const user=await account(request,env)
+  requireThat(user,401,'Sign in to GoPorted Git to contribute.')
+  if (request.method!=='GET') {
+    requireThat(request.headers.get('origin')==='https://git.goported.com',403,'Use the GoPorted Git site.')
+  }
+  return {id:'@'+user.handle,scopes:['submissions:read','submissions:write']}
 }
 function itemView(row) {
   const {repo,...item}=row
@@ -272,7 +286,7 @@ async function route(request,env,git,auth) {
   const id=Number(num)
   requireThat(!num || path==='items',404,'Unknown route.')
   if(request.method==='GET') {
-    if(path==='me') return ok(await auth(request))
+    if(path==='me') return ok(await auth(request,env))
     if(path==='branches')return ok({branches:await git.branches(env,name)})
     if(path==='summary') {
       return ok(await db.sql(`SELECT COUNT(CASE WHEN kind='issue' THEN 1 END) issues,
@@ -301,7 +315,7 @@ async function route(request,env,git,auth) {
     return ok({item,events:events.results.reverse()})
   }
   requireThat(request.method==='POST' && !diff && ['items','branches'].includes(path),405,'Unsupported method.')
-  const actor=await auth(request)
+  const actor=await auth(request,env)
   const data=await readBody(request)
   if(path==='branches') {
     permitted(scope(actor,'publish'))
@@ -313,7 +327,7 @@ async function route(request,env,git,auth) {
   return num?act(env,git,db,name,actor,id,data):create(env,git,db,name,actor,data)
 }
 
-export async function api(request,env,git=nativeGit,auth=authenticate) {
+export async function api(request,env,git=nativeGit,auth=reviewActor) {
   try { return await route(request,env,git,auth) }
   catch(e) {
     if(e instanceof Problem || (Number.isInteger(e.status)&&e.status>=400&&e.status<=599)) return ok({error:e.message},e.status)

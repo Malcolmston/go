@@ -82,7 +82,7 @@ function setup(t) {
     calls.writes++
     assert.equal(url,'https://6a99ccf4cf0cc09dd8a1a91b34bf50ae.artifacts.cloudflare.net/git/goported/uuid.git/git-receive-pack')
     assert.equal(opts.method,'POST')
-    assert.equal(opts.redirect,'error')
+    assert.equal(opts.redirect,'manual')
     assert.equal(opts.headers.authorization,'Bearer fixture-only')
     if (calls.transportError) throw Error('fixture-only should not leak')
     if (calls.race) obj('update-ref','refs/heads/main',other,base)

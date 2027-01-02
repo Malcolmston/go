@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { LIBS } from '../../src/data';
 import { withBase } from '../../src/basePath';
-import { gitPage, gitSource, repositoryPage } from '../../src/services';
+import { GO_GIT, gitPage, gitSource, repositoryPage } from '../../src/services';
 import { groupByOrigin } from '../../src/libraryOrigins';
 import { EcosystemIcon, ecosystemOf } from '../../src/components/EcosystemIcon';
 import { LibraryMark } from '../../src/components/LibraryMark';
@@ -413,6 +413,8 @@ export default function GitBrowser() {
           <h1 ref={heading} tabIndex={-1}>Git</h1>
           <p className="lead">Browse source and documentation, compare revisions, track issues and review pull requests.</p>
           <div className="status-links">
+            <a target="_blank" rel="noopener noreferrer" href={GO_GIT + '/review/account'}>My repositories ↗</a>
+            <a target="_blank" rel="noopener noreferrer" href={GO_GIT + '/review/account?mode=signup'}>Create Git account ↗</a>
             <Link href="/repository">Go Repository →</Link>
             <Link href="/developers#git">Cloning guide →</Link>
             <Link href="/developers#contribute">Contribute →</Link>

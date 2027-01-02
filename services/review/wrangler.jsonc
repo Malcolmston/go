@@ -2,6 +2,7 @@
   "name":"goported-git-review",
   "main":"worker.mjs",
   "compatibility_date":"2027-01-01",
+  "compatibility_flags":["nodejs_compat"],
   "workers_dev":false,
   "preview_urls":false,
   "routes":[{"pattern":"git.goported.com/review/*","zone_name":"goported.com"}],
@@ -10,8 +11,9 @@
   "d1_databases":[{"binding":"DB","database_name":"goported-git-review","database_id":"13274dd8-8a35-444e-8622-3b3519d3e242"}],
   "artifacts":[{"binding":"HOSTED_GIT","namespace":"goported"}],
   "ratelimits":[
+    {"name":"PROVISION","namespace_id":"1093017593","simple":{"limit":6,"period":60}},
     {"name":"READS","namespace_id":"1093017591","simple":{"limit":180,"period":60}},
     {"name":"WRITES","namespace_id":"1093017592","simple":{"limit":30,"period":60}}
   ],
-  "rules":[{"type":"Text","globs":["**/client.js","**/style.css"],"fallthrough":true}]
+  "rules":[{"type":"Text","globs":["**/client.js","**/style.css","**/account-client.js","**/account-review.js","**/account-style.css"],"fallthrough":true}]
 }
