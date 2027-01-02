@@ -413,8 +413,8 @@ export default function GitBrowser() {
           <h1 ref={heading} tabIndex={-1}>Git</h1>
           <p className="lead">Browse source and documentation, compare revisions, track issues and review pull requests.</p>
           <div className="status-links">
-            <a href={GO_GIT + '/review/account'}>My repositories →</a>
-            <a href={GO_GIT + '/review/account?mode=signup'}>Create Git account →</a>
+            <a target="_blank" rel="noopener noreferrer" href={GO_GIT + '/review/account'}>My repositories ↗</a>
+            <a target="_blank" rel="noopener noreferrer" href={GO_GIT + '/review/account?mode=signup'}>Create Git account ↗</a>
             <Link href="/repository">Go Repository →</Link>
             <Link href="/developers#git">Cloning guide →</Link>
             <Link href="/developers#contribute">Contribute →</Link>
