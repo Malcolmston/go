@@ -1,3 +1,4 @@
+import legacy from '../legacy-versions.json' with {type:'json'}
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
@@ -169,21 +170,27 @@ test('rate limit is fail-closed and health checks the catalog',async()=>{
 test('repository host aliases serve approved modules without becoming an open proxy', async t => {
   const {req}=await fixture(t)
   const calls=[]
+  const history=legacy['goported.com/react']
+  const version=history[0]
+  const mod='/goported.com/react/@v/'+version+'.mod'
   t.mock.method(globalThis,'fetch',async (url,options)=>{
     calls.push({url,options})
     assert.match(url,/^https:\/\/proxy\.golang\.org\/goported\.com\/react\//)
     assert.deepEqual(options.headers,{'accept-encoding':'identity'})
-    return new Response(url.endsWith('/list')?'v0.2.0\n':url.endsWith('.mod')?'module goported.com/react\n':'{"Version":"v0.2.0"}',{status:200})
+    assert.ok(!url.endsWith('/list')&&!url.endsWith('/@latest'))
+    const selected=url.split('/@v/')[1].replace(/\.(mod|info)$/,'')
+    assert.ok(history.includes(selected))
+    return new Response(url.endsWith('.mod')?'module goported.com/react\n':JSON.stringify({Version:selected}),{status:200})
   })
   for(const host of ['repository.goported.com','repositry.goported.com',REG]){
     const inventory=await (await req(host,'/v1/modules')).json()
     assert.equal(inventory.modules.find(m=>m.path==='goported.com/react').source,'public-go-proxy')
     assert.equal(inventory.modules.find(m=>m.path==='goported.com/registry-demo').source,'published-r2')
     assert.equal(inventory.modules.length,107)
-    assert.equal(await (await req(host,'/goported.com/react/@v/list')).text(),'v0.2.0\n')
+    assert.deepEqual(new Set((await (await req(host,'/goported.com/react/@v/list')).text()).trim().split('\n')),new Set(history))
     assert.equal((await req(host,'/goported.com/react/@latest')).headers.get('x-goported-source'),'public-go-proxy')
-    assert.match(await (await req(host,'/goported.com/react/@v/v0.2.0.mod')).text(),/^module goported.com\/react/)
-    assert.equal(await (await req(host,'/goported.com/react/@v/v0.2.0.mod',{method:'HEAD'})).text(),'')
+    assert.match(await (await req(host,mod)).text(),/^module goported.com\/react/)
+    assert.equal(await (await req(host,mod,{method:'HEAD'})).text(),'')
     assert.equal((await req(host,'/goported.com/registry-demo/@v/v0.1.0.zip')).status,200)
   }
   const n=calls.length
@@ -199,7 +206,7 @@ test('proxy upstream failures preserve status and do not claim a successful down
   const {req}=await fixture(t)
   let status=410
   t.mock.method(globalThis,'fetch',async()=>new Response('upstream error',{status,headers:{'retry-after':'20'}}))
-  const path='/goported.com/axios/@v/v0.1.0.zip'
+  const path='/goported.com/axios/@v/'+legacy['goported.com/axios'][0]+'.zip'
   assert.equal((await req('repository.goported.com',path)).status,404)
   status=429
   const limited=await req('repository.goported.com',path)

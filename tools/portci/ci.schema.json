@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GoPorted CI",
+  "description": "PortCI checks stage order, unique stage IDs and release requirements across the pipeline.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["api", "name", "triggers", "go", "stages"],
+  "properties": {
+    "api": { "const": "goported/v1" },
+    "name": {
+      "description": "PortCI pipeline name.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z][A-Za-z0-9 ._-]*$"
+    },
+    "triggers": {
+      "description": "Run on a Git tag from git.goported.com.",
+      "type": "array",
+      "const": ["tag"]
+    },
+    "go": {
+      "description": "Exact Go toolchain version, including the patch number.",
+      "type": "string",
+      "pattern": "^1\\.[1-9][0-9]{1,2}\\.(0|[1-9][0-9]{0,3})$",
+      "examples": ["1.25.2"]
+    },
+    "stages": {
+      "description": "Staging waits for all checks, then publication waits for staging.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": { "$ref": "#/definitions/stage" }
+    }
+  },
+  "definitions": {
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "steps"],
+      "properties": {
+        "id": {
+          "description": "Unique job identifier. PortCI reserves verifier for configuration checks.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$",
+          "not": { "const": "verifier" }
+        },
+        "timeout": {
+          "description": "Maximum job duration in minutes.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "steps": {
+          "type": "array",
+          "uniqueItems": true,
+          "oneOf": [
+            {
+              "title": "Check the tagged source",
+              "minItems": 2,
+              "items": [{ "const": "git.checkout" }],
+              "additionalItems": {
+                "enum": ["go.verify", "go.build", "go.test", "go.vet", "go.race"]
+              }
+            },
+            {
+              "title": "Stage checksum-verified artifacts",
+              "const": ["git.checkout", "go.stage"]
+            },
+            {
+              "title": "Approve, publish and verify a release",
+              "const": ["approval.owner", "r2.publish", "registry.verify"]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import legacyVersions from './legacy-versions.json' with { type: 'json' }
 import { browseGit } from './browser.mjs'
 import hostedRepos from './hosted-repos.json' with { type: 'json' }
 import publishedRepositories from '../../app/api/module-discovery/modules.json' with { type: 'json' }
@@ -109,8 +110,53 @@ async function catalog(env) {
   if (object.size > 16*1024*1024) throw Error('Catalog too large')
   return {...parseCatalog(await object.json()), catalogState:"ready"}
 }
-async function serveObject(request, env, key, contentType, immutable) {
+// Independently promoted module releases do not replace the legacy snapshot
+// catalog or disable existing public-proxy history. Only the CAS index makes
+// a version visible; its receipt and content are write-once R2 objects.
+const PROMOTION_INDEX = 'release-index/v1/catalog.json'
+const RELEASE_PREFIX = 'release-content/v1/'
+const MODULE_PATH_RE = /^goported\.com\/[a-z0-9][a-z0-9_-]{0,62}(?:\/v[0-9]+)?$/
+const HASH_RE = /^[0-9a-f]{64}$/
+const MAX_RELEASE_BYTES = 500*1024*1024
+function parseReleaseIndex(raw) {
+  if (raw?.schemaVersion !== 1 || !raw.modules || typeof raw.modules !== 'object' || Array.isArray(raw.modules) || Object.keys(raw.modules).length > 5000) throw Error('Invalid release index')
+  const result = new Map()
+  for (const [module, versions] of Object.entries(raw.modules)) {
+    if (!MODULE_PATH_RE.test(module) || !Array.isArray(versions) || versions.length > 100000 || new Set(versions).size !== versions.length) throw Error('Invalid module index')
+    const parsed = versions.map(parseVersion)
+    if (parsed.some(v=>!v||!majorMatches(module,v))) throw Error('Invalid indexed version')
+    result.set(module,parsed.sort(compareVersions))
+  }
+  return result
+}
+// A repository allowlist alone would admit every new upstream tag. Freeze the
+// pre-PortCI history by exact module path and version. New tags enter only via R2.
+const HISTORY = parseReleaseIndex({schemaVersion: 1, modules: legacyVersions})
+for (const module of HISTORY.keys()) {
+  if (!approvedPublicModule(module)) throw Error('Unknown historical module')
+}
+async function promotedModules(env) {
+  const obj = await env.ARTIFACTS.get(PROMOTION_INDEX)
+  if (!obj) return new Map()
+  if (obj.size > 16*1024*1024) throw Error('Release index too large')
+  return parseReleaseIndex(await obj.json())
+}
+async function servePromoted(request, env, module, version, ext, immutable) {
+  const obj = await env.ARTIFACTS.get(RELEASE_PREFIX+'receipts/'+module+'/'+version+'.json')
+  if (!obj || obj.size > 65536) throw Error('Missing release receipt')
+  const r = await obj.json()
+  if (r?.schemaVersion!==1 || r.module!==module || r.version!==version || !/^[0-9a-f]{40}$/.test(r.commit) || !/^h1:[A-Za-z0-9+/]{43}=$/.test(r.sum) || !/^h1:[A-Za-z0-9+/]{43}=$/.test(r.goModSum)) throw Error('Invalid release receipt')
+  const f=r.files?.[ext]
+  if (!f || !HASH_RE.test(f.sha256) || !Number.isSafeInteger(f.size) || f.size<1 || f.size>MAX_RELEASE_BYTES) throw Error('Invalid release object')
+  const key=RELEASE_PREFIX+'blobs/'+f.sha256
+  const types={info:'application/json',mod:'text/plain; charset=utf-8',zip:'application/zip'}
+  const response=await serveObject(request,env,key,types[ext],immutable,f.size)
+  response.headers.set('x-goported-source','published-r2')
+  return response
+}
+async function serveObject(request, env, key, contentType, immutable, expectedSize) {
   const object=await env.ARTIFACTS.get(key)
+  if (expectedSize!==undefined&&(!object||object.size!==expectedSize)) { await object?.body?.cancel(); throw Error('Missing or invalid release content') }
   if (!object) return notFound()
   const headers={
     'content-type':contentType,
@@ -143,10 +189,11 @@ function gitType(file) {
 function publicRepos(c) {
   return [...c.repositories.values()].map(r=>r.metadata).sort((a,b)=>a.name.localeCompare(b.name))
 }
-function publicModules(c) {
+function publicModules(c, promoted = new Map()) {
   const modules = new Map([...PUBLIC_MODULES].map(([path, repository]) =>
     [path, {path, source: 'public-go-proxy', repository}]))
   for (const path of c.modules.keys()) modules.set(path, {path, source: 'published-r2'})
+  for (const path of promoted.keys()) modules.set(path, {path, source: 'published-r2', historicalSource: HISTORY.has(path) ? 'public-go-proxy' : undefined})
   return [...modules.values()].sort((a,b)=>a.path.localeCompare(b.path))
 }
 
@@ -158,7 +205,10 @@ function approvedPublicModule(module) {
 
 // Only forward a fixed, known GoPorted module and an exact GOPROXY request.
 // No request headers, credentials, arbitrary destinations or writes are forwarded.
-async function publicProxy(request, path, file) {
+async function publicProxy(request, module, version, file, immutable) {
+  if (!HISTORY.get(module)?.some(v => v.text === version)) return notFound()
+  const escaped = version.replace(/[A-Z]/g,c=>'!'+c.toLowerCase())
+  const path = '/'+module+'/@v/'+escaped+'.'+file
   const upstream = await fetch(PUBLIC_GO_PROXY + path, {
     method: 'GET', redirect: 'follow', headers: {'accept-encoding':'identity'}
   })
@@ -168,14 +218,21 @@ async function publicProxy(request, path, file) {
     if(upstream.status === 429) return response('Upstream temporarily rate limited\n',429,{'retry-after':upstream.headers.get('retry-after')||'60','content-type':'text/plain; charset=utf-8'})
     return response('Upstream module registry unavailable\n',502,{'content-type':'text/plain; charset=utf-8'})
   }
-  const types={info:'application/json',mod:'text/plain; charset=utf-8',zip:'application/zip',list:'text/plain; charset=utf-8',latest:'application/json'}
+  const types={info:'application/json',mod:'text/plain; charset=utf-8',zip:'application/zip'}
   const type=types[file]
-  const headers={'content-type':type, 'cache-control':file==='list'||file==='latest'?'public, max-age=60, no-transform':'public, max-age=31536000, immutable, no-transform', 'x-goported-source':'public-go-proxy'}
+  const headers={'content-type':type, 'cache-control':immutable?'public, max-age=31536000, immutable, no-transform':'no-store, no-transform', 'x-goported-source':'public-go-proxy'}
   // Use a streaming response. The Go client independently verifies mod and zip
   // hashes with its normal checksum database; this service does not rewrite bytes.
   if(request.method==='HEAD') {
     if(upstream.body) await upstream.body.cancel()
     return response(null,200,headers)
+  }
+  if(file==='info') {
+    const info=await upstream.arrayBuffer()
+    if(info.byteLength>65536||JSON.parse(new TextDecoder().decode(info))?.Version!==version) {
+      return response('Invalid upstream version metadata\n',502)
+    }
+    return response(info,200,headers)
   }
   return response(upstream.body,200,headers)
 }
@@ -277,13 +334,14 @@ export default {
       const browser=await browseGit(request,url,env,HOSTED)
       if(browser) return stripHead(request,browser)
       const c=await catalog(env)
+      const promoted=registryHost||path.startsWith('/go/')?await promotedModules(env):new Map()
       const hostedMetadata=env.HOSTED_GIT&&hostname===GIT_HOST ? hostedRepos.map(name=>({name,gitUrl:'https://'+GIT_HOST+'/'+name+'.git',source:'hosted-git'})) : []
       const gitRepos=[...publicRepos(c),...hostedMetadata.filter(r=>!c.repositories.has(r.name))].sort((a,b)=>a.name.localeCompare(b.name))
-      if(path==='/health') return stripHead(request,json({status:'ok',service:hostname===GIT_HOST?'goported-git':'goported-registry',readOnly:true,catalog:c.catalogState,repositories:gitRepos.length,...(registryHost?{modules:publicModules(c).length}:{})}))
+      if(path==='/health') return stripHead(request,json({status:'ok',service:hostname===GIT_HOST?'goported-git':'goported-registry',readOnly:true,catalog:c.catalogState,repositories:gitRepos.length,...(registryHost?{modules:publicModules(c,promoted).length,releaseIndexVersion:1}:{})}))
       if(path==='/') return stripHead(request,json(registryHost
         ?{service:'GoPorted Go module registry',proxy:`https://${hostname}`,readOnly:true,repositories:'/v1/repositories',modules:'/v1/modules'}
         :{service:'GoPorted Git',readOnly:true,protocol:hostedMetadata.length?'Git smart HTTP + snapshot fallback':'Git dumb HTTP',repositories:'/v1/repositories',registry:`https://${REGISTRY_HOST}`}))
-      if(registryHost&&path==='/v1/modules')return stripHead(request,json({modules:publicModules(c)}))
+      if(registryHost&&path==='/v1/modules')return stripHead(request,json({modules:publicModules(c,promoted)}))
       if(path==='/v1/repositories')return stripHead(request,json({repositories:gitRepos}))
       if(path.startsWith('/v1/repositories/')) {
         const r=c.repositories.get(path.slice('/v1/repositories/'.length))
@@ -315,26 +373,30 @@ export default {
       if(proxyPath!==null && !url.search){
         const match=proxyPath.match(/^\/(goported\.com\/[a-z0-9][a-z0-9_-]{0,62}(?:\/v[0-9]+)?)\/(?:@v\/(.+)|(@latest))$/)
         if(!match) return notFound()
-        const module=match[1], versions=c.modules.get(module)
-        if(!versions) {
-          if(!approvedPublicModule(module)) return notFound()
-          if(match[3]) return await publicProxy(request,proxyPath,'latest')
-          if(match[2]==='list') return await publicProxy(request,proxyPath,'list')
-          const forwardedFile=match[2].match(MODULE_FILE_RE)
-          const requestedVersion=forwardedFile?parseEscapedVersion(forwardedFile[1]):null
-          if(!requestedVersion||!majorMatches(module,requestedVersion)) return notFound()
-          return await publicProxy(request,proxyPath,forwardedFile[2])
+        const module=match[1], snapshot=c.modules.get(module), releases=promoted.get(module), history=HISTORY.get(module)
+        if(!snapshot&&!releases&&!history) return notFound()
+        const latest=Boolean(match[3])
+        let version, ext
+        if(latest||match[2]==='list') {
+          const union=new Map([...(history??[]),...(snapshot??[]),...(releases??[])].map(v=>[v.text,v]))
+          const sorted=[...union.values()].sort(compareVersions)
+          if(!latest) return stripHead(request,response(sorted.map(v=>v.text+'\n').join(''),200,{'content-type':'text/plain; charset=utf-8'}))
+          version=(sorted.findLast(v=>!v.pre.length)??sorted.at(-1))?.text
+          ext='info'
+        } else {
+          const file=match[2].match(MODULE_FILE_RE)
+          if(!file) return notFound()
+          version=parseEscapedVersion(file[1])?.text
+          ext=file[2]
         }
-        if(match[3]) {
-          const latest=[...versions].reverse().find(v=>!v.pre.length)??versions.at(-1)
-          return latest?await serveObject(request,env,`modules/${module}/${latest.text}/release.info`,'application/json',false):notFound()
+        if(!version) return notFound()
+        // Never fall through to upstream if an indexed object is unavailable.
+        if(releases?.some(v=>v.text===version)) return await servePromoted(request,env,module,version,ext,!latest)
+        if(snapshot?.some(v=>v.text===version)) {
+          const types={info:'application/json',mod:'text/plain; charset=utf-8',zip:'application/zip'}
+          return await serveObject(request,env,'modules/'+module+'/'+version+'/release.'+ext,types[ext],!latest)
         }
-        if(match[2]==='list') return stripHead(request,response(versions.map(v=>v.text+'\n').join(''),200,{'content-type':'text/plain; charset=utf-8'}))
-        const file=match[2].match(MODULE_FILE_RE)
-        const requested=file?parseEscapedVersion(file[1]):null
-        if(!requested||!versions.some(v=>v.text===requested.text))return notFound()
-        const extension=file[2], types={info:'application/json',mod:'text/plain; charset=utf-8',zip:'application/zip'}
-        return await serveObject(request,env,`modules/${module}/${requested.text}/release.${extension}`,types[extension],true)
+        return await publicProxy(request,module,version,ext,!latest)
       }
       return notFound()
     } catch {
