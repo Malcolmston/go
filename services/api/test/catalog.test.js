@@ -61,3 +61,47 @@ test('catalog: public routes need no D1 or token, retain rate limiting and CORS'
     assert.equal((await handler.fetch(new Request(url,{method:'OPTIONS',headers:{Origin:'https://client.example'}}),env)).status,204);
   }finally{globalThis.fetch=saved;}
 });
+
+test('expanded catalog exposes paginated dependencies, including reverse relationships',async()=>{
+  const refs=[{id:'z',importPath:'goported.com/z',private:'hidden'},{id:'a',importPath:'goported.com/a'}];
+  for(const direction of ['imports','importedBy']){
+    const out=await readCatalog(url('dependencies?id='+encodeURIComponent(pkg.id)+'&direction='+direction+'&limit=1&offset=1'),mock('package',{id:pkg.id,[direction]:refs},sent=>{
+      assert.match(sent.query,direction==='imports'?/CatalogImports/:/CatalogImportedBy/);
+      assert.deepEqual(sent.variables,{id:pkg.id});
+    }));
+    assert.deepEqual(out,{id:pkg.id,direction,items:[{id:'z',importPath:'goported.com/z'}],total:2,limit:1,offset:1});
+  }
+});
+test('expanded catalog projects Git and registry metadata from fixed public endpoints',async()=>{
+  const upstream=async request=>{
+    assert.equal(request.redirect,'manual');assert.equal(request.method,'GET');assert.equal(request.headers.get('Authorization'),null);
+    const a={name:'alpha',modules:['goported.com/alpha','goported.com/alpha/v2','external.com/alpha'],private:'hidden',gitUrl:'https://example.com/private'};
+    const b={name:'beta',source:'hosted-git'};
+    switch(request.url){
+      case 'https://git.goported.com/v1/repositories':return Response.json({repositories:[b,a]});
+      case 'https://git.goported.com/v1/repositories/alpha':return Response.json(a);
+      case 'https://registry.goported.com/v1/modules':return Response.json({modules:[{path:'goported.com/alpha',source:'published-r2',historicalSource:'public-go-proxy',private:'hidden'},{path:'goported.com/beta',source:'public-go-proxy'}]});
+      case 'https://registry.goported.com/goported.com/alpha/@v/list':return new Response('v1.0.0\nv1.1.0\n');
+      case 'https://registry.goported.com/goported.com/alpha/@latest':return Response.json({Version:'v1.1.0',Time:'2027-01-01T00:00:00Z',Origin:{private:'hidden'}});
+      default:assert.fail('unexpected upstream');
+    }
+  };
+  const repos=await readCatalog(url('repositories?limit=1&offset=1'),upstream);
+  assert.deepEqual(repos.items,[{name:'beta',description:null,gitUrl:'https://git.goported.com/beta.git',modules:[],source:'hosted-git'}]);assert.equal(repos.total,2);
+  const repo=await readCatalog(url('repository?name=alpha'),upstream);
+  assert.deepEqual(repo.modules,['goported.com/alpha','goported.com/alpha/v2']);assert.equal(repo.gitUrl,'https://git.goported.com/alpha.git');assert.equal(repo.private,undefined);
+  const modules=await readCatalog(url('modules?q=alpha'),upstream);
+  assert.deepEqual(modules.items,[{module:'goported.com/alpha',source:'published-r2',historicalSource:'public-go-proxy'}]);
+  assert.deepEqual((await readCatalog(url('versions?module=goported.com/alpha&offset=1'),upstream)).items,['v1.1.0']);
+  assert.deepEqual(await readCatalog(url('latest?module=goported.com/alpha'),upstream),{module:'goported.com/alpha',version:'v1.1.0',versionTime:'2027-01-01T00:00:00Z',source:'goported-registry'});
+});
+test('expanded catalog rejects invalid parameters and untrusted upstream data',async()=>{
+  const never=()=>assert.fail('invalid query must not fetch');
+  for(const path of ['repositories?offset=-1','repositories?limit=101','modules?offset=10001','repository?name=../alpha','repository?name=alpha&name=beta','versions?module=external.com/alpha','latest?module=goported.com/alpha/v1','dependencies?id=alpha&direction=both'])
+    await assert.rejects(readCatalog(url(path),never),{status:400});
+  await assert.rejects(readCatalog(url('repository?name=alpha'),async()=>Response.json({name:'beta'})),{status:502});
+  await assert.rejects(readCatalog(url('modules'),async()=>Response.json({modules:[{path:'external.com/alpha',source:'published-r2'}]})),{status:502});
+  await assert.rejects(readCatalog(url('latest?module=goported.com/alpha'),async()=>Response.json({Version:'v2.0.0',Time:'2027-01-01'})),{status:502});
+  await assert.rejects(readCatalog(url('versions?module=goported.com/alpha'),async()=>new Response('v1.0.0\nv1.0.0')), {status:502});
+  await assert.rejects(readCatalog(url('repository?name=unknown'),async()=>new Response('private',{status:404})),{status:404});
+});

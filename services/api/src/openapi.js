@@ -52,6 +52,23 @@ export function renderOpenAPI(){
   paths['/v1/catalog/packages']={get:{summary:'Search public package metadata',parameters:[catalogQ(false),{name:'library',in:'query',schema:text(64)},catalogLimit(100,50)],responses:{200:result(catalogList('CatalogPackage'),'Public packages'),...errors(400,429,502,503)}}};
   paths['/v1/catalog/package']={get:{summary:'Get a public package by import path',parameters:[{name:'id',in:'query',required:true,schema:text(300)}],responses:{200:result(ref('CatalogPackage'),'Public package'),...errors(400,404,429,502,503)}}};
   paths['/v1/catalog/docs']={get:{summary:'Find public documentation symbols',parameters:[catalogQ(true),catalogLimit(50,20)],responses:{200:result(catalogList('CatalogDoc'),'Public documentation snippets'),...errors(400,429,502,503)}}};
+  schemas.CatalogRepository={type:'object',properties:{name:text(63),description:publicText(600),gitUrl:{type:'string',format:'uri'},modules:{type:'array',items:text(128),description:'Associated module paths; not proof that versions are published.'},source:{enum:['hosted-git','git-catalog']}}};
+  schemas.CatalogModule={type:'object',properties:{module:text(128),source:{enum:['public-go-proxy','published-r2']},historicalSource:{enum:['public-go-proxy',null]}}};
+  schemas.CatalogDependency={type:'object',properties:{id:text(300),importPath:text(300)}};
+  const pageSchema=(items,extra={})=>({type:'object',properties:{items:{type:'array',items},total:{type:'integer',description:'Number of matching records in the returned upstream index.'},limit:{type:'integer'},offset:{type:'integer'},...extra}});
+  const pageParams=[catalogLimit(100,50),{name:'offset',in:'query',schema:{type:'integer',minimum:0,maximum:10000,default:0}}];
+  const moduleParam={name:'module',in:'query',required:true,schema:text(128)};
+  const platformErrors=errors(400,404,429,502,503);
+  for(const [route,summary,model,source] of [
+    ['repositories','Search first-party Git repository metadata','CatalogRepository','goported-git'],
+    ['modules','Search published module registry metadata','CatalogModule','goported-registry']
+  ]){
+    paths['/v1/catalog/'+route]={get:{summary,parameters:[{name:'q',in:'query',schema:text(128)},...pageParams],responses:{200:result(pageSchema(ref(model),{source:{const:source}}),'Public metadata'),...platformErrors}}};
+  }
+  paths['/v1/catalog/repository']={get:{summary:'Get public Git repository metadata by name',parameters:[{name:'name',in:'query',required:true,schema:text(63)}],responses:{200:result(ref('CatalogRepository'),'Public repository'),...platformErrors}}};
+  paths['/v1/catalog/dependencies']={get:{summary:'List direct or reverse package dependencies',parameters:[{name:'id',in:'query',required:true,schema:text(300)},{name:'direction',in:'query',schema:{enum:['imports','importedBy'],default:'imports'}},...pageParams],responses:{200:result(pageSchema(ref('CatalogDependency'),{id:text(300),direction:{enum:['imports','importedBy']}}),'Public dependency metadata'),...platformErrors}}};
+  paths['/v1/catalog/versions']={get:{summary:'List published module versions in registry order',parameters:[moduleParam,...pageParams],responses:{200:result(pageSchema(text(128),{module:text(128),source:{const:'goported-registry'},order:{const:'registry-ascending'}}),'Published versions'),...platformErrors}}};
+  paths['/v1/catalog/latest']={get:{summary:'Get latest published module version and timestamp',parameters:[moduleParam],responses:{200:result({type:'object',properties:{module:text(128),version:text(128),versionTime:{type:'string',format:'date-time'},source:{const:'goported-registry'}}},'Latest published version'),...platformErrors}}};
   for(const [kind,description] of Object.entries(descriptions)){
     const schemaName = kind[0].toUpperCase()+kind.slice(1)+'Input';
     const fields = {title:text(160),package:text(240),summary:text(2000),version:optional('string',100),
@@ -78,7 +95,7 @@ export function renderOpenAPI(){
     };
     paths[base+'/{id}/review']={parameters:[idParam],post:{security,summary:'Review a pending submission',description:'Requires submissions:review and a non-owner reviewer. Approval records a review decision only; never publishes or executes a submission.',parameters:[etag],requestBody:{required:true,content:content(ref('Review'))},responses:{...itemResponse,...errors(413,415)}}};
   }
-  return {openapi:'3.1.0',info:{title:'GoPorted Contribution API',version:'1.0.0',description:'Standalone moderated contribution workflow; separate from website API routes.'},
+  return {openapi:'3.1.0',info:{title:'GoPorted Developer API',version:'1.1.0',description:'Public catalog and registry metadata plus standalone moderated contribution workflows.'},
     servers:[{url:'https://api.goported.com'}],paths,
     components:{securitySchemes:{bearerAuth:{type:'http',scheme:'bearer'}},schemas}};
 }

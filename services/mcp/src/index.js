@@ -1,10 +1,20 @@
 import { MODERN, LEGACY, VERSIONS, SERVER_INFO, CAPABILITIES, INSTRUCTIONS, MCPError, invalid, has, isObject, rpcError, readLimited, validateEnvelope, complete } from './protocol.js';
 import { toolList, callTool, catalog, ToolError } from './tools.js';
+import { portalServiceCss, portalHeader, wantsHTML } from '../../shared/portal-theme.mjs';
 
 const ALLOWED_ORIGINS = ['https://goported.com', 'https://www.goported.com', 'https://mcp.goported.com'];
 const MAX_REQUEST=64*1024;
 const RESOURCE={uri:'goported://catalog', name:'GoPorted catalog', description:'Public library summaries and parity metadata.',mimeType:'application/json'};
 const DOCS={uri:'goported://mcp-guide',name:'GoPorted MCP guide',description:'Service capabilities and review workflow instructions.',mimeType:'text/plain'};
+const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function landing(origin){
+  const group=(readOnly)=>toolList.filter(t=>t.annotations.readOnlyHint===readOnly).map(t=>'<li><code>'+escapeHTML(t.name)+'</code><p>'+escapeHTML(t.description)+'</p></li>').join('');
+  const css='*{box-sizing:border-box}a{color:var(--link)}.panel{border:1px solid var(--edge);background:var(--glass);border-radius:12px;padding:20px;margin:16px 0}p{color:var(--fg-muted)}code{overflow-wrap:anywhere}pre{overflow:auto;padding:12px;background:var(--bg-2);border-radius:7px}ul{list-style:none;padding:0}li{padding:12px 0;border-bottom:1px solid var(--edge)}li p{margin:4px 0 0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.cols{grid-template-columns:1fr}}';
+  const headers=responseHeaders(origin);
+  headers.set('Content-Type','text/html; charset=utf-8');headers.set('Vary','Accept, Origin');
+  headers.set('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
+  return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GoPorted MCP</title><style>'+portalServiceCss+css+'</style></head><body class="portal-service">'+portalHeader('mcp')+'<main class="portal-service-main" id="service-main"><h1>GoPorted MCP</h1><p>Connect your MCP client to GoPorted package documentation, Git and registry metadata, and moderated contributions.</p><section class="panel"><h2>Connect a client</h2><p>Use Streamable HTTP. Public tools require no token; contribution tools require a scoped GoPorted bearer token.</p><pre>'+escapeHTML('https://mcp.goported.com/mcp')+'</pre><a href="/tools">Tool schemas (JSON)</a> · <a href="/health">Health</a> · <a href="https://api.goported.com/openapi.json">REST API specification</a></section><div class="cols"><section class="panel"><h2>Read-only tools</h2><p>Personal submission status tools require authentication.</p><ul>'+group(true)+'</ul></section><section class="panel"><h2>Contribution tools</h2><ul>'+group(false)+'</ul></section></div></main></body></html>',{headers});
+}
 function responseHeaders(origin) {
   const headers=new Headers({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Vary':'Origin'});
   if(origin){headers.set('Access-Control-Allow-Origin',origin);headers.set('Access-Control-Allow-Methods','POST, GET, OPTIONS');headers.set('Access-Control-Allow-Headers','Content-Type, Authorization, Accept, MCP-Protocol-Version, Mcp-Method, Mcp-Name');headers.set('Access-Control-Expose-Headers','WWW-Authenticate, MCP-Protocol-Version');}
@@ -57,8 +67,10 @@ export async function handle(request,env={}) {
       } catch { return respond({error:'Service temporarily unavailable'},503,origin); }
     }
   }
+  if (request.method==='GET' && url.pathname==='/tools')return respond({tools:toolList},200,origin);
   if (request.method==='GET' && (url.pathname==='/' || url.pathname==='/health')) {
-    return respond({service:'GoPorted MCP',status:'ok',endpoint:'https://mcp.goported.com/mcp',protocolVersions:VERSIONS},200,origin);
+    if(url.pathname==='/'&&wantsHTML(request))return landing(origin);
+    return respond({service:'GoPorted MCP',status:'ok',endpoint:'https://mcp.goported.com/mcp',protocolVersions:VERSIONS,toolCount:toolList.length,tools:'/tools'},200,origin,url.pathname==='/'?{'Vary':'Accept, Origin'}:{});
   }
   if(url.pathname!=='/mcp' && url.pathname!=='/')return respond({error:'Not found'},404,origin);
   if(request.method==='OPTIONS') return respond(null,204,origin);

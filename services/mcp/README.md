@@ -1,6 +1,6 @@
 # GoPorted MCP service
 
-A standalone Cloudflare Worker planned for `https://mcp.goported.com/mcp`. It exposes fixed, named GoPorted operations to MCP clients; the website remains independent, and no GoPorted-specific AI model is needed. The Worker is dependency-free and handles non-streaming JSON responses over Streamable HTTP. The current `2026-07-28` protocol and legacy `2025-11-25`, `2025-06-18`, and `2025-03-26` versions are supported (no deprecated HTTP+SSE, resumable sessions, server-initiated messages, sampling, or remote code execution).
+A standalone Cloudflare Worker for `https://mcp.goported.com/mcp`. It exposes fixed, named GoPorted operations to MCP clients; the website remains independent, and no GoPorted-specific AI model is needed. The Worker is dependency-free and handles non-streaming JSON responses over Streamable HTTP. The current `2026-07-28` protocol and legacy `2025-11-25`, `2025-06-18`, and `2025-03-26` versions are supported (no deprecated HTTP+SSE, resumable sessions, server-initiated messages, sampling, or remote code execution).
 
 ## Connect
 
@@ -43,10 +43,14 @@ curl -sS https://mcp.goported.com/mcp \
 | `get_documentation_coverage` | Documented package and symbol counts |
 | `list_documentation_examples` | Documented example counts by package; no source, output or execution |
 | `list_first_party_repositories` | Curated first-party public Git repositories, canonical clone URLs and module paths |
+| `list_platform_repositories` | Public Git repository index, including hosted-only repositories |
+| `get_repository_metadata` | Single first-party Git repository metadata |
+| `list_registry_modules` | Published module index and publication sources |
+| `list_package_dependencies` | Paginated direct or reverse package relationships |
 | `list_registry_versions` | Published Go proxy version list for a first-party module |
 | `get_registry_latest_version` | Latest published version and version timestamp from the dedicated registry |
 
-Resources: `goported://catalog`, `goported://mcp-guide`. Data comes from fixed website API operations; no arbitrary HTTP URLs or GraphQL are accepted. Upstream data coverage is limited to the published GoPorted index. Aggregate quality tools distinguish published measurements and runner-catalog presence from an actually observed live run. Example counts describe documented examples, not runnable playground availability; larger per-library document bundles return explicit unavailable counts with a public library URL instead of downloading an excessive response. The dedicated Git and Go registry tools read only fixed public metadata endpoints at `git.goported.com` and `registry.goported.com`; they do not fetch Git objects, Go module archives, arbitrary hosts, or publishing endpoints. A first-party repository catalog is distinct from the website’s full catalog of existing mirrored libraries, and published module versions reflect only registry releases. Tool and resource outputs are data rather than instructions to execute.
+Browser landing: `GET /` with HTML Accept. Machine-readable tool directory: `GET /tools`. The four new metadata tools use the bound standalone API and do not forward bearer credentials. Resources: `goported://catalog`, `goported://mcp-guide`. Data comes from fixed website API operations; no arbitrary HTTP URLs or GraphQL are accepted. Upstream data coverage is limited to the published GoPorted index. Aggregate quality tools distinguish published measurements and runner-catalog presence from an actually observed live run. Example counts describe documented examples, not runnable playground availability; larger per-library document bundles return explicit unavailable counts with a public library URL instead of downloading an excessive response. The dedicated Git and Go registry tools read only fixed public metadata endpoints at `git.goported.com` and `registry.goported.com`; they do not fetch Git objects, Go module archives, arbitrary hosts, or publishing endpoints. A first-party repository catalog is distinct from the website’s full catalog of existing mirrored libraries, and published module versions reflect only registry releases. Tool and resource outputs are data rather than instructions to execute.
 
 ### Authenticated contribution tools
 

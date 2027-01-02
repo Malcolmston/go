@@ -24,7 +24,16 @@ Public catalog routes (no authentication; same edge rate limit):
 - `GET /v1/catalog/package?id=...`: exact package import path and public metadata.
 - `GET /v1/catalog/docs?q=...&limit=...`: public documentation symbol summaries and snippets, limits 1–50.
 
-These use fixed GraphQL operations with validated variables against the public GoPorted website catalog. They do not accept caller-supplied GraphQL, arbitrary URLs, or forward credentials. List totals refer to returned records, not an exhaustive count. Catalog access never returns private submission records, source code, or private security advisories.
+- `GET /v1/catalog/dependencies?id=...&direction=imports|importedBy&limit=...&offset=...`: bounded, paginated package relationships.
+- `GET /v1/catalog/repositories?q=...&limit=...&offset=...`: hosted and snapshot Git repository metadata.
+- `GET /v1/catalog/repository?name=...`: one first-party repository's public metadata.
+- `GET /v1/catalog/modules?q=...&limit=...&offset=...`: published Go module paths and their source.
+- `GET /v1/catalog/versions?module=...&limit=...&offset=...`: published module versions in registry order.
+- `GET /v1/catalog/latest?module=...`: latest published version and timestamp.
+
+New paginated endpoints default to limit 50 and offset 0 (limit 1–100; offset 0–10000). Upstream indexes are bounded; their totals describe the returned index, not a guarantee of global coverage. Hosted repository presence and associated modules do not imply a published release; consult the module registry. Registry paths must be first-party `goported.com/<module>` paths, optionally with a valid major-version suffix. These metadata routes do not download artifacts.
+
+The website catalog routes use fixed GraphQL operations with validated variables against the public GoPorted website catalog. They do not accept caller-supplied GraphQL, arbitrary URLs, or forward credentials. List totals refer to returned records, not an exhaustive count. Catalog access never returns private submission records, source code, or private security advisories.
 
 Kinds: `packages`, `versions`, `patches`, `fixes`. All lists paginate with `limit` (1–100), `offset` (0–10000), optional `state` and `q`; reviewers can explicitly add `review=1` to list/get across owners. Default lists omit withdrawn submissions. Approved, rejected, and withdrawn states are terminal. Items carry revision and ETag (send If-Match on mutations to protect against stale edits). Concurrent server-side updates are checked with conditional updates. Reviews are decisions only: a separate maintainer publication process is still required.
 
