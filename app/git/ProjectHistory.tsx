@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { withBase } from '../../src/basePath';
 import { AceCode } from '../../src/components/AceCode';
 import { LIBS } from '../../src/data';
-import { GO_GIT, repositoryPage } from '../../src/services';
+import { repositoryPage } from '../../src/services';
 import './project-history.css';
 
 type OpenRef = (ref: string) => string;
@@ -14,12 +14,6 @@ type ReleaseProps = {
   openRef: OpenRef;
 };
 type Versions = { versions: string[]; latest: string | null };
-type PipelineProps = {
-  runs: { sha: string; version: string; label: string; dry: boolean; updated: number }[] | undefined;
-  hash: string;
-  ciLink: string | undefined;
-  openRef: OpenRef;
-};
 
 export function Releases(props: ReleaseProps) {
   return <ReleaseList key={props.id} {...props} />;
@@ -79,62 +73,6 @@ function ReleaseList({ id, refs, openRef }: ReleaseProps) {
                   </div>
                   <div id={panel} hidden={!active}>
                     {active && <AceCode language="sh" label="Terminal" text={command + ' goported.com/' + id + '@' + version} />}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </>}
-    </section>
-  );
-}
-
-const timestamp = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-});
-
-function runStatus(label: string) {
-  if (label.endsWith('failed')) return 'circle-xmark';
-  if (['Published', 'Verified', 'Approved'].includes(label)) return 'circle-check';
-  return 'clock';
-}
-
-export function Pipelines({ runs, hash, ciLink, openRef }: PipelineProps) {
-  const recent = runs?.slice().sort((a, b) => b.updated - a.updated);
-  return (
-    <section className="git-records" aria-label="CI/CD">
-      <header>
-        <h2>CI/CD</h2>
-        <div className="git-record-links">
-          {ciLink && <a href={ciLink}>View configuration</a>}
-          <a href={GO_GIT + '/ci'} rel="noopener noreferrer" target="_blank">Open PortCI ↗</a>
-        </div>
-      </header>
-      {!recent ? <p role="status">Run history is unavailable. Check PortCI for the latest activity.</p> :
-        !recent.length ? <p role="status">No recent PortCI runs for this repository.{!ciLink &&
-          ' Add .goported/ci.yml to configure a pipeline.'}</p> : <>
-          <p>Recent runs by last update (UTC).{!recent.some(run => run.sha === hash) &&
-            ' No recent runs match this revision.'}{recent.some(run => run.dry) && ' Dry runs do not publish a release.'}</p>
-          <ol>
-            {recent.map(({ sha, version, label, dry, updated }, index) => {
-              const date = new Date(updated);
-              const icon = runStatus(label);
-              return (
-                <li key={sha + '-' + updated + '-' + index}>
-                  <div className="git-record-row">
-                    <strong className={'git-run-state git-state-' + icon}>
-                      <i aria-hidden="true" className={'fa-solid fa-' + icon} />{label}
-                    </strong>
-                    {dry && <span className="git-public">Dry run</span>}
-                    {sha === hash && <span className="git-record-flag">This revision</span>}
-                    {updated > 0 && Number.isFinite(date.valueOf()) &&
-                      <time dateTime={date.toISOString()}>{timestamp.format(date)}</time>}
-                  </div>
-                  <div className="git-run-source">
-                    <code>{version}</code>
-                    <a href={openRef(sha)} aria-label={'Browse commit ' + sha}>
-                      <i aria-hidden="true" className="fa-solid fa-code-commit" /> {sha.slice(0, 8)}
-                    </a>
                   </div>
                 </li>
               );

@@ -5,6 +5,21 @@ in Cloudflare Artifacts. The scheduler, approval API and publisher run in
 the goported-portci Worker. There are no GitHub Actions or GitHub webhooks
 in this path. Public Git pushes remain disabled.
 
+## Explore a pipeline
+
+Choose a recent run on the [PortCI dashboard](https://git.goported.com/ci)
+or open the CI/CD view for a module in [Git](https://goported.com/git).
+Replay highlights the recorded inputs and controller milestones in order.
+It runs locally in the browser, with no retry, approval or publication.
+The public feed records a combined validation result. It does not report
+individual command outcomes or timings.
+
+The module view also previews the plan from `.goported/ci.yml` at the selected
+commit. **Preview plan** shows configured stages, including the approval gate
+when present. **View pipeline JSON** exposes the nodes, edges and states behind
+either diagram. Drag cards to rearrange them or pan on the background. Use
+the wheel or zoom controls, arrow keys to pan and 0 to fit the diagram.
+
 ## Releasing a package
 
 1. Commit the [release definition](../../.goported/ci.yml), matching root
@@ -62,7 +77,7 @@ Use Node 24, Python 3.12 with PyYAML, Git and Go 1.25.2 from the site root.
 ```sh
 python3 tools/portci/portci.py check --release
 python3 -m unittest discover -s tools/portci
-node --test services/portci/*.test.mjs services/go-discovery/*.test.mjs services/git-edge/test/*.test.mjs
+node --test services/shared/portci-model.test.mjs services/portci/*.test.mjs services/go-discovery/*.test.mjs services/git-edge/test/*.test.mjs
 python3 services/portci/rollout.py --file .goported/ci.yml --verify --jobs 4
 node services/portci/replay-e2e.mjs
 ```

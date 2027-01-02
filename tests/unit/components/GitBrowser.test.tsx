@@ -32,8 +32,9 @@ function start(hash = '', unavailable = false, ciSha = '') {
     const base = { ref: selected, hash, refs, hasMore: false };
     if (params.get('view') === 'activity') {
       activities.push(params);
-      return Response.json({ ...base,
-        run: ciSha ? { sha: ciSha, version: 'v0.6.0', label: 'Verified', dry: true } : undefined,
+      const run = ciSha ? { sha: ciSha, version: 'v0.6.0', label: 'Verified', dry: true } : undefined;
+      return Response.json({ ...base, run,
+        runs: run ? [{ ...run, updated: Date.UTC(2026, 5, 3) }] : [],
         activity: {
         sampleSize: 4, uniqueAuthors: 2,
         authors: [{ name: 'Taylor', count: 3 }, { name: 'Morgan', count: 1 }],
@@ -101,7 +102,10 @@ describe('Git browser', () => {
     expect(screen.getByLabelText('README.md')).toHaveTextContent('go 1.23');
     expect(screen.getByRole('link', { name: 'Releases' })).toHaveAttribute('href', expect.stringContaining('view=releases'));
     await user.click(screen.getByRole('link', { name: 'CI/CD' }));
-    expect(await screen.findByRole('link', { name: 'View configuration' })).toBeVisible();
+    const config = await screen.findByRole('link', { name: 'View configuration' });
+    expect(config).toHaveAttribute('href', '/git#repo-express?view=file&path=.goported%2Fci.yml&ref=' + release.hash);
+    await waitFor(() => expect(requests.at(-1)?.get('path')).toBe('.goported/ci.yml'));
+    expect(requests.at(-1)?.get('ref')).toBe(release.hash);
   });
 
   it('restores stars after remounting and filters them without loading any repository', async () => {
@@ -127,14 +131,18 @@ describe('Git browser', () => {
 
   it('shows a labeled dry run badge only at the exact checked revision', async () => {
     const user = userEvent.setup();
-    start('#repo-express', false, release.hash);
+    const { requests, activities } = start('#repo-express', false, release.hash);
     expect(await screen.findByText(/Recent release/)).toBeVisible();
     expect(screen.queryByRole('link', { name: /CI\/CD Verified/ })).toBeNull();
     await user.click(screen.getByRole('link', { name: 'Branches & tags' }));
     await user.click(await screen.findByRole('link', { name: /v0\.6\.0 Tag/ }));
     const badge = await screen.findByRole('link', { name: /CI\/CD Verified · Dry run/ });
-    expect(badge).toHaveAttribute('href', 'https://git.goported.com/ci');
+    expect(badge).toHaveAttribute('href', '/git#repo-express?view=pipelines&ref=' + encodeURIComponent(release.name));
     expect(screen.getByRole('link', { name: 'Pipeline configuration' })).toBeVisible();
+    await user.click(badge);
+    expect(await screen.findByRole('button', { name: /View run for v0.6.0/, pressed: true })).toBeVisible();
+    expect(activities).toHaveLength(2);
+    expect(requests.some(params => params.get('path') === '.goported/ci.yml')).toBe(false);
   });
 
   it('links to PortCI only at a revision that contains its configuration', async () => {
