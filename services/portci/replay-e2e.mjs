@@ -88,7 +88,7 @@ function copyFixture() {
     '.goported/ci.yml','app/api/module-discovery/modules.json',
     'services/shared/portal-theme.mjs','services/shared/portal-tokens.mjs','services/shared/portci-model.mjs',
     'services/portci/schema.sql','services/portci/controller.mjs','services/portci/dashboard.mjs',
-    'services/portci/publish.mjs','services/portci/legacy-tags.json',
+    'services/portci/publish.mjs','services/portci/trace.mjs','services/portci/legacy-tags.json',
     'services/git-edge/hosted-repos.json','services/git-edge/legacy-versions.json',
     'services/git-edge/src.mjs','services/git-edge/browser.mjs','services/git-edge/browser-style.mjs',
     'services/git-edge/repository-browser.mjs','services/git-edge/repository-catalog.json',

@@ -11,8 +11,17 @@ Choose a recent run on the [PortCI dashboard](https://git.goported.com/ci)
 or open the CI/CD view for a module in [Git](https://goported.com/git).
 Replay highlights the recorded inputs and controller milestones in order.
 It runs locally in the browser, with no retry, approval or publication.
-The public feed records a combined validation result. It does not report
-individual command outcomes or timings.
+Select a node or numbered row for the recorded command lines, elapsed times,
+exit codes and merged stdout/stderr. Elapsed time sums the measured operations
+in that node. It excludes queue time and waiting for approval. A timeout has
+no exit code. Worker operations have an event log instead of a shell command.
+Older runs retain their original error and have no retroactive command logs.
+
+The command supervisor reads a rolling 16 KiB tail, strips terminal controls
+and redacts likely credentials before returning up to 2,048 characters per
+command. It prioritizes the failed command when fitting the 56 KiB payload.
+All retained logs are public. Keep sensitive information out of test output.
+Paths under the temporary working directory appear as `$WORK`.
 
 The module view also previews the plan from `.goported/ci.yml` at the selected
 commit. **Preview plan** shows configured stages, including the approval gate
@@ -50,6 +59,10 @@ the wheel or zoom controls, arrow keys to pan and 0 to fit the diagram.
   YAML presence and main-branch blockers. GET /ci/runs lists up to 150 runs
   with pending releases first. A configured repository still needs to pass
   validation and approval on its release tag.
+- GET /ci/runs/{id}/trace returns the public pipeline model for one run.
+  D1 stores the current validation and publication attempts in run_traces.
+  New attempts supersede earlier logs for that phase. The list only returns
+  a presence flag so loading history doesn't download every command log.
 - POST /ci/runs/{id}/approve accepts `{"commit":"<sha>","digest":"<digest>"}`.
   POST /ci/runs/{id}/retry accepts the same payload for a publication failure
   or just the commit for a failed validation. Both require the owner's bearer
@@ -95,8 +108,12 @@ YAML, and verifies the public remote.
 
 ## Deploy
 
-Use authorized Wrangler from the site root. Apply the D1 schema before the
-initial deployment.
+Use authorized Wrangler from the site root. Apply the idempotent D1 schema before
+deploying the trace reader, including on existing installations. The
+`PortCI runner image` workflow builds and tests the runner on native Linux,
+then exports an OCI artifact with a one-day retention period. Verify its
+checksums, upload the tested image to the managed registry and confirm the
+manifest digest before pinning it in the Worker configuration.
 
 ```sh
 wrangler d1 execute goported-portci --remote --file services/portci/schema.sql

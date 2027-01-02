@@ -101,8 +101,8 @@ function fixture(t) {
         const job = await req.json()
         data.jobs.push(job)
         if (data.unavailable>0) {data.unavailable--;return new Response(null,{status:503})}
-        if (data.fail) return Response.json({ok:false, error:'go.test failed'}, {status:422})
-        return Response.json({ok:true, dryRun:job.dryRun ?? false, source, files})
+        if (data.fail) return Response.json({ok:false, error:'go.test failed',trace:data.trace}, {status:422})
+        return Response.json({ok:true, dryRun:job.dryRun ?? false, source, files, trace:data.trace})
       }
     })}
   }
@@ -131,7 +131,7 @@ function fixture(t) {
     }), env)
   }
   return Object.assign(data, {
-    run, approve:act.bind(null, 'approve'), retry:act.bind(null, 'retry'),
+    sql, env, run, approve:act.bind(null, 'approve'), retry:act.bind(null, 'retry'),
     tick:(when=0) => tick(env, when),
     status:path => handle(new Request('https://git.goported.com/ci/' + path, {headers}), env),
     approval:() => sql.prepare('SELECT * FROM approvals').get(),
@@ -299,4 +299,61 @@ test('only the two read-only dashboard assets are authorized by the page policy'
     assert.equal((await request('POST')).status, 405)
   }
   assert.equal((await f.status('unknown.js')).status, 404)
+})
+
+const step = {
+  label:'go.test', command:'go test -count=1 ./...', log:'TestParse failed at main_test.go:44',
+  durationMs:1250, exitCode:1, status:'failed', error:'go.test failed (exit 1)'
+}
+
+test('command diagnostics belong to a single attempt and stay out of HTML and summary feeds', async t => {
+  const f=fixture(t)
+  f.fail=true
+  f.trace=[{...step, owner:'hidden', env:'hidden', files:'hidden'}]
+  await f.tick()
+  const row=f.run(), path='runs/'+row.id+'/trace'
+  const feed=await (await f.status('runs')).json()
+  assert.equal(feed.runs[0].traced,1)
+  assert.ok(!JSON.stringify(feed).includes('TestParse'))
+  assert.ok(!(await (await f.status('')).text()).includes('TestParse'))
+  const response=await f.status(path)
+  assert.equal(response.headers.get('access-control-allow-origin'),'https://goported.com')
+  const {model}=await response.json()
+  assert.equal(model.traceId,undefined)
+  assert.ok(!JSON.stringify(model).includes('hidden'))
+  const node=model.nodes.find(n=>n.id==='validate')
+  assert.equal(node.durationMs,1250)
+  assert.deepEqual(node.trace,[step])
+  assert.equal(node.error,step.error)
+  assert.equal(model.nodes.find(n=>n.id==='receipt').status,'skipped')
+  assert.equal((await f.status('runs/'+crypto.randomUUID()+'/trace')).status,404)
+  assert.equal((await handle(new Request('https://git.goported.com/ci/'+path,{method:'POST'}),f.env)).status,405)
+  assert.equal((await f.retry()).status,202)
+  assert.ok(!(await (await f.status(path)).text()).includes('TestParse'))
+  f.fail=false
+  f.trace=[{label:'go.verify',command:'go mod verify',log:'all modules verified',durationMs:5,exitCode:0,status:'done'}]
+  await f.tick()
+  await f.approve()
+  await f.tick()
+  const published=(await (await f.status(path)).json()).model
+  assert.equal(published.nodes.find(n=>n.id==='validate').trace[0].log,'all modules verified')
+  assert.equal(published.nodes.find(n=>n.id==='publish').trace.length,5)
+  assert.ok(!JSON.stringify(published).includes('TestParse'))
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM run_traces').get().n,2)
+})
+
+test('staging failures are attributed to the receipt, including a partial log', async t => {
+  const f=fixture(t)
+  f.fail=true
+  f.trace=[{...step,label:'go.stage (source and public Go checksum)',error:'go.stage timeout',
+    command:'portci-stage', log:'checking checksums', exitCode:null, truncated:true}]
+  await f.tick()
+  const {model}=await (await f.status('runs/'+f.run().id+'/trace')).json()
+  const node=id=>model.nodes.find(n=>n.id===id)
+  assert.equal(node('validate').status,'done')
+  assert.equal(node('receipt').status,'failed')
+  assert.equal(node('receipt').error,'go.stage timeout')
+  assert.equal(node('receipt').trace[0].exitCode,null)
+  assert.equal(node('receipt').trace[0].truncated,true)
+  assert.equal(node('publish').status,'skipped')
 })

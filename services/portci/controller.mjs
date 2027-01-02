@@ -3,6 +3,7 @@ import historical from '../git-edge/legacy-versions.json' with {type:'json'}
 import tags from './legacy-tags.json' with {type:'json'}
 import {publish,stageReceipt} from './publish.mjs'
 import {dashboard,dashboardClient} from './dashboard.mjs'
+import {observe,recordFailure,recordRunner,traceResponse,traceStatement} from './trace.mjs'
 
 const enc = new TextEncoder()
 const sql = (env, query, ...args) => args.length ? env.DB.prepare(query).bind(...args) : env.DB.prepare(query)
@@ -30,15 +31,21 @@ async function config(repo, ref) {
   requireOK(blob && blob.size > 0 && blob.size <= 65536, 'Missing or oversized .goported/ci.yml')
   return new TextDecoder('utf-8',{fatal:true}).decode(await blob.arrayBuffer())
 }
-async function current(env,run,withConfig=false) {
+async function current(env,run,withConfig=false,entries) {
   requireOK(repos.includes(run.repo) && moduleName(run.repo,run.version)===run.module && SHA.test(run.sha),'Invalid release identity')
   requireOK(run.dry===1 || !(historical[run.module]?.includes(run.version) || tags[run.repo]?.includes(run.version)), 'Historical version reserved')
   const repo = await env.HOSTED_GIT.get(run.repo)
   try {
     const ref = tagName(run.version)
-    const page = await repo.listRefs({prefix:ref,limit:100})
-    requireOK(refSHA(page.refs.find(x=>x.name===ref))===run.sha,'Tag moved or disappeared')
-    if (withConfig) return await config(repo,run.dry ? 'main' : run.sha)
+    const page = await observe(entries,'tag','Read Git tag',() => repo.listRefs({prefix:ref,limit:100}), 'Read ' + ref)
+    await observe(entries,'commit','Verify revision',() => {
+      requireOK(refSHA(page.refs.find(x=>x.name===ref))===run.sha,'Tag moved or disappeared')
+    }, 'The tag resolves to ' + run.sha)
+    if (withConfig) {
+      const revision=run.dry ? 'main' : run.sha
+      return await observe(entries,'config','Read pipeline definition',() => config(repo,revision),
+        data => 'Read .goported/ci.yml at ' + revision + ' (' + enc.encode(data).length + ' bytes)')
+    }
   } finally { repo[Symbol.dispose]?.() }
 }
 
@@ -109,42 +116,54 @@ async function dispatch(env,body) {
   throw new Problem('Runner unavailable after transport retries')
 }
 
-async function validate(env,run) {
-  const config=await current(env,run,true)
+async function validate(env,run,entries) {
+  const config=await current(env,run,true,entries)
   const identity={module:run.module,version:run.version,commit:run.sha}
   const response=await dispatch(env,JSON.stringify({...identity,config,dryRun:Boolean(run.dry)}))
   const result=await response.json()
+  recordRunner(entries,result?.trace)
   requireOK(response.ok && result.ok===true && result.dryRun===Boolean(run.dry),
     typeof result.error==='string' ? result.error.slice(0,160) : 'Runner validation failed')
   const input={...identity,source:result.source,files:result.files}
-  const receipt=await stageReceipt(input)
-  const digest=await hash(enc.encode(JSON.stringify(receipt)))
+  const digest=await observe(entries,'receipt','Verify release receipt',async () => {
+    const receipt=await stageReceipt(input)
+    return hash(enc.encode(JSON.stringify(receipt)))
+  }, value => 'Receipt SHA-256 ' + value)
   if (!run.dry) {
-    await current(env,run)
-    const object=await env.ARTIFACTS.put(key(run,digest),JSON.stringify(input))
-    requireOK(object,'Staging write failed')
+    await observe(entries,'receipt','Stage release',async () => {
+      await current(env,run)
+      const object=await env.ARTIFACTS.put(key(run,digest),JSON.stringify(input))
+      requireOK(object,'Staging write failed')
+    }, 'Stored the verified release for owner review.')
   }
   return {state:run.dry ? 'verified' : 'pending',digest}
 }
 
-async function promote(env,run) {
-  requireOK(run.dry===0 && run.owner===env.OWNER && run.approved && run.digest, 'Approval missing')
-  const audit=await sql(env,'SELECT * FROM approvals WHERE id=?',run.id).first()
-  requireOK(audit && audit.principal===run.owner && audit.at===run.approved && audit.sha===run.sha && audit.digest===run.digest,'Approval mismatch')
-  const stored=await env.ARTIFACTS.get(key(run,run.digest))
-  requireOK(stored,'Staged release missing')
-  const input=await stored.json()
-  requireOK(input.module===run.module && input.version===run.version && input.commit===run.sha,'Release identity changed')
-  const receipt=await stageReceipt(input)
-  requireOK(await hash(enc.encode(JSON.stringify(receipt)))===run.digest,'Staged bytes changed')
-  await current(env,run)
-  await publish(env.ARTIFACTS,input)
+async function promote(env,run,entries) {
+  const {input,receipt}=await observe(entries,'publish','Verify approval and staged bytes',async () => {
+    requireOK(run.dry===0 && run.owner===env.OWNER && run.approved && run.digest, 'Approval missing')
+    const audit=await sql(env,'SELECT * FROM approvals WHERE id=?',run.id).first()
+    requireOK(audit && audit.principal===run.owner && audit.at===run.approved && audit.sha===run.sha && audit.digest===run.digest,'Approval mismatch')
+    const stored=await env.ARTIFACTS.get(key(run,run.digest))
+    requireOK(stored,'Staged release missing')
+    const input=await stored.json()
+    requireOK(input.module===run.module && input.version===run.version && input.commit===run.sha,'Release identity changed')
+    const receipt=await stageReceipt(input)
+    requireOK(await hash(enc.encode(JSON.stringify(receipt)))===run.digest,'Staged bytes changed')
+    await current(env,run)
+    return {input,receipt}
+  }, 'Confirmed the approval, commit and receipt digest.')
+  await observe(entries,'publish','Publish to R2',() => publish(env.ARTIFACTS,input),
+    'Verified the release files and registry index.')
   const escaped=run.version.replace(/[A-Z]/g,c=>'!'+c.toLowerCase())
   for (const [ext,meta] of Object.entries(receipt.files)) {
     const url='https://repository.goported.com/'+run.module+'/@v/'+escaped+'.'+ext
-    const r=await fetch(url,{redirect:'error',cache:'no-store'})
-    requireOK(r.ok && r.headers.get('x-goported-source')==='published-r2' &&
-      await hash(await r.arrayBuffer())===meta.sha256,'Registry read-back failed for .'+ext)
+    await observe(entries,'publish','Verify registry .'+ext,async () => {
+      const r=await fetch(url,{redirect:'error',cache:'no-store'})
+      requireOK(r.ok && r.headers.get('x-goported-source')==='published-r2' &&
+        await hash(await r.arrayBuffer())===meta.sha256,'Registry read-back failed for .'+ext)
+      return r.status
+    }, code => 'GET ' + url + ' returned HTTP ' + code + '. SHA-256 matched.')
   }
   return {state:'published',digest:run.digest}
 }
@@ -160,15 +179,20 @@ async function work(env) {
   const claim=await sql(env,'UPDATE runs SET state=?, lease=?, updated=?, error=NULL WHERE id=? AND state=? AND updated=?',
     publishing?'publishing':'validating',lease,now,row.id,row.state,row.updated).run()
   if (claim.meta.changes!==1) return
+  const entries=[]
   let result,error=null
-  try { result=await (publishing ? promote(env,row) : validate(env,row)) }
+  try { result=await (publishing ? promote(env,row,entries) : validate(env,row,entries)) }
   catch (e) {
     console.error('PortCI job',row.id,String(e).slice(0,230))
     result={state:publishing?'publish_failed':'failed',digest:row.digest}
     error=e instanceof Problem ? e.message : (publishing?'Publication or verification failed':'Runner or staging unavailable')
+    recordFailure(entries,publishing ? 'publish' : 'validate',error)
   }
-  const finished=await sql(env,'UPDATE runs SET state=?, digest=?, error=?, lease=NULL, updated=? WHERE id=? AND lease=?',
-    result.state,result.digest,error,Date.now(),row.id,lease).run()
+  const [,finished]=await env.DB.batch([
+    traceStatement(env.DB,row.id,lease,publishing,entries),
+    sql(env,'UPDATE runs SET state=?, digest=?, error=?, lease=NULL, updated=? WHERE id=? AND lease=?',
+      result.state,result.digest,error,Date.now(),row.id,lease)
+  ])
   if (finished.meta.changes===1 && result.state==='published') {
     await env.ARTIFACTS.delete(key(row,row.digest))
   }
@@ -222,6 +246,8 @@ export async function handle(request,env,viewSource) {
   const path=url.pathname, match=path.match(/^\/ci\/runs\/([a-f0-9-]{36})\/(approve|retry)$/)
   if (match && request.method==='POST') return mutation(request,env,match[1],match[2])
   if (!['GET','HEAD'].includes(request.method)) return json({error:'Method not allowed'},405)
+  const trace=path.match(/^\/ci\/runs\/([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})\/trace$/)
+  if (trace) return traceResponse(env,trace[1],request)
   if (path==='/ci/view.js' || path==='/ci/dashboard.js') {
     const body=path==='/ci/view.js' ? viewSource : dashboardClient
     return new Response(request.method==='HEAD' ? null : body,{headers:{
@@ -233,12 +259,13 @@ export async function handle(request,env,viewSource) {
   coverage.total=repos.length
   if (path==='/ci/health') return json({service:'PortCI',coverage})
   if (path==='/ci/repos') return json({coverage,repos:(await sql(env,'SELECT * FROM repos ORDER BY repo').all()).results})
-  const runs=(await sql(env,`SELECT id,repo,module,version,sha,state,dry,digest,created,updated,approved,error
+  const runs=(await sql(env,`SELECT id,repo,module,version,sha,state,dry,digest,created,updated,approved,error,
+    EXISTS(SELECT 1 FROM run_traces WHERE run_id=runs.id) AS traced
     FROM runs ORDER BY (state='pending') DESC,updated DESC LIMIT 150`).all()).results
   if (path==='/ci/runs') return json({coverage,runs})
   const issues=(await sql(env,'SELECT repo,problem FROM repos WHERE problem IS NOT NULL ORDER BY problem,repo').all()).results
   return new Response(dashboard(runs,coverage,issues),{headers:{
     'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff',
-    'content-security-policy':"default-src 'none'; script-src https://git.goported.com/ci/view.js https://git.goported.com/ci/dashboard.js; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    'content-security-policy':"default-src 'none'; connect-src https://git.goported.com/ci/runs/; script-src https://git.goported.com/ci/view.js https://git.goported.com/ci/dashboard.js; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   }})
 }

@@ -6,7 +6,7 @@ const icons = {
   pipeline: 'M8 6h12M8 18h12M4 9v6M1 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M1 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
   play: 'M6 4l13 8-13 8z', pause: 'M8 5v14M16 5v14', next: 'M5 5l10 7-10 7zM19 5v14',
   reset: 'M3 11a9 9 0 1 1 2 7M3 4v7h7', plus: 'M5 12h14M12 5v14', minus: 'M5 12h14',
-  fit: 'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6'
+  close: 'M6 6l12 12M18 6L6 18', fit: 'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6'
 }
 const cardWidth = 204, cardHeight = 80
 const clamp = (number, min, max) => Math.min(max, Math.max(number, min))
@@ -54,7 +54,122 @@ function jsonView(root, model) {
   pre.append(source.slice(index))
 }
 
+let nextInspector = 0
+
+function elapsed(ms) {
+  if (!Number.isFinite(ms) || ms < 0) return ''
+  if (ms < 1000) return ms + ' ms'
+  const hundredths = Math.round(ms / 10)
+  const minutes = Math.floor(hundredths / 6000)
+  return (minutes ? minutes + ' min ' : '') + (hundredths % 6000) / 100 + ' s'
+}
+
+// The controller also records operations that do not spawn a shell command.
+// Only display a command line when the runner actually supplied one.
+function recordView(list, record, reason, expand) {
+  const output = Boolean(record.log)
+  const item = attrs(html(list, output ? 'details' : 'div', 'record'), {'data-status':record.status})
+  const summary = html(item, output ? 'summary' : 'div', 'record-head')
+  const line = html(summary, 'span', 'record-line')
+  html(line, 'span', 'badge', record.label)
+  const exit = Number.isInteger(record.exitCode) ? 'Exit ' + record.exitCode : record.status
+  html(line, 'span', 'result', [exit, elapsed(record.durationMs)].filter(Boolean).join(' · '))
+  if (record.command) html(summary, 'code', 'command', record.command)
+  if (record.error && record.error !== reason) html(item, 'div', 'reason', record.error)
+  if (record.truncated) html(summary, 'span', 'clipped', 'Log truncated')
+  if (output) {
+    item.open = expand
+    attrs(html(item, 'pre', 'log', record.log), {tabindex:0, 'aria-label':record.label + ' log'})
+  } else if (record.command && !record.truncated) {
+    html(item, 'div', 'empty', record.log === '' ? 'No output' : 'Log unavailable')
+  }
+  return item
+}
+
+function inspect(panel, node, mode, close) {
+  const records = node.trace || []
+  const failed = records.find(record => record.status === 'failed')
+  const reason = node.error || failed?.error || (node.status === 'failed' && node.detail)
+  attrs(panel, {'aria-label':node.label + ' details', 'data-kind':node.kind, 'data-status':node.status})
+  const head = html(panel, 'div', 'inspector-head')
+  html(head, 'strong', '', node.label)
+  html(head, 'span', 'badge', node.status)
+  const duration = elapsed(node.durationMs)
+  if (duration) html(head, 'span', 'elapsed', 'Elapsed ' + duration)
+  button(head, 'Close stage details', 'close', close)
+  if (reason) html(panel, 'div', 'reason', reason)
+  if (mode === 'plan' || node.status === 'planned') {
+    html(panel, 'div', 'detail', node.detail)
+    if (node.commands?.length) {
+      html(panel, 'div', 'caption', 'Planned steps')
+      html(panel, 'pre', 'planned', node.commands.join('\n'))
+    }
+    return
+  }
+  if (!records.length) {
+    if (!reason) html(panel, 'div', 'detail', node.detail)
+    if (node.kind !== 'input' && node.id !== 'approval' && ['done','failed'].includes(node.status)) {
+      html(panel, 'div', 'empty', duration
+        ? 'No command logs were recorded for this stage.'
+        : 'Command logs and timing are unavailable for this stage.')
+    }
+    return
+  }
+  const list = attrs(html(panel, 'div', 'transcript'), {tabindex:0, role:'group', 'aria-label':'Execution log'})
+  // Keep chronology intact, starting at the failure when a long run has many checks.
+  for (const record of records) {
+    const item = recordView(list, record, reason, !failed || record === failed)
+    if (record === failed) list.scrollTop = item.offsetTop
+  }
+}
+
+// Load exactly one selected run. Switching rows aborts the read before the
+// old response can replace the new graph, including on a slow connection.
 export function mountPortCI(host, model) {
+  const id = model.traceId
+  if (model.mode !== 'run' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)) {
+    return renderFlow(host, model)
+  }
+  let controller, dispose, removed = false
+  const notice = attrs(html(host, 'div', 'loading'), {role:'status'})
+  async function load() {
+    dispose?.()
+    notice.textContent = 'Loading run details…'
+    controller = new AbortController()
+    const {signal} = controller
+    const timeout = setTimeout(() => controller.abort('timeout'), 7000)
+    let selected = model
+    try {
+      const res = await fetch('https://git.goported.com/ci/runs/' + id + '/trace', {
+        signal, credentials:'omit', redirect:'error', referrerPolicy:'no-referrer'
+      })
+      if (!res.ok) throw Error('Trace unavailable')
+      const data = await res.json()
+      if (data.id !== id || data.model?.mode !== 'run' || data.model.title !== model.title ||
+          !Array.isArray(data.model.nodes) || !data.model.nodes.length) throw Error('Different run')
+      if (signal.aborted) return
+      selected = data.model
+      notice.textContent = ''
+    } catch {
+      if (removed || (signal.aborted && signal.reason !== 'timeout')) return
+      notice.textContent = 'Couldn’t load the execution log. Showing the run summary. '
+      const retry = attrs(html(notice, 'button', '', 'Retry'), {type:'button'})
+      retry.addEventListener('click', load, {once:true})
+    } finally {
+      clearTimeout(timeout)
+    }
+    dispose = renderFlow(host, selected)
+  }
+  load()
+  return () => {
+    removed = true
+    controller.abort()
+    dispose?.()
+    notice.remove()
+  }
+}
+
+function renderFlow(host, model) {
   const root = html(host, 'div')
   root.className = 'pci'
   html(root, 'style', '', styles)
@@ -94,9 +209,11 @@ export function mountPortCI(host, model) {
     fill:'var(--accent)', 'fill-opacity':.12, rx:14})
   html(frame, 'div', 'hint', 'Drag to pan · Scroll to zoom · Select a stage for details')
   const live = attrs(html(frame, 'div', 'live'), {role:'status','aria-atomic':true})
+  const panel = attrs(html(root, 'section', 'inspector'), {id:'pci-inspector-' + ++nextInspector})
+  panel.hidden = true
   const steps = html(root, 'div', 'steps')
   const items = model.nodes.map((node, index) => {
-    const props = {'data-kind':node.kind, 'data-status':node.status, 'aria-pressed':false}
+    const props = {'aria-controls':panel.id, 'data-kind':node.kind, 'data-status':node.status, 'aria-pressed':false}
     const group = svg(world, 'g', {...props, class:'pci-node', 'data-index':index, role:'button', tabindex:0,
       'aria-label':node.label + ', ' + node.sub + ', ' + node.status})
     svg(group, 'title', {}, node.label + ' · ' + node.sub + '\n' + node.detail)
@@ -116,10 +233,8 @@ export function mountPortCI(host, model) {
     const body = html(row, 'span')
     html(body, 'strong', '', node.label)
     html(body, 'small', '', node.sub)
-    const detail = html(body, 'span', 'detail', node.detail)
-    detail.hidden = true
     html(row, 'span', 'badge', node.status)
-    row.addEventListener('click', () => select(index === current ? -1 : index))
+    row.addEventListener('click', () => select(!panel.hidden && row.nextElementSibling === panel ? -1 : index, row))
     group.addEventListener('keydown', event => {
       if (event.key !== 'Enter' && event.key !== ' ') return
       event.preventDefault()
@@ -127,7 +242,7 @@ export function mountPortCI(host, model) {
     })
     group.addEventListener('click', event => { if (event.detail === 0) select(index) })
     group.addEventListener('focus', () => { if (!drag) reveal(items[index]) })
-    return {node, group, mini, row, detail, index}
+    return {node, group, mini, row, index}
   })
   map.append(lens)
   const lookup = new Map(items.map(item => [item.node.id, item]))
@@ -204,13 +319,14 @@ export function mountPortCI(host, model) {
     }
   }
 
-  function highlight(index) {
+  function highlight(index, anchor) {
     current = index
+    panel.hidden = !anchor || index < 0
+    panel.replaceChildren()
     for (const item of items) {
       const active = item.index === index
       attrs(item.group, {'aria-pressed':active})
-      attrs(item.row, {'aria-pressed':active, 'aria-expanded':active})
-      item.detail.hidden = !active
+      attrs(item.row, {'aria-pressed':active, 'aria-expanded':active && !panel.hidden})
       item.group.classList.toggle('pci-soon', !!timer && item.index > index)
     }
     for (const {path,b} of edges) {
@@ -224,17 +340,30 @@ export function mountPortCI(host, model) {
       attrs(live, {'data-kind':focus.node.kind, 'data-status':focus.node.status})
       html(live, 'span', 'badge', (index + 1) + ' / ' + items.length + ' · ' + focus.node.status)
       html(live, 'strong', '', focus.node.label)
-      html(live, 'span', 'note', focus.node.detail)
+      if (panel.hidden) {
+        html(live, 'span', 'note', focus.node.detail)
+      } else {
+        // One inspector, adjacent to whichever control opened it. Playback
+        // updates the compact status only, without moving focus or scrolling.
+        anchor.after(panel)
+        inspect(panel, focus.node, model.mode, () => {
+          select(-1)
+          const trigger = anchor === frame ? focus.group : focus.row
+          trigger.focus({preventScroll:true})
+          trigger.scrollIntoView?.({block:'nearest'})
+        })
+        panel.scrollIntoView?.({block:'nearest'})
+      }
     }
   }
-  function select(index) {
+  function select(index, anchor = frame) {
     clearInterval(timer)
     timer = undefined
     const label = index < 0 || index === items.length - 1 ? replayLabel : 'Resume'
     playLabel.textContent = label
     attrs(play, {'aria-label':label, title:label})
     attrs(play.querySelector('path'), {d:icons.play})
-    highlight(index)
+    highlight(index, anchor)
   }
   function togglePlay() {
     if (timer) return select(current)
@@ -242,7 +371,7 @@ export function mountPortCI(host, model) {
     attrs(play, {'aria-label':'Pause', title:'Pause'})
     attrs(play.querySelector('path'), {d:icons.pause})
     timer = setInterval(() => {
-      if (current >= items.length - 2) select(items.length - 1)
+      if (current >= items.length - 2) select(items.length - 1, null)
       else highlight(current + 1)
     }, 1150)
     highlight(current === items.length - 1 ? 0 : current + 1)
@@ -281,7 +410,7 @@ export function mountPortCI(host, model) {
     const item = group && items[Number(group.dataset.index)]
     drag = {id:event.pointerId, item, cx:event.clientX, cy:event.clientY, x:item?.x ?? x, y:item?.y ?? y}
     board.setPointerCapture?.(event.pointerId)
-    if (timer) select(current)
+    if (timer) select(current, null)
   })
   board.addEventListener('pointermove', event => {
     if (drag?.id !== event.pointerId) return
@@ -418,8 +547,56 @@ const styles = `
 .pci .pci-row b {display:grid;place-items:center;width:24px;height:24px;background:var(--tone);border-radius:50%;color:#101820;font:700 12px var(--mono)}
 .pci .pci-row strong {line-height:1.35;font-weight:600;overflow-wrap:anywhere;color:var(--fg)}
 .pci .pci-row small {display:block;color:var(--fg-muted);overflow-wrap:anywhere;font:12px/1.6 var(--mono)}
-.pci .pci-row .pci-detail {display:block;overflow-wrap:anywhere;margin-top:5px;color:var(--fg-muted);font-size:13px}
-.pci .pci-row .pci-detail[hidden] {display:none}
+.pci .pci-inspector {
+  margin:9px 0; min-width:0; overflow-wrap:anywhere; color:var(--fg);
+  border:1px solid var(--edge-2); border-left:3px solid var(--tone); border-radius:11px;
+  background:var(--glass); scroll-margin:5rem 0 12px; overflow:hidden
+}
+.pci .pci-inspector[hidden] {display:none}
+.pci .pci-inspector[data-status=failed] {border-left-color:var(--state)}
+.pci .pci-inspector-head {display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:9px 12px}
+.pci .pci-inspector-head strong {font-size:15px;letter-spacing:-.01em}
+.pci .pci-inspector-head .pci-btn {margin-left:auto}
+.pci .pci-inspector .pci-elapsed {font:12px var(--mono);font-variant-numeric:tabular-nums;color:var(--fg-muted)}
+.pci .pci-detail,.pci .pci-empty,.pci .pci-reason {color:var(--fg-muted);padding:0 12px 12px;font-size:13px}
+.pci .pci-empty {font-size:12px}
+.pci .pci-reason {color:var(--fg);background:color-mix(in srgb,#ed6969 11%,transparent);padding:10px 12px;white-space:pre-wrap}
+.pci .pci-reason + .pci-empty {padding-top:10px}
+.pci .pci-caption {font-size:12px;font-weight:600;padding:2px 12px 7px}
+.pci .pci-transcript,.pci .pci-planned {
+  width:100%;min-width:0;position:relative;overflow:auto;max-height:min(360px,45vh);
+  border-top:1px solid var(--edge);background:var(--code-bg);color:var(--fg)
+}
+.pci .pci-record {margin:0;border:none;min-width:0;background:transparent}
+.pci .pci-record + .pci-record {border-top:1px solid var(--edge)}
+.pci .pci-record-head {display:block;width:100%;position:relative;padding:10px 31px 10px 12px;list-style:none;font-weight:400}
+.pci .pci-record-head::-webkit-details-marker {display:none}
+.pci summary.pci-record-head {cursor:pointer;color:var(--fg);text-decoration:none}
+.pci summary.pci-record-head:hover {background:var(--glass-2)}
+.pci summary.pci-record-head:after {
+  content:'';position:absolute;right:14px;top:14px;width:6px;height:6px;transform:rotate(-45deg);
+  border-right:1.5px solid var(--fg-muted);border-bottom:1.5px solid var(--fg-muted)
+}
+.pci .pci-record[open] .pci-record-head:after {transform:rotate(45deg);top:12px}
+.pci .pci-record-line {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px 12px}
+.pci .pci-record-line .pci-badge {color:var(--fg);font:600 12px/1.5 var(--mono)}
+.pci .pci-result,.pci .pci-clipped {color:var(--fg-muted);font:11px/1.5 var(--mono)}
+.pci .pci-record[data-status=failed] .pci-result,.pci .pci-clipped {color:var(--portal-danger,var(--status-alert,var(--fg)))}
+.pci .pci-record .pci-command,.pci .pci-inspector .pci-log,.pci .pci-inspector .pci-planned {
+  display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--link);margin:0;
+  font:12px/1.65 var(--mono);tab-size:4;direction:ltr;unicode-bidi:plaintext;text-align:left
+}
+.pci .pci-record .pci-command {background:none;border:0;padding:4px 0 0}
+.pci .pci-record .pci-command:before {content:'$ ';color:var(--fg-dim)}
+.pci .pci-inspector .pci-log {padding:0 12px 12px;color:var(--fg-muted);background:none}
+.pci .pci-inspector .pci-planned {padding:12px}
+.pci :is(.pci-transcript,.pci-log):focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+@container (max-width:480px) {
+  .pci .pci-inspector-head {gap:4px 9px;display:grid;grid-template-columns:auto 1fr auto}
+  .pci .pci-inspector-head .pci-btn {grid-area:1 / 3 / 3 / 4}
+  .pci .pci-inspector-head .pci-elapsed {grid-column:1 / 3}
+}
+
 .pci .pci-badge {font:11px var(--mono);color:var(--fg-muted);display:flex;align-items:center;gap:6px}
 .pci .pci-badge:before {content:"";width:7px;height:7px;border-radius:50%;background:var(--state)}
 .pci :is(button,summary,svg):focus-visible {outline:2px solid var(--accent);outline-offset:-2px}

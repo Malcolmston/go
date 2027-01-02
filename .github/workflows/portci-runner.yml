@@ -1,0 +1,44 @@
+name: PortCI runner image
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'services/portci/runner/**'
+      - 'tools/portci/language.py'
+      - 'services/release-publisher/source.py'
+      - 'services/release-publisher/stage/**'
+      - '.github/workflows/portci-runner.yml'
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Build and test the isolated Linux runner
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 --provenance=false --tag goported-portci:test -f services/portci/runner/Dockerfile .
+          docker run --network none --rm goported-portci:test python3 -m unittest -v test_runner
+      - name: Export tested image for managed registry upload
+        run: |
+          set -euo pipefail
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends skopeo
+          fi
+          skopeo copy docker-daemon:goported-portci:test "oci:$RUNNER_TEMP/portci:tested"
+          cd "$RUNNER_TEMP/portci"
+          sha256sum index.json oci-layout blobs/sha256/* > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portci-linux-amd64
+          path: ${{ runner.temp }}/portci/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0

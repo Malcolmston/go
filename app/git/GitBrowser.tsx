@@ -10,6 +10,7 @@ import { EcosystemIcon, ecosystemOf } from '../../src/components/EcosystemIcon';
 import { LibraryMark } from '../../src/components/LibraryMark';
 import { ReleaseMenu } from '../../src/components/ReleaseMenu';
 import { Releases } from './ProjectHistory';
+import type { PipelineRun } from './Pipelines';
 import { ActionPanel, Contribute, Star, useStars, type Panel } from './ProjectActions';
 import { isReview, Reviews, useReviewCounts } from './Reviews';
 import { Contributors, type Activity } from './Contributors';
@@ -38,7 +39,7 @@ type Page = { number?: string; fork?: string; view?: View; ref?: string; path?: 
 type GitResult = {
   hash: string;
   activity?: Activity;
-  runs?: { sha: string; version: string; label: string; dry: boolean; updated: number }[];
+  runs?: PipelineRun[];
   run?: { sha: string; version: string; label: string; dry: boolean };
   ref: string;
   refs: { name: string; shortName: string; kind: string; hash: string }[];
